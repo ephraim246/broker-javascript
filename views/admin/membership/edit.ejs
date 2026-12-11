@@ -1,68 +1,16 @@
 <% layout("layouts/app") -%>
-<%- include("admin/topmenu") %>
-    <%- include("admin/sidebar") %>
-
-    <div class="main-panel">
-        <div class="content">
-            <div class="page-inner">
-                <h2 class="mt-2">Edit Membership Plan</h2>
-
-                <x-danger-alert />
-                <x-success-alert />
-
-                <div class="card p-4">
-                    <form action="<%= route('admin.memberships.update', plan.id) %>" method="POST" enctype="multipart/form-data">
-                        
-
-                        <div class="form-group">
-                            <label>Name</label>
-                            <input name="name" class="form-control" value="<%= plan.name %>" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Price</label>
-                            <input name="price" class="form-control" value="<%= plan.price %>" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Duration </label>
-                            <input type="text" name="duration" value="<%= old('duration', plan.duration ?? '') %>" class="form-control" placeholder="">
-
-                        </div>
-
-                        <div class="form-group">
-                            <label>Description</label>
-                            <textarea name="description" class="form-control"><%= plan.description %></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Benefits</label>
-                            <textarea name="benefits" class="form-control"><%= plan.benefits %></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Card Image</label>
-                            <% if (plan.card_image) { %>
-                                <div class="mb-2">
-                                    <img src="<%= asset('storage/app/public/' . plan.card_image) %>" style="max-width:200px">
-                                </div>
-                            <% } %>
-                            <input type="file" name="card_image" class="form-control-file">
-                        </div>
-
-                        <div class="form-group">
-                            <label>Status</label>
-                            <select name="status" class="form-control">
-                                <option value="enabled" <%= plan.status == 'enabled' ? 'selected' : '' %>>enabled</option>
-                                <option value="disabled" <%= plan.status == 'disabled' ? 'selected' : '' %>>disabled</option>
-                            </select>
-                        </div>
-
-                        <button class="btn btn-primary" type="submit">Update</button>
-                    </form>
-                </div>
-
-            </div>
-        </div>
-    </div>
-
+<%- include("admin/topmenu") %><%- include("admin/sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <h2>Edit Membership Plan</h2><div class="card"><div class="card-body">
+  <form method="POST" action="/admin/memberships/<%= plan.id %>" enctype="multipart/form-data">
+    <div class="form-group"><label>Name</label><input class="form-control" name="name" value="<%= plan.name %>" required maxlength="255"></div>
+    <div class="form-group"><label>Price</label><input class="form-control" name="price" type="number" min="0" step="0.01" value="<%= plan.price %>" required></div>
+    <div class="form-group"><label>Duration</label><input class="form-control" name="duration" value="<%= plan.duration %>" required maxlength="255"></div>
+    <div class="form-group"><label>Description</label><textarea class="form-control" name="description"><%= plan.description || "" %></textarea></div>
+    <div class="form-group"><label>Benefits (JSON array or text)</label><textarea class="form-control" name="benefits" rows="4"><%= Array.isArray(plan.benefits) ? JSON.stringify(plan.benefits) : (plan.benefits || "") %></textarea></div>
+    <% if (plan.card_image) { %><div class="mb-2"><img src="/<%= plan.card_image %>" alt="Membership card" style="max-width:200px"></div><% } %>
+    <div class="form-group"><label>Replace card image</label><input class="form-control-file" type="file" name="card_image" accept=".jpg,.jpeg,.png"></div>
+    <div class="form-group"><label>Status</label><select class="form-control" name="status"><option value="enabled" <%= plan.status === "enabled" ? "selected" : "" %>>Enabled</option><option value="disabled" <%= plan.status === "disabled" ? "selected" : "" %>>Disabled</option></select></div>
+    <button class="btn btn-primary">Save changes</button><a class="btn btn-light" href="/admin/memberships">Cancel</a>
+  </form></div></div>
+</div></div></div>
