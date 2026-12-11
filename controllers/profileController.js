@@ -53,3 +53,5 @@ export async function updateEmailPreferences(req, res, next) {
     return res.json({ status: 200, success: "Email Preference updated" });
   } catch (error) { next(error); }
 }
+
+export async function addUsername(req,res,next){try{const username=String(req.body.username||"").trim();if(!/^[A-Za-z0-9_.-]{3,30}$/.test(username))return res.status(400).json({success:false,message:"Username must be 3–30 characters and use letters, numbers, dots, underscores or hyphens."});const [existing]=await getPool().query("SELECT id FROM users WHERE username=? AND id<>? LIMIT 1",[username,req.user.id]);if(existing.length)return res.status(409).json({success:false,message:"That username is already in use."});await getPool().query("UPDATE users SET username=?,updated_at=NOW() WHERE id=?",[username,req.user.id]);return res.redirect("/dashboard")}catch(e){next(e)}}
