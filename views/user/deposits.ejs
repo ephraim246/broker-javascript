@@ -21,6 +21,17 @@
         <x-success-alert />
     </div>
 
+    <section class="mb-8 rounded-xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900 dark:bg-emerald-950/30">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div><h2 class="text-lg font-semibold text-gray-900 dark:text-white">Pay securely with Paystack</h2><p class="mt-1 text-sm text-gray-600 dark:text-gray-300">Pay by card or supported bank channels. Your balance is credited only after Paystack confirms the payment.</p></div>
+        <form method="POST" action="/pay" class="flex flex-col gap-2 sm:flex-row">
+          <label class="sr-only" for="paystackAmount">Deposit amount</label>
+          <input id="paystackAmount" name="amount" type="number" min="1" step="0.01" required placeholder="Amount" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 sm:w-36 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
+          <button type="submit" class="rounded-lg bg-emerald-600 px-5 py-2 font-semibold text-white hover:bg-emerald-700">Continue to Paystack</button>
+        </form>
+      </div>
+    </section>
+
     <!-- Quick Amount Selector -->
     <div class="mb-8 text-center">
         <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Quick amounts:</p>
