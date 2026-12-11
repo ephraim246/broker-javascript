@@ -16,3 +16,7 @@ The initial Express application foundation is present: EJS, MySQL connection, se
 4. Run npm start.
 
 Important: Laravel uses Eloquent, Blade, Sanctum/Jetstream, Fortify, Livewire and payment/trading integrations. These features still require explicit porting. This initial foundation is not a completed migration.
+
+## Paystack deposits
+
+To enable Paystack checkout, set `APP_URL` to the public HTTPS URL of this application and set `PAYSTACK_SECRET_KEY` to the secret key from your Paystack dashboard. The callback endpoint is `/paystackcallback`. Keep the secret key on the server only; never expose it in browser code. The gateway verifies each transaction with Paystack before crediting the account, and uses the provider reference to prevent duplicate credits.
