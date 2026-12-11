@@ -1,58 +1,39 @@
 <% layout("layouts/dasht") -%>
-<!-- Simple Header -->
-<div class="container py-4 md:pl-40"> <!-- Add left padding on desktop to avoid sidebar overlap -->
-    <h2 class="text-2xl font-bold mb-4">Tesla Marketplace</h2>
-
-    <% if (session('message') { %>)
-    <div class="alert alert-warning"><%= session('message') %></div>
-    <% } %>
-    <% if (session('success') { %>)
-    <div class="alert alert-success"><%= session('success') %></div>
-    <% } %>
-
-   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-    <% for (const property of (properties || [])) { %>
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-3">
-        <img src="<%= asset('storage/app/public/photos/' . property.image) %>" alt="<%= property.name %>">
-        <h4 class="font-semibold text-lg"><%= property.name %></h4>
-        <p class="text-gray-600 mb-2"><%= property.description %></p>
-        <p class="font-bold text-emerald-600 mb-3">$<%= number_format(property.price, 2) %></p>
-
-        <% if (purchased.contains('plan', property.name) { %>)
-        <button class="bg-green-600 text-white px-4 py-2 rounded" disabled>Purchased</button>
-        <% } else { %>
-        <a href="<%= route('properties.buy', property.id) %>" 
-           class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded font-medium transition-colors shadow-md">
-            Buy
-        </a>
-        <% } %>
+<div class="container mx-auto max-w-6xl px-4 py-8">
+  <div class="mb-8">
+    <p class="text-sm font-semibold uppercase tracking-wider text-emerald-600">Marketplace</p>
+    <h1 class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">Tesla Marketplace</h1>
+    <p class="mt-2 text-gray-600 dark:text-gray-300">Browse available properties and review your purchases.</p>
+  </div>
+  <% if (flash?.message) { %><div class="mb-5 rounded-lg bg-amber-100 p-4 text-amber-900"><%= flash.message %></div><% } %>
+  <% if (flash?.success) { %><div class="mb-5 rounded-lg bg-emerald-100 p-4 text-emerald-900"><%= flash.success %></div><% } %>
+  <% if (!properties || properties.length === 0) { %>
+    <div class="rounded-xl border border-dashed border-gray-300 p-10 text-center text-gray-500">There are no properties available right now.</div>
+  <% } else { %>
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <% for (const property of properties) { %>
+        <article class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+          <% if (property.image) { %><img class="h-48 w-full object-cover" src="/storage/photos/<%= encodeURIComponent(property.image) %>" alt="<%= property.name %>"><% } %>
+          <div class="p-5">
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white"><%= property.name %></h2>
+            <p class="mt-2 min-h-12 text-sm text-gray-600 dark:text-gray-300"><%= property.description || "" %></p>
+            <p class="mt-4 text-xl font-bold text-emerald-600">$<%= Number(property.price || 0).toFixed(2) %></p>
+            <% if (purchased.has(String(property.name))) { %>
+              <span class="mt-4 inline-block rounded-lg bg-emerald-100 px-4 py-2 text-sm font-semibold text-emerald-800">Purchased</span>
+            <% } else { %>
+              <a class="mt-4 inline-block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700" href="/dashboard/properties/buy/<%= property.id %>">Buy property</a>
+            <% } %>
+          </div>
+        </article>
+      <% } %>
     </div>
+  <% } %>
+  <section class="mt-12">
+    <h2 class="mb-4 text-xl font-bold text-gray-900 dark:text-white">Your purchases</h2>
+    <% if (!purchases || purchases.length === 0) { %><p class="text-gray-500">You have not purchased any properties yet.</p><% } else { %>
+      <ul class="divide-y divide-gray-200 rounded-xl border border-gray-200 dark:divide-gray-700 dark:border-gray-700">
+        <% for (const purchase of purchases) { %><li class="flex justify-between gap-4 p-4"><span><%= purchase.plan %></span><strong>$<%= Number(purchase.amount || 0).toFixed(2) %></strong></li><% } %>
+      </ul>
     <% } %>
+  </section>
 </div>
-
-
-    <hr class="my-6">
-
-    <h3 class="text-xl font-bold mb-3">Purchased Items</h3>
-    <% if (purchased.isEmpty() { %>)
-    <p>No purchases yet.</p>
-    <% } else { %>
-    <ul class="list-disc pl-5">
-        <% for (const item of (purchased || [])) { %>
-        <li><%= item.plan %> - $<%= number_format(item.amount, 2) %></li>
-        <% } %>
-    </ul>
-    <% } %>
-</div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        lucide.createIcons();
-    });
-
-    function setAmount(amount) {
-        document.getElementById('amount').value = amount;
-        document.getElementById('amount').focus();
-    }
-</script>
-
