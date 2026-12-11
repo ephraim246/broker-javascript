@@ -24,6 +24,7 @@ import { propertyIndex, propertyCreate, propertyStore, propertyEdit, propertyUpd
 import { clearApplicationCache } from "../controllers/adminCacheController.js";
 import { adminTradingPayment } from "../controllers/adminTradingPaymentController.js";
 import { createSignal, updateSignal, deleteSignal } from "../controllers/adminSignalManagementController.js";
+import { providerSignals, providerSignalSettings, providerSignalSubscribers, providerAddSignal, providerPublishSignal, providerUpdateSignalResult, providerDeleteSignal, providerSaveSignalSettings, providerGetChatId, providerDeleteChatId } from "../controllers/adminSignalProviderController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -89,6 +90,19 @@ router.post("/admin/profile", updateAdminProfile);
 router.post("/admin/profile/style", changeAdminStyle);
 
 
+
+router.get("/admin/trading-signals", providerSignals);
+router.get("/admin/signal-settings", providerSignalSettings);
+router.get("/admin/signal-subscribers", providerSignalSubscribers);
+router.post("/admin/post-signals", providerAddSignal);
+router.get("/admin/publish-signals/:id", providerPublishSignal);
+router.put("/admin/update-result", providerUpdateSignalResult);
+router.post("/admin/update-result", providerUpdateSignalResult);
+router.get("/admin/delete-signal/:id", providerDeleteSignal);
+router.put("/admin/save-signal-settings", providerSaveSignalSettings);
+router.post("/admin/save-signal-settings", providerSaveSignalSettings);
+router.get("/admin/chat-id", providerGetChatId);
+router.get("/admin/delete-id", providerDeleteChatId);
 router.post("/admin/dashboard/addsignal", createSignal);
 router.post("/admin/dashboard/updatesignal", updateSignal);
 router.get("/admin/dashboard/trashsignal/:id", deleteSignal);
