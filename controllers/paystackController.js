@@ -45,12 +45,12 @@ export async function handlePaystackCallback(req,res,next){
    const bonus=amount*Number(settings.deposit_bonus||0)/100;
    await connection.query("INSERT INTO deposits (amount,txn_id,payment_mode,status,proof,plan,user,created_at,updated_at) VALUES (?,?, 'Paystack','Processed','Credit Card','0',?,NOW(),NOW())",[amount,reference,user.id]);
    await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,bonus=COALESCE(bonus,0)+?,cstatus='Customer',updated_at=NOW() WHERE id=?",[amount+bonus,bonus,user.id]);
-   if(bonus>0)await connection.query("INSERT INTO tp_transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,'Bonus',NOW(),NOW())",[user.id,"Deposit Bonus for "+(settings.currency||"")+amount+" deposited",bonus]);
+   if(bonus>0)await connection.query("INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,'Bonus',NOW(),NOW())",[user.id,"Deposit Bonus for "+(settings.currency||"")+amount+" deposited",bonus]);
    if(user.ref_by){
     const commission=amount*Number(settings.referral_commission||0)/100;
     if(commission>0){
      await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,ref_bonus=COALESCE(ref_bonus,0)+?,updated_at=NOW() WHERE id=?",[commission,commission,user.ref_by]);
-     await connection.query("INSERT INTO tp_transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,'Credit',?,'Ref_bonus',NOW(),NOW())",[user.ref_by,commission]);
+     await connection.query("INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,'Credit',?,'Ref_bonus',NOW(),NOW())",[user.ref_by,commission]);
     }
     let parent=user.ref_by;const seen=new Set([Number(user.id),Number(parent)]);
     for(let level=1;level<=5&&parent;level++){
@@ -58,7 +58,7 @@ export async function handlePaystackCallback(req,res,next){
      if(!ancestor||!ancestor.ref_by||seen.has(Number(ancestor.ref_by)))break;
      const ancestorId=Number(ancestor.ref_by);seen.add(ancestorId);
      const pct=Number(settings["referral_commission"+level]||0);const reward=amount*pct/100;
-     if(reward>0){await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,ref_bonus=COALESCE(ref_bonus,0)+?,updated_at=NOW() WHERE id=?",[reward,reward,ancestorId]);await connection.query("INSERT INTO tp_transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,'Credit',?,'Ref_bonus',NOW(),NOW())",[ancestorId,reward])}
+     if(reward>0){await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,ref_bonus=COALESCE(ref_bonus,0)+?,updated_at=NOW() WHERE id=?",[reward,reward,ancestorId]);await connection.query("INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,'Credit',?,'Ref_bonus',NOW(),NOW())",[ancestorId,reward])}
      parent=ancestorId;
     }
    }
