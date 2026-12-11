@@ -8,7 +8,7 @@ export function createCopyExpertPage(req,res){res.render("admin.copy.create",{ti
 export async function createCopyExpert(req,res,next){try{
  const {name,rating,equity,total_profit,win_rate,total_trades,price,tag,description,status}=req.body;
  if(!name||!Number.isInteger(Number(rating))||Number(rating)<1||Number(rating)>5||Number(price)<=0||!["active","inactive"].includes(status)){req.session.flash={message:"Enter valid expert trader details."};return res.redirect("back")}
- await getPool().query("INSERT INTO copytradings (name,rating,equity,total_profit,win_rate,total_trades,price,tag,description,status,photo,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,NOW(),NOW())",[name,Number(rating),Number(equity)||0,Number(total_profit)||0,Number(win_rate)||0,Number(total_trades)||0,Number(price),tag||null,description||null,status,req.file?.filename||null]);
+ await getPool().query("INSERT INTO copytradings (name,rating,equity,total_profit,win_rate,total_trades,price,tag,description,status,photo,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,NOW(),NOW())",[name,Number(rating),Number(equity)||0,Number(total_profit)||0,Number(win_rate)||0,Number(total_trades)||0,Number(price),tag||null,description||null,status,req.file?.filename||null]);
  req.session.flash={success:"Expert trader added."};res.redirect("/admin/copy");
 }catch(e){next(e)}}
 export async function updateCopyExpert(req,res,next){try{
