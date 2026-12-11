@@ -5,6 +5,7 @@ import { showAdminLogin, adminLogin, adminLogout } from "../controllers/adminAut
 import { dashboard, plans, activeInvestments, signals, activeSignals } from "../controllers/adminController.js";
 import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal, deleteDeposit, processDeposit } from "../controllers/adminFinanceController.js";
 import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount } from "../controllers/notificationController.js";
+import { listKycApplications, showKycApplication, processKyc } from "../controllers/adminKycController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -25,6 +26,9 @@ router.get("/admin/dashboard/process-withdrawal-request/:id", processWithdrawalP
 router.post("/admin/dashboard/pwithdrawal", decideWithdrawal);
 router.get("/admin/dashboard/deldeposit/:id", deleteDeposit);
 router.get("/admin/dashboard/pdeposit/:id", processDeposit);
+router.get("/admin/dashboard/kyc-applications", listKycApplications);
+router.get("/admin/dashboard/kyc-application/:id", showKycApplication);
+router.post("/admin/dashboard/processkyc", processKyc);
 router.get("/admin/notifications", adminNotifications);
 router.get("/admin/notifications/send", (req, res, next) => getPool().query("SELECT id, name, email FROM users ORDER BY name").then(([users]) => res.render("admin/notifications/send-message", { title: "Send Notification", users })).catch(next));
 router.post("/admin/notifications/send", sendAdminNotification);
