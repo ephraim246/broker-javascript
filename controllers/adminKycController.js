@@ -46,7 +46,7 @@ export async function processKyc(req, res, next) {
     if (action === "Reject") {
       for (const stored of [application.frontimg, application.backimg]) {
         if (stored) {
-          const filePath = path.resolve("public", stored.replace(/^\\/+/, ""));
+          const filePath = path.resolve("public", stored.replace(/^\/+/, ""));
           if (filePath.startsWith(path.resolve("public") + path.sep)) fs.unlink(filePath, () => {});
         }
       }
