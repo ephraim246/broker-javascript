@@ -48,7 +48,7 @@ export async function userUnreadCount(req, res, next) {
 
 export async function adminNotifications(req, res, next) {
   try {
-    const [notifications] = await getPool().query("SELECT * FROM notifications WHERE user_id IS NOT NULL ORDER BY created_at DESC LIMIT 20");
+    const [notifications] = await getPool().query("SELECT * FROM notifications WHERE admin_id = ? ORDER BY created_at DESC LIMIT 20", [req.session.adminId]);
     return res.render("admin/notifications/index", { title: "Admin Notifications", notifications });
   } catch (error) { next(error); }
 }
@@ -68,7 +68,7 @@ export async function sendAdminNotification(req, res, next) {
       req.session.flash = { error: "User not found." };
       return res.redirect("/admin/notifications/send");
     }
-    await getPool().query("INSERT INTO notifications (user_id, title, message, type, is_read, created_at, updated_at) VALUES (?, ?, ?, ?, 0, NOW(), NOW())", [userId, title, message, type]);
+    await getPool().query("INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, NOW(), NOW())", [userId, req.session.adminId, title, message, type]);
     req.session.flash = { success: "Notification sent to the user." };
     return res.redirect("/admin/notifications");
   } catch (error) { next(error); }
@@ -85,5 +85,20 @@ export async function adminUnreadCount(req, res, next) {
   try {
     const [[row]] = await getPool().query("SELECT COUNT(*) AS unread_count FROM notifications WHERE admin_id = ? AND is_read = 0", [req.session.adminId]);
     return res.json({ unread_count: row.unread_count });
+  } catch (error) { next(error); }
+}
+
+export async function markAdminNotificationRead(req, res, next) {
+  try {
+    const [result] = await getPool().query("UPDATE notifications SET is_read = 1, updated_at = NOW() WHERE id = ? AND admin_id = ?", [req.params.id, req.session.adminId]);
+    req.session.flash = result.affectedRows ? { success: "Notification marked as read." } : { error: "Notification not found." };
+    return res.redirect("/admin/notifications");
+  } catch (error) { next(error); }
+}
+export async function deleteAdminNotification(req, res, next) {
+  try {
+    const [result] = await getPool().query("DELETE FROM notifications WHERE id = ? AND admin_id = ?", [req.params.id, req.session.adminId]);
+    req.session.flash = result.affectedRows ? { success: "Notification deleted." } : { error: "Notification not found." };
+    return res.redirect("/admin/notifications");
   } catch (error) { next(error); }
 }
