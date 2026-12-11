@@ -35,7 +35,7 @@ function validPlanInput(body) {
 }
 
 function normalizeBenefits(value) {
-  if (Array.isArray(value)) return JSON.stringify(value.map(item => String(item).trim()).filter(Boolean));
+  if (Array.isArray(value)) return JSON.stringify(value.flatMap(item => String(item).split(/\\r?\\n/)).map(item => item.trim()).filter(Boolean));
   if (typeof value === "string" && value.trim()) {
     try {
       const parsed = JSON.parse(value);
