@@ -9,7 +9,7 @@ import { listLoanApplications, updateLoanStatus, deleteLoanApplication } from ".
 import { showCourses, addCourse, updateCourse, deleteCourse, showLessons, addLesson, updateLesson, deleteLesson, showCategories, addCategory, deleteCategory, lessonsWithoutCourse, uploadCourseImage } from "../controllers/adminMembershipController.js";
 import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount, markAdminNotificationRead, deleteAdminNotification } from "../controllers/notificationController.js";
 import { listKycApplications, showKycApplication, processKyc } from "../controllers/adminKycController.js";
-import { fetchUsers, listManagedUsers, showManagedUser, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, addUserSignalHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus } from "../controllers/adminUserManagementController.js";
+import { fetchUsers, listManagedUsers, showManagedUser, showReferralPage, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, addUserSignalHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus } from "../controllers/adminUserManagementController.js";
 import { listBots, createBotPage, createBot, toggleBot, deleteBot } from "../controllers/adminBotController.js";
 import { createTask, updateTask, deleteTask, completeTask, assignUser, convertLead } from "../controllers/adminCrmController.js";
 import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent } from "../controllers/adminFrontendController.js";
@@ -86,6 +86,7 @@ router.post("/admin/dashboard/clearactivity/:id", clearActivity);
 router.get("/admin/dashboard/login-activity/:id", loginActivity);
 router.get("/admin/dashboard/clear-activity/:id", clearActivity);
 router.post("/admin/dashboard/add-referral", addReferral);
+router.get("/admin/dashboard/add-referral/:id", showReferralPage);
 router.post("/admin/dashboard/edituser", updateUser);
 router.get("/admin/dashboard/email-verify/:id", verifyUserEmail);
 router.get("/admin/dashboard/clearacct/:id", clearUserAccount);
