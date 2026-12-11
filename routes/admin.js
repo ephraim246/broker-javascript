@@ -20,6 +20,8 @@ import { adminNftIndex, adminNftCreatePage, adminNftStore, adminNftEditPage, adm
 import { adminTopup } from "../controllers/adminTopupController.js";
 import { showAppSettings, updateWebInfo, uploadAppAssets, updatePreferences, updateEmailSettings, showReferralSettings, updateReferralSettings, updateOtherBonus, showSubscriptionSettings, updateSubscriptionSettings, updatePaymentPreferences, updateGatewaySettings, updateTransferSettings } from "../controllers/adminSettingsController.js";
 import { blockAdmin, unblockAdmin, deleteAdmin, editAdmin, saveAdmin, updateAdminPassword, updateAdminProfile, changeAdminStyle } from "../controllers/adminManagementController.js";
+import { propertyIndex, propertyCreate, propertyStore, propertyEdit, propertyUpdate, propertyDelete, uploadPropertyImage } from "../controllers/adminPropertyController.js";
+import { clearApplicationCache } from "../controllers/adminCacheController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -83,6 +85,16 @@ router.post("/admin/managers", saveAdmin);
 router.post("/admin/profile/password", updateAdminPassword);
 router.post("/admin/profile", updateAdminProfile);
 router.post("/admin/profile/style", changeAdminStyle);
+
+router.get("/admin/properties", propertyIndex);
+router.get("/admin/add-property", propertyCreate);
+router.post("/admin/add-property", uploadPropertyImage, propertyStore);
+router.get("/admin/edit-property/:id", propertyEdit);
+router.put("/admin/edit-property/:id", uploadPropertyImage, propertyUpdate);
+router.post("/admin/edit-property/:id", uploadPropertyImage, propertyUpdate);
+router.delete("/admin/delete-property/:id", propertyDelete);
+router.post("/admin/delete-property/:id", propertyDelete);
+router.get("/admin/dashboard/clearcache", clearApplicationCache);
 router.get("/admin/settings/app", showAppSettings);
 router.post("/admin/settings/app", uploadAppAssets, updateWebInfo);
 router.post("/admin/settings/preferences", updatePreferences);
