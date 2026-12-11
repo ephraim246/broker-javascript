@@ -14,6 +14,8 @@ import { processAutomaticRoi } from "../controllers/autoRoiController.js";
 import { listCopyExperts, createCopyExpertPage, createCopyExpert, updateCopyExpert, deleteCopyExpert, activeCopyTrades, copyTradingStats } from "../controllers/adminCopyTradingController.js";
 import { listPlansAdmin, createPlanAdmin, deletePlanAdmin, updateUserPlanStatusAdmin } from "../controllers/adminPlanController.js";
 import { setAssetStatus, setExchangeEnabled, updateExchangeFee } from "../controllers/adminAssetController.js";
+import { pendingBids, approveBid } from "../controllers/adminBidController.js";
+import { ipAddressPage, getBlacklistedAddresses, addBlacklistedAddress, deleteBlacklistedAddress } from "../controllers/adminIpAddressController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -55,7 +57,7 @@ router.get("/admin/dashboard/on_commision_fee_lock/:id", (req, res, next) => { r
 router.get("/admin/dashboard/usertrademode/:id/:value", (req, res, next) => { req.params.field = "tradetype"; req.params.value = req.params.value === "on" ? "Profit" : "Loss"; return setUserFlag(req, res, next); });
 router.get("/admin/dashboard/markas/:status/:id", (req, res, next) => { req.params.kind = "plan"; return setRelatedStatus(req, res, next); });
 router.get("/admin/dashboard/signalmarkas/:status/:id", (req, res, next) => { req.params.kind = "signal"; return setRelatedStatus(req, res, next); });
-\nrouter.get("/admin/dashboard/:field/:value/:id", setUserFlag);
+router.get("/admin/dashboard/:field/:value/:id", setUserFlag);
 router.get("/admin/dashboard/kyc-applications", listKycApplications);
 router.get("/admin/dashboard/kyc-application/:id", showKycApplication);
 router.post("/admin/dashboard/processkyc", processKyc);
@@ -65,6 +67,12 @@ router.post("/admin/notifications/send", sendAdminNotification);
 router.get("/admin/notifications/count", adminUnreadCount);
 router.post("/admin/notifications/mark-all-read", adminMarkAllRead);
 
+router.get("/admin/bids", pendingBids);
+router.post("/admin/bids/:id/approve", approveBid);
+router.get("/admin/ip-addresses", ipAddressPage);
+router.get("/admin/ip-addresses/list", getBlacklistedAddresses);
+router.post("/admin/ip-addresses", addBlacklistedAddress);
+router.delete("/admin/ip-addresses/:id", deleteBlacklistedAddress);
 router.post("/admin/assets/:asset/:status", setAssetStatus);
 router.post("/admin/exchange/enable/:value", setExchangeEnabled);
 router.post("/admin/exchange/fee", updateExchangeFee);
