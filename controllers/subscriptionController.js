@@ -67,7 +67,7 @@ export async function renewTradingAccount(req, res, next) {
     const reminder = new Date(previousEnd);
     reminder.setDate(reminder.getDate() - 10);
     await connection.query("UPDATE users SET account_bal = account_bal - ?, updated_at = NOW() WHERE id = ?", [amount, user.id]);
-    await connection.query("UPDATE mt4_details SET start_date = NOW(), end_date = ?, reminded_at = ?, status = 'Active', updated_at = NOW() WHERE id = ?", [previousEnd, reminder, account.id]);
+    await connection.query("UPDATE mt4_details SET start_date = NOW(), end_date = ?, status = 'Active', updated_at = NOW() WHERE id = ?", [previousEnd, account.id]);
     await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'MT4 Trading Renewal', NOW(), NOW())", [user.id, "Renewed MT4 " + account.mt4_id, amount]);
     await connection.commit();
     flash(req, "success", "Your trading subscription has been renewed.");
