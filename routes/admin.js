@@ -90,6 +90,7 @@ router.get("/admin/dashboard/add-referral/:id", showReferralPage);
 router.post("/admin/dashboard/edituser", updateUser);
 router.get("/admin/dashboard/email-verify/:id", verifyUserEmail);
 router.get("/admin/dashboard/clearacct/:id", clearUserAccount);
+router.post("/admin/dashboard/clearacct/:id", clearUserAccount);
 router.get("/admin/dashboard/uublock/:id", (req, res, next) => { req.params.field = "status"; req.params.value = "blocked"; return setUserFlag(req, res, next); });
 router.get("/admin/dashboard/uunblock/:id", (req, res, next) => { req.params.field = "status"; req.params.value = "active"; return setUserFlag(req, res, next); });
 
