@@ -5,7 +5,7 @@ import { getPool } from "../database/pool.js";
 export async function listKycApplications(req, res, next) {
   try {
     const [applications] = await getPool().query("SELECT k.*, u.name AS user_name, u.email AS user_email FROM kycs k LEFT JOIN users u ON u.id = k.user_id ORDER BY k.id DESC");
-    return res.render("admin/kyc/index", { title: "KYC Applications", applications });
+    return res.render("admin/kyc", { title: "KYC Applications", kycs: applications });
   } catch (error) { next(error); }
 }
 
@@ -13,7 +13,7 @@ export async function showKycApplication(req, res, next) {
   try {
     const [[application]] = await getPool().query("SELECT k.*, u.name AS user_name, u.email AS user_email FROM kycs k LEFT JOIN users u ON u.id = k.user_id WHERE k.id = ? LIMIT 1", [req.params.id]);
     if (!application) return res.status(404).render("errors/404", { title: "KYC application not found" });
-    return res.render("admin/kyc/show", { title: "Review KYC Application", application });
+    return res.render("admin/kyc-applications", { title: "Review KYC Application", kyc: application });
   } catch (error) { next(error); }
 }
 
