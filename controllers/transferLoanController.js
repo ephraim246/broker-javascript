@@ -99,7 +99,7 @@ export async function renewSignalSubscription(req,res,next){
   const renewBody=await renewResponse.json().catch(()=>({}));
   if(!renewResponse.ok||renewBody.error){await connection.rollback();throw new Error(renewBody.message||"The signal provider could not renew your subscription.")}
   await connection.query("UPDATE users SET account_bal=account_bal-?,updated_at=NOW() WHERE id=?",[amount,user.id]);
-  await connection.query("INSERT INTO tp__transactions (user,plan,amount,type,status,created_at,updated_at) VALUES (?,?,?,'Signal Subscription Renewal','Processed',NOW(),NOW())",[user.id,"Signal subscription renewal",amount]);
+  await connection.query("INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,'Signal Subscription Renewal',NOW(),NOW())",[user.id,"Signal subscription renewal",amount]);
   await connection.commit();
   req.session.flash={success:"Your signal subscription has been renewed successfully."};
   return res.redirect("/dashboard/trade-signals");
