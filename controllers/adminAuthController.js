@@ -34,8 +34,14 @@ export async function adminLogin(req, res, next) {
       const nodemailer=(await import("nodemailer")).default;
       const mailer=nodemailer.createTransport({host:process.env.SMTP_HOST,port:Number(process.env.SMTP_PORT||587),secure:String(process.env.SMTP_SECURE||"false")==="true",auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS}});
       await mailer.sendMail({from:process.env.SMTP_FROM||process.env.SMTP_USER,to:admin.email,subject:"Admin Two Factor Code",text:"Your "+(settingsRows[0]?.site_name||"admin")+" verification code is "+code+". Do not share this code."});
-      req.session.pendingAdminId = admin.id;
-      return res.redirect("/admin/two-factor");
+      req.session.regenerate(error=>{
+        if(error)return next(error);
+        req.session.pendingAdminId=admin.id;
+        req.session.pendingAdminAt=Date.now();
+        req.session.twoFactorAttempts=0;
+        res.redirect("/admin/two-factor");
+      });
+      return;
     }
     req.session.adminId = admin.id;
     req.session.regenerate(error => {
@@ -65,6 +71,18 @@ export async function verifyAdminTwoFactor(req,res,next){
     const adminId=req.session?.pendingAdminId;
     const code=String(req.body.twofa||"").trim();
     if(!adminId)return res.redirect("/adminlogin/remedy");
+    if(!req.session.pendingAdminAt || Date.now()-req.session.pendingAdminAt>10*60*1000){
+      req.session.pendingAdminId=null;
+      req.session.pendingAdminAt=null;
+      req.session.flash={message:"Your verification code expired. Please sign in again."};
+      return res.redirect("/adminlogin/remedy");
+    }
+    req.session.twoFactorAttempts=(req.session.twoFactorAttempts||0)+1;
+    if(req.session.twoFactorAttempts>5){
+      req.session.pendingAdminId=null;
+      req.session.flash={message:"Too many incorrect attempts. Please sign in again."};
+      return res.redirect("/adminlogin/remedy");
+    }
     if(!/^\d{5}$/.test(code)){
       req.session.flash={message:"Enter the verification code."};
       return res.redirect("/admin/two-factor");
@@ -80,6 +98,9 @@ export async function verifyAdminTwoFactor(req,res,next){
     req.session.regenerate(error=>{
       if(error)return next(error);
       req.session.adminId=admin.id;
+      req.session.pendingAdminId=null;
+      req.session.pendingAdminAt=null;
+      req.session.twoFactorAttempts=0;
       res.redirect("/admin/dashboard");
     });
   }catch(error){next(error)}
