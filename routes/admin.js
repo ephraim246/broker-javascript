@@ -6,6 +6,8 @@ import { dashboard, plans, activeInvestments, signals, activeSignals } from "../
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
 router.post("/adminlogin/login", adminLogin);
+router.get("/admin/login", showAdminLogin);
+router.post("/admin/login", adminLogin);
 router.post("/adminlogin/logout", adminLogout);
 router.get("/adminlogin/dashboard", (req, res) => req.session?.adminId ? res.redirect("/admin/dashboard") : res.redirect("/adminlogin/remedy"));
 router.use("/admin", requireAdmin);
