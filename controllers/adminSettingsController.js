@@ -1,3 +1,11 @@
+import multer from "multer";
+import path from "node:path";
+import fs from "node:fs";
+import { randomBytes } from "node:crypto";
+const settingsUploadDir=path.resolve("public/uploads/photos");
+fs.mkdirSync(settingsUploadDir,{recursive:true});
+const settingsStorage=multer.diskStorage({destination:(_req,_file,cb)=>cb(null,settingsUploadDir),filename:(_req,file,cb)=>cb(null,randomBytes(16).toString("hex")+path.extname(file.originalname).toLowerCase())});
+export const uploadAppAssets=multer({storage:settingsStorage,limits:{fileSize:500*1024},fileFilter:(_req,file,cb)=>{const ok=["image/jpeg","image/png","image/x-icon","image/vnd.microsoft.icon"].includes(file.mimetype);cb(ok?null:new Error("Unsupported image file."),ok)}}).fields([{name:"logo",maxCount:1},{name:"favicon",maxCount:1}]);
 import { getPool } from "../database/pool.js";
 
 const bool=(v)=>["1","true","yes","on"].includes(String(v).toLowerCase())?1:0;
