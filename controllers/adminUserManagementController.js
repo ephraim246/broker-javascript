@@ -260,3 +260,13 @@ export async function showManagedUser(req, res, next) {
     res.render("admin/Users/userdetails", { title: "Manage " + user.name, user });
   } catch (error) { next(error); }
 }
+
+
+export async function showReferralPage(req, res, next) {
+  try {
+    const [[user]] = await getPool().query("SELECT id,name FROM users WHERE id=? LIMIT 1", [req.params.id]);
+    if (!user) return res.status(404).render("errors/404", { title: "User not found" });
+    const [ref] = await getPool().query("SELECT id,name,username FROM users WHERE ref_by IS NULL AND id<>? ORDER BY name", [user.id]);
+    res.render("admin/Users/referral", { title: "Add referral", user, ref });
+  } catch (error) { next(error); }
+}
