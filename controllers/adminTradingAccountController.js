@@ -1,0 +1,220 @@
+import { getPool } from "../database/pool.js";
+
+const API = "https://app.getonlinetrader.pro/api/v1";
+
+function flash(req, type, message) {
+  req.session.flash = { [type]: message };
+}
+
+function back(req, res, type, message) {
+  flash(req, type, message);
+  return res.redirect("back");
+}
+
+async function provider(req, endpoint, method = "GET", data) {
+  const [[settings]] = await getPool().query(
+    "SELECT merchant_key FROM settings WHERE id = 1 LIMIT 1"
+  );
+  if (!settings?.merchant_key) {
+    throw new Error("Trading provider is not configured. Add the merchant key in settings.");
+  }
+
+  const response = await fetch(API + endpoint, {
+    method,
+    headers: {
+      accept: "application/json",
+      token: settings.merchant_key,
+      ...(data ? { "content-type": "application/json" } : {})
+    },
+    ...(data ? { body: JSON.stringify(data) } : {}),
+    signal: AbortSignal.timeout(15000)
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok || body.error) {
+    throw new Error(body.message || "Trading provider request failed.");
+  }
+  return body;
+}
+
+function providerMessage(body) {
+  return body.message || "Trading provider updated successfully.";
+}
+
+async function confirmSubscriber(req, id) {
+  const connection = await getPool().getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[account]] = await connection.query(
+      "SELECT * FROM mt4_details WHERE id = ? FOR UPDATE", [id]
+    );
+    if (!account) throw new Error("Submitted trading account was not found.");
+
+    const durationMonths = {
+      Monthly: 1,
+      Quaterly: 4,
+      Yearly: 12
+    };
+    const months = durationMonths[account.duration];
+    if (!months) throw new Error("Unsupported trading account duration.");
+
+    const start = new Date();
+    const end = new Date(start);
+    end.setMonth(end.getMonth() + months);
+    const reminder = new Date(end);
+    reminder.setDate(reminder.getDate() - 10);
+
+    await connection.query(
+      "UPDATE mt4_details SET start_date = ?, end_date = ?, reminded_at = ?, status = 'Active', updated_at = NOW() WHERE id = ?",
+      [start, end, reminder, id]
+    );
+    await connection.commit();
+  } catch (error) {
+    try { await connection.rollback(); } catch {}
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
+export async function tradingSettings(req, res, next) {
+  try {
+    const [profile, masters, trading, settings] = await Promise.all([
+      provider(req, "/account-profile"),
+      provider(req, "/master-account"),
+      provider(req, "/trading-accounts"),
+      provider(req, "/settings")
+    ]);
+    res.render("admin/subscription/trading-settings-js", {
+      title: "Trading Settings",
+      myaccount: profile.data || {},
+      accounts: masters.data || [],
+      tradingAccounts: trading.data?.data || trading.data || [],
+      amountPerSlot: settings.data?.amount_per_slot || 0
+    });
+  } catch (error) { next(error); }
+}
+
+export async function createMasterAccount(req, res, next) {
+  try {
+    const body = await provider(req, "/create-copytrade-account", "POST", {
+      login: req.body.login,
+      password: req.body.password,
+      serverName: req.body.serverName,
+      name: req.body.name,
+      leverage: req.body.leverage,
+      account_type: req.body.acntype,
+      baseCurrency: req.body.currency || "USD"
+    });
+    return back(req, res, "success", providerMessage(body));
+  } catch (error) { next(error); }
+}
+
+export async function updateMasterStrategy(req, res, next) {
+  try {
+    const modeCompliment = req.body.fixedRisk ?? req.body.fixedVolume ?? req.body.expression ?? "";
+    const body = await provider(req, "/update-strategy", "POST", {
+      mode: req.body.trademode,
+      strategy_name: req.body.name,
+      description: req.body.desc,
+      modecompliment: modeCompliment
+    });
+    return back(req, res, "success", providerMessage(body));
+  } catch (error) { next(error); }
+}
+
+export async function deleteMasterAccount(req, res, next) {
+  try {
+    const body = await provider(req, "/delete-master-account/" + encodeURIComponent(req.params.id));
+    return back(req, res, "success", providerMessage(body));
+  } catch (error) { next(error); }
+}
+
+export async function renewMasterAccount(req, res, next) {
+  try {
+    const body = await provider(req, "/renew-master-account", "POST", {
+      account: req.body.account_id
+    });
+    return back(req, res, "success", providerMessage(body));
+  } catch (error) { next(error); }
+}
+
+export async function deleteLocalSubscription(req, res, next) {
+  try {
+    const [result] = await getPool().query(
+      "DELETE FROM mt4_details WHERE id = ?", [req.params.id]
+    );
+    return back(req, res, result.affectedRows ? "success" : "message",
+      result.affectedRows ? "Subscription successfully deleted." : "Subscription was not found.");
+  } catch (error) { next(error); }
+}
+
+export async function tradingAccounts(req, res, next) {
+  try {
+    const [accounts, settings, masters] = await Promise.all([
+      provider(req, "/trading-accounts"),
+      provider(req, "/settings"),
+      provider(req, "/master-account")
+    ]);
+    res.render("admin/subscription/trading-accounts-js", {
+      title: "Connected Trading Accounts",
+      accounts: accounts.data?.data || accounts.data || [],
+      amountPerSlot: settings.data?.amount_per_slot || 0,
+      masters: masters.data || []
+    });
+  } catch (error) { next(error); }
+}
+
+export async function renewTradingAccount(req, res, next) {
+  try {
+    const body = await provider(req, "/renew-account", "POST", {
+      account: req.body.account_id
+    });
+    return back(req, res, "success", providerMessage(body));
+  } catch (error) { next(error); }
+}
+
+export async function createSubscriberAccount(req, res, next) {
+  try {
+    const body = await provider(req, "/create-sub-account", "POST", {
+      login: req.body.login,
+      password: req.body.password,
+      serverName: req.body.serverName,
+      name: req.body.name,
+      leverage: req.body.leverage,
+      account_type: req.body.acntype,
+      baseCurrency: req.body.currency || "USD"
+    });
+    if (req.body.mt4id) await confirmSubscriber(req, req.body.mt4id);
+    return back(req, res, "success", providerMessage(body));
+  } catch (error) { next(error); }
+}
+
+export async function deleteSubscriberAccount(req, res, next) {
+  try {
+    const body = await provider(req, "/delete-sub-account/" + encodeURIComponent(req.params.id));
+    return back(req, res, "success", providerMessage(body));
+  } catch (error) { next(error); }
+}
+
+export async function startCopyTrade(req, res, next) {
+  try {
+    const body = await provider(req, "/copytrade", "POST", {
+      account: req.body.subscriberid,
+      master_account_id: req.body.master
+    });
+    return back(req, res, "success", providerMessage(body));
+  } catch (error) { next(error); }
+}
+
+export async function setAccountDeployment(req, res, next) {
+  try {
+    const deployment = ["Deploy", "Undeploy"].includes(req.params.deployment)
+      ? req.params.deployment : null;
+    if (!deployment) return back(req, res, "message", "Invalid deployment action.");
+    const body = await provider(req, "/deployment", "POST", {
+      account: req.params.id,
+      deploy_type: deployment
+    });
+    return back(req, res, "success", providerMessage(body));
+  } catch (error) { next(error); }
+}
