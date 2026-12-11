@@ -30,8 +30,9 @@ export async function addReferral(req, res, next) {
     try {
       await connection.beginTransaction();
       const [[owner]] = await connection.query("SELECT id, name FROM users WHERE id = ? FOR UPDATE", [userId]);
-      const [[referred]] = await connection.query("SELECT id, name FROM users WHERE id = ? FOR UPDATE", [refId]);
+      const [[referred]] = await connection.query("SELECT id, name, ref_by FROM users WHERE id = ? FOR UPDATE", [refId]);
       if (!owner || !referred) throw new Error("User not found.");
+      if (referred.ref_by !== null) throw new Error("The selected user already has a referrer.");
       await connection.query("UPDATE users SET ref_by = ?, updated_at = NOW() WHERE id = ?", [owner.id, referred.id]);
       await connection.commit();
       return back(req, res, "success", referred.name + " is now referred by " + owner.name + ".");
