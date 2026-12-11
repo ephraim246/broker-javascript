@@ -30,7 +30,7 @@ export async function joinCopyTrade(req,res,next){
   if(Number(user.account_bal)<amount){await c.rollback();req.session.flash={error:"Insufficient account balance. Please fund your account first."};return res.redirect("/dashboard/deposits")}
   await c.query("UPDATE users SET account_bal=account_bal-?,updated_at=NOW() WHERE id=?",[amount,user.id]);
   await c.query("INSERT INTO user_copytradings (cptrading,user,price,active,name,tag,type,started_at,last_profit,total_profit,current_balance,total_trades,winning_trades,profit_percentage,created_at,updated_at) VALUES (?,?,?,'yes',?,?,?,?,NOW(),0,?,0,0,0,NOW(),NOW())",[expert.id,user.id,amount,expert.name,expert.tag||"",expert.type||"expert",new Date(),amount]);
-  await c.query("INSERT INTO tp_transactions (user,plan,amount,type,status,created_at,updated_at) VALUES (?,?,?,'Copy Trading Investment','Processed',NOW(),NOW())",[user.id,"Copy Trading - "+expert.name,amount]);
+  await c.query("INSERT INTO tp__transactions (user,plan,amount,type,status,created_at,updated_at) VALUES (?,?,?,'Copy Trading Investment','Processed',NOW(),NOW())",[user.id,"Copy Trading - "+expert.name,amount]);
   await c.query("UPDATE copytradings SET followers=COALESCE(followers,0)+1 WHERE id=?",[expert.id]);
   await c.commit();
   req.session.flash={success:"Copy trading started. Your investment has been recorded."};
@@ -47,7 +47,7 @@ export async function stopCopyTrade(req,res,next){
   const returned=Math.max(0,Number(trade.current_balance||0));
   await c.query("UPDATE user_copytradings SET active='no',updated_at=NOW() WHERE id=?",[trade.id]);
   await c.query("UPDATE users SET account_bal=account_bal+?,updated_at=NOW() WHERE id=?",[returned,user.id]);
-  await c.query("INSERT INTO tp_transactions (user,plan,amount,type,status,created_at,updated_at) VALUES (?,?,?,'Copy Trading Return','Processed',NOW(),NOW())",[user.id,"Copy Trading Stopped - "+trade.name,returned]);
+  await c.query("INSERT INTO tp__transactions (user,plan,amount,type,status,created_at,updated_at) VALUES (?,?,?,'Copy Trading Return','Processed',NOW(),NOW())",[user.id,"Copy Trading Stopped - "+trade.name,returned]);
   await c.query("UPDATE copytradings SET followers=GREATEST(COALESCE(followers,0)-1,0) WHERE id=?",[trade.cptrading]);
   await c.commit();
   req.session.flash={success:"Copy trading stopped. The remaining recorded balance has been returned."};
