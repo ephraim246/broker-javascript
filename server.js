@@ -7,6 +7,7 @@ import engine from "ejs-mate";
 import session from "express-session";
 import methodOverride from "method-override";
 import publicRoutes from "./routes/public.js";
+import authRoutes from "./routes/auth.js";
 import userRoutes from "./routes/user.js";
 import adminRoutes from "./routes/admin.js";
 import { flashLocals } from "./middleware/flash.js";
@@ -29,6 +30,7 @@ app.use(session({ secret: process.env.SESSION_SECRET || "replace-before-deployme
 app.use(attachSettings);
 app.use(flashLocals);
 app.use((req, res, next) => { res.locals.user = req.user || null; next(); });
+app.use("/", authRoutes);
 app.use("/", publicRoutes);
 app.use("/", userRoutes);
 app.use("/", adminRoutes);
