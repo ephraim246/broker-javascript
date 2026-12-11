@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { importUsers, downloadUsersImportTemplate, uploadUsersImport } from "../controllers/adminImportController.js";
 import { getPool } from "../database/pool.js";
 import { requireAdmin } from "../middleware/adminAuth.js";
 import { showAdminLogin, adminLogin, adminLogout } from "../controllers/adminAuthController.js";
@@ -35,6 +36,8 @@ router.post("/adminlogin/logout", adminLogout);
 router.get("/adminlogin/dashboard", (req, res) => req.session?.adminId ? res.redirect("/admin/dashboard") : res.redirect("/adminlogin/remedy"));
 router.use("/admin", requireAdmin);
 router.get("/admin/dashboard", dashboard);
+router.get("/admin/download-doc", downloadUsersImportTemplate);
+router.post("/admin/dashboard/fileImport", uploadUsersImport, importUsers);
 router.get("/admin/dashboard/plans", plans);
 router.get("/admin/dashboard/active-investments", activeInvestments);
 router.get("/admin/dashboard/signals", signals);
