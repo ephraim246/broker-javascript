@@ -1,0 +1,111 @@
+import { getPool } from "../database/pool.js";
+
+async function getRows(sql, params = []) {
+  const [rows] = await getPool().query(sql, params);
+  return rows;
+}
+
+export async function dashboard(req, res, next) {
+  const connection = await getPool().getConnection();
+  try {
+    await connection.beginTransaction();
+    const userId = req.user.id;
+    const [[settings]] = await connection.query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
+    const [[user]] = await connection.query("SELECT * FROM users WHERE id = ? FOR UPDATE", [userId]);
+    if (!user) throw new Error("User account was not found.");
+
+    if (!user.ref_link) {
+      const refLink = (settings?.site_address || "") + "/ref/" + user.username;
+      await connection.query("UPDATE users SET ref_link = ? WHERE id = ?", [refLink, userId]);
+      user.ref_link = refLink;
+    }
+
+    const signupBonus = Number(settings?.signup_bonus || 0);
+    if (user.signup_bonus !== "received" && signupBonus > 0) {
+      await connection.query(
+        "UPDATE users SET bonus = COALESCE(bonus,0) + ?, account_bal = COALESCE(account_bal,0) + ?, signup_bonus = 'received' WHERE id = ?",
+        [signupBonus, signupBonus, userId]
+      );
+      await connection.query(
+        "INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, ?, NOW(), NOW())",
+        [userId, "SignUp Bonus", signupBonus, "Bonus"]
+      );
+      user.account_bal = Number(user.account_bal || 0) + signupBonus;
+      user.bonus = Number(user.bonus || 0) + signupBonus;
+      user.signup_bonus = "received";
+    }
+
+    await connection.query("INSERT INTO crypto_accounts (user_id, created_at, updated_at) SELECT ?, NOW(), NOW() WHERE NOT EXISTS (SELECT 1 FROM crypto_accounts WHERE user_id = ?)", [userId, userId]);
+    const [[deposit]] = await connection.query("SELECT COALESCE(SUM(amount),0) AS total FROM deposits WHERE user = ? AND status = 'Processed'", [userId]);
+    const [[withdrawal]] = await connection.query("SELECT COALESCE(SUM(amount),0) AS total FROM withdrawals WHERE user = ? AND status = 'Processed'", [userId]);
+    const [[membership]] = user.mem_plan_id ? await connection.query("SELECT * FROM mem_plans WHERE id = ? LIMIT 1", [user.mem_plan_id]) : [[null]];
+    const [[tradingAccounts]] = await connection.query("SELECT COUNT(*) AS total FROM mt4_details WHERE client_id = ?", [userId]);
+    const [history] = await connection.query("SELECT * FROM tp__transactions WHERE user = ? AND type IN ('Sell','Buy','WIN','LOSE') ORDER BY id DESC LIMIT 5", [userId]);
+    const [memberships] = await connection.query("SELECT * FROM mem_plans");
+    await connection.commit();
+
+    res.render("user/dashboard", {
+      title: "Account Dashboard",
+      settings,
+      user,
+      deposited: Number(deposit.total || 0),
+      btcBalance: null,
+      mem_plan: membership || null,
+      total_withdrawal: Number(withdrawal.total || 0),
+      trading_accounts: Number(tradingAccounts.total || 0),
+      t_history: history,
+      memberships
+    });
+  } catch (error) {
+    await connection.rollback();
+    next(error);
+  } finally {
+    connection.release();
+  }
+}
+
+export async function page(view, title, query) {
+  return async function (req, res, next) {
+    try {
+      const data = query ? await query(req) : {};
+      res.render(view, { title, ...data });
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+
+export async function profilePage(req, res, next) {
+  try {
+    const [methods] = await getPool().query(
+      "SELECT status, name FROM wdmethods WHERE (type = 'withdrawal' OR type = 'both') AND name IN ('Bitcoin','Ethereum','Litecoin','Bank Transfer','USDT')"
+    );
+    res.render("user/profile", { title: "Profile", userinfo: req.user, methods, currencies: [] });
+  } catch (error) { next(error); }
+}
+
+export async function depositsPage(req, res, next) {
+  try {
+    const userId = req.user.id;
+    const [dmethods] = await getPool().query("SELECT * FROM wdmethods WHERE (type = 'deposit' OR type = 'both') AND status = 'enabled' ORDER BY id DESC");
+    const [deposits] = await getPool().query("SELECT * FROM deposits WHERE user = ? ORDER BY id DESC", [userId]);
+    const [[sum]] = await getPool().query("SELECT COALESCE(SUM(amount),0) AS total FROM deposits WHERE user = ? AND status = 'Processed'", [userId]);
+    res.render("user/deposits", { title: "Fund your account", dmethods, deposits, deposited: Number(sum.total || 0) });
+  } catch (error) { next(error); }
+}
+
+export async function tradingHistoryPage(req, res, next) {
+  try {
+    const [t_history] = await getPool().query("SELECT * FROM tp__transactions WHERE user = ? AND type IN ('Sell','Buy','WIN','LOSE') ORDER BY id DESC LIMIT 15", [req.user.id]);
+    res.render("user/thistory", { title: "Trading History", t_history });
+  } catch (error) { next(error); }
+}
+
+export async function accountHistoryPage(req, res, next) {
+  try {
+    const [t_history] = await getPool().query("SELECT * FROM tp__transactions WHERE user = ? ORDER BY id DESC", [req.user.id]);
+    const [withdrawals] = await getPool().query("SELECT * FROM withdrawals WHERE user = ? ORDER BY id DESC", [req.user.id]);
+    const [deposits] = await getPool().query("SELECT * FROM deposits WHERE user = ? ORDER BY id DESC", [req.user.id]);
+    res.render("user/transactions", { title: "Account Transactions History", t_history, withdrawals, deposits });
+  } catch (error) { next(error); }
+}
