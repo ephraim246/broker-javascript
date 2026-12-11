@@ -54,3 +54,12 @@ export async function stopCopyTrade(req,res,next){
   return res.redirect("/dashboard/copy-trading-dashboard");
  }catch(e){await c.rollback().catch(()=>{});next(e)}finally{c.release()}
 }
+
+export async function cancelLatestCopyTrade(req,res,next){
+ try{
+  const [rows]=await getPool().query("SELECT id FROM user_copytradings WHERE user=? AND active='yes' ORDER BY id DESC LIMIT 1",[req.user.id]);
+  if(!rows[0]){req.session.flash={error:"No active copy trades found."};return res.redirect("/dashboard/copy-trading-dashboard")}
+  req.params.id=rows[0].id;
+  return stopCopyTrade(req,res,next);
+ }catch(e){next(e)}
+}
