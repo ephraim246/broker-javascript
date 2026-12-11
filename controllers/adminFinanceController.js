@@ -111,7 +111,7 @@ async function creditReferralTree(connection,userId,amount,settings){
   const commission=amount*percentage/100;
   if(commission>0){
    await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,ref_bonus=COALESCE(ref_bonus,0)+?,updated_at=NOW() WHERE id=?",[commission,commission,ancestorId]);
-   await connection.query("INSERT INTO tp_transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,'Credit',?,'Ref_bonus',NOW(),NOW())",[ancestorId,commission]);
+   await connection.query("INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,'Credit',?,'Ref_bonus',NOW(),NOW())",[ancestorId,commission]);
   }
   parentId=ancestorId;
  }
@@ -147,7 +147,7 @@ export async function processDeposit(req,res,next){
     const commission=amount*Number(settings.referral_commission||0)/100;
     if(commission>0){
      await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,ref_bonus=COALESCE(ref_bonus,0)+?,updated_at=NOW() WHERE id=?",[commission,commission,user.ref_by]);
-     await connection.query("INSERT INTO tp_transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,'Credit',?,'Ref_bonus',NOW(),NOW())",[user.ref_by,commission]);
+     await connection.query("INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,'Credit',?,'Ref_bonus',NOW(),NOW())",[user.ref_by,commission]);
     }
     await creditReferralTree(connection,user.ref_by,amount,settings);
    }
