@@ -1,0 +1,49 @@
+<% layout("layouts/dasht") -%>
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-8 text-center text-gray-800 dark:text-gray-200">
+        Available Memberships
+    </h1>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        @forelse($mem_plans ?? [] as $plan)
+        <div class="bg-gray-900 rounded-xl shadow-lg overflow-hidden flex flex-col">
+            <!-- Membership Image -->
+            @php
+                $bg = $plan->card_image
+                    ? asset('storage/app/public/' . $plan->card_image)
+                    : asset('storage/app/public/default-card.jpg');
+            @endphp
+            <img src="<%= bg %>" class="w-full h-32 sm:h-40 md:h-48 object-cover rounded-t-xl" alt="<%= plan.name %>">
+
+            <!-- Membership Info -->
+            <div class="p-4 flex flex-col flex-1 justify-between text-center">
+                <h2 class="text-xl font-bold text-yellow-400"><%= plan.name %></h2>
+                <p class="text-gray-300 mt-2 text-sm"><%= plan.description ?? 'No description' %></p>
+                <p class="mt-2 text-white font-semibold">
+                    Price: <%= user.currency ?? '$' %><%= number_format(plan.price, 2) %>
+                </p>
+                <p class="mt-1 text-gray-400 text-sm">
+                    Duration: <%= plan.duration %>
+                </p>
+
+                <!-- Join Membership Button -->
+                 <form action="<%= route('mem_deposit') %>" method="POST" class="mt-3">
+                        
+                        <input type="hidden" name="mem_plan_id" value="<%= plan.id %>">
+                        <input type="hidden" name="amount" value="<%= plan.price %>">
+                        <input type="hidden" name="payment_mode" value="Manual">
+        
+                        <button type="submit"
+                            class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2 px-4 rounded w-full">
+                            Join Membership
+                        </button>
+                    </form>
+            </div>
+        </div>
+        @empty
+        <p class="col-span-3 text-center text-gray-400">No memberships available.</p>
+        @endforelse
+    </div>
+</div>
+
+
