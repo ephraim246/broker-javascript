@@ -13,6 +13,7 @@ import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, dele
 import { processAutomaticRoi } from "../controllers/autoRoiController.js";
 import { listCopyExperts, createCopyExpertPage, createCopyExpert, updateCopyExpert, deleteCopyExpert, activeCopyTrades, copyTradingStats } from "../controllers/adminCopyTradingController.js";
 import { listPlansAdmin, createPlanAdmin, deletePlanAdmin, updateUserPlanStatusAdmin } from "../controllers/adminPlanController.js";
+import { setAssetStatus, setExchangeEnabled, updateExchangeFee } from "../controllers/adminAssetController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -64,6 +65,9 @@ router.post("/admin/notifications/send", sendAdminNotification);
 router.get("/admin/notifications/count", adminUnreadCount);
 router.post("/admin/notifications/mark-all-read", adminMarkAllRead);
 
+router.post("/admin/assets/:asset/:status", setAssetStatus);
+router.post("/admin/exchange/enable/:value", setExchangeEnabled);
+router.post("/admin/exchange/fee", updateExchangeFee);
 router.get("/admin/plans", listPlansAdmin);
 router.post("/admin/plans", createPlanAdmin);
 router.post("/admin/plans/:id/delete", deletePlanAdmin);
