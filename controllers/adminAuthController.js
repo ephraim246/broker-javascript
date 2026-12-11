@@ -65,7 +65,7 @@ export async function verifyAdminTwoFactor(req,res,next){
     const adminId=req.session?.pendingAdminId;
     const code=String(req.body.twofa||"").trim();
     if(!adminId)return res.redirect("/adminlogin/remedy");
-    if(!/^\\d{5}$/.test(code)){
+    if(!/^\d{5}$/.test(code)){
       req.session.flash={message:"Enter the verification code."};
       return res.redirect("/admin/two-factor");
     }
