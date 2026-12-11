@@ -22,8 +22,7 @@ export async function adminLogin(req, res, next) {
       req.session.flash = { message: "The provided credentials do not match our records." };
       return res.redirect("/adminlogin/remedy");
     }
-    const [settingsRows] = await getPool().query("SELECT enable_2fa FROM settings WHERE id = 1 LIMIT 1");
-    if (admin.enable_2fa === "enabled" || settingsRows[0]?.enable_2fa === "yes") {
+    if (admin.enable_2fa === "enabled") {
       req.session.flash = { message: "Admin two-factor verification must be completed before dashboard access. This verification step is not yet ported." };
       return res.redirect("/adminlogin/remedy");
     }
