@@ -1,0 +1,28 @@
+import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import dotenv from "dotenv";
+import helmet from "helmet";
+import session from "express-session";
+import methodOverride from "method-override";
+import publicRoutes from "./routes/public.js";
+import { attachSettings } from "./middleware/settings.js";
+
+dotenv.config();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const app = express();
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(methodOverride("_method"));
+app.use(express.static(path.join(__dirname, "public")));
+app.use(session({ secret: process.env.SESSION_SECRET || "replace-before-deployment", resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" } }));
+app.use(attachSettings);
+app.use("/", publicRoutes);
+app.use((req, res) => res.status(404).render("errors/404", { title: "Page not found" }));
+app.use((error, req, res, next) => { console.error(error); res.status(500).render("errors/500", { title: "Server error" }); });
+const port = Number(process.env.PORT || 3000);
+app.listen(port, () => console.log("Broker JavaScript server running on port " + port));
