@@ -28,7 +28,7 @@ export async function saveTradingAccount(req, res, next) {
       "INSERT INTO mt4_details (client_id, mt4_id, mt4_password, account_type, currency, leverage, server, duration, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pending', NOW(), NOW())",
       [user.id, String(req.body.userid), String(req.body.pswrd), String(req.body.acntype), String(req.body.currency), String(req.body.leverage), String(req.body.server), String(req.body.duration)]
     );
-    await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, 'Subscribed MT4 Trading', ?, 'MT4 Trading', NOW(), NOW())", [user.id, amount]);
+    await connection.query("INSERT INTO tp_transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, 'Subscribed MT4 Trading', ?, 'MT4 Trading', NOW(), NOW())", [user.id, amount]);
     await connection.commit();
     flash(req, "success", "MT4 details submitted. Please wait for validation.");
     return res.redirect("/dashboard/subtrade");
@@ -68,7 +68,7 @@ export async function renewTradingAccount(req, res, next) {
     reminder.setDate(reminder.getDate() - 10);
     await connection.query("UPDATE users SET account_bal = account_bal - ?, updated_at = NOW() WHERE id = ?", [amount, user.id]);
     await connection.query("UPDATE mt4_details SET start_date = NOW(), end_date = ?, status = 'Active', updated_at = NOW() WHERE id = ?", [previousEnd, account.id]);
-    await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'MT4 Trading Renewal', NOW(), NOW())", [user.id, "Renewed MT4 " + account.mt4_id, amount]);
+    await connection.query("INSERT INTO tp_transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'MT4 Trading Renewal', NOW(), NOW())", [user.id, "Renewed MT4 " + account.mt4_id, amount]);
     await connection.commit();
     flash(req, "success", "Your trading subscription has been renewed.");
     return res.redirect("/dashboard/subtrade");
