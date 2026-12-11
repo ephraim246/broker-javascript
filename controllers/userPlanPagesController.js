@@ -27,7 +27,7 @@ export async function mySignalsPage(req,res,next){
  ]);return res.render("user/msignals",{title:"Your Signals",settings:settingsRows[0]||{},signals,numOfPlan:countRows[0]?.total||0})}catch(e){next(e)}
 }
 export async function planDetailsPage(req,res,next){
- try{const [[plan]] = await getPool().query("SELECT i.*,p.name AS plan_name FROM investments i LEFT JOIN plans p ON p.id=i.plan WHERE i.id=? AND i.user=? LIMIT 1",[req.params.id,req.user.id]);if(!plan)return res.status(404).render("errors/404",{title:"Plan not found"});const [transactions]=await getPool().query("SELECT * FROM tp_transactions WHERE type='ROI' AND user_plan_id=? ORDER BY id DESC",[plan.id]);return res.render("user/plandetails",{title:plan.plan_name||"Plan details",plan,transactions})}catch(e){next(e)}
+ try{const [[plan]] = await getPool().query("SELECT i.*,p.name AS plan_name FROM investments i LEFT JOIN plans p ON p.id=i.plan WHERE i.id=? AND i.user=? LIMIT 1",[req.params.id,req.user.id]);if(!plan)return res.status(404).send("Plan not found.");const [transactions]=await getPool().query("SELECT * FROM tp_transactions WHERE type='ROI' AND user_plan_id=? ORDER BY id DESC",[plan.id]);return res.render("user/plandetails",{title:plan.plan_name||"Plan details",plan,transactions})}catch(e){next(e)}
 }
 export async function signalMarketplacePage(req,res,next){
  try{const [[settings],[methods],[signals]] = await Promise.all([
@@ -37,5 +37,5 @@ export async function signalMarketplacePage(req,res,next){
  ]);return res.render("user/signal",{title:"Trading Signals",settings:settings[0]||{},dmethods:methods,signals})}catch(e){next(e)}
 }
 export async function transferPage(req,res,next){
- try{const [rows]=await getPool().query("SELECT use_transfer FROM settings_cont WHERE id=1 LIMIT 1");if(!rows[0]||!rows[0].use_transfer)return res.sendStatus(404);return res.render("user/transfer",{title:"Send funds to a friend"})}catch(e){next(e)}
+ try{const [rows]=await getPool().query("SELECT use_transfer FROM settings_conts WHERE id=1 LIMIT 1");if(!rows[0]||!rows[0].use_transfer)return res.sendStatus(404);return res.render("user/transfer",{title:"Send funds to a friend"})}catch(e){next(e)}
 }
