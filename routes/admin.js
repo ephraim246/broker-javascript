@@ -6,6 +6,7 @@ import { dashboard, plans, activeInvestments, signals, activeSignals } from "../
 import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal, deleteDeposit, processDeposit } from "../controllers/adminFinanceController.js";
 import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount } from "../controllers/notificationController.js";
 import { listKycApplications, showKycApplication, processKyc } from "../controllers/adminKycController.js";
+import { fetchUsers, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount } from "../controllers/adminUserManagementController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -26,6 +27,16 @@ router.get("/admin/dashboard/process-withdrawal-request/:id", processWithdrawalP
 router.post("/admin/dashboard/pwithdrawal", decideWithdrawal);
 router.get("/admin/dashboard/deldeposit/:id", deleteDeposit);
 router.get("/admin/dashboard/pdeposit/:id", processDeposit);
+router.get("/admin/dashboard/fetchusers", fetchUsers);
+router.get("/admin/dashboard/login-activity/:id", loginActivity);
+router.get("/admin/dashboard/clear-activity/:id", clearActivity);
+router.post("/admin/dashboard/add-referral", addReferral);
+router.post("/admin/dashboard/edituser", updateUser);
+router.get("/admin/dashboard/email-verify/:id", verifyUserEmail);
+router.get("/admin/dashboard/clearacct/:id", clearUserAccount);
+router.get("/admin/dashboard/uublock/:id", (req, res, next) => { req.params.field = "status"; req.params.value = "blocked"; return setUserFlag(req, res, next); });
+router.get("/admin/dashboard/uunblock/:id", (req, res, next) => { req.params.field = "status"; req.params.value = "active"; return setUserFlag(req, res, next); });
+router.get("/admin/dashboard/:field/:value/:id", setUserFlag);
 router.get("/admin/dashboard/kyc-applications", listKycApplications);
 router.get("/admin/dashboard/kyc-application/:id", showKycApplication);
 router.post("/admin/dashboard/processkyc", processKyc);
