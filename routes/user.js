@@ -9,6 +9,7 @@ import { joinTrade, joinInvestmentPlan, cancelInvestment } from "../controllers/
 import { transferToUser, applyForLoan, viewLoans } from "../controllers/transferLoanController.js";
 import { userNotifications, showUserNotification, markUserNotificationRead, markAllUserNotificationsRead, deleteUserNotification, userUnreadCount } from "../controllers/notificationController.js";
 import { submitKyc, uploadKycDocuments } from "../controllers/kycController.js";
+import { assetBalancePage, swapHistory, assetPrice, exchangeCurrencies, cryptoBalance } from "../controllers/exchangeController.js";
 
 const router = Router();
 router.use("/dashboard", requireUser);
@@ -62,6 +63,11 @@ router.get("/dashboard/notifications/:id", showUserNotification);
 router.post("/dashboard/notifications/mark-read", markUserNotificationRead);
 router.post("/dashboard/notifications/mark-all-read", markAllUserNotificationsRead);
 router.post("/dashboard/notifications/delete", deleteUserNotification);
+router.get("/dashboard/asset-balance", assetBalancePage);
+router.get("/dashboard/swap-history", swapHistory);
+router.get("/dashboard/asset-price/:base/:quote/:amount", assetPrice);
+router.post("/dashboard/exchange", exchangeCurrencies);
+router.get("/dashboard/balances/:coin", cryptoBalance);
 router.get("/dashboard/properties", async (req, res, next) => {
   try {
     const [properties] = await getPool().query("SELECT * FROM properties");
