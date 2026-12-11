@@ -16,6 +16,8 @@ import { listPlansAdmin, createPlanAdmin, deletePlanAdmin, updateUserPlanStatusA
 import { setAssetStatus, setExchangeEnabled, updateExchangeFee } from "../controllers/adminAssetController.js";
 import { pendingBids, approveBid } from "../controllers/adminBidController.js";
 import { ipAddressPage, getBlacklistedAddresses, addBlacklistedAddress, deleteBlacklistedAddress } from "../controllers/adminIpAddressController.js";
+import { adminNftIndex, adminNftCreatePage, adminNftStore, adminNftEditPage, adminNftUpdate, adminNftDelete, adminSoldNfts, uploadAdminNftImage } from "../controllers/adminNftController.js";
+import { adminTopup } from "../controllers/adminTopupController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -69,6 +71,14 @@ router.post("/admin/notifications/mark-all-read", adminMarkAllRead);
 router.post("/admin/notifications/:id/read", markAdminNotificationRead);
 router.post("/admin/notifications/:id/delete", deleteAdminNotification);
 
+router.get("/admin/nfts", adminNftIndex);
+router.get("/admin/nfts/create", adminNftCreatePage);
+router.post("/admin/nfts", uploadAdminNftImage, adminNftStore);
+router.get("/admin/nfts/:id/edit", adminNftEditPage);
+router.post("/admin/nfts/:id", uploadAdminNftImage, adminNftUpdate);
+router.post("/admin/nfts/:id/delete", adminNftDelete);
+router.get("/admin/nfts/sold", adminSoldNfts);
+router.post("/admin/topup", adminTopup);
 router.get("/admin/bids", pendingBids);
 router.post("/admin/bids/:id/approve", approveBid);
 router.get("/admin/ip-addresses", ipAddressPage);
