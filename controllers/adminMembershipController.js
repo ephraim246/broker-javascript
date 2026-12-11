@@ -13,7 +13,7 @@ export const uploadCourseImage=multer({storage,limits:{fileSize:1_000_000},fileF
 async function provider(path,method="GET",data){
  const [[settings]]=await getPool().query("SELECT merchant_key FROM settings WHERE id=1 LIMIT 1");
  if(!settings?.merchant_key)throw new Error("The membership course provider is not configured.");
- const response=await fetch(API+path,{method,headers:{accept:"application/json",token:settings.merchant_key,...(data?{"content-type":"application/json"}:{})},...(data?{body:JSON.stringify(data)}:{}),signal:AbortSignal.timeout(15000)});
+ const httpMethod=method==="DEL"?"DELETE":method;\n const response=await fetch(API+path,{method:httpMethod,headers:{accept:"application/json",token:settings.merchant_key,...(data?{"content-type":"application/json"}:{})},...(data?{body:JSON.stringify(data)}:{}),signal:AbortSignal.timeout(15000)});
  const body=await response.json().catch(()=>({message:"Invalid response from course provider."}));
  if(!response.ok||body.error)throw new Error(body.message||"Course provider request failed.");
  return body;
