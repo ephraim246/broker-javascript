@@ -3,6 +3,7 @@ import { requireUser } from "../middleware/auth.js";
 import { dashboard, profilePage, depositsPage, tradingHistoryPage, accountHistoryPage, page } from "../controllers/userController.js";
 import { updateProfile, updateAccount, updatePassword, updateEmailPreferences } from "../controllers/profileController.js";
 import { getPool } from "../database/pool.js";
+import { requestWithdrawalOtp, verifyWithdrawalCode, completeWithdrawal } from "../controllers/withdrawalController.js";
 
 const router = Router();
 router.use("/dashboard", requireUser);
@@ -32,6 +33,9 @@ router.get("/dashboard/withdraw-funds", async (req, res, next) => {
     res.render("user/withdraw", { title: "Complete Withdrawal Request", payment_mode: req.session.paymentmethod, default: method.defaultpay === "yes", methodtype: method.methodtype === "crypto" ? "crypto" : "currency" });
   } catch (error) { next(error); }
 });
+router.get("/dashboard/getotp", requestWithdrawalOtp);
+router.post("/dashboard/userwithdrawal", verifyWithdrawalCode);
+router.post("/dashboard/completewithdrawal", completeWithdrawal);
 router.get("/dashboard/notification", page("user.notification", "Notifications"));
 router.get("/dashboard/properties", async (req, res, next) => {
   try {
