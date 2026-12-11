@@ -6,6 +6,7 @@ import { getPool } from "../database/pool.js";
 import { requestWithdrawalOtp, verifyWithdrawalCode, completeWithdrawal } from "../controllers/withdrawalController.js";
 import { getDepositMethod, startDeposit, showPayment, saveDeposit, uploadDepositProof } from "../controllers/depositController.js";
 import { joinTrade, joinInvestmentPlan, cancelInvestment } from "../controllers/investmentController.js";
+import { transferToUser, applyForLoan, viewLoans } from "../controllers/transferLoanController.js";
 
 const router = Router();
 router.use("/dashboard", requireUser);
@@ -46,6 +47,10 @@ router.post("/dashboard/submit-stripe-payment", (req, res) => { req.session.flas
 router.post("/dashboard/joinplan", joinTrade);
 router.post("/dashboard/joininvestmentplan", joinInvestmentPlan);
 router.get("/dashboard/cancel-plan/:id", cancelInvestment);
+router.post("/dashboard/transfertouser", transferToUser);
+router.get("/dashboard/loan", page("user.loan", "Loan Application"));
+router.post("/dashboard/loan", applyForLoan);
+router.get("/dashboard/viewloan", viewLoans);
 router.get("/dashboard/notification", page("user.notification", "Notifications"));
 router.get("/dashboard/properties", async (req, res, next) => {
   try {
