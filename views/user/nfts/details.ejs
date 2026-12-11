@@ -1,0 +1,243 @@
+<% layout("layouts/dasht") -%>
+<!-- Page title -->
+
+<style>
+    .btn-group .btn {
+    background: #1f2937 !important;
+    color: #f2e9e4 !important;
+    border: 1px solid #e63946 !important;
+    margin-right: 0.5rem !important;
+}
+
+.btn-group .btn:hover, .btn-group .btn:focus {
+    background: #e63946 !important;
+    color: #ffffff !important;
+    border-color: #e63946 !important;
+}
+
+</style>
+    <div style="max-width:1400px">
+
+
+<div> <!-- Keeps space for alerts -->
+    <x-danger-alert />
+    <x-success-alert />
+       <x-error-alert />
+</div>
+
+  
+
+
+  <title> <%= Auth::user().name %> | <%= title %> </title>
+  <div class="d-flex align-items-center p-3 bg-dark text-white rounded shadow">
+    <i class="fas fa-user-circle fa-2x me-3"></i> <!-- User Icon -->
+    <p class="mb-0 fs-5"><b>Username:</b> <%= Auth::user().name %></p>
+</div>
+
+
+
+
+
+<!-- TradingView Widget BEGIN -->
+<!-- TradingView Widget BEGIN -->
+<div class="tradingview-widget-container">
+  <div class="tradingview-widget-container__widget"></div>
+  <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+    {
+      "symbols": [{
+          "proName": "FOREXCOM:SPXUSD",
+          "title": "S&P 500"
+        },
+        {
+          "proName": "FOREXCOM:NSXUSD",
+          "title": "Nasdaq 100"
+        },
+        {
+          "proName": "FX_IDC:EURUSD",
+          "title": "EUR/USD"
+        },
+        {
+          "proName": "BITSTAMP:BTCUSD",
+          "title": "BTC/USD"
+        },
+        {
+          "proName": "BITSTAMP:ETHUSD",
+          "title": "ETH/USD"
+        }
+      ],
+      "showSymbolLogo": true,
+      "colorTheme": "dark",
+      "isTransparent": false,
+      "displayMode": "relative",
+      "locale": "en"
+    }
+  </script>
+</div>
+<!-- TradingView Widget END -->
+<div class="row  align-items-center justify-content-between" style="margin-top:10px background-color: rgb(31 41 55 / 1) !important;" >
+  <!-- <div class="col-16 col-sm-16" style="background-color: rgb(31 41 55 / 1) !important;">
+    <div class="btn-group pull-right">
+      <a href="<%= url('dashboard') %>"><button class="btn btn-success btn-outline-light"><span class="">Account</span> <span class="text"><i class="fa fa-tachometer"></i></span></button></a>
+      <a href="<%= route('deposits') %>"><button class="btn btn-success btn-outline-light"><span class="">Make Deposit</span> <span class="text"><i class="fa fa-dollar-sign"></i></span></button></a>
+      <a href="<%= route('withdrawalsdeposits') %>"><button class="btn btn-success btn-outline-light"><span class="">Withdraw Funds</span> <span class="text"><i class="fa fa-chart-bar"></i></span></button></a>
+      <button class="btn btn-success btn-outline-light" data-toggle="modal" data-target="#mail_support"><span class="">Mail Us</span> <span class="text"><i class="fa fa-envelope"></i></span></button>
+      <a href="<%= route('profile') %>"><button class="btn btn-danger btn-outline-danger"><span class="">Settings</span> <i class="fa fa-cog fa-spin ml-2"></i></button></a>
+    </div>
+  </div> -->
+
+<hr>
+
+<div class="container py-5" style="background-color: rgb(31 41 55 / 1) !important;">
+    <div class="row">
+        <!-- NFT Image -->
+        <div class="col-md-6 text-center">
+            <img src="<%= asset('storage/app/public/photos/' . nft.image) %>" alt="<%= nft.name %>" class="nft-image" height="400">
+        </div>
+
+        <!-- NFT Details -->
+        <div class="col-md-6 details-container">
+            <h2><%= nft.name %></h2>
+            <p><%= nft.description %></p>
+            <h4>Price: <%= nft.price %> ETH</h4>
+            <div class="d-flex align-items-center mb-3">
+                <!--<img src="<%= asset('storage/app/public/photos/' . Auth::user().profile_photo_path) %>" class="owner-img me-2" width="30" height="30">-->
+               <span>Owned by: <strong><%= nft.user.name ?? 'Admin' %></strong></span>
+            </div>
+
+            <!-- Buy Now Button with Confirmation -->
+            <form id="buy-form" action="<%= route('nfts.buy', nft.id) %>" method="POST">
+                
+          <button type="button" 
+    id="buy-button"
+    class="mt-2 px-4 py-2 rounded-lg font-semibold text-white 
+           bg-gradient-to-r from-emerald-400 to-emerald-600 
+           hover:from-emerald-300 hover:to-emerald-500 
+           border-2 border-emerald-500 
+           text-center transition-all duration-200 shadow-md hover:shadow-lg
+           w-auto max-w-xs">
+    Buy Now
+</button>
+
+
+
+            </form>
+
+
+            <!-- Place a Bid -->
+            <% if (nft.status == 'available') { %>
+            <div class="mt-4">
+                <h4>Place a Bid (ETH)</h4>
+
+
+
+                <form id="bid-form" action="<%= route('bids.place', nft.id) %>" method="POST">
+                    
+                    <div class="mb-3">
+    <input type="number" name="amount" class="form-control bid-amount" 
+           placeholder="Enter your bid amount (ETH)" required
+           style="background-color: #1f2937 !important; 
+                  color: #ffffff !important; 
+                  border: 2px solid #2563eb !important; 
+                  border-radius: 0.75rem !important; 
+                  padding: 0.5rem 0.75rem !important;">
+</div>
+
+                 <button type="button" 
+        id="bid-button"
+        class="px-4 py-2 rounded-lg font-semibold text-white 
+               bg-gradient-to-r from-emerald-400 to-emerald-600 
+               hover:from-emerald-300 hover:to-emerald-500 
+               border-2 border-emerald-500 
+               text-center transition-all duration-200 shadow-md hover:shadow-lg
+               w-auto max-w-xs">
+    Submit Bid
+</button>
+
+
+                </form>
+            </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+
+             <!-- Bid History -->
+    <h3 class="mt-4">Bid History</h3>
+    <ul class="list-group mb-3">
+        <% for (const bid of (nft.bids || [])) { %>
+            <li class="list-group-item d-flex justify-content-between">
+                <span><%= bid.user.username %> placed a bid of <%= bid.amount %>eth</span>
+                <small class="text-muted"><%= bid.created_at.diffForHumans() %></small>
+            </li>
+        <% } %>
+    </ul>
+
+
+
+</div>
+</div>
+
+
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('buy-button').addEventListener('click', function (event) {
+            Swal.fire({
+                title: 'Confirm Purchase',
+                text: 'Are you sure you want to buy this NFT?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, Buy Now',
+                cancelButtonText: 'No, Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('buy-form').submit();
+                }
+            });
+        });
+    });
+    </script>
+
+
+<!-- SweetAlert2 Script for Bidding -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        let bidButton = document.getElementById('bid-button');
+        let bidInput = document.querySelector('.bid-amount'); // Selects by class in case ID is missing
+
+        if (!bidButton || !bidInput) {
+            console.error("Bid button or input field not found!");
+            return;
+        }
+
+        bidButton.addEventListener('click', function (event) {
+            let bidAmount = bidInput.value;
+
+            if (!bidAmount || bidAmount <= 0) {
+                Swal.fire('Error', 'Please enter a valid bid amount.', 'error');
+                return;
+            }
+
+            Swal.fire({
+                title: 'Confirm Your Bid',
+                text: `Are you sure you want to place a bid of ${bidAmount} ETH?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#007bff',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, Place Bid',
+                cancelButtonText: 'No, Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('bid-form').submit();
+                }
+            });
+        });
+    });
+    </script>
+
+
