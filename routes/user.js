@@ -17,6 +17,7 @@ import { buyNft } from "../controllers/buyController.js";
 import { propertiesPage, buyProperty, connectWalletInfo } from "../controllers/userMarketplaceController.js";
 import { mainPlansPage, membershipPage, myPlansPage, mySignalsPage, planDetailsPage, signalMarketplacePage, transferPage } from "../controllers/userPlanPagesController.js";
 import { copyExpertsPage, copyTradingDashboard, joinCopyTrade, stopCopyTrade, cancelLatestCopyTrade } from "../controllers/userCopyTradingController.js";
+import { referralPage } from "../controllers/userReferralController.js";
 import { nftGallery, myNfts, showNft, createNftPage, mintNft, uploadNftImage, makeNftAvailable } from "../controllers/userNftController.js";
 
 const router = Router();
@@ -100,6 +101,7 @@ router.post("/dashboard/joincopytrade", joinCopyTrade);
 router.post("/dashboard/stop-copy-trade/:id", stopCopyTrade);
 router.post("/dashboard/copy-trading/stop/:id", stopCopyTrade);
 router.post("/dashboard/cancelcopytrade", cancelLatestCopyTrade);
+router.get("/dashboard/referuser", referralPage);
 router.get("/dashboard/buy-plan", mainPlansPage);
 router.get("/dashboard/membership", membershipPage);
 router.get("/dashboard/myplans/:sort", myPlansPage);
