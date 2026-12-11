@@ -11,6 +11,7 @@ import { listBots, createBotPage, createBot, toggleBot, deleteBot } from "../con
 import { createTask, updateTask, deleteTask, completeTask, assignUser, convertLead } from "../controllers/adminCrmController.js";
 import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent } from "../controllers/adminFrontendController.js";
 import { processAutomaticRoi } from "../controllers/autoRoiController.js";
+import { listCopyExperts, createCopyExpertPage, createCopyExpert, updateCopyExpert, deleteCopyExpert, activeCopyTrades, copyTradingStats } from "../controllers/adminCopyTradingController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -62,6 +63,13 @@ router.post("/admin/notifications/send", sendAdminNotification);
 router.get("/admin/notifications/count", adminUnreadCount);
 router.post("/admin/notifications/mark-all-read", adminMarkAllRead);
 
+router.get("/admin/copy", listCopyExperts);
+router.get("/admin/copy/create", createCopyExpertPage);
+router.post("/admin/copy/create", createCopyExpert);
+router.post("/admin/copy/update", updateCopyExpert);
+router.post("/admin/copy/:id/delete", deleteCopyExpert);
+router.get("/admin/copy/active-trades", activeCopyTrades);
+router.get("/admin/copy/statistics", copyTradingStats);
 router.get("/admin/bots", listBots);
 router.get("/admin/bots/create", createBotPage);
 router.post("/admin/bots/create", createBot);
