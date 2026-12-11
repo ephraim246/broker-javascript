@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { home, staticPage } from "../controllers/publicController.js";
+import { home, staticPage, sendContact } from "../controllers/publicController.js";
 const router = Router();
 router.get("/", home);
 router.get("/about", staticPage("about", "About"));
@@ -9,6 +9,8 @@ router.get("/terms", staticPage("terms", "Terms of Service"));
 router.get("/privacy", staticPage("privacy", "Privacy Policy"));
 router.get("/contacts", staticPage("contact", "Contact"));
 router.get("/contact", staticPage("contact", "Contact"));
+router.post("/contact", sendContact);
+router.post("/sendcontact", sendContact);
 router.get("/real-estate", staticPage("real-estate", "Real Estate"));
 router.get("/why-us", staticPage("whyus", "Why Us"));
 router.get("/regulation", staticPage("regulation", "Regulation"));
