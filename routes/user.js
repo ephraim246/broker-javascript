@@ -10,6 +10,7 @@ import { transferToUser, applyForLoan, viewLoans } from "../controllers/transfer
 import { userNotifications, showUserNotification, markUserNotificationRead, markAllUserNotificationsRead, deleteUserNotification, userUnreadCount } from "../controllers/notificationController.js";
 import { submitKyc, uploadKycDocuments } from "../controllers/kycController.js";
 import { assetBalancePage, swapHistory, assetPrice, exchangeCurrencies, cryptoBalance } from "../controllers/exchangeController.js";
+import { saveTradingAccount, deleteTradingAccount, renewTradingAccount } from "../controllers/subscriptionController.js";
 
 const router = Router();
 router.use("/dashboard", requireUser);
@@ -63,6 +64,10 @@ router.get("/dashboard/notifications/:id", showUserNotification);
 router.post("/dashboard/notifications/mark-read", markUserNotificationRead);
 router.post("/dashboard/notifications/mark-all-read", markAllUserNotificationsRead);
 router.post("/dashboard/notifications/delete", deleteUserNotification);
+router.get("/dashboard/subtrade", async (req, res, next) => { try { const [accounts] = await getPool().query("SELECT * FROM mt4_details WHERE client_id = ? ORDER BY id DESC", [req.user.id]); res.render("user.subtrade", { title: "MT4 Trading Subscription", accounts }); } catch (error) { next(error); } });
+router.post("/dashboard/savemt4details", saveTradingAccount);
+router.get("/dashboard/delsubtrade/:id", deleteTradingAccount);
+router.get("/dashboard/renew/subscription/:id", renewTradingAccount);
 router.get("/dashboard/asset-balance", assetBalancePage);
 router.get("/dashboard/swap-history", swapHistory);
 router.get("/dashboard/asset-price/:base/:quote/:amount", assetPrice);
