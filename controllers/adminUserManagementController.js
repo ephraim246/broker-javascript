@@ -103,3 +103,37 @@ export async function updateUserFields(req,res,next){const allowed={numberoftrad
 export async function updateUserTradeMode(req,res,next){const mode=req.body.action;if(!["on","off"].includes(mode))return res.status(400).send("Invalid trade mode.");try{const [r]=await getPool().query("UPDATE users SET tradetype=?,updated_at=NOW() WHERE id=?",[mode==="on"?"Profit":"Loss",req.body.user_id]);return back(req,res,r.affectedRows?"success":"message","User trading mode updated.")}catch(e){next(e)}}
 export async function addUserPlanHistory(req,res,next){const amount=Number(req.body.amount);if(!req.body.user_id||!Number.isFinite(amount)||amount<0||!req.body.plan||!req.body.type)return res.status(400).send("Valid user, plan, amount and transaction type are required.");const c=await getPool().getConnection();try{await c.beginTransaction();const [[user]]=await c.query("SELECT id,roi FROM users WHERE id=? FOR UPDATE",[req.body.user_id]);if(!user)throw new Error("User not found.");await c.query("INSERT INTO tp_transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,?,NOW(),NOW())",[user.id,req.body.plan,amount,req.body.type]);if(req.body.type==="ROI")await c.query("UPDATE users SET roi=roi+?,updated_at=NOW() WHERE id=?",[amount,user.id]);await c.commit();return back(req,res,"success","Plan transaction added.")}catch(e){await c.rollback().catch(()=>{});next(e)}finally{c.release()}}
 export async function createManagedUser(req,res,next){try{const {name,username,email,password,password_confirmation}=req.body;const mail=String(email||"").trim().toLowerCase();if(!name||!username||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)||typeof password!=="string"||password.length<8||password!==password_confirmation)return res.status(400).send("Enter valid details and matching password (at least 8 characters).");const bcrypt=(await import("bcryptjs")).default;const hash=await bcrypt.hash(password,12);await getPool().query("INSERT INTO users (name,username,email,password,created_at,updated_at) VALUES (?,?,?,?,NOW(),NOW())",[name,username,mail,hash]);return back(req,res,"success","User created successfully.")}catch(e){if(e.code==="ER_DUP_ENTRY")return res.status(409).send("Email or username already exists.");next(e)}}
+
+
+export async function notifyManagedUser(req, res, next) {
+  const userId = Number(req.body.user_id);
+  const message = String(req.body.notify || "").trim();
+  const status = String(req.body.notifystatus || "").trim();
+  if (!Number.isInteger(userId) || userId <= 0 || !message) {
+    return back(req, res, "error", "Select a user and enter a notification message.");
+  }
+  const connection = await getPool().getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[user]] = await connection.query("SELECT id, name FROM users WHERE id = ? FOR UPDATE", [userId]);
+    if (!user) {
+      await connection.rollback();
+      return back(req, res, "error", "User not found.");
+    }
+    await connection.query(
+      "UPDATE users SET notify = ?, notify_status = ?, updated_at = NOW() WHERE id = ?",
+      [message, status || null, userId]
+    );
+    await connection.query(
+      "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, ?, ?, ?, 'info', 0, NOW(), NOW())",
+      [userId, req.session.adminId || null, "Notification", message]
+    );
+    await connection.commit();
+    return back(req, res, "success", "User notification saved and delivered to the notification centre.");
+  } catch (error) {
+    await connection.rollback().catch(() => {});
+    next(error);
+  } finally {
+    connection.release();
+  }
+}
