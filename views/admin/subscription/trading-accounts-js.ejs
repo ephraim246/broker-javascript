@@ -1,0 +1,47 @@
+<% layout("layouts/app") -%>
+<%- include("admin/topmenu") %>
+<%- include("admin/sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <h2>Connected Trading Accounts</h2>
+  <div class="card mb-3"><div class="card-body">
+    <h5>Add connected account</h5>
+    <form method="POST" action="/admin/create-sub-account" class="row">
+      <div class="col-md-4 mb-2"><label>Login</label><input class="form-control" name="login" required></div>
+      <div class="col-md-4 mb-2"><label>Password</label><input class="form-control" name="password" required></div>
+      <div class="col-md-4 mb-2"><label>Account name</label><input class="form-control" name="name" required></div>
+      <div class="col-md-3 mb-2"><label>Server</label><input class="form-control" name="serverName" required></div>
+      <div class="col-md-3 mb-2"><label>Account type</label><input class="form-control" name="acntype" required></div>
+      <div class="col-md-2 mb-2"><label>Leverage</label><input class="form-control" name="leverage" required></div>
+      <div class="col-md-2 mb-2"><label>Currency</label><input class="form-control" name="currency" value="USD"></div>
+      <div class="col-md-2 mb-2"><label>Submitted ID (optional)</label><input class="form-control" name="mt4id" type="number"></div>
+      <div class="col-12"><button class="btn btn-primary">Add account</button></div>
+    </form>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <p class="text-muted">Amount per slot: <%= amountPerSlot %></p>
+    <div class="table-responsive"><table class="table table-striped">
+      <thead><tr><th>Login</th><th>Password</th><th>Type</th><th>Name</th><th>Server</th><th>Expires</th><th>Deployment</th><th>Actions</th></tr></thead>
+      <tbody>
+      <% if (accounts.length) { accounts.forEach(function(account) { %>
+        <tr>
+          <td><%= account.login || "" %></td><td><%= account.password || "" %></td>
+          <td><%= account.account_type || "" %></td><td><%= account.account_name || account.name || "" %></td>
+          <td><%= account.server || "" %></td><td><%= account.end_date || "" %></td>
+          <td><%= account.deployment_status || "" %></td>
+          <td class="d-flex flex-wrap gap-1">
+            <form method="POST" action="/admin/renew-trading-account"><input type="hidden" name="account_id" value="<%= account.id %>"><button class="btn btn-sm btn-info">Renew</button></form>
+            <form method="POST" action="/admin/deployment/<%= account.id %>/Deploy"><button class="btn btn-sm btn-success">Deploy</button></form>
+            <form method="POST" action="/admin/deployment/<%= account.id %>/Undeploy"><button class="btn btn-sm btn-warning">Undeploy</button></form>
+            <form method="POST" action="/admin/start-copy-account"><input type="hidden" name="subscriberid" value="<%= account.id %>">
+              <select name="master" class="form-control form-control-sm" required><option value="">Choose master</option>
+                <% masters.forEach(function(master) { %><option value="<%= master.id %>"><%= master.login || master.account_name || master.id %></option><% }) %>
+              </select><button class="btn btn-sm btn-primary mt-1">Start copy</button>
+            </form>
+            <form method="POST" action="/admin/delete-sub-account/<%= account.id %>" onsubmit="return confirm('Delete this trading account?')"><button class="btn btn-sm btn-danger">Delete</button></form>
+          </td>
+        </tr>
+      <% }) } else { %><tr><td colspan="8" class="text-center">No connected accounts found.</td></tr><% } %>
+      </tbody>
+    </table></div>
+  </div></div>
+</div></div></div>
