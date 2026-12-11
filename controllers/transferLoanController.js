@@ -35,7 +35,7 @@ export async function transferToUser(req, res, next) {
     }
     await connection.query("UPDATE users SET account_bal = account_bal - ?, updated_at = NOW() WHERE id = ?", [debit, sender.id]);
     await connection.query("UPDATE users SET account_bal = account_bal + ?, updated_at = NOW() WHERE id = ?", [amount, receiver.id]);
-    await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'Fund Transfer', NOW(), NOW()), (?, ?, ?, 'Fund Transfer', NOW(), NOW())", [
+    await connection.query("INSERT INTO tp_transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'Fund Transfer', NOW(), NOW()), (?, ?, ?, 'Fund Transfer', NOW(), NOW())", [
       sender.id, "Transferred to " + receiver.name, amount,
       receiver.id, "Received from " + sender.name, amount
     ]);
@@ -72,4 +72,36 @@ export async function viewLoans(req, res, next) {
     const [loans] = await getPool().query("SELECT * FROM loans WHERE user = ? ORDER BY id DESC", [req.user.id]);
     return res.render("user/loans", { title: "Applied Loans", loans });
   } catch (error) { next(error); }
+}
+
+export async function renewSignalSubscription(req,res,next){
+ const connection=await getPool().getConnection();
+ try{
+  const [[settings]]=await connection.query("SELECT merchant_key FROM settings WHERE id=1 LIMIT 1");
+  if(!settings?.merchant_key)throw new Error("Signal provider is not configured.");
+  const headers={accept:"application/json",token:settings.merchant_key};
+  const base="https://app.getonlinetrader.pro/api/v1";
+  const [subResponse,settingsResponse]=await Promise.all([
+   fetch(base+"/subscription?id="+encodeURIComponent(req.user.id),{headers,signal:AbortSignal.timeout(12000)}),
+   fetch(base+"/signal-settings",{headers,signal:AbortSignal.timeout(12000)})
+  ]);
+  const [subBody,settingsBody]=await Promise.all([subResponse.json(),settingsResponse.json()]);
+  if(!subResponse.ok||!settingsResponse.ok||subBody.error||settingsBody.error)throw new Error("Unable to retrieve your signal subscription details.");
+  const sub=subBody.data;
+  const fees=settingsBody.data?.settings;
+  if(!sub||!fees)throw new Error("Signal subscription details are incomplete.");
+  const amount=Number(sub.subscription==="Monthly"?fees.signal_monthly_fee:sub.subscription==="Quarterly"?fees.signal_quartly_fee:fees.signal_yearly_fee);
+  if(!Number.isFinite(amount)||amount<0)throw new Error("Signal renewal fee is invalid.");
+  await connection.beginTransaction();
+  const [[user]]=await connection.query("SELECT id,account_bal FROM users WHERE id=? FOR UPDATE",[req.user.id]);
+  if(!user||Number(user.account_bal)<amount){await connection.rollback();req.session.flash={message:"Insufficient funds to renew your signal subscription."};return res.redirect("/dashboard/trade-signals")}
+  const renewResponse=await fetch(base+"/renew-subscription",{method:"POST",headers:{...headers,"content-type":"application/json"},body:JSON.stringify({id:user.id}),signal:AbortSignal.timeout(15000)});
+  const renewBody=await renewResponse.json().catch(()=>({}));
+  if(!renewResponse.ok||renewBody.error){await connection.rollback();throw new Error(renewBody.message||"The signal provider could not renew your subscription.")}
+  await connection.query("UPDATE users SET account_bal=account_bal-?,updated_at=NOW() WHERE id=?",[amount,user.id]);
+  await connection.query("INSERT INTO tp_transactions (user,plan,amount,type,status,created_at,updated_at) VALUES (?,?,?,'Signal Subscription Renewal','Processed',NOW(),NOW())",[user.id,"Signal subscription renewal",amount]);
+  await connection.commit();
+  req.session.flash={success:"Your signal subscription has been renewed successfully."};
+  return res.redirect("/dashboard/trade-signals");
+ }catch(error){await connection.rollback().catch(()=>{});next(error)}finally{connection.release()}
 }
