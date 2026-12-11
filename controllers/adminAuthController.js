@@ -23,8 +23,8 @@ export async function adminLogin(req, res, next) {
       return res.redirect("/adminlogin/remedy");
     }
     if (admin.enable_2fa === "enabled") {
-      req.session.flash = { message: "Admin two-factor verification must be completed before dashboard access. This verification step is not yet ported." };
-      return res.redirect("/adminlogin/remedy");
+      req.session.pendingAdminId = admin.id;
+      return res.redirect("/admin/two-factor");
     }
     req.session.adminId = admin.id;
     req.session.regenerate(error => {
@@ -39,4 +39,37 @@ export function adminLogout(req, res) {
   req.session.adminId = null;
   req.session.flash = { success: "Admin has been logged out!" };
   res.redirect("/adminlogin/remedy");
+}
+
+export async function showAdminTwoFactor(req,res,next){
+  try{
+    if(!req.session?.pendingAdminId)return res.redirect("/adminlogin/remedy");
+    const [rows]=await getPool().query("SELECT id FROM settings WHERE id=1 LIMIT 1");
+    return res.render("auth/two_factor",{title:"Admin Two-Factor Authentication",settings:rows[0]||{}});
+  }catch(error){next(error)}
+}
+
+export async function verifyAdminTwoFactor(req,res,next){
+  try{
+    const adminId=req.session?.pendingAdminId;
+    const code=String(req.body.twofa||"").trim();
+    if(!adminId)return res.redirect("/adminlogin/remedy");
+    if(!/^\\d{6,8}$/.test(code)){
+      req.session.flash={message:"Enter the verification code."};
+      return res.redirect("/admin/two-factor");
+    }
+    const [rows]=await getPool().query("SELECT id,email,token_2fa,enable_2fa FROM admins WHERE id=? AND status='active' LIMIT 1",[adminId]);
+    const admin=rows[0];
+    if(!admin||admin.enable_2fa!=="enabled"||String(admin.token_2fa||"")!==code){
+      req.session.flash={message:"Incorrect verification code."};
+      return res.redirect("/admin/two-factor");
+    }
+    const minutes=Math.max(5,Number(process.env.ADMIN_SESSION_MINUTES||120));
+    await getPool().query("UPDATE admins SET token_2fa_expiry=DATE_ADD(NOW(),INTERVAL ? MINUTE),pass_2fa='true' WHERE id=?",[minutes,admin.id]);
+    req.session.regenerate(error=>{
+      if(error)return next(error);
+      req.session.adminId=admin.id;
+      res.redirect("/admin/dashboard");
+    });
+  }catch(error){next(error)}
 }
