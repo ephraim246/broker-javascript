@@ -6,7 +6,7 @@ import { dashboard, plans, activeInvestments, signals, activeSignals } from "../
 import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal, deleteDeposit, processDeposit } from "../controllers/adminFinanceController.js";
 import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount, markAdminNotificationRead, deleteAdminNotification } from "../controllers/notificationController.js";
 import { listKycApplications, showKycApplication, processKyc } from "../controllers/adminKycController.js";
-import { fetchUsers, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus } from "../controllers/adminUserManagementController.js";
+import { fetchUsers, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, createManagedUser } from "../controllers/adminUserManagementController.js";
 import { listBots, createBotPage, createBot, toggleBot, deleteBot } from "../controllers/adminBotController.js";
 import { createTask, updateTask, deleteTask, completeTask, assignUser, convertLead } from "../controllers/adminCrmController.js";
 import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent } from "../controllers/adminFrontendController.js";
@@ -45,6 +45,11 @@ router.get("/admin/dashboard/process-withdrawal-request/:id", processWithdrawalP
 router.post("/admin/dashboard/pwithdrawal", decideWithdrawal);
 router.get("/admin/dashboard/deldeposit/:id", deleteDeposit);
 router.get("/admin/dashboard/pdeposit/:id", processDeposit);
+
+router.post("/admin/dashboard/saveuser", createManagedUser);
+router.post("/admin/dashboard/update-user-fields", updateUserFields);
+router.post("/admin/dashboard/usertrademode", updateUserTradeMode);
+router.post("/admin/dashboard/addplanhistory", addUserPlanHistory);
 router.get("/admin/dashboard/fetchusers", fetchUsers);
 router.get("/admin/dashboard/login-activity/:id", loginActivity);
 router.get("/admin/dashboard/clear-activity/:id", clearActivity);
