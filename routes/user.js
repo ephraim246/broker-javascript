@@ -5,7 +5,7 @@ import { updateProfile, updateAccount, updatePassword, updateEmailPreferences } 
 import { getPool } from "../database/pool.js";
 
 const router = Router();
-router.use(requireUser);
+router.use("/dashboard", requireUser);
 router.get("/dashboard", dashboard);
 router.get("/dashboard/account-settings", profilePage);
 router.get("/dashboard/accountdetails", page("user.updateacct", "Update account details"));
