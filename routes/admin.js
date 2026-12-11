@@ -9,7 +9,7 @@ import { listLoanApplications, updateLoanStatus, deleteLoanApplication } from ".
 import { showCourses, addCourse, updateCourse, deleteCourse, showLessons, addLesson, updateLesson, deleteLesson, showCategories, addCategory, deleteCategory, lessonsWithoutCourse, uploadCourseImage } from "../controllers/adminMembershipController.js";
 import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount, markAdminNotificationRead, deleteAdminNotification } from "../controllers/notificationController.js";
 import { listKycApplications, showKycApplication, processKyc } from "../controllers/adminKycController.js";
-import { fetchUsers, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus } from "../controllers/adminUserManagementController.js";
+import { fetchUsers, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, addUserSignalHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus } from "../controllers/adminUserManagementController.js";
 import { listBots, createBotPage, createBot, toggleBot, deleteBot } from "../controllers/adminBotController.js";
 import { createTask, updateTask, deleteTask, completeTask, assignUser, convertLead } from "../controllers/adminCrmController.js";
 import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent } from "../controllers/adminFrontendController.js";
@@ -45,6 +45,8 @@ router.get("/adminlogin/dashboard", (req, res) => req.session?.adminId ? res.red
 router.use("/admin", requireAdmin);
 router.get("/admin/dashboard", dashboard);
 router.post("/admin/dashboard/notifyuser", notifyManagedUser);
+router.post("/admin/dashboard/AddHistory", addUserPlanHistory);
+router.post("/admin/dashboard/AddSignalHistory", addUserSignalHistory);
 router.post("/admin/dashboard/withdrawalcode", updateUserFields);
 router.post("/admin/dashboard/usertax", updateUserFields);
 router.post("/admin/dashboard/numberoftrades", updateUserFields);
