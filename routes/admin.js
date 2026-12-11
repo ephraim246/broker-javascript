@@ -19,6 +19,7 @@ import { ipAddressPage, getBlacklistedAddresses, addBlacklistedAddress, deleteBl
 import { adminNftIndex, adminNftCreatePage, adminNftStore, adminNftEditPage, adminNftUpdate, adminNftDelete, adminSoldNfts, uploadAdminNftImage } from "../controllers/adminNftController.js";
 import { adminTopup } from "../controllers/adminTopupController.js";
 import { showAppSettings, updateWebInfo, uploadAppAssets, updatePreferences, updateEmailSettings, showReferralSettings, updateReferralSettings, updateOtherBonus, showSubscriptionSettings, updateSubscriptionSettings, updatePaymentPreferences, updateGatewaySettings, updateTransferSettings } from "../controllers/adminSettingsController.js";
+import { blockAdmin, unblockAdmin, deleteAdmin, editAdmin, saveAdmin, updateAdminPassword, updateAdminProfile, changeAdminStyle } from "../controllers/adminManagementController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -73,6 +74,15 @@ router.post("/admin/notifications/:id/read", markAdminNotificationRead);
 router.post("/admin/notifications/:id/delete", deleteAdminNotification);
 
 
+
+router.post("/admin/managers/:id/block", blockAdmin);
+router.post("/admin/managers/:id/unblock", unblockAdmin);
+router.post("/admin/managers/:id/delete", deleteAdmin);
+router.post("/admin/managers/edit", editAdmin);
+router.post("/admin/managers", saveAdmin);
+router.post("/admin/profile/password", updateAdminPassword);
+router.post("/admin/profile", updateAdminProfile);
+router.post("/admin/profile/style", changeAdminStyle);
 router.get("/admin/settings/app", showAppSettings);
 router.post("/admin/settings/app", uploadAppAssets, updateWebInfo);
 router.post("/admin/settings/preferences", updatePreferences);
