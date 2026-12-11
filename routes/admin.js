@@ -4,7 +4,7 @@ import { requireAdmin } from "../middleware/adminAuth.js";
 import { showAdminLogin, adminLogin, adminLogout } from "../controllers/adminAuthController.js";
 import { dashboard, plans, activeInvestments, signals, activeSignals } from "../controllers/adminController.js";
 import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal, deleteDeposit, processDeposit } from "../controllers/adminFinanceController.js";
-import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount } from "../controllers/notificationController.js";
+import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount, markAdminNotificationRead, deleteAdminNotification } from "../controllers/notificationController.js";
 import { listKycApplications, showKycApplication, processKyc } from "../controllers/adminKycController.js";
 import { fetchUsers, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus } from "../controllers/adminUserManagementController.js";
 import { listBots, createBotPage, createBot, toggleBot, deleteBot } from "../controllers/adminBotController.js";
@@ -66,6 +66,8 @@ router.get("/admin/notifications/send", (req, res, next) => getPool().query("SEL
 router.post("/admin/notifications/send", sendAdminNotification);
 router.get("/admin/notifications/count", adminUnreadCount);
 router.post("/admin/notifications/mark-all-read", adminMarkAllRead);
+router.post("/admin/notifications/:id/read", markAdminNotificationRead);
+router.post("/admin/notifications/:id/delete", deleteAdminNotification);
 
 router.get("/admin/bids", pendingBids);
 router.post("/admin/bids/:id/approve", approveBid);
