@@ -4,6 +4,7 @@ import { dashboard, profilePage, depositsPage, tradingHistoryPage, accountHistor
 import { updateProfile, updateAccount, updatePassword, updateEmailPreferences } from "../controllers/profileController.js";
 import { getPool } from "../database/pool.js";
 import { requestWithdrawalOtp, verifyWithdrawalCode, completeWithdrawal } from "../controllers/withdrawalController.js";
+import { getDepositMethod, startDeposit, showPayment, saveDeposit, uploadDepositProof } from "../controllers/depositController.js";
 
 const router = Router();
 router.use("/dashboard", requireUser);
@@ -36,6 +37,11 @@ router.get("/dashboard/withdraw-funds", async (req, res, next) => {
 router.get("/dashboard/getotp", requestWithdrawalOtp);
 router.post("/dashboard/userwithdrawal", verifyWithdrawalCode);
 router.post("/dashboard/completewithdrawal", completeWithdrawal);
+router.get("/dashboard/get-method/:id", getDepositMethod);
+router.post("/dashboard/newdeposit", startDeposit);
+router.get("/dashboard/payment", showPayment);
+router.post("/dashboard/savedeposit", uploadDepositProof, saveDeposit);
+router.post("/dashboard/submit-stripe-payment", (req, res) => { req.session.flash = { message: "Stripe payments are not enabled until the Stripe integration and webhook verification are ported. No payment was processed." }; res.status(501).json({ error: "Stripe integration unavailable" }); });
 router.get("/dashboard/notification", page("user.notification", "Notifications"));
 router.get("/dashboard/properties", async (req, res, next) => {
   try {
