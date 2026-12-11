@@ -137,3 +137,20 @@ export async function notifyManagedUser(req, res, next) {
     connection.release();
   }
 }
+
+
+// Remove individual user-owned records using a fixed table allowlist.
+export async function deleteManagedRecord(req, res, next) {
+  const config = {
+    plan: { table: "user_plans", label: "User plan" },
+    signal: { table: "user_signals", label: "User signal" },
+    loan: { table: "loans", label: "User loan" }
+  };
+  const item = config[req.params.kind];
+  const id = Number(req.params.id);
+  if (!item || !Number.isSafeInteger(id) || id <= 0) return res.status(400).send("Invalid record.");
+  try {
+    const [result] = await getPool().query("DELETE FROM "+item.table+" WHERE id = ?", [id]);
+    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? item.label+" deleted successfully." : item.label+" not found.");
+  } catch (error) { next(error); }
+}
