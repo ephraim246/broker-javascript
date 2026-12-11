@@ -21,6 +21,7 @@ import { copyExpertsPage, copyTradingDashboard, joinCopyTrade, stopCopyTrade, ca
 import { referralPage } from "../controllers/userReferralController.js";
 import { tradeSignalsPage } from "../controllers/userSignalSubscriptionController.js";
 import { listCourses, courseDetails, myCourses, myCourseDetails, watchLesson, buyCourse } from "../controllers/userMembershipController.js";
+import { membershipDepositPage } from "../controllers/membershipDepositController.js";
 import { nftGallery, myNfts, showNft, createNftPage, mintNft, uploadNftImage, makeNftAvailable } from "../controllers/userNftController.js";
 
 const router = Router();
@@ -110,6 +111,7 @@ router.post("/dashboard/cancelcopytrade", cancelLatestCopyTrade);
 router.get("/dashboard/referuser", referralPage);
 router.get("/dashboard/buy-plan", mainPlansPage);
 router.get("/dashboard/membership", membershipPage);
+router.post("/dashboard/mem_deposit", membershipDepositPage);
 router.get("/dashboard/courses", listCourses);
 router.get("/dashboard/course-details/:id", courseDetails);
 router.post("/dashboard/buy-course", buyCourse);
