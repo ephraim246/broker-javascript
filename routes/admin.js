@@ -28,6 +28,7 @@ import { clearApplicationCache } from "../controllers/adminCacheController.js";
 import { adminTradingPayment } from "../controllers/adminTradingPaymentController.js";
 import { createSignal, updateSignal, deleteSignal } from "../controllers/adminSignalManagementController.js";
 import { providerSignals, providerSignalSettings, providerSignalSubscribers, providerAddSignal, providerPublishSignal, providerUpdateSignalResult, providerDeleteSignal, providerSaveSignalSettings, providerGetChatId, providerDeleteChatId } from "../controllers/adminSignalProviderController.js";
+import { tradingSettings, createMasterAccount, updateMasterStrategy, deleteMasterAccount, renewMasterAccount, deleteLocalSubscription, tradingAccounts, renewTradingAccount, createSubscriberAccount, deleteSubscriberAccount, startCopyTrade, setAccountDeployment } from "../controllers/adminTradingAccountController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
