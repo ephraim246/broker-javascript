@@ -10,7 +10,7 @@ async function setting(pool) {
 async function ensureAccount(connection, userId) {
   let [[account]] = await connection.query("SELECT * FROM crypto_accounts WHERE user_id = ? FOR UPDATE", [userId]);
   if (!account) {
-    await connection.query("INSERT INTO crypto_accounts (user_id, btc, eth, ltc, xrp, link, bat, aave, usdt, xlm, bch, created_at, updated_at) VALUES (?,0,0,0,0,0,0,0,0,0,0,NOW(),NOW())", [userId]);
+    await connection.query("INSERT INTO crypto_accounts (user_id, btc, eth, ltc, xrp, link, bnb, aave, usdt, xlm, bch, ada, created_at, updated_at) VALUES (?,0,0,0,0,0,0,0,0,0,0,NOW(),NOW())", [userId]);
     [[account]] = await connection.query("SELECT * FROM crypto_accounts WHERE user_id = ? FOR UPDATE", [userId]);
   }
   return account;
@@ -59,7 +59,7 @@ export async function assetBalancePage(req, res, next) {
 
 export async function swapHistory(req, res, next) {
   try {
-    const [transactions] = await getPool().query("SELECT * FROM crypto_records WHERE user_id = ? ORDER BY id DESC LIMIT 100", [req.user.id]);
+    const [transactions] = await getPool().query("SELECT * FROM crypto_records ORDER BY id DESC LIMIT 100", [req.user.id]);
     return res.render("user.crypto-transaction", { title: "Swapping History", transactions });
   } catch (error) { next(error); }
 }
@@ -125,7 +125,7 @@ export async function exchangeCurrencies(req, res, next) {
     } else {
       await connection.query("UPDATE crypto_accounts SET `" + destination + "` = `" + destination + "` + ?, updated_at = NOW() WHERE user_id = ?", [quantity, user.id]);
     }
-    await connection.query("INSERT INTO crypto_records (user_id, source, dest, amount, quantity, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'completed', NOW(), NOW())", [user.id, source.toUpperCase(), destination.toUpperCase(), amount, quantity]);
+    await connection.query("INSERT INTO crypto_records (source, dest, amount, quantity, created_at, updated_at) VALUES (?, ?, ?, ?, NOW(), NOW())", [source.toUpperCase(), destination.toUpperCase(), amount, quantity]);
     await connection.commit();
     return res.json({ status: 200, success: "Exchange completed successfully! Your balances are being refreshed." });
   } catch (error) {
