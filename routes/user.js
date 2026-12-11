@@ -5,6 +5,7 @@ import { updateProfile, updateAccount, updatePassword, updateEmailPreferences, a
 import { getPool } from "../database/pool.js";
 import { requestWithdrawalOtp, verifyWithdrawalCode, completeWithdrawal } from "../controllers/withdrawalController.js";
 import { getDepositMethod, startDeposit, showPayment, saveDeposit, uploadDepositProof } from "../controllers/depositController.js";
+import { startPaystackPayment, handlePaystackCallback } from "../controllers/paystackController.js";
 import { joinTrade, joinInvestmentPlan, cancelInvestment } from "../controllers/investmentController.js";
 import { transferToUser, applyForLoan, viewLoans, renewSignalSubscription } from "../controllers/transferLoanController.js";
 import { userNotifications, showUserNotification, markUserNotificationRead, markAllUserNotificationsRead, deleteUserNotification, userUnreadCount } from "../controllers/notificationController.js";
@@ -58,6 +59,8 @@ router.post("/dashboard/completewithdrawal", completeWithdrawal);
 router.get("/dashboard/get-method/:id", getDepositMethod);
 router.post("/dashboard/newdeposit", startDeposit);
 router.get("/dashboard/payment", showPayment);
+router.post("/pay", requireUser, startPaystackPayment);
+router.get("/paystackcallback", handlePaystackCallback);
 router.post("/dashboard/savedeposit", uploadDepositProof, saveDeposit);
 router.post("/dashboard/submit-stripe-payment", (req, res) => { req.session.flash = { message: "Stripe payments are not enabled until the Stripe integration and webhook verification are ported. No payment was processed." }; res.status(501).json({ error: "Stripe integration unavailable" }); });
 router.post("/dashboard/joinplan", joinTrade);
