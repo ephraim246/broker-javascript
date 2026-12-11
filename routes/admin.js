@@ -22,6 +22,7 @@ import { showAppSettings, updateWebInfo, uploadAppAssets, updatePreferences, upd
 import { blockAdmin, unblockAdmin, deleteAdmin, editAdmin, saveAdmin, updateAdminPassword, updateAdminProfile, changeAdminStyle } from "../controllers/adminManagementController.js";
 import { propertyIndex, propertyCreate, propertyStore, propertyEdit, propertyUpdate, propertyDelete, uploadPropertyImage } from "../controllers/adminPropertyController.js";
 import { clearApplicationCache } from "../controllers/adminCacheController.js";
+import { adminTradingPayment } from "../controllers/adminTradingPaymentController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -86,6 +87,7 @@ router.post("/admin/profile/password", updateAdminPassword);
 router.post("/admin/profile", updateAdminProfile);
 router.post("/admin/profile/style", changeAdminStyle);
 
+router.get("/admin/payment", adminTradingPayment);
 router.get("/admin/properties", propertyIndex);
 router.get("/admin/add-property", propertyCreate);
 router.post("/admin/add-property", uploadPropertyImage, propertyStore);
