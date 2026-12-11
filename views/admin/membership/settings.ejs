@@ -1,0 +1,10 @@
+<% layout("layouts/app") -%>
+<%- include("admin/topmenu") %><%- include("admin/sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <h2>Membership Settings</h2><p>Manage the membership plans available on the platform.</p>
+  <a class="btn btn-primary mb-3" href="/admin/memberships">Manage membership plans</a>
+  <div class="card"><div class="card-body table-responsive"><table class="table table-striped">
+    <thead><tr><th>Plan</th><th>Price</th><th>Duration</th><th>Status</th></tr></thead><tbody>
+    <% if (plans.length) { plans.forEach(function(plan) { %><tr><td><%= plan.name %></td><td><%= plan.price %></td><td><%= plan.duration %></td><td><%= plan.status %></td></tr><% }) } else { %><tr><td colspan="4">No plans configured.</td></tr><% } %>
+    </tbody></table></div></div>
+</div></div></div>
