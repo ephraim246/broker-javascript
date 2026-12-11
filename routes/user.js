@@ -18,6 +18,7 @@ import { propertiesPage, buyProperty, connectWalletInfo } from "../controllers/u
 import { mainPlansPage, membershipPage, myPlansPage, mySignalsPage, planDetailsPage, signalMarketplacePage, transferPage } from "../controllers/userPlanPagesController.js";
 import { copyExpertsPage, copyTradingDashboard, joinCopyTrade, stopCopyTrade, cancelLatestCopyTrade } from "../controllers/userCopyTradingController.js";
 import { referralPage } from "../controllers/userReferralController.js";
+import { tradeSignalsPage } from "../controllers/userSignalSubscriptionController.js";
 import { nftGallery, myNfts, showNft, createNftPage, mintNft, uploadNftImage, makeNftAvailable } from "../controllers/userNftController.js";
 
 const router = Router();
@@ -27,6 +28,7 @@ router.get("/dashboard/account-settings", profilePage);
 router.get("/dashboard/accountdetails", profilePage);
 router.get("/dashboard/support", page("user.support", "Support"));
 router.get("/dashboard/verify-account", page("user.verifyaccount", "Verify Account"));
+router.get("/dashboard/kyc-form", page("user.verification", "KYC Application"));
 router.post("/dashboard/verifyaccount", uploadKycDocuments, submitKyc);
 router.get("/dashboard/deposits", depositsPage);
 router.get("/dashboard/tradinghistory", tradingHistoryPage);
@@ -115,6 +117,7 @@ router.get("/dashboard/manage-account-security", profilePage);
 router.get("/dashboard/skip_account", (req,res)=>res.redirect("/dashboard"));
 router.get("/dashboard/plan-details/:id", planDetailsPage);
 router.get("/dashboard/signal", signalMarketplacePage);
+router.get("/dashboard/trade-signals", tradeSignalsPage);
 router.get("/dashboard/transfer-funds", transferPage);
 router.get("/dashboard/properties", propertiesPage);
 router.get("/dashboard/properties/buy/:id", buyProperty);
