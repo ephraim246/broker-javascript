@@ -32,7 +32,7 @@
     <h5>Account controls</h5>
     <div class="d-flex flex-wrap">
       <% if (user.status === "blocked") { %><a class="btn btn-success btn-sm mr-2 mb-2" href="/admin/dashboard/uunblock/<%= user.id %>">Unblock user</a><% } else { %><a class="btn btn-danger btn-sm mr-2 mb-2" href="/admin/dashboard/uublock/<%= user.id %>">Block user</a><% } %>
-      <a class="btn btn-outline-warning btn-sm mr-2 mb-2" href="/admin/dashboard/clearacct/<%= user.id %>" onclick="return confirm('Clear this user account balances and deposit/withdrawal records?')">Clear account</a>
+      <form method="POST" action="/admin/dashboard/clearacct/<%= user.id %>" class="mr-2 mb-2" onsubmit="return confirm('Clear this user account balances and deposit/withdrawal records?')"><button class="btn btn-outline-warning btn-sm" type="submit">Clear account</button></form>
       <a class="btn btn-outline-secondary btn-sm mb-2" href="/admin/dashboard/loginactivity/<%= user.id %>">View login activity</a>
     </div>
   </div>
