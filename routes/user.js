@@ -7,6 +7,7 @@ import { requestWithdrawalOtp, verifyWithdrawalCode, completeWithdrawal } from "
 import { getDepositMethod, startDeposit, showPayment, saveDeposit, uploadDepositProof } from "../controllers/depositController.js";
 import { joinTrade, joinInvestmentPlan, cancelInvestment } from "../controllers/investmentController.js";
 import { transferToUser, applyForLoan, viewLoans } from "../controllers/transferLoanController.js";
+import { userNotifications, showUserNotification, markUserNotificationRead, markAllUserNotificationsRead, deleteUserNotification, userUnreadCount } from "../controllers/notificationController.js";
 
 const router = Router();
 router.use("/dashboard", requireUser);
@@ -51,7 +52,13 @@ router.post("/dashboard/transfertouser", transferToUser);
 router.get("/dashboard/loan", page("user.loan", "Loan Application"));
 router.post("/dashboard/loan", applyForLoan);
 router.get("/dashboard/viewloan", viewLoans);
-router.get("/dashboard/notification", page("user.notification", "Notifications"));
+router.get("/dashboard/notification", userNotifications);
+router.get("/dashboard/notifications", userNotifications);
+router.get("/dashboard/notifications/count", userUnreadCount);
+router.get("/dashboard/notifications/:id", showUserNotification);
+router.post("/dashboard/notifications/mark-read", markUserNotificationRead);
+router.post("/dashboard/notifications/mark-all-read", markAllUserNotificationsRead);
+router.post("/dashboard/notifications/delete", deleteUserNotification);
 router.get("/dashboard/properties", async (req, res, next) => {
   try {
     const [properties] = await getPool().query("SELECT * FROM properties");
