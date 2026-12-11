@@ -14,6 +14,7 @@ import { saveTradingAccount, deleteTradingAccount, renewTradingAccount } from ".
 import { tradeMarkets, instrumentsByType, searchInstruments, singleInstrument, monitorTrade } from "../controllers/tradeController.js";
 import { placeBid } from "../controllers/bidController.js";
 import { buyNft } from "../controllers/buyController.js";
+import { nftGallery, myNfts, showNft, createNftPage, mintNft, uploadNftImage, makeNftAvailable } from "../controllers/userNftController.js";
 
 const router = Router();
 router.use("/dashboard", requireUser);
@@ -71,6 +72,12 @@ router.get("/dashboard/subtrade", async (req, res, next) => { try { const [accou
 router.post("/dashboard/savemt4details", saveTradingAccount);
 router.get("/dashboard/delsubtrade/:id", deleteTradingAccount);
 router.get("/dashboard/renew/subscription/:id", renewTradingAccount);
+router.get("/dashboard/nfts", nftGallery);
+router.get("/dashboard/nfts/create", createNftPage);
+router.post("/dashboard/nfts", uploadNftImage, mintNft);
+router.get("/dashboard/nfts/my", myNfts);
+router.get("/dashboard/nfts/:id", showNft);
+router.post("/dashboard/nfts/:id/sell", makeNftAvailable);
 router.post("/dashboard/nfts/:nftId/bid", placeBid);
 router.post("/dashboard/nfts/:nftId/buy", buyNft);
 router.get("/dashboard/trade", tradeMarkets);
