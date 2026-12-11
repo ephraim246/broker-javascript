@@ -105,11 +105,11 @@ export async function addUserPlanHistory(req,res,next){const amount=Number(req.b
 export async function createManagedUser(req,res,next){try{
  const {name,username,email,password,password_confirmation}=req.body;
  const mail=String(email||"").trim().toLowerCase();
- if(!name||!username||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(mail)||typeof password!=="string"||password.length<8||(password_confirmation!==undefined&&password!==password_confirmation))return res.status(400).send("Enter valid details and a password of at least 8 characters.");
+ if(!name||!username||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)||typeof password!=="string"||password.length<8||(password_confirmation!==undefined&&password!==password_confirmation))return res.status(400).send("Enter valid details and a password of at least 8 characters.");
  const bcrypt=(await import("bcryptjs")).default;
  const hash=await bcrypt.hash(password,12);
  const [[settings]]=await getPool().query("SELECT site_address FROM settings WHERE id=1 LIMIT 1");
- const refLink=settings?.site_address?String(settings.site_address).replace(/\\/$/,"")+"/ref/"+encodeURIComponent(username):null;
+ const refLink=settings?.site_address?String(settings.site_address).replace(/\/$/,"")+"/ref/"+encodeURIComponent(username):null;
  await getPool().query("INSERT INTO users (name,username,email,password,ref_link,created_at,updated_at) VALUES (?,?,?,?,?,NOW(),NOW())",[name,username,mail,hash,refLink]);
  return back(req,res,"success","User created successfully.");
 }catch(e){if(e.code==="ER_DUP_ENTRY")return res.status(409).send("Email or username already exists.");next(e)}}
