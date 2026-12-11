@@ -86,9 +86,74 @@ export async function deleteDeposit(req, res, next) {
   } catch (error) { next(error); }
 }
 
-export async function processDeposit(req, res) {
-  // Laravel calls the separate earnings service before crediting funds and referral commissions.
-  // Until that service and its response contract are ported, approving here would risk losing those side effects.
-  flash(req, "message", "Deposit approval is not enabled yet. The original earnings/referral service must be ported first; no balance was changed.");
-  return res.redirect("/admin/dashboard/mdeposits");
+const PROVIDER="https://app.getonlinetrader.pro/api/v1";
+
+async function callEarnings(action,path,data,req){
+ const [[license]]=await getPool().query("SELECT purchase_code FROM settings_conts WHERE id=1 LIMIT 1");
+ if(!license?.purchase_code)throw new Error("The earnings service license is not configured.");
+ const url=new URL(PROVIDER+path);
+ for(const [key,value] of Object.entries(data))if(value!==undefined&&value!==null)url.searchParams.set(key,String(value));
+ const response=await fetch(url,{headers:{accept:"application/json",licenseKey:license.purchase_code,websiteUrl:req.get("host"),action},signal:AbortSignal.timeout(15000)});
+ const body=await response.json().catch(()=>({message:"Invalid response from earnings service."}));
+ if(!response.ok||body.error)throw new Error(body.message||"Earnings service rejected the deposit.");
+ return body;
 }
+
+async function creditReferralTree(connection,userId,amount,settings){
+ let parentId=userId;
+ const seen=new Set([Number(userId)]);
+ for(let level=0;level<5;level++){
+  const [[current]]=await connection.query("SELECT ref_by FROM users WHERE id=? LIMIT 1",[parentId]);
+  const ancestorId=Number(current?.ref_by||0);
+  if(!ancestorId||seen.has(ancestorId))break;
+  seen.add(ancestorId);
+  const percentage=Number(settings["referral_commission"+(level+1)]||0);
+  const commission=amount*percentage/100;
+  if(commission>0){
+   await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,ref_bonus=COALESCE(ref_bonus,0)+?,updated_at=NOW() WHERE id=?",[commission,commission,ancestorId]);
+   await connection.query("INSERT INTO tp_transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,'Credit',?,'Ref_bonus',NOW(),NOW())",[ancestorId,commission]);
+  }
+  parentId=ancestorId;
+ }
+}
+
+export async function processDeposit(req,res,next){
+ const id=Number(req.params.id);
+ try{
+  const [[deposit]]=await getPool().query("SELECT * FROM deposits WHERE id=? LIMIT 1",[id]);
+  if(!deposit){req.session.flash={message:"Deposit not found."};return res.redirect("/admin/dashboard/mdeposits")}
+  if(!["pending","Pending"].includes(String(deposit.status))){req.session.flash={message:"This deposit has already been reviewed."};return res.redirect("/admin/dashboard/mdeposits")}
+  const [[settings]]=await getPool().query("SELECT * FROM settings WHERE id=1 LIMIT 1");
+  if(!settings)throw new Error("Platform settings not found.");
+  // Match the Laravel integration: call the licensed earnings service before applying local credits.
+  await callEarnings("earnings","/process-deposit",{referral_commission:settings.referral_commission,amount:deposit.amount,account_bal:0,depositBonus:settings.deposit_bonus},req);
+  const connection=await getPool().getConnection();
+  try{
+   await connection.beginTransaction();
+   const [[locked]]=await connection.query("SELECT * FROM deposits WHERE id=? FOR UPDATE",[id]);
+   if(!locked||!["pending","Pending"].includes(String(locked.status))){await connection.rollback();req.session.flash={message:"Deposit has already been processed."};return res.redirect("/admin/dashboard/mdeposits")}
+   const [[user]]=await connection.query("SELECT * FROM users WHERE id=? FOR UPDATE",[locked.user]);
+   if(!user)throw new Error("Deposit owner not found.");
+   const amount=Number(locked.amount);
+   if(!Number.isFinite(amount)||amount<=0)throw new Error("Deposit amount is invalid.");
+   await connection.query("UPDATE deposits SET status='Processed',updated_at=NOW() WHERE id=?",[id]);
+   if(!locked.signals){
+    await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,cstatus='Customer',updated_at=NOW() WHERE id=?",[amount,user.id]);
+   }
+   await connection.query("UPDATE users SET cstatus='Customer',signals=COALESCE(?,signals),signal_status='off',plan_status='off',updated_at=NOW() WHERE id=?",[locked.signals||null,user.id]);
+   if(user.ref_by){
+    const commission=amount*Number(settings.referral_commission||0)/100;
+    if(commission>0){
+     await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,ref_bonus=COALESCE(ref_bonus,0)+?,updated_at=NOW() WHERE id=?",[commission,commission,user.ref_by]);
+     await connection.query("INSERT INTO tp_transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,'Credit',?,'Ref_bonus',NOW(),NOW())",[user.ref_by,commission]);
+    }
+    await creditReferralTree(connection,user.id,amount,settings);
+   }
+   if(locked.mem_plan_id)await connection.query("UPDATE users SET mem_plan_id=? WHERE id=?",[locked.mem_plan_id,user.id]);
+   await connection.commit();
+  }catch(error){await connection.rollback();throw error}finally{connection.release()}
+  req.session.flash={success:"Deposit processed and account updated."};
+  return res.redirect("/admin/dashboard/mdeposits");
+ }catch(error){next(error)}
+}
+
