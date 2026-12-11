@@ -12,6 +12,8 @@ import { submitKyc, uploadKycDocuments } from "../controllers/kycController.js";
 import { assetBalancePage, swapHistory, assetPrice, exchangeCurrencies, cryptoBalance } from "../controllers/exchangeController.js";
 import { saveTradingAccount, deleteTradingAccount, renewTradingAccount } from "../controllers/subscriptionController.js";
 import { tradeMarkets, instrumentsByType, searchInstruments, singleInstrument, monitorTrade } from "../controllers/tradeController.js";
+import { placeBid } from "../controllers/bidController.js";
+import { buyNft } from "../controllers/buyController.js";
 
 const router = Router();
 router.use("/dashboard", requireUser);
@@ -69,6 +71,8 @@ router.get("/dashboard/subtrade", async (req, res, next) => { try { const [accou
 router.post("/dashboard/savemt4details", saveTradingAccount);
 router.get("/dashboard/delsubtrade/:id", deleteTradingAccount);
 router.get("/dashboard/renew/subscription/:id", renewTradingAccount);
+router.post("/dashboard/nfts/:nftId/bid", placeBid);
+router.post("/dashboard/nfts/:nftId/buy", buyNft);
 router.get("/dashboard/trade", tradeMarkets);
 router.get("/dashboard/trade/search", searchInstruments);
 router.get("/dashboard/trade/type/:type", instrumentsByType);
