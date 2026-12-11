@@ -154,3 +154,28 @@ export async function deleteManagedRecord(req, res, next) {
     return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? item.label+" deleted successfully." : item.label+" not found.");
   } catch (error) { next(error); }
 }
+
+
+export async function updateManagedUpgradeStatus(req, res, next) {
+  const kind = req.params.kind;
+  const userId = Number(req.body.user_id);
+  const isPlan = kind === "plan";
+  if (!isPlan && kind !== "signal") return res.status(400).send("Invalid upgrade type.");
+  const status = String(isPlan ? req.body.planstatus : req.body.signal_status || "").trim();
+  const selected = String(isPlan ? req.body.user_plan || "" : req.body.user_signal || "").trim();
+  if (!Number.isSafeInteger(userId) || userId <= 0 || !status || !selected) return res.status(400).send("User, status and selected upgrade are required.");
+  const statusField = isPlan ? "plan_status" : "signal_status";
+  const valueField = isPlan ? "user_plan_upgade" : "user_signal";
+  const title = isPlan ? "Plan Status" : "Signal Status";
+  const connection = await getPool().getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[user]] = await connection.query("SELECT id FROM users WHERE id = ? FOR UPDATE", [userId]);
+    if (!user) { await connection.rollback(); return back(req, res, "error", "User not found."); }
+    await connection.query("UPDATE users SET " + statusField + " = ?, " + valueField + " = ?, updated_at = NOW() WHERE id = ?", [status, selected, userId]);
+    await connection.query("INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, ?, ?, ?, 'info', 0, NOW(), NOW())", [userId, req.session.adminId || null, title, status]);
+    await connection.commit();
+    return back(req, res, "success", "User " + (isPlan ? "plan" : "signal") + " upgrade status updated.");
+  } catch (error) { await connection.rollback().catch(() => {}); next(error); }
+  finally { connection.release(); }
+}
