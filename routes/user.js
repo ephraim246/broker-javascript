@@ -14,6 +14,7 @@ import { saveTradingAccount, deleteTradingAccount, renewTradingAccount } from ".
 import { tradeMarkets, instrumentsByType, searchInstruments, singleInstrument, monitorTrade } from "../controllers/tradeController.js";
 import { placeBid } from "../controllers/bidController.js";
 import { buyNft } from "../controllers/buyController.js";
+import { propertiesPage, buyProperty, connectWalletInfo } from "../controllers/userMarketplaceController.js";
 import { nftGallery, myNfts, showNft, createNftPage, mintNft, uploadNftImage, makeNftAvailable } from "../controllers/userNftController.js";
 
 const router = Router();
@@ -90,13 +91,9 @@ router.get("/dashboard/swap-history", swapHistory);
 router.get("/dashboard/asset-price/:base/:quote/:amount", assetPrice);
 router.post("/dashboard/exchange", exchangeCurrencies);
 router.get("/dashboard/balances/:coin", cryptoBalance);
-router.get("/dashboard/properties", async (req, res, next) => {
-  try {
-    const [properties] = await getPool().query("SELECT * FROM properties");
-    const [owned] = await getPool().query("SELECT plan FROM tp__transactions WHERE user = ? AND type = 'Property'", [req.user.id]);
-    res.render("user.properties", { title: "Tesla Marketplace", properties, purchased: owned.map(row => row.plan) });
-  } catch (error) { next(error); }
-});
+router.get("/dashboard/properties", propertiesPage);
+router.get("/dashboard/properties/buy/:id", buyProperty);
+router.get("/dashboard/connect-wallet", connectWalletInfo);
 router.post("/dashboard/addusername", addUsername);
 router.post("/dashboard/profileinfo", updateProfile);
 router.put("/dashboard/updateacct", updateAccount);
