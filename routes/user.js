@@ -8,6 +8,7 @@ import { getDepositMethod, startDeposit, showPayment, saveDeposit, uploadDeposit
 import { joinTrade, joinInvestmentPlan, cancelInvestment } from "../controllers/investmentController.js";
 import { transferToUser, applyForLoan, viewLoans } from "../controllers/transferLoanController.js";
 import { userNotifications, showUserNotification, markUserNotificationRead, markAllUserNotificationsRead, deleteUserNotification, userUnreadCount } from "../controllers/notificationController.js";
+import { submitKyc, uploadKycDocuments } from "../controllers/kycController.js";
 
 const router = Router();
 router.use("/dashboard", requireUser);
@@ -15,6 +16,8 @@ router.get("/dashboard", dashboard);
 router.get("/dashboard/account-settings", profilePage);
 router.get("/dashboard/accountdetails", profilePage);
 router.get("/dashboard/support", page("user.support", "Support"));
+router.get("/dashboard/verify-account", page("user.verifyaccount", "Verify Account"));
+router.post("/dashboard/verifyaccount", uploadKycDocuments, submitKyc);
 router.get("/dashboard/deposits", depositsPage);
 router.get("/dashboard/tradinghistory", tradingHistoryPage);
 router.get("/dashboard/accounthistory", accountHistoryPage);
