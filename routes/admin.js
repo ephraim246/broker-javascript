@@ -7,6 +7,10 @@ import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal,
 import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount } from "../controllers/notificationController.js";
 import { listKycApplications, showKycApplication, processKyc } from "../controllers/adminKycController.js";
 import { fetchUsers, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus } from "../controllers/adminUserManagementController.js";
+import { listBots, createBotPage, createBot, toggleBot, deleteBot } from "../controllers/adminBotController.js";
+import { createTask, updateTask, deleteTask, completeTask, assignUser, convertLead } from "../controllers/adminCrmController.js";
+import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent } from "../controllers/adminFrontendController.js";
+import { processAutomaticRoi } from "../controllers/autoRoiController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -57,4 +61,25 @@ router.get("/admin/notifications/send", (req, res, next) => getPool().query("SEL
 router.post("/admin/notifications/send", sendAdminNotification);
 router.get("/admin/notifications/count", adminUnreadCount);
 router.post("/admin/notifications/mark-all-read", adminMarkAllRead);
+
+router.get("/admin/bots", listBots);
+router.get("/admin/bots/create", createBotPage);
+router.post("/admin/bots/create", createBot);
+router.post("/admin/bots/:id/toggle", toggleBot);
+router.post("/admin/bots/:id/delete", deleteBot);
+router.post("/admin/tasks", createTask);
+router.post("/admin/tasks/update", updateTask);
+router.post("/admin/tasks/:id/delete", deleteTask);
+router.post("/admin/tasks/:id/complete", completeTask);
+router.post("/admin/users/assign", assignUser);
+router.post("/admin/users/:id/convert", convertLead);
+router.post("/admin/frontend/faqs", createFaq);
+router.post("/admin/frontend/faqs/update", updateFaq);
+router.post("/admin/frontend/faqs/:id/delete", deleteFaq);
+router.post("/admin/frontend/testimonials", createTestimony);
+router.post("/admin/frontend/testimonials/update", updateTestimony);
+router.post("/admin/frontend/testimonials/:id/delete", deleteTestimony);
+router.post("/admin/frontend/content", saveContent);
+router.post("/admin/frontend/content/update", updateContent);
+router.post("/admin/process-automatic-roi", processAutomaticRoi);
 export default router;
