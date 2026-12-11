@@ -126,7 +126,9 @@ export async function processDeposit(req,res,next){
   const [[settings]]=await getPool().query("SELECT * FROM settings WHERE id=1 LIMIT 1");
   if(!settings)throw new Error("Platform settings not found.");
   // Match the Laravel integration: call the licensed earnings service before applying local credits.
-  await callEarnings("earnings","/process-deposit",{referral_commission:settings.referral_commission,amount:deposit.amount,account_bal:0,depositBonus:settings.deposit_bonus},req);
+  const [[depositOwner]]=await getPool().query("SELECT account_bal FROM users WHERE id=? LIMIT 1",[deposit.user]);
+  if(!depositOwner)throw new Error("Deposit owner not found.");
+  await callEarnings("earnings","/process-deposit",{referral_commission:settings.referral_commission,amount:deposit.amount,account_bal:depositOwner.account_bal,depositBonus:settings.deposit_bonus},req);
   const connection=await getPool().getConnection();
   try{
    await connection.beginTransaction();
@@ -147,7 +149,7 @@ export async function processDeposit(req,res,next){
      await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,ref_bonus=COALESCE(ref_bonus,0)+?,updated_at=NOW() WHERE id=?",[commission,commission,user.ref_by]);
      await connection.query("INSERT INTO tp_transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,'Credit',?,'Ref_bonus',NOW(),NOW())",[user.ref_by,commission]);
     }
-    await creditReferralTree(connection,user.id,amount,settings);
+    await creditReferralTree(connection,user.ref_by,amount,settings);
    }
    if(locked.mem_plan_id)await connection.query("UPDATE users SET mem_plan_id=? WHERE id=?",[locked.mem_plan_id,user.id]);
    await connection.commit();
