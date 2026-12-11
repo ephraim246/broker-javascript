@@ -1,0 +1,347 @@
+@php
+if (Auth('admin')->User()->dashboard_style == "light") {
+    $text = "dark";
+	$bg = "light";
+} else {
+	$bg = 'dark';
+    $text = "light";
+}
+@endphp
+<% layout("layouts/app") -%>
+<%- include("admin/topmenu") %>
+<%- include("admin/sidebar") %>
+<div class="main-panel">
+    <div class="content">
+        <div class="page-inner">
+        <div class="page-header">
+            <h4 class="page-title">Edit Trading Bot</h4>
+            <ul class="breadcrumbs">
+                <li class="nav-home">
+                    <a href="<%= route('admin.dashboard') %>">
+                        <i class="flaticon-home"></i>
+                    </a>
+                </li>
+                <li class="separator">
+                    <i class="flaticon-right-arrow"></i>
+                </li>
+                <li class="nav-item">
+                    <a href="<%= route('admin.bots.index') %>">Bot Trading</a>
+                </li>
+                <li class="separator">
+                    <i class="flaticon-right-arrow"></i>
+                </li>
+                <li class="nav-item">
+                    <a href="<%= route('admin.bots.show', bot) %>"><%= bot.name %></a>
+                </li>
+                <li class="separator">
+                    <i class="flaticon-right-arrow"></i>
+                </li>
+                <li class="nav-item">
+                    <a href="#">Edit</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Edit <%= bot.name %></div>
+                    </div>
+                    <form action="<%= route('admin.bots.update', bot) %>" method="POST" enctype="multipart/form-data">
+                        
+                        <input type="hidden" name="_method" value="PUT">
+                        <div class="card-body">
+                            <% if (session('success') { %>)
+                                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                    <%= session('success') %>
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                            <% } %>
+
+                            <div class="row">
+                                <!-- Current Bot Image -->
+                                <% if (bot.image) { %>
+                                <div class="col-md-12 mb-3">
+                                    <div class="text-center">
+                                        <img src="<%= asset('storage/' . bot.image) %>" 
+                                             alt="Current Bot Image" 
+                                             class="img-thumbnail" 
+                                             style="max-width: 150px; max-height: 150px;">
+                                        <p class="text-muted mt-2">Current Bot Image</p>
+                                    </div>
+                                </div>
+                                <% } %>
+
+                                <!-- Basic Information -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="name">Bot Name <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control @error('name') is-invalid @enderror" 
+                                               id="name" name="name" value="<%= old('name', bot.name) %>" 
+                                               placeholder="Enter bot name" required>
+                                        @error('name')
+                                            <div class="invalid-feedback"><%= message %></div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="bot_type">Trading Market <span class="text-danger">*</span></label>
+                                        <select class="form-control @error('bot_type') is-invalid @enderror" 
+                                                id="bot_type" name="bot_type" required>
+                                            <option value="">Select Market</option>
+                                            @foreach($botTypes as $key => $value)
+                                                <option value="<%= key %>" <%= old('bot_type', bot.bot_type) == key ? 'selected' : '' %>>
+                                                    <%= value %>
+                                                </option>
+                                            <% } %>
+                                        </select>
+                                        @error('bot_type')
+                                            <div class="invalid-feedback"><%= message %></div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label for="description">Description <span class="text-danger">*</span></label>
+                                        <textarea class="form-control @error('description') is-invalid @enderror" 
+                                                  id="description" name="description" rows="4" 
+                                                  placeholder="Enter bot description" required><%= old('description', bot.description) %></textarea>
+                                        @error('description')
+                                            <div class="invalid-feedback"><%= message %></div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Investment Settings -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="min_investment">Minimum Investment ($) <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control @error('min_investment') is-invalid @enderror" 
+                                               id="min_investment" name="min_investment" value="<%= old('min_investment', bot.min_investment) %>" 
+                                               step="0.01" min="1" required>
+                                        @error('min_investment')
+                                            <div class="invalid-feedback"><%= message %></div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="max_investment">Maximum Investment ($) <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control @error('max_investment') is-invalid @enderror" 
+                                               id="max_investment" name="max_investment" value="<%= old('max_investment', bot.max_investment) %>" 
+                                               step="0.01" min="1" required>
+                                        @error('max_investment')
+                                            <div class="invalid-feedback"><%= message %></div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Profit Settings -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="daily_profit_min">Daily Profit Min (%) <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control @error('daily_profit_min') is-invalid @enderror" 
+                                               id="daily_profit_min" name="daily_profit_min" value="<%= old('daily_profit_min', bot.daily_profit_min) %>" 
+                                               step="0.01" min="0" max="100" required>
+                                        @error('daily_profit_min')
+                                            <div class="invalid-feedback"><%= message %></div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="daily_profit_max">Daily Profit Max (%) <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control @error('daily_profit_max') is-invalid @enderror" 
+                                               id="daily_profit_max" name="daily_profit_max" value="<%= old('daily_profit_max', bot.daily_profit_max) %>" 
+                                               step="0.01" min="0" max="100" required>
+                                        @error('daily_profit_max')
+                                            <div class="invalid-feedback"><%= message %></div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Bot Performance -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="success_rate">Success Rate (%) <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control @error('success_rate') is-invalid @enderror" 
+                                               id="success_rate" name="success_rate" value="<%= old('success_rate', bot.success_rate) %>" 
+                                               min="50" max="99" required>
+                                        @error('success_rate')
+                                            <div class="invalid-feedback"><%= message %></div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="duration_days">Duration (Days) <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control @error('duration_days') is-invalid @enderror" 
+                                               id="duration_days" name="duration_days" value="<%= old('duration_days', bot.duration_days) %>" 
+                                               min="1" max="365" required>
+                                        @error('duration_days')
+                                            <div class="invalid-feedback"><%= message %></div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Status -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="status">Status <span class="text-danger">*</span></label>
+                                        <select class="form-control @error('status') is-invalid @enderror" 
+                                                id="status" name="status" required>
+                                            <option value="active" <%= old('status', bot.status) == 'active' ? 'selected' : '' %>>Active</option>
+                                            <option value="inactive" <%= old('status', bot.status) == 'inactive' ? 'selected' : '' %>>Inactive</option>
+                                            <option value="maintenance" <%= old('status', bot.status) == 'maintenance' ? 'selected' : '' %>>Maintenance</option>
+                                        </select>
+                                        @error('status')
+                                            <div class="invalid-feedback"><%= message %></div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Bot Image -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="image">Bot Avatar (Optional)</label>
+                                        <input type="file" class="form-control-file @error('image') is-invalid @enderror" 
+                                               id="image" name="image" accept="image/*">
+                                        <small class="form-text text-muted">Upload a new image to replace the current one (max 2MB)</small>
+                                        @error('image')
+                                            <div class="invalid-feedback"><%= message %></div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Trading Pairs -->
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label for="trading_pairs">Trading Pairs</label>
+                                        <div id="trading-pairs-container">
+                                            @php
+                                                $tradingPairs = $bot->trading_pairs ? json_decode($bot->trading_pairs) : [''];
+                                            @endphp
+                                            @foreach($tradingPairs as $index => $pair)
+                                            <div class="row <%= index > 0 ? 'mt-2' : '' %>">
+                                                <div class="col-md-8">
+                                                    <input type="text" class="form-control" name="trading_pairs[]" 
+                                                           value="<%= pair %>" placeholder="e.g., EUR/USD, BTC/USD">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <% if (index == 0) { %>
+                                                        <button type="button" class="btn btn-primary btn-sm" id="add-pair">
+                                                            <i class="fa fa-plus"></i> Add Pair
+                                                        </button>
+                                                    <% } else { %>
+                                                        <button type="button" class="btn btn-danger btn-sm remove-pair">
+                                                            <i class="fa fa-trash"></i> Remove
+                                                        </button>
+                                                    <% } %>
+                                                </div>
+                                            </div>
+                                            <% } %>
+                                        </div>
+                                        <small class="form-text text-muted">Add trading pairs that this bot will trade</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-action">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fa fa-save"></i> Update Bot
+                            </button>
+                            <a href="<%= route('admin.bots.show', bot) %>" class="btn btn-danger">
+                                <i class="fa fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add trading pair functionality
+    let pairCount = <%= count(tradingPairs) %>;
+    document.getElementById('add-pair').addEventListener('click', function() {
+        if (pairCount < 10) { // Limit to 10 pairs
+            const container = document.getElementById('trading-pairs-container');
+            const newRow = document.createElement('div');
+            newRow.className = 'row mt-2';
+            newRow.innerHTML = `
+                <div class="col-md-8">
+                    <input type="text" class="form-control" name="trading_pairs[]" placeholder="e.g., EUR/USD, BTC/USD">
+                </div>
+                <div class="col-md-4">
+                    <button type="button" class="btn btn-danger btn-sm remove-pair">
+                        <i class="fa fa-trash"></i> Remove
+                    </button>
+                </div>
+            `;
+            container.appendChild(newRow);
+            pairCount++;
+        }
+    });
+
+    // Remove trading pair functionality
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-pair') || e.target.parentElement.classList.contains('remove-pair')) {
+            const row = e.target.closest('.row');
+            if (pairCount > 1) { // Keep at least one pair
+                row.remove();
+                pairCount--;
+            }
+        }
+    });
+
+    // Validate profit ranges
+    document.getElementById('daily_profit_min').addEventListener('change', function() {
+        const minVal = parseFloat(this.value);
+        const maxInput = document.getElementById('daily_profit_max');
+        if (parseFloat(maxInput.value) <= minVal) {
+            maxInput.value = (minVal + 0.5).toFixed(2);
+        }
+    });
+
+    document.getElementById('daily_profit_max').addEventListener('change', function() {
+        const maxVal = parseFloat(this.value);
+        const minInput = document.getElementById('daily_profit_min');
+        if (parseFloat(minInput.value) >= maxVal) {
+            minInput.value = (maxVal - 0.5).toFixed(2);
+        }
+    });
+
+    // Validate investment ranges
+    document.getElementById('min_investment').addEventListener('change', function() {
+        const minVal = parseFloat(this.value);
+        const maxInput = document.getElementById('max_investment');
+        if (parseFloat(maxInput.value) <= minVal) {
+            maxInput.value = (minVal * 10).toFixed(2);
+        }
+    });
+
+    document.getElementById('max_investment').addEventListener('change', function() {
+        const maxVal = parseFloat(this.value);
+        const minInput = document.getElementById('min_investment');
+        if (parseFloat(minInput.value) >= maxVal) {
+            minInput.value = (maxVal / 10).toFixed(2);
+        }
+    });
+});
+</script>
+        </div>
+    </div>
+</div>
+
