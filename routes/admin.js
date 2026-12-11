@@ -2,6 +2,7 @@ import { Router } from "express";
 import { requireAdmin } from "../middleware/adminAuth.js";
 import { showAdminLogin, adminLogin, adminLogout } from "../controllers/adminAuthController.js";
 import { dashboard, plans, activeInvestments, signals, activeSignals } from "../controllers/adminController.js";
+import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal, deleteDeposit, processDeposit } from "../controllers/adminFinanceController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -16,4 +17,10 @@ router.get("/admin/dashboard/plans", plans);
 router.get("/admin/dashboard/active-investments", activeInvestments);
 router.get("/admin/dashboard/signals", signals);
 router.get("/admin/dashboard/activesignals", activeSignals);
+router.get("/admin/dashboard/mwithdrawals", listWithdrawals);
+router.get("/admin/dashboard/mdeposits", listDeposits);
+router.get("/admin/dashboard/process-withdrawal-request/:id", processWithdrawalPage);
+router.post("/admin/dashboard/pwithdrawal", decideWithdrawal);
+router.get("/admin/dashboard/deldeposit/:id", deleteDeposit);
+router.get("/admin/dashboard/pdeposit/:id", processDeposit);
 export default router;
