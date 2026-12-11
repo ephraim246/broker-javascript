@@ -45,7 +45,6 @@ router.get("/adminlogin/dashboard", (req, res) => req.session?.adminId ? res.red
 router.use("/admin", requireAdmin);
 router.get("/admin/dashboard", dashboard);
 router.post("/admin/dashboard/notifyuser", notifyManagedUser);
-router.post("/admin/dashboard/AddHistory", addUserPlanHistory);
 router.post("/admin/dashboard/AddSignalHistory", addUserSignalHistory);
 router.post("/admin/dashboard/withdrawalcode", updateUserFields);
 router.post("/admin/dashboard/usertax", updateUserFields);
