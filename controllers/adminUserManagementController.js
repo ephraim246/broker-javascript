@@ -251,3 +251,12 @@ export async function listManagedUsers(req, res, next) {
     res.render("admin/Users/users", { title: "Manage Users", users, search, page, perPage, total: Number(count.total || 0), totalPages: Math.max(1, Math.ceil(Number(count.total || 0) / perPage)) });
   } catch (error) { next(error); }
 }
+
+
+export async function showManagedUser(req, res, next) {
+  try {
+    const [[user]] = await getPool().query("SELECT * FROM users WHERE id=? LIMIT 1", [req.params.id]);
+    if (!user) return res.status(404).render("errors/404", { title: "User not found" });
+    res.render("admin/Users/userdetails", { title: "Manage " + user.name, user });
+  } catch (error) { next(error); }
+}
