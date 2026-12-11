@@ -6,7 +6,7 @@ import { dashboard, plans, activeInvestments, signals, activeSignals } from "../
 import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal, deleteDeposit, processDeposit } from "../controllers/adminFinanceController.js";
 import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount } from "../controllers/notificationController.js";
 import { listKycApplications, showKycApplication, processKyc } from "../controllers/adminKycController.js";
-import { fetchUsers, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount } from "../controllers/adminUserManagementController.js";
+import { fetchUsers, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus } from "../controllers/adminUserManagementController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -36,7 +36,19 @@ router.get("/admin/dashboard/email-verify/:id", verifyUserEmail);
 router.get("/admin/dashboard/clearacct/:id", clearUserAccount);
 router.get("/admin/dashboard/uublock/:id", (req, res, next) => { req.params.field = "status"; req.params.value = "blocked"; return setUserFlag(req, res, next); });
 router.get("/admin/dashboard/uunblock/:id", (req, res, next) => { req.params.field = "status"; req.params.value = "active"; return setUserFlag(req, res, next); });
-router.get("/admin/dashboard/:field/:value/:id", setUserFlag);
+
+router.get("/admin/dashboard/off_mem_plan_status/:id", (req, res, next) => { req.params.field = "mem_plan_status"; req.params.value = "off"; return setUserFlag(req, res, next); });
+router.get("/admin/dashboard/on_mem_plan_status/:id", (req, res, next) => { req.params.field = "mem_plan_status"; req.params.value = "on"; return setUserFlag(req, res, next); });
+router.get("/admin/dashboard/off_upgrade_fee_lock/:id", (req, res, next) => { req.params.field = "upgrade_fee_lock"; req.params.value = "off"; return setUserFlag(req, res, next); });
+router.get("/admin/dashboard/on_upgrade_fee_lock/:id", (req, res, next) => { req.params.field = "upgrade_fee_lock"; req.params.value = "on"; return setUserFlag(req, res, next); });
+router.get("/admin/dashboard/off_withdrawal_fee_lock/:id", (req, res, next) => { req.params.field = "withdrawal_fee_lock"; req.params.value = "off"; return setUserFlag(req, res, next); });
+router.get("/admin/dashboard/on_withdrawal_fee_lock/:id", (req, res, next) => { req.params.field = "withdrawal_fee_lock"; req.params.value = "on"; return setUserFlag(req, res, next); });
+router.get("/admin/dashboard/off_commision_fee_lock/:id", (req, res, next) => { req.params.field = "commision_fee_lock"; req.params.value = "off"; return setUserFlag(req, res, next); });
+router.get("/admin/dashboard/on_commision_fee_lock/:id", (req, res, next) => { req.params.field = "commision_fee_lock"; req.params.value = "on"; return setUserFlag(req, res, next); });
+router.get("/admin/dashboard/usertrademode/:id/:value", (req, res, next) => { req.params.field = "tradetype"; req.params.value = req.params.value === "on" ? "Profit" : "Loss"; return setUserFlag(req, res, next); });
+router.get("/admin/dashboard/markas/:status/:id", (req, res, next) => { req.params.kind = "plan"; return setRelatedStatus(req, res, next); });
+router.get("/admin/dashboard/signalmarkas/:status/:id", (req, res, next) => { req.params.kind = "signal"; return setRelatedStatus(req, res, next); });
+\nrouter.get("/admin/dashboard/:field/:value/:id", setUserFlag);
 router.get("/admin/dashboard/kyc-applications", listKycApplications);
 router.get("/admin/dashboard/kyc-application/:id", showKycApplication);
 router.post("/admin/dashboard/processkyc", processKyc);
