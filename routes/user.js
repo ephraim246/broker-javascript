@@ -8,12 +8,30 @@ const router = Router();
 router.use("/dashboard", requireUser);
 router.get("/dashboard", dashboard);
 router.get("/dashboard/account-settings", profilePage);
-router.get("/dashboard/accountdetails", page("user.updateacct", "Update account details"));
+router.get("/dashboard/accountdetails", profilePage);
 router.get("/dashboard/support", page("user.support", "Support"));
 router.get("/dashboard/deposits", depositsPage);
 router.get("/dashboard/tradinghistory", tradingHistoryPage);
 router.get("/dashboard/accounthistory", accountHistoryPage);
-router.get("/dashboard/withdrawals", page("user.withdrawals", "Withdrawals"));
+router.get("/dashboard/withdrawals", async (req, res, next) => {
+  try {
+    const [wmethods] = await getPool().query("SELECT * FROM wdmethods WHERE (type = 'withdrawal' OR type = 'both') AND status = 'enabled' ORDER BY id DESC");
+    const [withdrawals] = await getPool().query("SELECT * FROM withdrawals WHERE user = ? ORDER BY id DESC", [req.user.id]);
+    res.render("user/withdrawals", { title: "Withdraw Your funds", wmethods, withdrawals });
+  } catch (error) { next(error); }
+});
+router.post("/dashboard/enter-amount", (req, res) => {
+  req.session.paymentmethod = req.body.method;
+  res.redirect("/dashboard/withdraw-funds");
+});
+router.get("/dashboard/withdraw-funds", async (req, res, next) => {
+  try {
+    const [rows] = await getPool().query("SELECT * FROM wdmethods WHERE name = ? LIMIT 1", [req.session.paymentmethod || ""]);
+    const method = rows[0];
+    if (!method) return res.redirect("/dashboard/withdrawals");
+    res.render("user/withdraw", { title: "Complete Withdrawal Request", payment_mode: req.session.paymentmethod, default: method.defaultpay === "yes", methodtype: method.methodtype === "crypto" ? "crypto" : "currency" });
+  } catch (error) { next(error); }
+});
 router.get("/dashboard/notification", page("user.notification", "Notifications"));
 router.get("/dashboard/properties", async (req, res, next) => {
   try {
