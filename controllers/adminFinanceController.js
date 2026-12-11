@@ -159,3 +159,11 @@ export async function processDeposit(req,res,next){
  }catch(error){next(error)}
 }
 
+
+export async function viewDepositImage(req,res,next){
+ try{
+  const [[deposit]]=await getPool().query("SELECT * FROM deposits WHERE id=? LIMIT 1",[req.params.id]);
+  if(!deposit)return res.status(404).send("Deposit not found.");
+  return res.render("admin/Deposits/depositimg",{title:"View Deposit Screenshot",deposit});
+ }catch(error){next(error)}
+}
