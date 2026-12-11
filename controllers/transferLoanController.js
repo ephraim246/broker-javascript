@@ -27,10 +27,6 @@ export async function transferToUser(req, res, next) {
       await connection.rollback();
       return res.status(419).json({ status: 419, message: "You cannot send funds to yourself" });
     }
-    if (receiver.status !== "active") {
-      await connection.rollback();
-      return res.status(419).json({ status: 419, message: "The recipient account is not active." });
-    }
     const fee = amount * Number(settingsCont?.transfer_charges || 0) / 100;
     const debit = amount + fee;
     if (Number(sender.account_bal || 0) < debit) {
