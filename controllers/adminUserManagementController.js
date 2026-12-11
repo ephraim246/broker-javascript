@@ -179,3 +179,48 @@ export async function updateManagedUpgradeStatus(req, res, next) {
   } catch (error) { await connection.rollback().catch(() => {}); next(error); }
   finally { connection.release(); }
 }
+
+
+export async function addUserSignalHistory(req, res, next) {
+  const userId = Number(req.body.user_id);
+  const amount = Number(req.body.amount);
+  const leverage = Number(req.body.leverage);
+  const asset = String(req.body.asset || "").trim();
+  const expiration = new Date(req.body.expire);
+  const orderType = Number(req.body.order_type);
+  if (!Number.isInteger(userId) || userId < 1 || !Number.isFinite(amount) || amount <= 0 ||
+      !Number.isFinite(leverage) || leverage <= 0 || !asset || asset.length > 100 ||
+      !Number.isFinite(expiration.getTime()) || expiration <= new Date() ||
+      !Number.isInteger(orderType) || orderType < 0) {
+    return res.status(400).send("Enter valid user, amount, leverage, asset, expiration and order type.");
+  }
+  const connection = await getPool().getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[user]] = await connection.query("SELECT id,signals FROM users WHERE id=? FOR UPDATE", [userId]);
+    if (!user) {
+      await connection.rollback();
+      return res.status(404).send("User not found.");
+    }
+    if (!user.signals) {
+      await connection.rollback();
+      return res.status(400).send("This user does not have an assigned signal.");
+    }
+    const [[signal]] = await connection.query("SELECT id FROM signals WHERE name=? LIMIT 1", [user.signals]);
+    if (!signal) {
+      await connection.rollback();
+      return res.status(404).send("The user's assigned signal could not be found.");
+    }
+    await connection.query(
+      "INSERT INTO user_signals (signals, user, amount, Asset, expiration, status, leverage, order_type, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'ongoing', ?, ?, NOW(), NOW())",
+      [signal.id, user.id, amount, asset, expiration, String(leverage), orderType]
+    );
+    await connection.commit();
+    return back(req, res, "success", "Signal trade created successfully.");
+  } catch (error) {
+    await connection.rollback().catch(() => {});
+    next(error);
+  } finally {
+    connection.release();
+  }
+}
