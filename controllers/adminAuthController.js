@@ -23,6 +23,17 @@ export async function adminLogin(req, res, next) {
       return res.redirect("/adminlogin/remedy");
     }
     if (admin.enable_2fa === "enabled") {
+      const { randomInt } = await import("node:crypto");
+      const code = String(randomInt(10000, 100000));
+      await getPool().query("UPDATE admins SET token_2fa=?,pass_2fa='false' WHERE id=?",[code,admin.id]);
+      const [settingsRows] = await getPool().query("SELECT site_name FROM settings WHERE id=1 LIMIT 1");
+      if(!process.env.SMTP_HOST||!process.env.SMTP_USER||!process.env.SMTP_PASS){
+        req.session.flash={message:"Two-factor email is not configured. Contact the administrator."};
+        return res.redirect("/adminlogin/remedy");
+      }
+      const nodemailer=(await import("nodemailer")).default;
+      const mailer=nodemailer.createTransport({host:process.env.SMTP_HOST,port:Number(process.env.SMTP_PORT||587),secure:String(process.env.SMTP_SECURE||"false")==="true",auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS}});
+      await mailer.sendMail({from:process.env.SMTP_FROM||process.env.SMTP_USER,to:admin.email,subject:"Admin Two Factor Code",text:"Your "+(settingsRows[0]?.site_name||"admin")+" verification code is "+code+". Do not share this code."});
       req.session.pendingAdminId = admin.id;
       return res.redirect("/admin/two-factor");
     }
@@ -54,7 +65,7 @@ export async function verifyAdminTwoFactor(req,res,next){
     const adminId=req.session?.pendingAdminId;
     const code=String(req.body.twofa||"").trim();
     if(!adminId)return res.redirect("/adminlogin/remedy");
-    if(!/^\\d{6,8}$/.test(code)){
+    if(!/^\\d{5}$/.test(code)){
       req.session.flash={message:"Enter the verification code."};
       return res.redirect("/admin/two-factor");
     }
