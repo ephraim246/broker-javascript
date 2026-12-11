@@ -1,63 +1,15 @@
 <% layout("layouts/app") -%>
-<%- include("admin/topmenu") %>
-    <%- include("admin/sidebar") %>
-
-    <div class="main-panel">
-        <div class="content">
-            <div class="page-inner">
-                <h2 class="mt-2">Create Membership Plan</h2>
-
-                <x-danger-alert />
-                <x-success-alert />
-
-                <div class="card p-4">
-                    <form action="<%= route('admin.memberships.store') %>" method="POST" enctype="multipart/form-data">
-                        
-
-                        <div class="form-group">
-                            <label>Name</label>
-                            <input name="name" class="form-control" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Price</label>
-                            <input name="price" class="form-control" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Duration </label>
-                          <input type="text" name="duration" value="<%= old('duration', plan.duration ?? '') %>" class="form-control" placeholder="">
-                        </div>
-
-                        <div class="form-group">
-                            <label>Description</label>
-                            <textarea name="description" class="form-control"></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Benefits (each benefit on its own line)</label>
-                            <textarea name="benefits[]" class="form-control" placeholder="One benefit per line"></textarea>
-                            <small class="form-text text-muted">If you want multiple, use JavaScript or enter JSON array. We'll accept an array on the controller.</small>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Card Image</label>
-                            <input type="file" name="card_image" class="form-control-file">
-                        </div>
-
-                        <div class="form-group">
-                            <label>Status</label>
-                            <select name="status" class="form-control">
-                                <option value="enabled">enabled</option>
-                                <option value="disabled">disabled</option>
-                            </select>
-                        </div>
-
-                        <button class="btn btn-success" type="submit">Create</button>
-                    </form>
-                </div>
-
-            </div>
-        </div>
-    </div>
-
+<%- include("admin/topmenu") %><%- include("admin/sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <h2>Create Membership Plan</h2><div class="card"><div class="card-body">
+  <form method="POST" action="/admin/memberships" enctype="multipart/form-data">
+    <div class="form-group"><label>Name</label><input class="form-control" name="name" required maxlength="255"></div>
+    <div class="form-group"><label>Price</label><input class="form-control" name="price" type="number" min="0" step="0.01" required></div>
+    <div class="form-group"><label>Duration</label><input class="form-control" name="duration" required maxlength="255"></div>
+    <div class="form-group"><label>Description</label><textarea class="form-control" name="description"></textarea></div>
+    <div class="form-group"><label>Benefits (one per line)</label><textarea class="form-control" name="benefits[]" rows="4"></textarea></div>
+    <div class="form-group"><label>Card image</label><input class="form-control-file" type="file" name="card_image" accept=".jpg,.jpeg,.png"></div>
+    <div class="form-group"><label>Status</label><select class="form-control" name="status"><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div>
+    <button class="btn btn-primary">Create plan</button><a class="btn btn-light" href="/admin/memberships">Cancel</a>
+  </form></div></div>
+</div></div></div>
