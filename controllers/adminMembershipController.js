@@ -20,7 +20,6 @@ async function provider(path,method="GET",data){
 }
 function flash(req,res,type,message){req.session.flash={[type]:message};return res.redirect("back")}
 function imagePath(req){return req.file?"uploads/"+req.file.filename:String(req.body.image_url||"").trim()}
-function validateImage(req){if(!imagePath(req)){flash(req,res,"message","Please choose a course image.");return false}return true}
 function resultFlash(req,res,body){return flash(req,res,"success",body.message||"Course provider updated successfully.")}
 
 export async function showCourses(req,res,next){try{const info=await provider("/courses?value="+encodeURIComponent(req.query.searchValue||""));res.render("admin/memebership/courses",{title:"Courses",courses:info.data?.courses||[],categories:info.data?.categories||[]})}catch(e){next(e)}}
