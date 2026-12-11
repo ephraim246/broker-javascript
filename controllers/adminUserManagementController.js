@@ -84,3 +84,17 @@ export async function clearUserAccount(req, res, next) {
   } catch (error) { try { await connection.rollback(); } catch {} next(error); }
   finally { connection.release(); }
 }
+
+export async function setRelatedStatus(req, res, next) {
+  const config = {
+    plan: { table: "user_plans", column: "active", values: ["yes", "no", "expired", "cancelled"] },
+    loan: { table: "loans", column: "active", values: ["yes", "no", "active", "inactive"] },
+    signal: { table: "user_signals", column: "status", values: ["ongoing", "completed", "cancelled", "yes", "no"] }
+  };
+  const item = config[req.params.kind], value = String(req.params.status);
+  if (!item || !item.values.includes(value)) return res.status(400).send("Invalid status.");
+  try {
+    const [result] = await getPool().query("UPDATE `" + item.table + "` SET `" + item.column + "` = ?, updated_at = NOW() WHERE id = ?", [value, req.params.id]);
+    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "Record status updated." : "Record not found.");
+  } catch (error) { next(error); }
+}
