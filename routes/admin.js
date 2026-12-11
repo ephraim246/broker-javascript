@@ -1,8 +1,10 @@
 import { Router } from "express";
+import { getPool } from "../database/pool.js";
 import { requireAdmin } from "../middleware/adminAuth.js";
 import { showAdminLogin, adminLogin, adminLogout } from "../controllers/adminAuthController.js";
 import { dashboard, plans, activeInvestments, signals, activeSignals } from "../controllers/adminController.js";
 import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal, deleteDeposit, processDeposit } from "../controllers/adminFinanceController.js";
+import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount } from "../controllers/notificationController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -23,4 +25,9 @@ router.get("/admin/dashboard/process-withdrawal-request/:id", processWithdrawalP
 router.post("/admin/dashboard/pwithdrawal", decideWithdrawal);
 router.get("/admin/dashboard/deldeposit/:id", deleteDeposit);
 router.get("/admin/dashboard/pdeposit/:id", processDeposit);
+router.get("/admin/notifications", adminNotifications);
+router.get("/admin/notifications/send", (req, res, next) => getPool().query("SELECT id, name, email FROM users ORDER BY name").then(([users]) => res.render("admin/notifications/send-message", { title: "Send Notification", users })).catch(next));
+router.post("/admin/notifications/send", sendAdminNotification);
+router.get("/admin/notifications/count", adminUnreadCount);
+router.post("/admin/notifications/mark-all-read", adminMarkAllRead);
 export default router;
