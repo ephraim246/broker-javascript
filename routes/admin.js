@@ -23,6 +23,7 @@ import { blockAdmin, unblockAdmin, deleteAdmin, editAdmin, saveAdmin, updateAdmi
 import { propertyIndex, propertyCreate, propertyStore, propertyEdit, propertyUpdate, propertyDelete, uploadPropertyImage } from "../controllers/adminPropertyController.js";
 import { clearApplicationCache } from "../controllers/adminCacheController.js";
 import { adminTradingPayment } from "../controllers/adminTradingPaymentController.js";
+import { createSignal, updateSignal, deleteSignal } from "../controllers/adminSignalManagementController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -87,6 +88,11 @@ router.post("/admin/profile/password", updateAdminPassword);
 router.post("/admin/profile", updateAdminProfile);
 router.post("/admin/profile/style", changeAdminStyle);
 
+
+router.post("/admin/dashboard/addsignal", createSignal);
+router.post("/admin/dashboard/updatesignal", updateSignal);
+router.get("/admin/dashboard/trashsignal/:id", deleteSignal);
+router.post("/admin/dashboard/trashsignal/:id", deleteSignal);
 router.get("/admin/payment", adminTradingPayment);
 router.get("/admin/properties", propertyIndex);
 router.get("/admin/add-property", propertyCreate);
