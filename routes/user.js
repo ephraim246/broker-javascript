@@ -15,6 +15,7 @@ import { tradeMarkets, instrumentsByType, searchInstruments, singleInstrument, m
 import { placeBid } from "../controllers/bidController.js";
 import { buyNft } from "../controllers/buyController.js";
 import { propertiesPage, buyProperty, connectWalletInfo } from "../controllers/userMarketplaceController.js";
+import { mainPlansPage, membershipPage, myPlansPage, mySignalsPage, planDetailsPage, signalMarketplacePage, transferPage } from "../controllers/userPlanPagesController.js";
 import { nftGallery, myNfts, showNft, createNftPage, mintNft, uploadNftImage, makeNftAvailable } from "../controllers/userNftController.js";
 
 const router = Router();
@@ -91,6 +92,15 @@ router.get("/dashboard/swap-history", swapHistory);
 router.get("/dashboard/asset-price/:base/:quote/:amount", assetPrice);
 router.post("/dashboard/exchange", exchangeCurrencies);
 router.get("/dashboard/balances/:coin", cryptoBalance);
+router.get("/dashboard/buy-plan", mainPlansPage);
+router.get("/dashboard/membership", membershipPage);
+router.get("/dashboard/myplans/:sort", myPlansPage);
+router.get("/dashboard/myplans", (req,res)=>res.redirect("/dashboard/myplans/All"));
+router.get("/dashboard/mysignals/:sort", mySignalsPage);
+router.get("/dashboard/mysignals", (req,res)=>res.redirect("/dashboard/mysignals/All"));
+router.get("/dashboard/plan-details/:id", planDetailsPage);
+router.get("/dashboard/signal", signalMarketplacePage);
+router.get("/dashboard/transfer-funds", transferPage);
 router.get("/dashboard/properties", propertiesPage);
 router.get("/dashboard/properties/buy/:id", buyProperty);
 router.get("/dashboard/connect-wallet", connectWalletInfo);
