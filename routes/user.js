@@ -20,6 +20,7 @@ import { mainPlansPage, membershipPage, myPlansPage, mySignalsPage, planDetailsP
 import { copyExpertsPage, copyTradingDashboard, joinCopyTrade, stopCopyTrade, cancelLatestCopyTrade } from "../controllers/userCopyTradingController.js";
 import { referralPage } from "../controllers/userReferralController.js";
 import { tradeSignalsPage } from "../controllers/userSignalSubscriptionController.js";
+import { listCourses, courseDetails, myCourses, myCourseDetails, watchLesson, buyCourse } from "../controllers/userMembershipController.js";
 import { nftGallery, myNfts, showNft, createNftPage, mintNft, uploadNftImage, makeNftAvailable } from "../controllers/userNftController.js";
 
 const router = Router();
@@ -109,6 +110,12 @@ router.post("/dashboard/cancelcopytrade", cancelLatestCopyTrade);
 router.get("/dashboard/referuser", referralPage);
 router.get("/dashboard/buy-plan", mainPlansPage);
 router.get("/dashboard/membership", membershipPage);
+router.get("/dashboard/courses", listCourses);
+router.get("/dashboard/course-details/:id", courseDetails);
+router.post("/dashboard/buy-course", buyCourse);
+router.get("/dashboard/my-courses", myCourses);
+router.get("/dashboard/my-course/:id", myCourseDetails);
+router.get("/dashboard/learning/:lessonId/:courseId?", watchLesson);
 router.get("/dashboard/myplans/:sort", myPlansPage);
 router.get("/dashboard/myplans", (req,res)=>res.redirect("/dashboard/myplans/All"));
 router.get("/dashboard/mysignals/:sort", mySignalsPage);
