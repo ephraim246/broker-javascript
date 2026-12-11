@@ -18,6 +18,7 @@ import { pendingBids, approveBid } from "../controllers/adminBidController.js";
 import { ipAddressPage, getBlacklistedAddresses, addBlacklistedAddress, deleteBlacklistedAddress } from "../controllers/adminIpAddressController.js";
 import { adminNftIndex, adminNftCreatePage, adminNftStore, adminNftEditPage, adminNftUpdate, adminNftDelete, adminSoldNfts, uploadAdminNftImage } from "../controllers/adminNftController.js";
 import { adminTopup } from "../controllers/adminTopupController.js";
+import { showAppSettings, updateWebInfo, uploadAppAssets, updatePreferences, updateEmailSettings, showReferralSettings, updateReferralSettings, updateOtherBonus, showSubscriptionSettings, updateSubscriptionSettings, updatePaymentPreferences, updateGatewaySettings, updateTransferSettings } from "../controllers/adminSettingsController.js";
 
 const router = Router();
 router.get("/adminlogin/remedy", showAdminLogin);
@@ -71,6 +72,19 @@ router.post("/admin/notifications/mark-all-read", adminMarkAllRead);
 router.post("/admin/notifications/:id/read", markAdminNotificationRead);
 router.post("/admin/notifications/:id/delete", deleteAdminNotification);
 
+
+router.get("/admin/settings/app", showAppSettings);
+router.post("/admin/settings/app", uploadAppAssets, updateWebInfo);
+router.post("/admin/settings/preferences", updatePreferences);
+router.post("/admin/settings/email", updateEmailSettings);
+router.get("/admin/settings/referrals", showReferralSettings);
+router.post("/admin/settings/referrals", updateReferralSettings);
+router.post("/admin/settings/bonuses", updateOtherBonus);
+router.get("/admin/settings/subscription", showSubscriptionSettings);
+router.post("/admin/settings/subscription", updateSubscriptionSettings);
+router.post("/admin/settings/payment", updatePaymentPreferences);
+router.post("/admin/settings/gateways", updateGatewaySettings);
+router.post("/admin/settings/transfers", updateTransferSettings);
 router.get("/admin/nfts", adminNftIndex);
 router.get("/admin/nfts/create", adminNftCreatePage);
 router.post("/admin/nfts", uploadAdminNftImage, adminNftStore);
