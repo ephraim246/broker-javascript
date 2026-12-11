@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { requireUser } from "../middleware/auth.js";
 import { dashboard, profilePage, depositsPage, tradingHistoryPage, accountHistoryPage, page } from "../controllers/userController.js";
-import { updateProfile, updateAccount, updatePassword, updateEmailPreferences } from "../controllers/profileController.js";
+import { updateProfile, updateAccount, updatePassword, updateEmailPreferences, addUsername } from "../controllers/profileController.js";
 import { getPool } from "../database/pool.js";
 import { requestWithdrawalOtp, verifyWithdrawalCode, completeWithdrawal } from "../controllers/withdrawalController.js";
 import { getDepositMethod, startDeposit, showPayment, saveDeposit, uploadDepositProof } from "../controllers/depositController.js";
@@ -97,6 +97,7 @@ router.get("/dashboard/properties", async (req, res, next) => {
     res.render("user.properties", { title: "Tesla Marketplace", properties, purchased: owned.map(row => row.plan) });
   } catch (error) { next(error); }
 });
+router.post("/dashboard/addusername", addUsername);
 router.post("/dashboard/profileinfo", updateProfile);
 router.put("/dashboard/updateacct", updateAccount);
 router.put("/dashboard/updatepass", updatePassword);
