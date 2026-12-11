@@ -33,8 +33,9 @@ export async function handlePaystackCallback(req,res,next){
   const userId=Number(payment.metadata?.user_id||req.user?.id);
   const amount=Number(payment.amount)/100;
   if(!Number.isSafeInteger(userId)||!Number.isFinite(amount)||amount<=0)throw new Error("Verified payment details are invalid.");
-  const [[settings]]=await getPool().query("SELECT currency,deposit_bonus,referral_commission FROM settings WHERE id=1 LIMIT 1");
+  const [[settings]]=await getPool().query("SELECT currency,s_currency,deposit_bonus,referral_commission,referral_commission1,referral_commission2,referral_commission3,referral_commission4,referral_commission5 FROM settings WHERE id=1 LIMIT 1");
   if(!settings)throw new Error("Platform settings could not be loaded.");
+  if(String(payment.currency||"").toUpperCase()!==String(settings.s_currency||"NGN").toUpperCase())throw new Error("The verified payment currency does not match the platform currency.");
   const connection=await getPool().getConnection();
   try{
    await connection.beginTransaction();
