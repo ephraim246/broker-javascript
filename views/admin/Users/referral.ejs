@@ -1,56 +1,27 @@
-@php
-if (Auth('admin')->User()->dashboard_style == 'light') {
-    $text = 'dark';
-} else {
-    $text = 'light';
-}
-@endphp
 <% layout("layouts/app") -%>
 <%- include("admin/topmenu") %>
-    <%- include("admin/sidebar") %>
-    <div class="main-panel ">
-        <div class="content ">
-            <div class="page-inner">
-                <div class="mt-2 mb-4">
-                    <h1 class="title1  d-inline">Add user to <%= user.name %> referrals list</h1>
-                    <div class="d-inline">
-                        <div class="float-right btn-group">
-                            <a class="btn btn-primary btn-sm" href="<%= route('viewuser', user.id) %>"> <i
-                                    class="fa fa-arrow-left"></i> back</a>
-                        </div>
-                    </div>
-                </div>
-                <x-danger-alert />
-                <x-success-alert />
-                <div class="mb-5 row">
-                    <div class="col-lg-8 offset-lg-2 card p-3  shadow">
-                        <form method="POST" action="<%= route('addref') %>">
-                            
-                            <div class="form-group">
-                                <h4 class="">Select User</h4>
-                                <select class="form-control   select2" name="ref_id">
-                                    <% for (const item of (ref || [])) { %>
-                                        <option value="<%= item.id %>"><%= item.name %></option>
-                                    <% } %>
-                                </select>
-                                <small class="">This indicates that the selected user was referred by
-                                    <%= user.name %></small>
-                            </div>
-                            <input type="hidden" name="user_id" value="<%= user.id %>">
-
-                            <div class="form-group">
-                                <div>
-                                    <button type="submit" class="px-3 btn btn-primary">
-                                        Save Referral
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
+<%- include("admin/sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="title1">Add users to <%= user.name %>'s referral list</h1>
+    <a class="btn btn-primary btn-sm" href="/admin/dashboard/viewuser/<%= user.id %>">Back to user</a>
+  </div>
+  <div class="card shadow p-4">
+    <% if (!ref.length) { %>
+      <div class="alert alert-info mb-0">There are no users without a referrer available to assign.</div>
+    <% } else { %>
+      <form method="POST" action="/admin/dashboard/add-referral">
+        <input type="hidden" name="user_id" value="<%= user.id %>">
+        <div class="form-group">
+          <label>Select user</label>
+          <select class="form-control" name="ref_id" required>
+            <option value="">Choose a user</option>
+            <% ref.forEach(function(item) { %><option value="<%= item.id %>"><%= item.name %> (<%= item.username || item.id %>)</option><% }) %>
+          </select>
+          <small class="form-text text-muted">The selected user will be assigned <%= user.name %> as their referrer.</small>
         </div>
-        <script>
-            $('.select2').select2();
-        </script>
-    
+        <button class="btn btn-primary" type="submit">Save referral</button>
+      </form>
+    <% } %>
+  </div>
+</div></div></div>
