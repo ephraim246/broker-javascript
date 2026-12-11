@@ -1,0 +1,50 @@
+<% layout("layouts/app") -%>
+<%- include("admin/topmenu") %>
+<%- include("admin/sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <h2>Trading Settings</h2>
+  <% if (myaccount && Object.keys(myaccount).length) { %>
+    <div class="card mb-3"><div class="card-body">
+      <h5>Provider account profile</h5>
+      <p>Account: <strong><%= myaccount.login || myaccount.account || "Connected" %></strong></p>
+    </div></div>
+  <% } %>
+  <div class="card mb-3"><div class="card-body">
+    <h5>Create master account</h5>
+    <form method="POST" action="/admin/create-copytrade-account" class="row">
+      <div class="col-md-4 mb-2"><label>Login</label><input class="form-control" name="login" required></div>
+      <div class="col-md-4 mb-2"><label>Password</label><input class="form-control" name="password" required></div>
+      <div class="col-md-4 mb-2"><label>Account name</label><input class="form-control" name="name" required></div>
+      <div class="col-md-3 mb-2"><label>Server</label><input class="form-control" name="serverName" required></div>
+      <div class="col-md-3 mb-2"><label>Account type</label><input class="form-control" name="acntype" required></div>
+      <div class="col-md-3 mb-2"><label>Leverage</label><input class="form-control" name="leverage" required></div>
+      <div class="col-md-3 mb-2"><label>Currency</label><input class="form-control" name="currency" value="USD"></div>
+      <div class="col-12"><button class="btn btn-primary">Create master account</button></div>
+    </form>
+  </div></div>
+  <div class="card"><div class="card-body">
+    <h5>Master accounts</h5>
+    <p class="text-muted">Trading account slot fee: <%= amountPerSlot %></p>
+    <div class="table-responsive"><table class="table table-striped">
+      <thead><tr><th>Login</th><th>Name</th><th>Type</th><th>Server</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+      <% if (accounts.length) { accounts.forEach(function(account) { %>
+        <tr>
+          <td><%= account.login || "" %></td><td><%= account.account_name || account.name || "" %></td>
+          <td><%= account.account_type || "" %></td><td><%= account.server || "" %></td>
+          <td><%= account.deployment_status || account.status || "" %></td>
+          <td class="d-flex flex-wrap gap-1">
+            <form method="POST" action="/admin/renew-master-account"><input type="hidden" name="account_id" value="<%= account.id %>"><button class="btn btn-sm btn-info">Renew</button></form>
+            <form method="POST" action="/admin/update-strategy" class="d-flex flex-wrap gap-1">
+              <input type="hidden" name="trademode" value="fixedRisk"><input class="form-control form-control-sm" name="name" placeholder="Strategy name" required>
+              <input class="form-control form-control-sm" name="desc" placeholder="Description"><input class="form-control form-control-sm" name="fixedRisk" placeholder="Fixed risk">
+              <button class="btn btn-sm btn-secondary">Update strategy</button>
+            </form>
+            <form method="POST" action="/admin/delete-master-account/<%= account.id %>" onsubmit="return confirm('Delete this master account?')"><button class="btn btn-sm btn-danger">Delete</button></form>
+          </td>
+        </tr>
+      <% }) } else { %><tr><td colspan="6" class="text-center">No master accounts found.</td></tr><% } %>
+      </tbody>
+    </table></div>
+  </div></div>
+</div></div></div>
