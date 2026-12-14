@@ -6,7 +6,7 @@ import { getPool } from "../database/pool.js";
 
 const uploadDir=path.resolve("public/uploads");
 fs.mkdirSync(uploadDir,{recursive:true});
-const storage=multer.diskStorage({destination:(_req,_file,cb)=>cb(null,uploadDir),filename:(_req,file,cb)=>cb(null,randomBytes(18).toString("hex")+path.extname(file.originalname).toLowerCase())});
+const storage=multer.diskStorage({destination:(_req,_file,cb)=>cb(null,uploadDir),filename:(_req,file,cb)=>cb(null,randomBytes(18).toString("hex")+(file.mimetype==="image/png"?".png":file.mimetype==="image/webp"?".webp":".jpg"))});
 export const uploadNftImage=multer({storage,limits:{fileSize:2_000_000},fileFilter:(_req,file,cb)=>{const ok=["image/jpeg","image/png","image/webp"].includes(file.mimetype);cb(ok?null:new Error("NFT image must be JPG, PNG, or WebP."),ok)}}).single("image");
 
 async function ethereumUsd(){const response=await fetch("https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd");if(!response.ok)throw new Error("Unable to retrieve Ethereum price.");const data=await response.json();const price=Number(data?.ethereum?.usd);if(!Number.isFinite(price)||price<=0)throw new Error("Invalid Ethereum price.");return price;}
