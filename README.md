@@ -64,3 +64,8 @@ The historical price collector uses CoinGecko for crypto snapshots and Finnhub c
 ## API authentication
 
 The Laravel-compatible `GET /api/user` endpoint accepts a Sanctum personal access token in the standard `Authorization: Bearer ID|TOKEN` format and verifies its SHA-256 hash against `personal_access_tokens`. It also accepts an authenticated web session, matching Sanctum's stateful browser authentication behavior. The API registration endpoint preserves Laravel's response and does not issue a token, matching the original controller.
+
+
+### Flutterwave deposits
+
+Set `FLW_SECRET_KEY` in the server environment. The deposit form can POST to `/payviaflutterwave`; Flutterwave returns to `/rave/callback`. The callback verifies the transaction directly with Flutterwave, checks the user, amount, and currency, and credits the deposit once inside a database transaction. Configure the Flutterwave dashboard redirect URL to your deployed `/rave/callback` URL. Test with Flutterwave test credentials before enabling live payments.
