@@ -1,14 +1,54 @@
 <% layout("layouts/app") -%>
-<%- include("admin/topmenu") %>
-<%- include("admin/sidebar") %>
-<div class="main-panel">
-  <div class="content">
-    <div class="page-inner">
-      <div class="card shadow p-4">
-        <h1 class="h3 mb-3">Modern investment details</h1>
-        <p class="text-muted">This legacy screen depends on newer investment-plan fields and payout tables that are not present in the checked-in Laravel migrations. The matching JavaScript feature remains disabled until the deployed database schema is verified.</p>
-        <a href="/admin/plans" class="btn btn-primary">Back to Investment Plans</a>
+<div class="mt-2"><%- include("admin/atlantis/layout/alert") %></div>
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h4 class="card-title">Investment #<%= userPlan.id %></h4>
+    <a href="/admin/user-plans" class="btn btn-light btn-sm">Back to user plans</a>
+  </div>
+  <div class="card-body">
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <h5>User</h5><p><%= userPlan.user_name || "User #"+userPlan.user_id %><br><%= userPlan.user_email || "" %></p>
+        <h5>Plan</h5><p><%= userPlan.plan_name || "Plan #"+userPlan.plan_id %></p>
       </div>
+      <div class="col-md-6">
+        <p><strong>Invested:</strong> <%= Number(userPlan.invested_amount || userPlan.amount || 0).toFixed(2) %></p>
+        <p><strong>Current value:</strong> <%= Number(userPlan.current_value || 0).toFixed(2) %></p>
+        <p><strong>Expected return:</strong> <%= Number(userPlan.expected_return || 0).toFixed(2) %></p>
+        <p><strong>Total profit:</strong> <%= Number(userPlan.total_profit || 0).toFixed(2) %></p>
+        <p><strong>Activated:</strong> <%= userPlan.activated_at ? new Date(userPlan.activated_at).toLocaleString() : "Not activated" %></p>
+        <p><strong>Expires:</strong> <%= userPlan.expires_at ? new Date(userPlan.expires_at).toLocaleString() : "Not set" %></p>
+      </div>
+    </div>
+    <hr>
+    <h5>Update investment status</h5>
+    <form method="POST" action="/admin/user-plans/<%= userPlan.id %>/status" class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Status</label>
+        <select class="form-control" name="status" required>
+          <% for (const status of ["pending","active","completed","cancelled"]) { %>
+            <option value="<%= status %>" <%= userPlan.status === status ? "selected" : "" %>><%= status.charAt(0).toUpperCase()+status.slice(1) %></option>
+          <% } %>
+        </select>
+      </div>
+      <div class="col-md-8">
+        <label class="form-label">Admin notes</label>
+        <input class="form-control" name="notes" value="<%= userPlan.notes || "" %>">
+      </div>
+      <div class="col-12"><button class="btn btn-primary" type="submit">Save status</button></div>
+    </form>
+    <hr>
+    <h5>Payout history</h5>
+    <div class="table-responsive">
+      <table class="table table-bordered">
+        <thead><tr><th>ID</th><th>Amount</th><th>Type</th><th>Status</th><th>Processed</th><th>Remarks</th></tr></thead>
+        <tbody>
+          <% for (const payout of (payouts || [])) { %>
+            <tr><td><%= payout.id %></td><td><%= Number(payout.amount || 0).toFixed(2) %></td><td><%= payout.type || "—" %></td><td><%= payout.status || "—" %></td><td><%= payout.processed_at ? new Date(payout.processed_at).toLocaleString() : "—" %></td><td><%= payout.remarks || "—" %></td></tr>
+          <% } %>
+          <% if (!payouts || !payouts.length) { %><tr><td colspan="6" class="text-center">No payouts recorded.</td></tr><% } %>
+        </tbody>
+      </table>
     </div>
   </div>
 </div>
