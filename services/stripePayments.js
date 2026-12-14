@@ -126,6 +126,14 @@ export async function creditStripePaymentIntent(paymentIntent, expectedUserId = 
     const amount = Number(deposit.amount);
     const bonusRate = Math.max(0, Number(settings.deposit_bonus || 0));
     const bonus = amount * bonusRate / 100;
+    if (deposit.mem_plan_id) {
+      const [[membershipPlan]] = await connection.query(
+        "SELECT id FROM mem_plans WHERE id = ? LIMIT 1 FOR UPDATE",
+        [deposit.mem_plan_id]
+      );
+      if (!membershipPlan) throw new Error("The selected membership plan is no longer available.");
+      await connection.query("UPDATE users SET mem_plan_id = ?, updated_at = NOW() WHERE id = ?", [deposit.mem_plan_id, userId]);
+    }
     await connection.query(
       "UPDATE users SET account_bal = COALESCE(account_bal, 0) + ?, bonus = COALESCE(bonus, 0) + ?, updated_at = NOW() WHERE id = ?",
       [amount + bonus, bonus, userId]
