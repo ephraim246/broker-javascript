@@ -248,7 +248,7 @@ export async function addManualTradeHistory(req, res, next) {
   const outcome = String(req.body.type || "").trim().toUpperCase();
   const tradeSide = String(req.body.tradetype || "").trim();
   const duration = String(req.body.expire || "").trim();
-  const durationMatch = duration.match(/^(\\d{1,3})\\s+(Minutes|Hours|Days)$/i);
+  const durationMatch = duration.match(/^(\d{1,3})\s+(Minutes|Hours|Days)$/i);
   if (!Number.isSafeInteger(userId) || userId <= 0 || !Number.isFinite(amount) || amount <= 0 ||
       !Number.isInteger(leverage) || leverage < 10 || leverage > 100 ||
       !asset || asset.length > 100 || !["WIN", "LOSE"].includes(outcome) ||
