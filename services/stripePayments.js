@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { getPool } from "../database/pool.js";
+import { sendDepositStatusEmail } from "./mailer.js";
 
 const ZERO_DECIMAL = new Set([
   "bif", "clp", "djf", "gnf", "jpy", "kmf", "krw", "mga", "pyg",
@@ -181,6 +182,29 @@ export async function creditStripePaymentIntent(paymentIntent, expectedUserId = 
       [userId, "Your card deposit of " + amount + " has been confirmed and credited to your account."]
     );
     await connection.commit();
+    try {
+      await sendDepositStatusEmail({
+        to: user.email,
+        name: user.name,
+        amount,
+        currency: user.currency || settings.currency || "",
+        reference: paymentIntent.id,
+        siteName: settings.site_name || "Broker"
+      });
+      if (settings.contact_email) {
+        await sendDepositStatusEmail({
+          to: settings.contact_email,
+          name: user.name,
+          amount,
+          currency: user.currency || settings.currency || "",
+          reference: paymentIntent.id,
+          siteName: settings.site_name || "Broker",
+          forAdmin: true
+        });
+      }
+    } catch (mailError) {
+      console.error("Stripe deposit confirmation email failed:", mailError.message);
+    }
     return { alreadyProcessed: false, depositId: deposit.id };
   } catch (error) {
     try { await connection.rollback(); } catch {}
