@@ -23,9 +23,13 @@
                     <td><span class="badge badge-<%= deposit.status === "Processed" ? "success" : "warning" %>"><%= deposit.status || "Pending" %></span></td>
                     <td><%= deposit.created_at ? new Date(deposit.created_at).toLocaleString() : "" %></td>
                     <td>
-                      <a href="/admin/dashboard/viewimage/<%= deposit.id %>" class="btn btn-info btn-sm m-1" title="View payment screenshot"><i class="fa fa-eye"></i></a>
+                      <% if (String(deposit.payment_mode || "").toLowerCase() === "stripe" && deposit.proof === "Credit Card") { %>
+                        <span class="badge badge-info">Stripe verification</span><small class="d-block text-muted"><%= deposit.txn_id || "" %></small>
+                      <% } else { %>
+                        <a href="/admin/dashboard/viewimage/<%= deposit.id %>" class="btn btn-info btn-sm m-1" title="View payment screenshot"><i class="fa fa-eye"></i></a>
+                      <% } %>
                       <form method="post" action="/admin/dashboard/deldeposit/<%= deposit.id %>" class="d-inline" onsubmit="return confirm('Delete this deposit?')"><button type="submit" class="btn btn-danger btn-sm m-1">Delete</button></form>
-                      <% if (deposit.status !== "Processed") { %>
+                      <% if (deposit.status !== "Processed" && !(String(deposit.payment_mode || "").toLowerCase() === "stripe" && deposit.proof === "Credit Card")) { %>
                         <form method="post" action="/admin/dashboard/pdeposit/<%= deposit.id %>" class="d-inline"><button type="submit" class="btn btn-primary btn-sm">Process</button></form>
                       <% } %>
                     </td>
