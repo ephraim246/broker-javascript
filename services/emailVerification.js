@@ -24,7 +24,7 @@ function safeEqual(left, right) {
 }
 
 function emailHash(email, algorithm) {
-  return crypto.createHash(algorithm).update(String(email).trim().toLowerCase()).digest("hex");
+  return crypto.createHash(algorithm).update(String(email).trim()).digest("hex");
 }
 
 function verificationPath(user, hash) {
