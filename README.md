@@ -43,6 +43,10 @@ Production deployments must set a unique `SESSION_SECRET` with at least 32 chara
 
 Web sessions are stored persistently in MySQL instead of Express's temporary in-memory store. The application creates a separate `javascript_sessions` table automatically; it does not overwrite the Laravel `sessions` table or its serialized payloads. Session lifetime defaults to the Laravel value of 120 minutes and can be changed with `SESSION_LIFETIME` (minutes). Account settings show recent signed-in browsers/devices, and users can revoke every other session after confirming their password. Account deletion also removes that user's stored sessions.
 
+## Password confirmation
+
+The Laravel-compatible `/user/confirm-password` screen and POST endpoint are implemented. A successful confirmation records the confirmation time in the user's server-side session; incorrect passwords do not set the confirmation state.
+
 ## Registration CAPTCHA
 
 The web registration form supports the original Google reCAPTCHA v2 checkbox flow. When the platform setting `captcha` is `true`, configure `NOCAPTCHA_SITEKEY` and `NOCAPTCHA_SECRET` in `.env`. The browser widget is displayed and the server verifies `g-recaptcha-response` with Google's siteverify endpoint before creating the account. Missing keys, invalid tokens, and verification-service failures are rejected. The Laravel API registration endpoint remains unchanged because the original API registration action did not require CAPTCHA.
