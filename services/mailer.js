@@ -120,3 +120,18 @@ export async function sendPasswordResetEmail(user, siteName = "Broker", resetUrl
   });
   return { sent: true };
 }
+
+
+export async function sendAdminPasswordResetCodeEmail(admin, siteName = "Broker", code) {
+  if (!/^\d{6}$/.test(String(code || ""))) throw new Error("A valid six-digit admin reset code is required.");
+  const fullName = [admin.firstName, admin.lastName].filter(Boolean).join(" ") || "Administrator";
+  const safeName = escapeHtml(fullName);
+  const safeSiteName = escapeHtml(siteName || "Broker");
+  await deliver({
+    to: admin.email,
+    subject: "Admin password reset code",
+    text: "Hello " + fullName + ",\n\nYour " + (siteName || "Broker") + " admin password reset code is " + code + ". It expires in 15 minutes. If you did not request this, ignore this email.",
+    html: "<!doctype html><html><body style=\"font-family:Arial,sans-serif;background:#111827;padding:32px\"><div style=\"max-width:560px;margin:auto;background:#1f2937;color:#fff;border-radius:12px;padding:32px\"><h2>Admin password reset</h2><p>Hello " + safeName + ",</p><p>Use this code to reset your " + safeSiteName + " administrator password:</p><p style=\"font-size:32px;font-weight:bold;letter-spacing:8px;text-align:center;padding:18px;background:#111827;border-radius:8px\">" + code + "</p><p>This code expires in 15 minutes. If you did not request this, ignore this email.</p></div></body></html>"
+  });
+  return { sent: true };
+}
