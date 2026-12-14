@@ -96,9 +96,11 @@ router.post("/dashboard/bot-trading/investments/:investment/cancel", cancelBotIn
 router.get("/dashboard/bot-trading/investments/:investment/history", botInvestmentHistory);
 router.get("/dashboard/bot-trading/investments/:investment/analytics", botInvestmentAnalytics);
 router.get("/dashboard/nfts", nftGallery);
+router.get("/dashboard/nft-gallery", nftGallery);
 router.get("/dashboard/nfts/create", createNftPage);
 router.post("/dashboard/nfts", uploadNftImage, mintNft);
 router.get("/dashboard/nfts/my", myNfts);
+router.get("/dashboard/my-nfts", myNfts);
 router.get("/dashboard/nfts/:id", showNft);
 router.post("/dashboard/nfts/:id/sell", makeNftAvailable);
 router.post("/dashboard/nfts/:nftId/bid", placeBid);
