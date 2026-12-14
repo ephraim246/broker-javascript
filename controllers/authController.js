@@ -3,6 +3,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { getPool } from "../database/pool.js";
 import { createEmailVerificationUrl, emailVerificationEnabled, isValidEmailVerificationLink } from "../services/emailVerification.js";
 import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail } from "../services/mailer.js";
+import { isValidFortifyPassword } from "./profileController.js";
 import { verifyRecaptchaToken } from "../services/recaptcha.js";
 
 const verificationResendAttempts = new Map();
@@ -79,8 +80,8 @@ export async function register(req, res, next) {
 
     if (!normalizedName || !normalizedUsername || !normalizedEmail || !normalizedPhone ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) ||
-        !password || password.length < 8 || password !== password_confirmation || !req.body.agree) {
-      req.session.flash = { message: "Complete all required fields, enter a valid email, accept the terms, and enter matching passwords of at least 8 characters." };
+        !isValidFortifyPassword(password) || password !== password_confirmation || !req.body.agree) {
+      req.session.flash = { message: "Complete all required fields, enter a valid email, accept the terms, and enter matching passwords of at least 8 characters with uppercase, lowercase, and a number." };
       return res.redirect("/register");
     }
 
