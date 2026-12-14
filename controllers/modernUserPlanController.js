@@ -1,4 +1,6 @@
 import { getPool } from "../database/pool.js";
+import { notifyPlanPurchase } from "../services/notificationService.js";
+import { sendUserNotificationEmail } from "../services/mailer.js";
 
 function flash(req, key, value) { req.session.flash = { [key]: value }; }
 function durationDays(plan) {
@@ -102,6 +104,35 @@ export async function purchaseModernPlan(req, res, next) {
       );
     }
     await connection.commit();
+    try {
+      const [[details]] = await getPool().query(
+        "SELECT u.name,u.email,p.name AS plan_name FROM users u JOIN plans p ON p.id=? WHERE u.id=? LIMIT 1",
+        [plan.id, user.id]
+      );
+      const [[settings]] = await getPool().query("SELECT currency,contact_email,site_name FROM settings WHERE id=1 LIMIT 1");
+      if (details) {
+        await notifyPlanPurchase({
+          userId: user.id,
+          userName: details.name,
+          userEmail: details.email,
+          planName: details.plan_name,
+          amount,
+          currency: settings?.currency || "",
+          planId: created.insertId,
+          status
+        });
+        if (settings?.contact_email) {
+          await sendUserNotificationEmail({
+            to: settings.contact_email,
+            name: "Admin",
+            subject: details.name + " purchased " + details.plan_name + " Plan",
+            message: "This is to inform you that " + details.name + " just purchased the " + details.plan_name + " investment plan for " + (settings.currency || "") + amount + "."
+          });
+        }
+      }
+    } catch (notificationError) {
+      console.error("Investment plan notification failed:", notificationError.message);
+    }
     flash(req, "success", status === "active" ? "Your investment plan is now active." : "Your plan request was created. Complete the payment details.");
     return res.redirect(status === "active" ? "/dashboard/new-plans/mine" : "/dashboard/new-plans/payment/" + created.insertId);
   } catch (error) {
