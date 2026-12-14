@@ -71,7 +71,7 @@ export async function assetBalancePage(req, res, next) {
 
 export async function swapHistory(req, res, next) {
   try {
-    const [transactions] = await getPool().query("SELECT * FROM crypto_records ORDER BY id DESC LIMIT 100");
+    const [transactions] = await getPool().query("SELECT id, source, dest, amount, quantity, created_at FROM crypto_records WHERE user_id = ? ORDER BY id DESC LIMIT 100", [req.user.id]);
     return res.render("user.crypto-transaction", { title: "Swapping History", transactions });
   } catch (error) { next(error); }
 }
@@ -137,7 +137,7 @@ export async function exchangeCurrencies(req, res, next) {
     } else {
       await connection.query("UPDATE crypto_accounts SET `" + destination + "` = `" + destination + "` + ?, updated_at = NOW() WHERE user_id = ?", [quantity, user.id]);
     }
-    await connection.query("INSERT INTO crypto_records (source, dest, amount, quantity, created_at, updated_at) VALUES (?, ?, ?, ?, NOW(), NOW())", [source.toUpperCase(), destination.toUpperCase(), amount, quantity]);
+    await connection.query("INSERT INTO crypto_records (user_id, source, dest, amount, quantity, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW())", [req.user.id, source.toUpperCase(), destination.toUpperCase(), amount, quantity]);
     await connection.commit();
     return res.json({ status: 200, success: "Exchange completed successfully! Your balances are being refreshed." });
   } catch (error) {
