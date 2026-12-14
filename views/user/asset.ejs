@@ -13,7 +13,7 @@
                 </p>
             </div>
             <div class="flex flex-col sm:flex-row gap-3">
-                <a href="<%= route('swaphistory') %>"
+                <a href="/dashboard/swap-history"
                    class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors duration-200">
                     <i data-lucide="history" class="w-4 h-4 mr-2"></i>
                     Transaction History
@@ -828,7 +828,7 @@
             submitBtn.innerHTML = '<div class="flex items-center justify-center"><div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>Processing...</div>';
 
             // Submit to server
-            fetch('<%= route('user.exchange.process') %>', {
+            fetch('/dashboard/exchange', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
