@@ -745,8 +745,8 @@
              <div class="modal-body  p-3">
                  <p class="">Are you sure you want to delete <%= user.name %> Account? Everything associated
                      with this account will be loss.</p>
-                 <a class="btn btn-danger" href="<%= url('admin/dashboard/delsystemuser') %>/<%= user.id %>">Yes
-                     i'm sure</a>
+                 <form method="post" action="<%= url('admin/dashboard/delsystemuser') %>/<%= user.id %>" onsubmit="return confirm('Permanently delete this user and associated records?')"><button type="submit" class="btn btn-danger">Yes
+                     i'm sure</button></form>
              </div>
          </div>
      </div>

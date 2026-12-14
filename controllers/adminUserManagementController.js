@@ -86,6 +86,63 @@ export async function clearUserAccount(req, res, next) {
   finally { connection.release(); }
 }
 
+
+export async function deleteManagedUser(req, res, next) {
+  const userId = Number(req.params.id);
+  if (!Number.isSafeInteger(userId) || userId <= 0) return res.status(400).send("Invalid user.");
+  const connection = await getPool().getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[user]] = await connection.query("SELECT id FROM users WHERE id = ? FOR UPDATE", [userId]);
+    if (!user) {
+      await connection.rollback();
+      return res.status(404).send("User not found.");
+    }
+    const exists = async function (table) {
+      const [[row]] = await connection.query(
+        "SELECT 1 AS found FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ? LIMIT 1",
+        [table]
+      );
+      return Boolean(row);
+    };
+    const removeRows = async function (table, column) {
+      if (await exists(table)) await connection.query("DELETE FROM `" + table + "` WHERE `" + column + "` = ?", [userId]);
+    };
+
+    if (await exists("user_bot_investments")) {
+      if (await exists("bot_trading_history")) {
+        await connection.query(
+          "DELETE FROM bot_trading_history WHERE user_bot_investment_id IN (SELECT id FROM user_bot_investments WHERE user_id = ?)",
+          [userId]
+        );
+      }
+      await connection.query("DELETE FROM user_bot_investments WHERE user_id = ?", [userId]);
+    }
+
+    for (const [table, column] of [
+      ["deposits", "user"], ["withdrawals", "user"], ["user_plans", "user"],
+      ["loans", "user"], ["user_signals", "user"], ["user_copytradings", "user"],
+      ["investments", "user"], ["tp__transactions", "user"], ["mt4_details", "client_id"],
+      ["kycs", "user_id"], ["crypto_accounts", "user_id"], ["crypto_records", "user_id"],
+      ["activities", "user"], ["notifications", "user_id"], ["agents", "agent"]
+    ]) await removeRows(table, column);
+
+    if (await exists("personal_access_tokens")) {
+      await connection.query(
+        "DELETE FROM personal_access_tokens WHERE tokenable_id = ? AND tokenable_type IN (?, ?)",
+        [userId, "App\\Models\\User", "App\\User"]
+      );
+    }
+    await connection.query("DELETE FROM users WHERE id = ?", [userId]);
+    await connection.commit();
+    req.session.flash = { success: "User account and associated records deleted successfully." };
+    return res.redirect("/admin/dashboard/manageusers");
+  } catch (error) {
+    await connection.rollback().catch(() => {});
+    return next(error);
+  } finally { connection.release(); }
+}
+
 export async function setRelatedStatus(req, res, next) {
   const config = {
     plan: { table: "user_plans", column: "activate", values: ["yes", "no", "expired", "cancelled"] },
