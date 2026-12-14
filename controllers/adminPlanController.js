@@ -94,3 +94,20 @@ export async function deletePlanCategory(req, res, next) {
     return next(error);
   } finally { connection.release(); }
 }
+
+
+export async function togglePlanStatusAdmin(req, res, next) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) return res.status(400).send("Invalid plan ID.");
+    const [result] = await getPool().query(
+      "UPDATE plans SET active = IF(active = 1, 0, 1), updated_at = NOW() WHERE id = ? AND deleted_at IS NULL",
+      [id]
+    );
+    if (!result.affectedRows) return res.status(404).send("Investment plan not found.");
+    req.session.flash = { success: "Investment plan status updated." };
+    return res.redirect("/admin/plans");
+  } catch (error) {
+    return next(error);
+  }
+}
