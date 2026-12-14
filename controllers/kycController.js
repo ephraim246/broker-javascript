@@ -78,7 +78,7 @@ export async function submitKyc(req, res, next) {
           from: process.env.SMTP_FROM || process.env.SMTP_USER,
           to: settings.contact_email,
           subject: "Identity Verification Request from " + req.user.name,
-          text: req.user.name + " (" + req.user.email + ") submitted a KYC application. Review it in the admin dashboard: " + String(settings.site_address || "").replace(/\\/$/, "") + "/admin/dashboard/kyc-applications"
+          text: req.user.name + " (" + req.user.email + ") submitted a KYC application. Review it in the admin dashboard: " + String(settings.site_address || "").replace(/\/$/, "") + "/admin/dashboard/kyc-applications"
         });
       }
     } catch (mailError) {
