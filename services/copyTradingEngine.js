@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { getPool } from "../database/pool.js";
+import { sendUserNotificationEmail } from "./mailer.js";
 
 function randomBetween(min, max) {
   return randomInt(min, max + 1);
@@ -71,6 +72,18 @@ async function processCopyTrade(pool, id, now) {
     );
 
     await connection.commit();
+    if (user.sendroiemail === "Yes") {
+      try {
+        await sendUserNotificationEmail({
+          to: user.email,
+          name: user.name,
+          subject: "Copy Trading Profit",
+          message: "Your copy trading with " + trade.name + " generated " + (user.currency || "") + amount + " (" + percentage + "%)."
+        });
+      } catch (mailError) {
+        console.error("Copy trading profit email failed for user " + user.id + ":", mailError.message);
+      }
+    }
     return "profit";
   } catch (error) {
     await connection.rollback().catch(() => {});
