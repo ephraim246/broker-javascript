@@ -8,7 +8,7 @@ export function hashSanctumToken(token) {
 export async function requireApiUser(req, res, next) {
   try {
     const authorization = String(req.get("authorization") || "");
-    const match = authorization.match(/^Bearer\\s+(\\d+)\\|([A-Za-z0-9]+)$/i);
+    const match = authorization.match(/^Bearer\s+(\d+)\|([A-Za-z0-9]+)$/i);
     if (!match) return res.status(401).json({ message: "Unauthenticated." });
 
     const tokenId = Number(match[1]);
@@ -20,7 +20,7 @@ export async function requireApiUser(req, res, next) {
     const tokenHash = hashSanctumToken(plainTextToken);
     const [[record]] = await getPool().query(
       "SELECT id, tokenable_id FROM personal_access_tokens WHERE id = ? AND token = ? AND tokenable_type = ? LIMIT 1",
-      [tokenId, tokenHash, "App\\\\Models\\\\User"]
+      [tokenId, tokenHash, "App\\Models\\User"]
     );
     if (!record) return res.status(401).json({ message: "Unauthenticated." });
 
