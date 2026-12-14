@@ -6,6 +6,7 @@ import { getPool } from "../database/pool.js";
 export default class MySQLSessionStore extends session.Store {
   constructor() {
     super();
+    this.initializationError = null;
     this.ready = getPool().query(`
       CREATE TABLE IF NOT EXISTS javascript_sessions (
         sid VARCHAR(128) NOT NULL PRIMARY KEY,
@@ -18,12 +19,19 @@ export default class MySQLSessionStore extends session.Store {
         INDEX javascript_sessions_user_id_idx (user_id),
         INDEX javascript_sessions_expires_idx (expires)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-    `);
+    `).catch(error => {
+      this.initializationError = error;
+    });
+  }
+
+  async ensureReady() {
+    await this.ensureReady();
+    if (this.initializationError) throw this.initializationError;
   }
 
   async get(sid, callback) {
     try {
-      await this.ready;
+      await this.ensureReady();
       const [rows] = await getPool().query(
         "SELECT data, expires FROM javascript_sessions WHERE sid = ? LIMIT 1",
         [sid]
@@ -39,7 +47,7 @@ export default class MySQLSessionStore extends session.Store {
 
   async set(sid, sess, callback = function () {}) {
     try {
-      await this.ready;
+      await this.ensureReady();
       const expires = sess.cookie?.expires
         ? new Date(sess.cookie.expires).getTime()
         : Date.now() + Number(sess.cookie?.maxAge || 7200000);
@@ -61,7 +69,7 @@ export default class MySQLSessionStore extends session.Store {
 
   async touch(sid, sess, callback = function () {}) {
     try {
-      await this.ready;
+      await this.ensureReady();
       const expires = sess.cookie?.expires
         ? new Date(sess.cookie.expires).getTime()
         : Date.now() + Number(sess.cookie?.maxAge || 7200000);
@@ -75,7 +83,7 @@ export default class MySQLSessionStore extends session.Store {
 
   async destroy(sid, callback = function () {}) {
     try {
-      await this.ready;
+      await this.ensureReady();
       await getPool().query("DELETE FROM javascript_sessions WHERE sid = ?", [sid]);
       callback(null);
     } catch (error) { callback(error); }
