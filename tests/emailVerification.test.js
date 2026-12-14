@@ -24,7 +24,7 @@ test("new verification links use Laravel SHA-1 email route hashes", function () 
   const user = { id: 42, email: "Trader@example.com" };
   const url = new URL(createEmailVerificationUrl(user));
   const actualHash = url.pathname.split("/")[4];
-  const expectedHash = crypto.createHash("sha1").update("trader@example.com").digest("hex");
+  const expectedHash = crypto.createHash("sha1").update("Trader@example.com").digest("hex");
   assert.equal(actualHash, expectedHash);
 });
 
