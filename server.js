@@ -28,7 +28,10 @@ const app = express();
 // Trust the single HTTPS reverse proxy used by common production hosts so secure
 // session cookies are issued correctly when TLS terminates before Node.js.
 if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
-app.engine("ejs", engine);
+app.engine("ejs", function (filePath, options, callback) {
+  const renderOptions = Object.assign({}, options, { settings: Object.assign({}, app.settings, options.settings || {}) });
+  return engine(filePath, renderOptions, callback);
+});
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
