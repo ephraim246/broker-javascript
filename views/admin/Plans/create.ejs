@@ -1,153 +1,35 @@
 <% layout("layouts/app") -%>
-<link href="<%= asset('assets/admin/plugins/summernote/summernote-bs4.min.css') %>" rel="stylesheet">
-
-
-<div class="mt-2">
-    <%- include("admin/atlantis/layout/alert") %>
+<div class="mt-2"><%- include("admin/atlantis/layout/alert") %></div>
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h4 class="card-title">Create Investment Plan</h4>
+    <a href="/admin/plans" class="btn btn-secondary btn-sm">Back to Plans</a>
+  </div>
+  <div class="card-body">
+    <form action="/admin/plans" method="POST">
+      
+      <div class="form-group"><label>Plan name</label><input class="form-control" name="name" maxlength="255" value="<%= '' %>" required></div>
+      <div class="form-group"><label>Description</label><textarea class="form-control" name="description" rows="4"><%= '' %></textarea></div>
+      <div class="row">
+        <div class="col-md-6 form-group"><label>Minimum investment</label><input class="form-control" type="number" min="0" step="0.01" name="min_price" value="<%= '' %>" required></div>
+        <div class="col-md-6 form-group"><label>Maximum investment</label><input class="form-control" type="number" min="0" step="0.01" name="max_price" value="<%= '' %>" required></div>
+        <div class="col-md-6 form-group"><label>Minimum return</label><input class="form-control" type="number" min="0" step="0.01" name="min_return" value="<%= '' %>" required></div>
+        <div class="col-md-6 form-group"><label>Maximum return</label><input class="form-control" type="number" min="0" step="0.01" name="max_return" value="<%= '' %>" required></div>
+        <div class="col-md-4 form-group"><label>Duration</label><input class="form-control" type="number" min="1" step="1" name="duration" value="<%= '' %>" required></div>
+        <div class="col-md-4 form-group"><label>Duration unit</label><select class="form-control" name="duration_type"><% for (const unit of ['days','weeks','months','years']) { %><option value="<%= unit %>" <%= '' %>><%= unit %></option><% } %></select></div>
+        <div class="col-md-4 form-group"><label>Payout interval</label><select class="form-control" name="payout_interval"><% for (const unit of ['daily','weekly','monthly']) { %><option value="<%= unit %>" <%= '' %>><%= unit %></option><% } %></select></div>
+        <div class="col-md-6 form-group"><label>Return type</label><select class="form-control" name="return_type"><% for (const unit of ['percentage','fixed_amount']) { %><option value="<%= unit %>" <%= '' %>><%= unit %></option><% } %></select></div>
+        <div class="col-md-6 form-group"><label>Profit calculation</label><select class="form-control" name="profit_calculation"><% for (const unit of ['simple','compound']) { %><option value="<%= unit %>" <%= '' %>><%= unit %></option><% } %></select></div>
+      </div>
+      <div class="form-group"><label>Plan categories</label><select class="form-control" name="categories" multiple size="5"><% for (const category of (categories || [])) { %><option value="<%= category.id %>" <%= '' %>><%= category.name %></option><% } %></select><small class="text-muted">Hold Ctrl (Windows) to select more than one.</small></div>
+      <div class="form-group"><label>Badge text</label><input class="form-control" name="badge_text" maxlength="50" value="<%= '' %>"></div>
+      <div class="form-group"><label>Color scheme</label><input class="form-control" name="color_scheme" maxlength="50" value="<%= '' %>"></div>
+      <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="allow_compounding" value="1" id="allow_compounding" <%= '' %>><label class="form-check-label" for="allow_compounding">Allow compounding</label></div>
+      <div class="form-group"><label>Compounding percentage</label><input class="form-control" type="number" min="1" max="100" step="0.01" name="compounding_percentage" value="<%= '' %>"></div>
+      <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="featured" value="1" id="featured" <%= '' %>><label class="form-check-label" for="featured">Featured plan</label></div>
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="active" value="1" id="active" <%= 'checked' %>><label class="form-check-label" for="active">Active</label></div>
+      
+      <button class="btn btn-primary" type="submit">Create Plan</button>
+    </form>
+  </div>
 </div>
-
-<div class="row">
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h4 class="card-title">Create New Investment Plan</h4>
-                <a href="<%= '/admin/plans' %>" class="btn btn-primary btn-sm">
-                    <i class="fa fa-arrow-left"></i> Back to Plans
-                </a>
-            </div>
-            <div class="card-body">
-                <form action="<%= '/admin/plans' %>" method="POST" enctype="multipart/form-data">
-                    
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="name">Plan Name <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="name" name="name" value="<%= '' %>" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="category_id">Category <span class="text-danger">*</span></label>
-                                <select class="form-control" id="category_id" name="category_id" required>
-                                    <option value="">Select Category</option>
-                                    <% for (const category of (categories || [])) { %>
-                                    <option value="<%= category.id %>" <%= '' == category.id ? 'selected' : '' %>><%= category.name %></option>
-                                    <% } %>
-                                </select>
-                                <% if (!categories || categories.length === 0) { %>
-                                <small class="text-danger">No categories found. <a href="<%= '/admin/plans/categories' %>">Create a category first</a></small>
-                                <% } %>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="icon">Plan Icon (Optional)</label>
-                                <input type="file" class="form-control" id="icon" name="icon" accept="image/*">
-                                <small class="text-muted">Recommended size: 64x64px</small>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="min_amount">Minimum Investment <span class="text-danger">*</span></label>
-                                <div class="input-group">
-                                    <div class="input-group-prepend">
-                                        <span class="input-group-text"><%= settings.currency %></span>
-                                    </div>
-                                    <input type="number" step="0.01" class="form-control" id="min_amount" name="min_amount" value="<%= '' %>" required>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="max_amount">Maximum Investment <span class="text-danger">*</span></label>
-                                <div class="input-group">
-                                    <div class="input-group-prepend">
-                                        <span class="input-group-text"><%= settings.currency %></span>
-                                    </div>
-                                    <input type="number" step="0.01" class="form-control" id="max_amount" name="max_amount" value="<%= '' %>" required>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="roi_percentage">ROI Percentage <span class="text-danger">*</span></label>
-                                <div class="input-group">
-                                    <input type="number" step="0.01" class="form-control" id="roi_percentage" name="roi_percentage" value="<%= '' %>" required>
-                                    <div class="input-group-append">
-                                        <span class="input-group-text">%</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="roi_interval">ROI Interval <span class="text-danger">*</span></label>
-                                <select class="form-control" id="roi_interval" name="roi_interval" required>
-                                    <option value="hourly" <%= '' == 'hourly' ? 'selected' : '' %>>Hourly</option>
-                                    <option value="daily" <%= '' == 'daily' ? 'selected' : '' %>>Daily</option>
-                                    <option value="weekly" <%= '' == 'weekly' ? 'selected' : '' %>>Weekly</option>
-                                    <option value="monthly" <%= '' == 'monthly' ? 'selected' : '' %>>Monthly</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="duration">Plan Duration <span class="text-danger">*</span></label>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <input type="number" class="form-control" id="duration" name="duration" value="<%= '' %>" required>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <select class="form-control" id="duration_unit" name="duration_unit" required>
-                                            <option value="hours" <%= '' == 'hours' ? 'selected' : '' %>>Hours</option>
-                                            <option value="days" <%= '' == 'days' ? 'selected' : '' %>>Days</option>
-                                            <option value="weeks" <%= '' == 'weeks' ? 'selected' : '' %>>Weeks</option>
-                                            <option value="months" <%= '' == 'months' ? 'selected' : '' %>>Months</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <div class="custom-control custom-switch">
-                                    <input type="checkbox" class="custom-control-input" id="is_active" name="is_active" <%= false ? 'checked' : '' %>>
-                                    <label class="custom-control-label" for="is_active">Active</label>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <div class="custom-control custom-switch">
-                                    <input type="checkbox" class="custom-control-input" id="is_featured" name="is_featured" <%= false ? 'checked' : '' %>>
-                                    <label class="custom-control-label" for="is_featured">Featured Plan</label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="description">Plan Description <span class="text-danger">*</span></label>
-                        <textarea class="form-control summernote" id="description" name="description" rows="6" required><%= '' %></textarea>
-                    </div>
-
-                    <div class="form-group text-center">
-                        <button type="submit" class="btn btn-primary btn-lg">Create Plan</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-<script src="<%= asset('assets/admin/plugins/summernote/summernote-bs4.min.js') %>"></script>
-<script>
-    $(document).ready(function() {
-        $('.summernote').summernote({
-            height: 250,
-            toolbar: [
-                ['style', ['style']],
-                ['font', ['bold', 'underline', 'clear']],
-                ['color', ['color']],
-                ['para', ['ul', 'ol', 'paragraph']],
-                ['insert', ['link']],
-                ['view', ['fullscreen', 'codeview']]
-            ]
-        });
-    });
-</script>
-
