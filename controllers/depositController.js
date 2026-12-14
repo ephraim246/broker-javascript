@@ -3,6 +3,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { randomBytes } from "node:crypto";
 import { getPool } from "../database/pool.js";
+import { createStripePaymentIntent, retrieveStripePaymentIntent, creditStripePaymentIntent, verifyStripeWebhookSignature } from "../services/stripePayments.js";
 
 const uploadDir = path.resolve("public/uploads");
 fs.mkdirSync(uploadDir, { recursive: true });
@@ -66,8 +67,34 @@ export async function startDeposit(req, res, next) {
       }
     }
     if (name === "Credit Card") {
-      flash(req, "message", "Card payments require the original payment gateway integration. No payment has been taken.");
-      return res.redirect("/dashboard/deposits");
+      const [[settings]] = await getPool().query(
+        "SELECT s_s_k, s_p_k, s_currency, credit_card_provider FROM settings WHERE id = 1 LIMIT 1"
+      );
+      if (settings?.credit_card_provider !== "Stripe" || !settings.s_s_k || !settings.s_p_k) {
+        flash(req, "message", "Stripe card payments are not fully configured. No payment has been taken.");
+        return res.redirect("/dashboard/deposits");
+      }
+      const currency = String(settings.s_currency || "USD").toLowerCase();
+      const intent = await createStripePaymentIntent({
+        secretKey: settings.s_s_k,
+        amount,
+        currency,
+        userId: req.user.id
+      });
+      await getPool().query(
+        "INSERT INTO deposits (txn_id, user, amount, payment_mode, plan, status, proof, created_at, updated_at) VALUES (?, ?, ?, 'Stripe', 0, 'Pending', 'Credit Card', NOW(), NOW())",
+        [intent.id, req.user.id, String(amount)]
+      );
+      req.session.deposit = {
+        amount,
+        paymentMode: method.name,
+        asset: req.body.asset || "",
+        memPlanId: req.body.mem_plan_id || null,
+        stripePaymentIntentId: intent.id,
+        stripeClientSecret: intent.client_secret,
+        stripeCurrency: currency
+      };
+      return res.redirect("/dashboard/payment");
     }
     req.session.deposit = { amount, paymentMode: method.name, asset: req.body.asset || "", memPlanId: req.body.mem_plan_id || null };
     return res.redirect("/dashboard/payment");
@@ -80,11 +107,13 @@ export async function showPayment(req, res, next) {
     if (!deposit) return res.redirect("/dashboard/deposits");
     const [rows] = await getPool().query("SELECT * FROM wdmethods WHERE name = ? LIMIT 1", [deposit.paymentMode]);
     if (!rows[0]) return res.redirect("/dashboard/deposits");
+    const [[settings]] = await getPool().query("SELECT s_p_k FROM settings WHERE id = 1 LIMIT 1");
     res.render("user/payment", {
       title: "Make Payment",
       amount: deposit.amount,
       payment_mode: rows[0],
-      intent: "",
+      intent: deposit.stripeClientSecret || "",
+      stripePublishableKey: settings?.s_p_k || "",
       mem_plan_id: deposit.memPlanId,
       asset: deposit.asset,
       user: req.user
@@ -131,4 +160,58 @@ export async function saveDeposit(req, res, next) {
       throw error;
     } finally { connection.release(); }
   } catch (error) { next(error); }
+}
+
+
+export async function completeStripeDeposit(req, res, next) {
+  try {
+    const intentId = String(req.body?.payment_intent_id || req.query?.payment_intent || "").trim();
+    if (!/^pi_[A-Za-z0-9]+$/.test(intentId)) {
+      if (req.method === "GET") {
+        flash(req, "message", "The Stripe payment reference is invalid.");
+        return res.redirect("/dashboard/deposits");
+      }
+      return res.status(400).json({ error: "Invalid Stripe payment reference." });
+    }
+    const sessionDeposit = req.session.deposit;
+    if (sessionDeposit?.stripePaymentIntentId && sessionDeposit.stripePaymentIntentId !== intentId) {
+      return res.status(403).json({ error: "This payment does not match your current deposit session." });
+    }
+    const [[settings]] = await getPool().query("SELECT s_s_k FROM settings WHERE id = 1 LIMIT 1");
+    if (!settings?.s_s_k) throw new Error("Stripe secret key is not configured.");
+    const paymentIntent = await retrieveStripePaymentIntent(settings.s_s_k, intentId);
+    const result = await creditStripePaymentIntent(paymentIntent, req.user.id);
+    if (sessionDeposit?.stripePaymentIntentId === intentId) delete req.session.deposit;
+    if (req.method === "GET") {
+      flash(req, "success", result.alreadyProcessed ? "Your card deposit has already been credited." : "Your card payment was verified and credited to your account.");
+      return res.redirect("/dashboard/deposits");
+    }
+    return res.json({ success: true, already_processed: result.alreadyProcessed, message: "Your card payment was verified and credited." });
+  } catch (error) {
+    if (req.method === "GET") {
+      flash(req, "message", error.message || "Stripe could not verify this payment.");
+      return res.redirect("/dashboard/payment");
+    }
+    return res.status(400).json({ error: error.message || "Stripe could not verify this payment." });
+  }
+}
+
+export async function stripeWebhook(req, res) {
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!webhookSecret) return res.status(503).json({ error: "Stripe webhook signing secret is not configured." });
+  if (!verifyStripeWebhookSignature(req.rawBody, req.headers["stripe-signature"], webhookSecret)) {
+    return res.status(400).json({ error: "Invalid Stripe webhook signature." });
+  }
+  let event;
+  try { event = JSON.parse(req.rawBody.toString("utf8")); }
+  catch { return res.status(400).json({ error: "Invalid Stripe event payload." }); }
+  try {
+    if (event.type === "payment_intent.succeeded") {
+      await creditStripePaymentIntent(event.data?.object);
+    }
+    return res.status(200).json({ received: true });
+  } catch (error) {
+    console.error("Stripe webhook processing failed:", error.message);
+    return res.status(500).json({ error: "Stripe payment event could not be processed." });
+  }
 }
