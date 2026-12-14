@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { getPool } from "../database/pool.js";
 import { createEmailVerificationUrl, emailVerificationEnabled, isValidEmailVerificationLink } from "../services/emailVerification.js";
-import { sendVerificationEmail, sendPasswordResetEmail } from "../services/mailer.js";
+import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail } from "../services/mailer.js";
 import { verifyRecaptchaToken } from "../services/recaptcha.js";
 
 const verificationResendAttempts = new Map();
@@ -139,6 +139,13 @@ export async function register(req, res, next) {
 
     const userId = created.insertId;
     delete req.session.refBy;
+
+    try {
+      await sendWelcomeEmail({ id: userId, name: normalizedName, email: normalizedEmail }, settings?.site_name || "Broker");
+    } catch (welcomeError) {
+      // The account is already committed; a mail-server outage must not undo registration.
+      console.error("Registration welcome email failed:", welcomeError.message);
+    }
 
     let verificationEmailSent = false;
     let verificationEmailError = null;
