@@ -40,8 +40,29 @@ function providerMessage(body) {
   return body.message || "Trading provider updated successfully.";
 }
 
+async function sendSubscriptionStartedEmail(user, siteName) {
+  if (!user?.email || !process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    return;
+  }
+  const nodemailer = (await import("nodemailer")).default;
+  const mailer = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: String(process.env.SMTP_SECURE || "false") === "true",
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+  });
+  const message = user.name + ", This is to inform you that your trading account management request has been reviewed and processed. Thank you for trusting " + (siteName || "our platform") + ".";
+  await mailer.sendMail({
+    from: process.env.SMTP_FROM || process.env.SMTP_USER,
+    to: user.email,
+    subject: "Subscription Account Started!",
+    text: message
+  });
+}
+
 async function confirmSubscriber(req, id) {
   const connection = await getPool().getConnection();
+  let notification = null;
   try {
     await connection.beginTransaction();
     const [[account]] = await connection.query(
@@ -59,7 +80,8 @@ async function confirmSubscriber(req, id) {
 
     const start = new Date();
     const end = new Date(start);
-    end.setMonth(end.getMonth() + months);
+    if (account.duration === "Yearly") end.setFullYear(end.getFullYear() + 1);
+    else end.setMonth(end.getMonth() + months);
     const reminder = new Date(end);
     reminder.setDate(reminder.getDate() - 10);
 
@@ -67,12 +89,27 @@ async function confirmSubscriber(req, id) {
       "UPDATE mt4_details SET start_date = ?, end_date = ?, reminded_at = ?, status = 'Active', updated_at = NOW() WHERE id = ?",
       [start, end, reminder, id]
     );
+    const [[user]] = await connection.query(
+      "SELECT name, email FROM users WHERE id = ? LIMIT 1", [account.client_id]
+    );
+    const [[settings]] = await connection.query(
+      "SELECT site_name FROM settings WHERE id = 1 LIMIT 1"
+    );
+    notification = { user, siteName: settings?.site_name };
     await connection.commit();
   } catch (error) {
     try { await connection.rollback(); } catch {}
     throw error;
   } finally {
     connection.release();
+  }
+
+  if (notification?.user?.email) {
+    try {
+      await sendSubscriptionStartedEmail(notification.user, notification.siteName);
+    } catch (error) {
+      console.error("Subscription activation email failed:", error.message);
+    }
   }
 }
 
