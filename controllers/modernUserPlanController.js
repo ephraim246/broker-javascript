@@ -18,7 +18,7 @@ export async function browseModernPlans(req, res, next) {
   try {
     const categoryId = req.query.category ? Number(req.query.category) : null;
     const [categories] = await getPool().query(
-      "SELECT id, name, description FROM plan_categories WHERE active = 1 ORDER BY sort_order, name"
+      "SELECT pc.id, pc.name, pc.description, (SELECT COUNT(*) FROM plan_plan_category pivot WHERE pivot.plan_category_id = pc.id) AS plans_count FROM plan_categories pc WHERE pc.active = 1 ORDER BY pc.sort_order, pc.name"
     );
     let sql = "SELECT p.*, (SELECT COUNT(*) FROM plan_features f WHERE f.plan_id=p.id) AS feature_count FROM plans p WHERE p.active=1 AND p.deleted_at IS NULL ORDER BY p.featured DESC, p.sort_order, p.id DESC";
     let plans;
@@ -202,7 +202,7 @@ export async function modernPlanDetails(req, res, next) {
     );
     if (!userPlan) return res.status(404).send("Investment plan not found.");
     const [payouts] = await getPool().query(
-      "SELECT amount, roi_percentage, type, status, processed_at, remarks FROM plan_payouts WHERE user_plan_id=? AND user_id=? ORDER BY created_at DESC",
+      "SELECT amount, roi_percentage, type, status, processed_at, remarks FROM plan_payouts WHERE user_plan_id=? AND user_id=? AND status='processed' ORDER BY processed_at DESC LIMIT 5",
       [userPlan.id, req.user.id]
     );
     return res.render("user/plan/plan-details", { title: userPlan.plan_name, userPlan, payouts });
