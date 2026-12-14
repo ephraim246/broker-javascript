@@ -7,7 +7,7 @@ import { sendDepositStatusEmail } from "../services/mailer.js";
 import { notifyDepositReceived } from "../services/notificationService.js";
 import { createStripePaymentIntent, retrieveStripePaymentIntent, creditStripePaymentIntent, verifyStripeWebhookSignature } from "../services/stripePayments.js";
 
-const uploadDir = path.resolve("public/uploads");
+const uploadDir = path.resolve("storage/private/deposit-proofs");
 fs.mkdirSync(uploadDir, { recursive: true });
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, uploadDir),
@@ -142,7 +142,7 @@ export async function saveDeposit(req, res, next) {
       if (!method) throw new Error("This payment method is no longer available.");
       const [created] = await connection.query(
         "INSERT INTO deposits (txn_id, user, amount, payment_mode, status, proof, mem_plan_id, signals, created_at, updated_at) VALUES (?, ?, ?, ?, 'Pending', ?, ?, ?, NOW(), NOW())",
-        [randomBytes(12).toString("hex"), req.user.id, String(deposit.amount), deposit.paymentMode, "uploads/" + req.file.filename, deposit.memPlanId, deposit.asset || null]
+        [randomBytes(12).toString("hex"), req.user.id, String(deposit.amount), deposit.paymentMode, "deposit-proofs/" + req.file.filename, deposit.memPlanId, deposit.asset || null]
       );
       if (deposit.memPlanId) {
         const [[membershipPlan]] = await connection.query(
