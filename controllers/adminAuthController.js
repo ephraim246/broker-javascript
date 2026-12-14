@@ -52,10 +52,12 @@ export async function adminLogin(req, res, next) {
   } catch (error) { next(error); }
 }
 
-export function adminLogout(req, res) {
-  req.session.adminId = null;
-  req.session.flash = { success: "Admin has been logged out!" };
-  res.redirect("/adminlogin/remedy");
+export function adminLogout(req, res, next) {
+  req.session.destroy(error => {
+    if (error) return next(error);
+    res.clearCookie("connect.sid");
+    res.redirect("/adminlogin/remedy");
+  });
 }
 
 export async function showAdminTwoFactor(req,res,next){
