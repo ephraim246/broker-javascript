@@ -9,6 +9,7 @@
     <p class="mb-5 text-sm text-gray-600 dark:text-gray-300">Provide your MT4 account details. Only provide a dedicated investor/read-only password. Never submit your main trading password.</p>
     <form method="post" action="/dashboard/savemt4details" class="grid gap-4 sm:grid-cols-2">
       <div><label class="mb-1 block text-sm font-medium">MT4 account ID</label><input name="userid" required class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 dark:border-gray-600 dark:bg-gray-900"></div>
+      <div><label class="mb-1 block text-sm font-medium">Account name (optional)</label><input name="name" maxlength="255" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 dark:border-gray-600 dark:bg-gray-900"></div>
       <div><label class="mb-1 block text-sm font-medium">Investor password</label><input type="password" name="pswrd" required autocomplete="new-password" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 dark:border-gray-600 dark:bg-gray-900"></div>
       <div><label class="mb-1 block text-sm font-medium">Account type</label><select name="acntype" required class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 dark:border-gray-600 dark:bg-gray-900"><option value="Demo">Demo</option><option value="Real">Real</option></select></div>
       <div><label class="mb-1 block text-sm font-medium">Account currency</label><input name="currency" placeholder="USD" required class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 dark:border-gray-600 dark:bg-gray-900"></div>
