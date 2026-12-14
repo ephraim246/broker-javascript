@@ -126,7 +126,8 @@ export async function creditStripePaymentIntent(paymentIntent, expectedUserId = 
     if (!user || !settings) throw new Error("The deposit owner or platform settings could not be found.");
 
     const amount = Number(deposit.amount);
-    const bonusRate = Math.max(0, Number(settings.deposit_bonus || 0));
+    const configuredBonusRate = Number(settings.deposit_bonus || 0);
+    const bonusRate = Number.isFinite(configuredBonusRate) ? Math.max(0, configuredBonusRate) : 0;
     const bonus = amount * bonusRate / 100;
     if (deposit.mem_plan_id) {
       const [[membershipPlan]] = await connection.query(
@@ -155,7 +156,8 @@ export async function creditStripePaymentIntent(paymentIntent, expectedUserId = 
       const [[parent]] = await connection.query("SELECT id, ref_by FROM users WHERE id = ? LIMIT 1 FOR UPDATE", [parentId]);
       if (!parent) break;
       const rateKey = level === 0 ? "referral_commission" : "referral_commission" + level;
-      const rate = Math.max(0, Number(settings[rateKey] || 0));
+      const configuredRate = Number(settings[rateKey] || 0);
+      const rate = Number.isFinite(configuredRate) ? Math.max(0, configuredRate) : 0;
       const commission = amount * rate / 100;
       if (commission > 0) {
         await connection.query(
