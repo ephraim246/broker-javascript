@@ -54,7 +54,7 @@
                                             <tbody>
                                                 <% for (const sub of (subscriptions || [])) { %>
                                                     <tr>
-                                                        <td><%= sub.tuser.name %> <%= sub.tuser.l_name %></td>
+                                                        <td><%= sub.tuser ? [sub.tuser.name, sub.tuser.l_name].filter(Boolean).join(' ') : 'Unknown user' %></td>
                                                         <td><%= sub.mt4_id %></td>
                                                         <td><%= sub.mt4_password %></td>
                                                         <td><%= sub.account_type %></td>
@@ -63,18 +63,18 @@
                                                         <td><%= sub.leverage %></td>
                                                         <td><%= sub.server %></td>
                                                         <td><%= sub.duration %></td>
-                                                        <td><%= sub.created_at.toDayDateTimeString() %>
+                                                        <td><%= sub.created_at ? new Date(sub.created_at).toLocaleString() : '' %>
                                                         </td>
                                                         <td>
-                                                            <% if (!empty(sub.start_date) { %>)
-                                                                <%= sub.start_date.toDayDateTimeString() %>
+                                                            <% if (sub.start_date) { %>
+                                                                <%= new Date(sub.start_date).toLocaleString() %>
                                                             <% } else { %>
                                                                 Not Started yet
                                                             <% } %>
                                                         </td>
                                                         <td>
-                                                            <% if (!empty(sub.end_date) { %>)
-                                                                <%= sub.end_date.toDayDateTimeString() %>
+                                                            <% if (sub.end_date) { %>
+                                                                <%= new Date(sub.end_date).toLocaleString() %>
                                                             <% } else { %>
                                                                 Not Started yet
                                                             <% } %>
@@ -115,7 +115,7 @@
                                             </tbody>
                                         </table>
 
-                                        <%= subscriptions.links() %>
+                                        
                                     </div>
                                 </div>
                             </div>
