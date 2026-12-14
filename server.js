@@ -15,6 +15,7 @@ import apiRoutes from "./routes/api.js";
 import { flashLocals } from "./middleware/flash.js";
 import { attachSettings } from "./middleware/settings.js";
 import { getPool } from "./database/pool.js";
+import { protectCrossOriginRequests } from "./middleware/originProtection.js";
 
 dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
@@ -32,6 +33,7 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use(session({ secret: process.env.SESSION_SECRET || "replace-before-deployment", resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" } }));
 app.use(attachSettings);
 app.use(flashLocals);
+app.use(protectCrossOriginRequests);
 app.use(async (req, res, next) => {
   res.locals.user = req.user || null;
   res.locals.currentPath = req.path;
