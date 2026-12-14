@@ -83,11 +83,11 @@ export async function updateMarketInstruments(options) {
 
       await pool.query(
         `INSERT INTO instruments
-          (symbol, name, type, open, high, low, close, price, `change`, percent_change_24h, market_cap, volume, logo, created_at, updated_at)
+          (symbol, name, type, open, high, low, close, price, \`change\`, percent_change_24h, market_cap, volume, logo, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
          ON DUPLICATE KEY UPDATE name=VALUES(name), type=VALUES(type), open=VALUES(open),
           high=VALUES(high), low=VALUES(low), close=VALUES(close), price=VALUES(price),
-          `change`=VALUES(`change`), percent_change_24h=VALUES(percent_change_24h),
+          \`change\`=VALUES(\`change\`), percent_change_24h=VALUES(percent_change_24h),
           market_cap=COALESCE(VALUES(market_cap), market_cap), volume=COALESCE(VALUES(volume), volume),
           logo=COALESCE(VALUES(logo), logo), updated_at=NOW()`,
         [item.symbol, name, item.type, Number(quote.o || price), Number(quote.h || price),
