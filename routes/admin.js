@@ -129,6 +129,7 @@ router.post("/admin/managers/:id/block", blockAdmin);
 router.post("/admin/managers/:id/unblock", unblockAdmin);
 router.post("/admin/managers/:id/delete", deleteAdmin);
 router.post("/admin/managers/edit", editAdmin);
+router.get("/admin/managers/create", (req, res) => res.render("admin/addadmin", { title: "Add New Manager" }));
 router.post("/admin/managers", saveAdmin);
 router.post("/admin/profile/password", updateAdminPassword);
 router.post("/admin/profile", updateAdminProfile);
