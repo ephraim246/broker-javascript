@@ -113,7 +113,7 @@ jobs:
             -H "Content-Type: application/x-www-form-urlencoded" \
             --data-urlencode "email=admin@localhost.test" \
             --data-urlencode "password=$LOCAL_ADMIN_PASSWORD" \
-            http://127.0.0.1:3000/adminlogin/remedy
+            http://127.0.0.1:3000/adminlogin/login
           grep -qi "Location: /admin/dashboard" login-headers
           curl -fsS -b cookies.txt http://127.0.0.1:3000/admin/dashboard -o admin-dashboard.html
           test -s admin-dashboard.html
