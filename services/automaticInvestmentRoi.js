@@ -1,4 +1,5 @@
 import { getPool } from "../database/pool.js";
+import { sendUserNotificationEmail } from "./mailer.js";
 
 function nextGrowthDate(lastGrowth, interval) {
   const date = new Date(lastGrowth);
@@ -32,7 +33,7 @@ async function processInvestment(pool, id, now, settings) {
 
     const [[plan]] = await connection.query("SELECT * FROM plans WHERE id = ? LIMIT 1", [investment.plan]);
     const [[user]] = await connection.query(
-      "SELECT id, name, currency, roi, account_bal, trade_mode, sendroiemail, email FROM users WHERE id = ? FOR UPDATE",
+      "SELECT id, name, currency, roi, account_bal, trade_mode, sendroiemail, sendinvplanemail, email FROM users WHERE id = ? FOR UPDATE",
       [investment.user]
     );
     if (!plan || !user) {
@@ -62,6 +63,18 @@ async function processInvestment(pool, id, now, settings) {
         [user.id, "Investment Plan Completed", "Your investment plan '" + plan.name + "' has been completed.", investment.id]
       );
       await connection.commit();
+      if (user.sendinvplanemail === "Yes") {
+        try {
+          await sendUserNotificationEmail({
+            to: user.email,
+            name: user.name,
+            subject: "Investment plan closed",
+            message: "Your investment plan " + plan.name + " has been completed. The plan capital was " + (isEnabled(settings.return_capital) ? "returned to your account." : "not returned automatically.")
+          });
+        } catch (mailError) {
+          console.error("Investment completion email failed for user " + user.id + ":", mailError.message);
+        }
+      }
       return "completed";
     }
 
@@ -115,6 +128,18 @@ async function processInvestment(pool, id, now, settings) {
     );
 
     await connection.commit();
+    if (user.sendroiemail === "Yes") {
+      try {
+        await sendUserNotificationEmail({
+          to: user.email,
+          name: user.name,
+          subject: "New Return on Investment (ROI)",
+          message: "You received " + (user.currency || "") + increment + " from your investment in " + plan.name + "."
+        });
+      } catch (mailError) {
+        console.error("Investment ROI email failed for user " + user.id + ":", mailError.message);
+      }
+    }
     return "roi";
   } catch (error) {
     await connection.rollback().catch(() => {});
