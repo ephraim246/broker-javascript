@@ -158,10 +158,10 @@
                         <div class="flex justify-between items-center">
                             <span class="text-gray-600 dark:text-gray-400 text-sm">Risk Level</span>
                             <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium
-                                <%= bot.risk_level == 'low' ? 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400' :
-                                   (bot.risk_level == 'medium' ? 'bg-yellow-50 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400' :
+                                <%= (bot.risk_level || 'medium') == 'low' ? 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400' :
+                                   ((bot.risk_level || 'medium') == 'medium' ? 'bg-yellow-50 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400' :
                                     'bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400') %>">
-                                <%= ucfirst(bot.risk_level) %>
+                                <%= ucfirst((bot.risk_level || 'medium')) %>
                             </span>
                         </div>
                     </div>
