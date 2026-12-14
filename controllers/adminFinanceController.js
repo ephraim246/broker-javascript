@@ -1,3 +1,4 @@
+import { withdrawalRefundBalanceColumn } from "../services/withdrawalAccounting.js";
 import { getPool } from "../database/pool.js";
 import { sendDepositStatusEmail } from "../services/mailer.js";
 async function sendWithdrawalEmail({ to, subject, text }) {
@@ -70,7 +71,8 @@ export async function decideWithdrawal(req, res, next) {
       };
       flash(req, "success", "Withdrawal marked as processed. Confirm that the funds were sent outside this system.");
     } else if (action === "Reject") {
-      if (settings.deduction_option === "userRequest") {
+      const refundBalanceColumn = withdrawalRefundBalanceColumn(settings.deduction_option);
+      if (refundBalanceColumn === "account_bal") {
         await connection.query("UPDATE users SET account_bal = COALESCE(account_bal,0) + ?, updated_at = NOW() WHERE id = ?", [Number(withdrawal.to_deduct || withdrawal.amount), user.id]);
       }
       await connection.query("UPDATE withdrawals SET status = 'Rejected', updated_at = NOW() WHERE id = ?", [id]);
