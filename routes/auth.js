@@ -20,8 +20,4 @@ router.post("/login", login);
 router.get("/register", showRegister);
 router.post("/register", register);
 router.post("/logout", logout);
-router.get("/ref/:username", (req, res) => {
-  req.session.refBy = req.params.username;
-  res.redirect("/register");
-});
 export default router;
