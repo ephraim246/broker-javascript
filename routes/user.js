@@ -155,4 +155,13 @@ router.post("/dashboard/profileinfo", updateProfile);
 router.put("/dashboard/updateacct", updateAccount);
 router.put("/dashboard/updatepass", updatePassword);
 router.put("/dashboard/update-email-preference", updateEmailPreferences);
+
+router.use("/notifications", requireUser);
+router.get("/notifications", userNotifications);
+router.get("/notifications/count", userUnreadCount);
+router.get("/notifications/:id", showUserNotification);
+router.post("/notifications/mark-read", markUserNotificationRead);
+router.post("/notifications/mark-all-read", markAllUserNotificationsRead);
+router.delete("/notifications/delete", deleteUserNotification);
+
 export default router;
