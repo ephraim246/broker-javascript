@@ -2,7 +2,7 @@ import { Router } from "express";
 import { importUsers, downloadUsersImportTemplate, uploadUsersImport } from "../controllers/adminImportController.js";
 import { getPool } from "../database/pool.js";
 import { requireAdmin } from "../middleware/adminAuth.js";
-import { showAdminLogin, adminLogin, adminLogout, showAdminTwoFactor, verifyAdminTwoFactor } from "../controllers/adminAuthController.js";
+import { showAdminLogin, adminLogin, adminLogout, showAdminTwoFactor, verifyAdminTwoFactor, showAdminForgotPassword, requestAdminPasswordReset, showAdminResetPassword, resetAdminPassword } from "../controllers/adminAuthController.js";
 import { dashboard, plans, activeInvestments, signals, activeSignals } from "../controllers/adminController.js";
 import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal, deleteDeposit, processDeposit, viewDepositImage } from "../controllers/adminFinanceController.js";
 import { listLoanApplications, updateLoanStatus, deleteLoanApplication } from "../controllers/adminLoanController.js";
@@ -32,6 +32,10 @@ import { tradingSettings, createMasterAccount, updateMasterStrategy, deleteMaste
 import { membershipSettings, membershipPlanIndex, membershipPlanCreatePage, membershipPlanStore, membershipPlanEditPage, membershipPlanUpdate, membershipPlanDelete, uploadMembershipCard } from "../controllers/adminLocalMembershipController.js";
 
 const router = Router();
+router.get("/admin/forgot-password", showAdminForgotPassword);
+router.post("/admin/send-request", requestAdminPasswordReset);
+router.get("/admin/reset-password/:email", showAdminResetPassword);
+router.post("/admin/reset-password", resetAdminPassword);
 router.get("/adminlogin/remedy", showAdminLogin);
 router.post("/adminlogin/login", adminLogin);
 router.get("/admin/login", showAdminLogin);
