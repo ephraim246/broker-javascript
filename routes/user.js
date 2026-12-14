@@ -116,6 +116,7 @@ router.get("/dashboard/subtrade", async (req, res, next) => { try { const [[sett
 router.post("/dashboard/savemt4details", saveTradingAccount);
 router.post("/dashboard/delsubtrade/:id", deleteTradingAccount);
 router.post("/dashboard/renew/subscription/:id", renewTradingAccount);
+router.post("/dashboard/renew/subscription/:id", renewTradingAccount);
 router.get("/dashboard/bot-trading", listBots);
 router.get("/dashboard/bot-trading/", listBots);
 router.get("/dashboard/bot-trading/dashboard", botTradingDashboard);
