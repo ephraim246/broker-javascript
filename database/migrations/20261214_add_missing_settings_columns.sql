@@ -26,7 +26,8 @@ ALTER TABLE settings_conts
   ADD COLUMN purchase_code VARCHAR(255) NULL,
   ADD COLUMN use_transfer VARCHAR(10) NULL,
   ADD COLUMN min_transfer DECIMAL(18,8) NULL,
-  ADD COLUMN transfer_charges DECIMAL(18,8) NULL;
+  ADD COLUMN transfer_charges DECIMAL(18,8) NULL,
+  ADD COLUMN telegram_bot_api TEXT NULL;
 
 CREATE TABLE IF NOT EXISTS paystacks (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
