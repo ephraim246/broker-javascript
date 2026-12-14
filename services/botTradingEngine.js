@@ -130,8 +130,8 @@ async function processInvestment(pool, investmentId, now) {
     }
 
     await connection.query(
-      "INSERT INTO bot_trading_history (user_bot_investment_id,trade_type,trading_pair,entry_price,exit_price,amount,profit_loss,profit_percentage,result,strategy_used,opened_at,closed_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,DATE_SUB(NOW(),INTERVAL ? MINUTE),NOW(),NOW(),NOW())",
-      [investment.id, result.trade_type, result.trading_pair, result.entry_price, result.exit_price, tradeAmount, profit || -loss, profit ? result.percentage : -result.percentage, profit ? "profit" : "loss", result.strategy, randomBetween(15, 180)]
+      "INSERT INTO bot_trading_history (user_bot_investment_id,trade_type,trading_pair,entry_price,exit_price,amount,profit_loss,profit_percentage,result,strategy_used,opened_at,closed_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,NOW(),NOW(),NOW())",
+      [investment.id, result.trade_type, result.trading_pair, result.entry_price, result.exit_price, tradeAmount, profit || -loss, profit ? result.percentage : -result.percentage, profit ? "profit" : "loss", result.strategy, new Date(now.getTime() - randomBetween(15, 180) * 60000)]
     );
     if (profit > 0) {
       await connection.query("UPDATE trading_bots SET last_trade=NOW(),total_earned=COALESCE(total_earned,0)+?,updated_at=NOW() WHERE id=?", [profit, bot.id]);
