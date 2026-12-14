@@ -1,4 +1,5 @@
 import { getPool } from "../database/pool.js";
+import { encryptMt4Password } from "../services/credentialEncryption.js";
 
 function flash(req, type, message) { req.session.flash = { [type]: message }; }
 
@@ -11,6 +12,16 @@ export async function saveTradingAccount(req, res, next) {
   }
   if (!["Monthly", "Quaterly", "Yearly"].includes(duration)) {
     flash(req, "message", "Choose a valid subscription duration.");
+    return res.redirect("/dashboard/subtrade");
+  }
+  if (!["Demo", "Real"].includes(String(req.body.acntype || ""))) {
+    flash(req, "message", "Choose Demo or Real as the account type.");
+    return res.redirect("/dashboard/subtrade");
+  }
+  let encryptedPassword;
+  try { encryptedPassword = encryptMt4Password(req.body.pswrd); }
+  catch (error) {
+    flash(req, "message", error.message || "MT4 credential encryption is not configured.");
     return res.redirect("/dashboard/subtrade");
   }
   const connection = await getPool().getConnection();
@@ -28,8 +39,8 @@ export async function saveTradingAccount(req, res, next) {
     }
     await connection.query("UPDATE users SET account_bal = account_bal - ?, updated_at = NOW() WHERE id = ?", [amount, user.id]);
     await connection.query(
-      "INSERT INTO mt4_details (client_id, mt4_id, mt4_password, account_type, currency, leverage, server, duration, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pending', NOW(), NOW())",
-      [user.id, String(req.body.userid).trim(), String(req.body.pswrd), String(req.body.acntype), String(req.body.currency), String(req.body.leverage), String(req.body.server), duration]
+      "INSERT INTO mt4_details (client_id, mt4_id, mt4_password, account_type, account_name, currency, leverage, server, duration, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', NOW(), NOW())",
+      [user.id, String(req.body.userid).trim(), encryptedPassword, String(req.body.acntype), String(req.body.name || "").trim().slice(0, 255) || null, String(req.body.currency).trim().slice(0, 20), String(req.body.leverage).trim().slice(0, 30), String(req.body.server).trim().slice(0, 255), duration]
     );
     await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, 'Subscribed MT4 Trading', ?, 'MT4 Trading', NOW(), NOW())", [user.id, amount]);
     await connection.commit();
@@ -57,8 +68,9 @@ export async function renewTradingAccount(req, res, next) {
     const [[user]] = await connection.query("SELECT id, account_bal FROM users WHERE id = ? FOR UPDATE", [req.user.id]);
     const [[settings]] = await connection.query("SELECT monthlyfee, quarterlyfee, yearlyfee FROM settings WHERE id = 1 LIMIT 1");
     if (!account || !user || !settings) throw new Error("Trading account or subscription settings not found.");
+    if (!["Active", "Expired"].includes(String(account.status))) throw new Error("Only active or expired MT4 subscriptions can be renewed.");
     const months = account.duration === "Monthly" ? 1 : account.duration === "Quaterly" ? 4 : account.duration === "Yearly" ? 12 : 0;
-    const amount = Number(account.duration === "Monthly" ? settings.monthlyfee : account.duration === "Quaterly" ? settings.quarterlyfee : account.duration === "Yearly" ? settings.yearlyfee : 0);
+    const amount = Number(account.duration === "Monthly" ? settings.monthlyfee : account.duration === "Quaterly" ? settings.quarterlyfee : account.duration === "Yearly" ? settings.yearlyfee : NaN);
     if (!months || !Number.isFinite(amount) || amount < 0) throw new Error("Unsupported subscription duration.");
     if (Number(user.account_bal || 0) < amount) {
       await connection.rollback();
@@ -66,11 +78,15 @@ export async function renewTradingAccount(req, res, next) {
       return res.redirect("/dashboard/subtrade");
     }
     const previousEnd = account.end_date && new Date(account.end_date) > new Date() ? new Date(account.end_date) : new Date();
+    const originalDay = previousEnd.getDate();
+    previousEnd.setDate(1);
     previousEnd.setMonth(previousEnd.getMonth() + months);
+    const lastDay = new Date(previousEnd.getFullYear(), previousEnd.getMonth() + 1, 0).getDate();
+    previousEnd.setDate(Math.min(originalDay, lastDay));
     const reminder = new Date(previousEnd);
     reminder.setDate(reminder.getDate() - 10);
     await connection.query("UPDATE users SET account_bal = account_bal - ?, updated_at = NOW() WHERE id = ?", [amount, user.id]);
-    await connection.query("UPDATE mt4_details SET start_date = NOW(), end_date = ?, status = 'Active', updated_at = NOW() WHERE id = ?", [previousEnd, account.id]);
+    await connection.query("UPDATE mt4_details SET start_date = NOW(), end_date = ?, reminded_at = ?, status = 'Active', updated_at = NOW() WHERE id = ?", [previousEnd, reminder, account.id]);
     await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'MT4 Trading Renewal', NOW(), NOW())", [user.id, "Renewed MT4 " + account.mt4_id, amount]);
     await connection.commit();
     flash(req, "success", "Your trading subscription has been renewed.");
