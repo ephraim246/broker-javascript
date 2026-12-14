@@ -88,7 +88,7 @@ export async function clearUserAccount(req, res, next) {
 
 export async function setRelatedStatus(req, res, next) {
   const config = {
-    plan: { table: "user_plans", column: "active", values: ["yes", "no", "expired", "cancelled"] },
+    plan: { table: "user_plans", column: "activate", values: ["yes", "no", "expired", "cancelled"] },
     loan: { table: "loans", column: "active", values: ["yes", "no", "active", "inactive"] },
     signal: { table: "user_signals", column: "status", values: ["ongoing", "completed", "cancelled", "yes", "no"] }
   };
