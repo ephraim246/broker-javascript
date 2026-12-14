@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 
 process.env.APP_URL = "https://broker.example";
+process.env.APP_KEY = "";
 process.env.EMAIL_VERIFICATION_SECRET = "test-only-email-verification-secret";
 
 const {
@@ -16,6 +18,24 @@ test("a valid signed verification URL is accepted", function () {
   const parts = url.pathname.split("/");
   const params = { id: parts[3], hash: parts[4] };
   assert.equal(isValidEmailVerificationLink(user, params, Object.fromEntries(url.searchParams)), true);
+});
+
+test("new verification links use Laravel SHA-1 email route hashes", function () {
+  const user = { id: 42, email: "Trader@example.com" };
+  const url = new URL(createEmailVerificationUrl(user));
+  const actualHash = url.pathname.split("/")[4];
+  const expectedHash = crypto.createHash("sha1").update("trader@example.com").digest("hex");
+  assert.equal(actualHash, expectedHash);
+});
+
+test("previous JavaScript SHA-256 verification links remain valid until expiry", function () {
+  const user = { id: 42, email: "trader@example.com" };
+  const expires = Math.floor(Date.now() / 1000) + 3600;
+  const hash = crypto.createHash("sha256").update(user.email).digest("hex");
+  const pathname = "/email/verify/" + user.id + "/" + hash;
+  const payload = new URL(process.env.APP_URL).origin + pathname + "?expires=" + expires;
+  const signature = crypto.createHmac("sha256", process.env.EMAIL_VERIFICATION_SECRET).update(payload).digest("hex");
+  assert.equal(isValidEmailVerificationLink(user, { id: "42", hash }, { expires: String(expires), signature }), true);
 });
 
 test("a modified signature is rejected", function () {
