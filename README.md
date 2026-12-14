@@ -59,3 +59,8 @@ Protected cron endpoints use the same `CRON_KEY`:
 The legacy Laravel scheduler runs the crypto and market updates every ten minutes. Configure your hosting scheduler to call `/fetchMarket` at that cadence. Configure `/cron` at the cadence appropriate for your trading and investment processing. Finnhub usage is rate-limited; large instrument lists can take several minutes. Verify API quotas and database schema before enabling frequent scheduled calls.
 
 The historical price collector uses CoinGecko for crypto snapshots and Finnhub candles for other instruments. The notification cleanup endpoint defaults to all notifications older than 30 days, matching Laravel's scheduled cleanup command; use `read-only=true` to restrict deletion to read notifications.
+
+
+## API authentication
+
+The Laravel-compatible `GET /api/user` endpoint accepts a Sanctum personal access token in the standard `Authorization: Bearer ID|TOKEN` format and verifies its SHA-256 hash against `personal_access_tokens`. It also accepts an authenticated web session, matching Sanctum's stateful browser authentication behavior. The API registration endpoint preserves Laravel's response and does not issue a token, matching the original controller.
