@@ -190,7 +190,7 @@
                                             @php
                                                 $duration = \Carbon\Carbon::parse($trade->opened_at)->diffInMinutes(\Carbon\Carbon::parse($trade->closed_at));
                                             @endphp
-                                            <%= duration >= 60 ? number_format(duration / 60, 1) . 'h' : duration . 'm' %>
+                                            <%= duration >= 60 ? number_format(duration / 60, 1) + 'h' : duration + 'm' %>
                                         <% } else { %>
                                             N/A
                                         <% } %>
