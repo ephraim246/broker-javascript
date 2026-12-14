@@ -37,12 +37,15 @@ export async function showBot(req, res, next) {
       recentTrades = rows;
     }
     const [[stats]] = await getPool().query(
-      "SELECT COUNT(*) AS total_trades, SUM(h.result='profit') AS successful_trades, COALESCE(SUM(i.total_profit),0) AS total_profit FROM user_bot_investments i LEFT JOIN bot_trading_history h ON h.user_bot_investment_id=i.id WHERE i.bot_id=?",
+      "SELECT COUNT(DISTINCT h.id) AS total_trades, SUM(h.result='profit') AS successful_trades, COALESCE(SUM(DISTINCT i.total_profit),0) AS total_profit, COUNT(DISTINCT i.user_id) AS total_users, SUM(i.status='active') AS active_investments FROM user_bot_investments i LEFT JOIN bot_trading_history h ON h.user_bot_investment_id=i.id WHERE i.bot_id=?",
       [bot.id]
     );
     const botStats = {
       ...stats,
-      success_rate: Number(stats.total_trades) ? Number(stats.successful_trades || 0) / Number(stats.total_trades) * 100 : Number(bot.success_rate || 0)
+      success_rate: Number(stats.total_trades) ? Number(stats.successful_trades || 0) / Number(stats.total_trades) * 100 : Number(bot.success_rate || 0),
+      expected_return: (Number(bot.daily_profit_min || 0) + Number(bot.daily_profit_max || 0)) / 2,
+      total_users: Number(stats.total_users || 0),
+      active_investments: Number(stats.active_investments || 0)
     };
     return res.render("user/bot/show", { title: "Bot Details - " + bot.name, bot, userInvestment, recentTrades, botStats });
   } catch (error) { next(error); }
