@@ -25,6 +25,9 @@ validateSessionSecret();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const app = express();
+// Trust the single HTTPS reverse proxy used by common production hosts so secure
+// session cookies are issued correctly when TLS terminates before Node.js.
+if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
 app.engine("ejs", engine);
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
