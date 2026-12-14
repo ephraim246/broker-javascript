@@ -61,8 +61,21 @@ export async function userUnreadCount(req, res, next) {
 
 export async function adminNotifications(req, res, next) {
   try {
-    const [notifications] = await getPool().query("SELECT * FROM notifications WHERE admin_id = ? ORDER BY created_at DESC LIMIT 20", [req.session.adminId]);
-    return res.render("admin/notifications/index", { title: "Admin Notifications", notifications });
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const [[countRow]] = await getPool().query(
+      "SELECT COUNT(*) AS total FROM notifications WHERE admin_id = ?",
+      [req.session.adminId]
+    );
+    const total = Number(countRow.total || 0);
+    const pageCount = Math.max(1, Math.ceil(total / 15));
+    const currentPage = Math.min(page, pageCount);
+    const [notifications] = await getPool().query(
+      "SELECT * FROM notifications WHERE admin_id = ? ORDER BY created_at DESC LIMIT 15 OFFSET ?",
+      [req.session.adminId, (currentPage - 1) * 15]
+    );
+    return res.render("admin/notifications/index", {
+      title: "Admin Notifications", notifications, page: currentPage, pageCount, total
+    });
   } catch (error) { next(error); }
 }
 
