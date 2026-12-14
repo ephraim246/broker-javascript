@@ -517,17 +517,11 @@
                      </div>
 
                      <div class="form-group text-black-50 mt-3 ">
-                <input name="s_currency" value="<%= user.currency %>" id="s_c" type="hidden">
-                <div class="form-group ">
-                    <select name="currency" id="select_c" class="form-control   select2" onchange="changecurr()"
-                        style="width: 100%">
-                        
-                        <option value="<%= user.currency %>"><%= user.currency %></option>
-                        @foreach ($currencies as $key => $currency)
-                            <option id="<%= key %>" value="<?php echo html_entity_decode($currency); ?>">
-                                <%= key . ' (' . html_entity_decode(currency) . ')' %></option>
-                        <% } %>
-                    </select>
+                <input name="s_currency" value="<%= user.currency || '' %>" id="s_c" type="hidden">
+                <div class="form-group">
+                    <label for="select_c">Currency</label>
+                    <input name="currency" id="select_c" class="form-control" value="<%= user.currency || '' %>" required>
+                </div>
             </div>
         </div>
                      <div class="form-group">
@@ -536,7 +530,7 @@
                              required>
                      </div>
                      <div class="form-group">
-                         <input type="hidden" name="_token" value="<%= csrf_token() %>">
+                         
                          <input type="hidden" name="user_id" value="<%= user.id %>">
                          <input type="submit" class="btn " value="Update">
                      </div>
@@ -591,7 +585,7 @@
 
 
                     <div class="form-group">
-                        <input type="hidden" name="_token" value="<%= csrf_token() %>">
+                        
                         <input type="hidden" name="user_id" value="<%= user.id %>">
                         <input type="submit" class="btn btn-<%= text %>" value="Update Trading Signal">
                     </div>
