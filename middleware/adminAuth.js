@@ -15,7 +15,17 @@ export async function requireAdmin(req, res, next) {
         return res.redirect("/adminlogin/remedy");
       }
     }
+    const [[unreadRow]] = await getPool().query(
+      "SELECT COUNT(*) AS unread_count FROM notifications WHERE admin_id = ? AND is_read = 0",
+      [admin.id]
+    );
+    const [adminNotifications] = await getPool().query(
+      "SELECT id, title, message, type, is_read, created_at FROM notifications WHERE admin_id = ? ORDER BY created_at DESC LIMIT 5",
+      [admin.id]
+    );
     req.admin = admin;
+    res.locals.adminNotifications = adminNotifications;
+    res.locals.adminUnreadCount = Number(unreadRow?.unread_count || 0);
     res.locals.admin = admin;
     next();
   } catch (error) { next(error); }
