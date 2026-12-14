@@ -136,6 +136,22 @@ export async function sendAdminPasswordResetCodeEmail(admin, siteName = "Broker"
   return { sent: true };
 }
 
+export async function sendAdminTwoFactorEmail(admin, siteName = "Broker", code) {
+  if (!admin?.email || !/^\d{5}$/.test(String(code || ""))) {
+    throw new Error("A valid administrator and five-digit verification code are required.");
+  }
+  const fullName = [admin.firstName, admin.lastName].filter(Boolean).join(" ") || "Administrator";
+  const safeName = escapeHtml(fullName);
+  const safeSiteName = escapeHtml(siteName || "Broker");
+  await deliver({
+    to: admin.email,
+    subject: "Admin two-factor verification code",
+    text: "Hello " + fullName + ",\\n\\nYour " + (siteName || "Broker") + " administrator sign-in verification code is " + code + ". It expires in 10 minutes. Do not share this code.",
+    html: "<!doctype html><html><body style=\\"font-family:Arial,sans-serif;background:#f3f4f6;padding:32px\\"><div style=\\"max-width:560px;margin:auto;background:#fff;border-radius:12px;padding:32px\\"><h2>Administrator sign-in verification</h2><p>Hello " + safeName + ",</p><p>Use this code to finish signing in to " + safeSiteName + ":</p><p style=\\"font-size:32px;font-weight:bold;letter-spacing:8px;text-align:center;padding:18px;background:#f3f4f6;border-radius:8px\\">" + code + "</p><p>This code expires in 10 minutes. Never share it with anyone.</p></div></body></html>"
+  });
+  return { sent: true };
+}
+
 export async function sendMt4SubscriptionEmail({ to, subject, message }) {
   if (!to) return { sent: false };
   await deliver({ to, subject: String(subject || "MT4 subscription update"), text: String(message || "") });
