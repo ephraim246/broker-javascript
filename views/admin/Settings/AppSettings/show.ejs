@@ -87,10 +87,11 @@
             
             
 
-            $('#updatepreference').on('submit', function(event) {\n                event.preventDefault();
+            $('#updatepreference').on('submit', function(event) {
+                event.preventDefault();
                 //alert('love');
                 $.ajax({
-                    url: "<%= /admin/dashboard/updatepreference %>",
+                    url: "/admin/dashboard/updatepreference",
                     type: 'POST',
                     data: $('#updatepreference').serialize(),
                     success: function(response) {
@@ -161,10 +162,11 @@
             }
 
             // Submit email preference form
-            $('#emailform').on('submit', function(event) {\n                event.preventDefault();
+            $('#emailform').on('submit', function(event) {
+                event.preventDefault();
                 //alert('love');
                 $.ajax({
-                    url: "<%= /admin/dashboard/updateemail %>",
+                    url: "/admin/dashboard/updateemail",
                     type: 'POST',
                     data: $('#emailform').serialize(),
                     success: function(response) {
