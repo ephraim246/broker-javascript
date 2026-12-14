@@ -64,7 +64,7 @@ export async function saveTradingAccount(req, res, next) {
 
 export async function deleteTradingAccount(req, res, next) {
   try {
-    const [result] = await getPool().query("DELETE FROM mt4_details WHERE id = ? AND client_id = ?", [req.params.id, req.user.id]);
+    const [result] = await getPool().query("DELETE FROM mt4_details WHERE id = ? AND client_id = ? AND status <> 'Processing'", [req.params.id, req.user.id]);
     flash(req, result.affectedRows ? "success" : "message", result.affectedRows ? "MT4 details deleted." : "Trading account not found.");
     return res.redirect("/dashboard/subtrade");
   } catch (error) { next(error); }
