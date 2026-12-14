@@ -195,7 +195,7 @@
     </div>
 
     <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
-        <%= Str::limit(bot.description, 120) %>
+        <%= String(bot.description || '').slice(0, 120) %>
     </p>
 
     <!-- Stats Grid -->
