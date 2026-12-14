@@ -29,9 +29,9 @@ test("new verification links use Laravel SHA-1 email route hashes", function () 
 });
 
 test("previous JavaScript SHA-256 verification links remain valid until expiry", function () {
-  const user = { id: 42, email: "trader@example.com" };
+  const user = { id: 42, email: "Trader@example.com" };
   const expires = Math.floor(Date.now() / 1000) + 3600;
-  const hash = crypto.createHash("sha256").update(user.email).digest("hex");
+  const hash = crypto.createHash("sha256").update(user.email.toLowerCase()).digest("hex");
   const pathname = "/email/verify/" + user.id + "/" + hash;
   const payload = new URL(process.env.APP_URL).origin + pathname + "?expires=" + expires;
   const signature = crypto.createHmac("sha256", process.env.EMAIL_VERIFICATION_SECRET).update(payload).digest("hex");
