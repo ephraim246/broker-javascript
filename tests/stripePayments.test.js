@@ -18,6 +18,7 @@ test("Stripe amount conversion handles three-decimal currencies", function () {
 test("Stripe amount conversion rejects invalid currency and amount", function () {
   assert.throws(function () { stripeMinorAmount(10, "US"); }, /three-letter/);
   assert.throws(function () { stripeMinorAmount(0, "USD"); }, /greater than zero/);
+  assert.throws(function () { stripeMinorAmount(1.234, "USD"); }, /too many decimal places/);
 });
 
 test("a valid Stripe webhook signature is accepted", function () {
