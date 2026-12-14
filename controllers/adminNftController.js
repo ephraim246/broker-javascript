@@ -6,7 +6,7 @@ import { getPool } from "../database/pool.js";
 
 const directory=path.resolve("public/uploads/photos");
 fs.mkdirSync(directory,{recursive:true});
-const storage=multer.diskStorage({destination:(_req,_file,cb)=>cb(null,directory),filename:(_req,file,cb)=>cb(null,Date.now()+"_"+randomBytes(6).toString("hex")+path.extname(file.originalname).toLowerCase())});
+const storage=multer.diskStorage({destination:(_req,_file,cb)=>cb(null,directory),filename:(_req,file,cb)=>cb(null,Date.now()+"_"+randomBytes(6).toString("hex")+(file.mimetype==="image/png"?".png":file.mimetype==="image/gif"?".gif":file.mimetype==="image/webp"?".webp":".jpg"))});
 export const uploadAdminNftImage=multer({storage,limits:{fileSize:2*1024*1024},fileFilter:(_req,file,cb)=>{const valid=["image/jpeg","image/png","image/gif","image/webp"].includes(file.mimetype);cb(valid?null:new Error("Upload a JPG, PNG, GIF or WebP image."),valid)}}).single("image");
 export async function adminNftIndex(req,res,next){try{const [nfts]=await getPool().query("SELECT n.*,u.name AS owner_name FROM nfts n LEFT JOIN users u ON u.id=n.user_id ORDER BY n.id DESC");res.render("admin/nfts/index",{title:"Manage NFTs",nfts})}catch(e){next(e)}}
 export function adminNftCreatePage(req,res){res.render("admin/nfts/create",{title:"Create New NFT"})}
