@@ -122,8 +122,10 @@ export async function cancelBotInvestment(req, res, next) {
       [req.params.investment, req.user.id]
     );
     if (!investment || investment.status !== "active") throw new Error("Active bot investment not found.");
-    const refund = Number(investment.current_balance || 0);
-    if (!Number.isFinite(refund) || refund < 0) throw new Error("Investment balance is invalid.");
+    // Trading profits were already credited to the user's account after each profitable trade.
+    // Refund only the remaining investment balance after subtracting those credited profits.
+    const refund = Math.max(0, Number(investment.current_balance || 0) - Number(investment.total_profit || 0));
+    if (!Number.isFinite(refund)) throw new Error("Investment balance is invalid.");
     await connection.query("UPDATE user_bot_investments SET status='cancelled',updated_at=NOW() WHERE id=?", [investment.id]);
     await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,updated_at=NOW() WHERE id=?", [refund, req.user.id]);
     await connection.query(
