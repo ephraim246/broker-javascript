@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getPool } from "../database/pool.js";
+import { sendDepositStatusEmail } from "../services/mailer.js";
 
 const API = "https://api.flutterwave.com/v3";
 
@@ -186,6 +187,15 @@ export async function handleFlutterwaveCallback(req, res, next) {
       connection.release();
     }
 
+    const [[owner]] = await getPool().query("SELECT name,email,currency FROM users WHERE id=? LIMIT 1", [userId]);
+    if (owner?.email) {
+      try {
+        await sendDepositStatusEmail({ to: owner.email, name: owner.name, amount, currency: owner.currency || settings.currency || "", reference, siteName: settings.site_name || "Broker" });
+        if (settings.contact_email) await sendDepositStatusEmail({ to: settings.contact_email, name: owner.name, amount, currency: owner.currency || settings.currency || "", reference, siteName: settings.site_name || "Broker", forAdmin: true });
+      } catch (mailError) {
+        console.error("Flutterwave deposit confirmation email failed:", mailError.message);
+      }
+    }
     req.session.flash = { success: "Flutterwave payment successful. Your account has been credited." };
     return res.redirect("/dashboard/deposits");
   } catch (error) {
