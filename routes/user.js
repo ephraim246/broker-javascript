@@ -63,6 +63,14 @@ router.post("/dashboard/completewithdrawal", completeWithdrawal);
 router.get("/dashboard/get-method/:id", getDepositMethod);
 router.post("/dashboard/newdeposit", startDeposit);
 router.get("/dashboard/payment", showPayment);
+router.get("/dashboard/binance/success", (req, res) => {
+  req.session.flash = { success: "Your deposit was submitted successfully. Please wait for confirmation." };
+  return res.redirect("/dashboard/deposits");
+});
+router.get("/dashboard/binance/error", (req, res) => {
+  req.session.flash = { message: "Something went wrong. Please try again or contact support." };
+  return res.redirect("/dashboard/deposits");
+});
 router.post("/pay", requireUser, startPaystackPayment);
 router.get("/paystackcallback", handlePaystackCallback);
 router.post("/payviaflutterwave", requireUser, startFlutterwavePayment);
