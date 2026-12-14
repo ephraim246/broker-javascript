@@ -290,8 +290,8 @@ export async function addUserPlanPayoutAdmin(req, res, next) {
       [amount, investment.user_id]
     );
     await connection.query(
-      "INSERT INTO tp__transactions (user, plan, amount, type, user_plan_id, created_at, updated_at) VALUES (?, ?, ?, 'ROI', ?, NOW(), NOW())",
-      [investment.user_id, investment.plan_name, amount, id]
+      "INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'ROI', NOW(), NOW())",
+      [investment.user_id, investment.plan_name, amount]
     );
     await connection.commit();
     req.session.flash = { success: "Manual payout recorded and credited to the user's balance." };
