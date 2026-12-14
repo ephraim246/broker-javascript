@@ -118,7 +118,7 @@ The legacy trading-plan flow remains separate from the newer investment-plan flo
 
 ## Password reset
 
-The user sign-in flow includes **Forgot Password**. Reset requests use the Laravel-compatible `password_resets` table, store only a SHA-256 hash of a random token, and send a single-use reset link that expires after 60 minutes. Configure `APP_URL` and the SMTP or Sendmail settings before testing email delivery. Reset links use Laravel's `/reset-password/{token}?email=...` URL shape. The reset updates the existing user's password hash and deletes the token after successful use.
+The user sign-in flow includes **Forgot Password**. Reset requests use the Laravel-compatible `password_resets` table, store new random tokens as bcrypt hashes (matching Laravel), and continue accepting older JavaScript SHA-256 token hashes. Requests are throttled to one per email every 60 seconds. Reset links expire after 60 minutes. Configure `APP_URL` and the SMTP or Sendmail settings before testing email delivery. Reset links use Laravel's `/reset-password/{token}?email=...` URL shape. The reset updates the existing user's password hash and deletes the token after successful use.
 
 
 ## Admin password recovery
