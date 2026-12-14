@@ -130,6 +130,20 @@ router.post("/admin/profile/style", changeAdminStyle);
 
 
 
+// Laravel-compatible subscription trading administration routes.
+router.get("/admin/trading-settings", tradingSettings);
+router.post("/admin/create-copytrade-account", createMasterAccount);
+router.post("/admin/update-strategy", updateMasterStrategy);
+router.get("/admin/delete-master-account/:id", deleteMasterAccount);
+router.post("/admin/renew-master-account", renewMasterAccount);
+router.get("/admin/dashboard/delsub/:id", deleteLocalSubscription);
+router.get("/admin/trading-accounts", tradingAccounts);
+router.post("/admin/create-sub-account", createSubscriberAccount);
+router.get("/admin/delete-sub-account/:id", deleteSubscriberAccount);
+router.post("/admin/renew-trading-account", renewTradingAccount);
+router.post("/admin/start-copy-account", startCopyTrade);
+router.get("/admin/deployment/:id/:deployment", setAccountDeployment);
+
 router.get("/admin/trading-signals", providerSignals);
 router.get("/admin/signal-settings", providerSignalSettings);
 router.get("/admin/signal-subscribers", providerSignalSubscribers);
