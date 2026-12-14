@@ -467,9 +467,7 @@
     </script>
     <script type="text/javascript" src="https://translate.google.com/translate_a/elementa0d8.js?cb=googleTranslateElementInit"></script>
 
-    <% if ($settings->captcha == 'true') { %>
-        {!! NoCaptcha::renderJs() !!}
-    <% } %>
+    <!-- CAPTCHA scripts are intentionally omitted until a provider is configured. -->
     <script>
         function registrationForm() {
             return {
