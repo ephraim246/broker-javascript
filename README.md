@@ -59,6 +59,10 @@ Use Stripe test keys and test cards first. Do not enable live card deposits unti
 
 The admin manual-trade workflow writes legacy trade attributes to `user_plans` and leverage to `tp__transactions`. After backing up the database and checking for existing custom columns, run `database/migrations/20261214_add_legacy_trade_history_fields.sql` once after the original Laravel migrations. This keeps the original `activate` field and adds the separate `active`, asset, leverage, and trade-side fields used by the legacy trade-history screen. Do not run it twice without checking the schema first.
 
+## Legacy user trading-progress schema compatibility
+
+The admin trading-progress control updates `users.progress`, a field referenced by the original controller but absent from the checked-in Laravel users-table migration. Back up the database, check for an existing custom `progress` column, then run `database/migrations/20261214_add_user_trading_progress.sql` once before using this control.
+
 ## Legacy plan catalog schema compatibility
 
 The legacy admin plan form stores a display tag in the original `plans` table, but the checked-in Laravel base migration does not declare that column. Back up the database, check for an existing custom `tag` column, then run `database/migrations/20261214_add_legacy_plan_tag.sql` once before using the legacy plan editor.
