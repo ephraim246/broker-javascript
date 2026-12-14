@@ -1,4 +1,6 @@
 import { getPool } from "../database/pool.js";
+import { notifyUserAndAdmins, notifyPlanPurchase } from "../services/notificationService.js";
+import { sendUserNotificationEmail } from "../services/mailer.js";
 
 function flash(req, key, value) { req.session.flash = { [key]: value }; }
 function expirationDate(value) {
@@ -45,6 +47,29 @@ export async function joinTrade(req, res, next) {
     await connection.query("UPDATE users SET account_bal = account_bal - ?, trade = 1, user_plan = ?, entered_at = NOW(), updated_at = NOW() WHERE id = ?", [amount, created.insertId, user.id]);
     await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, leverage, user_plan_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())", [user.id, asset, amount, type, leverage, created.insertId]);
     await connection.commit();
+    try {
+      const [[settings]] = await getPool().query("SELECT currency,contact_email FROM settings WHERE id=1 LIMIT 1");
+      await notifyUserAndAdmins({
+        userId: user.id,
+        userTitle: "Trade Initiated",
+        userMessage: "Your trade of " + (settings?.currency || "") + amount + " in " + asset + " has been initiated successfully.",
+        adminTitle: "New Trade Activity",
+        adminMessage: "User " + user.name + " (" + user.email + ") has initiated a trade of " + (settings?.currency || "") + amount + " in " + asset + " with " + leverage + "x leverage. Order type: " + type,
+        type: "trade",
+        sourceId: created.insertId,
+        sourceType: "App\\Models\\User_plans"
+      });
+      if (settings?.contact_email) {
+        await sendUserNotificationEmail({
+          to: settings.contact_email,
+          name: "Admin",
+          subject: user.name + " just traded " + asset + " asset",
+          message: "This is to inform you that " + user.name + " just placed a trade on " + asset + " asset for " + (settings.currency || "") + amount + " with " + leverage + "x leverage. Order type: " + type
+        });
+      }
+    } catch (notificationError) {
+      console.error("Trade notification failed:", notificationError.message);
+    }
     flash(req, "success", "Your " + asset + " trade has been opened.");
     return res.redirect("back");
   } catch (error) {
@@ -93,6 +118,29 @@ export async function joinInvestmentPlan(req, res, next) {
     await connection.query("UPDATE users SET account_bal = COALESCE(account_bal,0) + ? - ?, plan_status = ?, plan = ?, user_plan = ?, entered_at = NOW(), updated_at = NOW() WHERE id = ?", [gift, amount, planStatus, plan.id, created.insertId, user.id]);
     await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'Plan purchase', NOW(), NOW())", [user.id, plan.name, amount]);
     await connection.commit();
+    try {
+      const [[settings]] = await getPool().query("SELECT currency,contact_email FROM settings WHERE id=1 LIMIT 1");
+      await notifyPlanPurchase({
+        userId: user.id,
+        userName: user.name,
+        userEmail: user.email,
+        planName: plan.name,
+        amount,
+        currency: settings?.currency || "",
+        planId: created.insertId,
+        status: "active"
+      });
+      if (settings?.contact_email) {
+        await sendUserNotificationEmail({
+          to: settings.contact_email,
+          name: "Admin",
+          subject: user.name + " purchased " + plan.name + " Plan",
+          message: "This is to inform you that " + user.name + " just purchased the " + plan.name + " investment plan for " + (settings.currency || "") + amount + "."
+        });
+      }
+    } catch (notificationError) {
+      console.error("Investment plan notification failed:", notificationError.message);
+    }
     flash(req, "success", "You have successfully purchased " + plan.name + ".");
     return res.redirect("back");
   } catch (error) {
