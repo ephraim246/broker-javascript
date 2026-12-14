@@ -16,8 +16,12 @@ import {
 import { apiRegister } from "../controllers/apiAuthController.js";
 import { requireSanctum } from "../middleware/sanctum.js";
 import { changeLanguage, switchLanguage, getCurrentLanguage } from "../controllers/languageController.js";
+import { socialRedirect, socialCallback } from "../controllers/socialAuthController.js";
 
 const router = Router();
+
+router.get("/auth/:social/redirect", socialRedirect);
+router.get("/auth/:social/callback", socialCallback);
 
 router.post("/api/register", apiRegister);
 router.post("/api/create-account", apiRegister);
