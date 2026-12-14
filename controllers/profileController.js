@@ -50,8 +50,12 @@ export async function updateEmailPreferences(req, res, next) {
     const { otpsend, roiemail, invplanemail } = req.body;
     await getPool().query(
       "UPDATE users SET sendotpemail=?, sendroiemail=?, sendinvplanemail=? WHERE id=?",
-      [otpsend || null, roiemail || null, invplanemail || null, req.user.id]
+      [otpsend || "No", roiemail || "No", invplanemail || "No", req.user.id]
     );
+    if (req.is("application/x-www-form-urlencoded") && !req.xhr) {
+      req.session.flash = { success: "Email preferences updated successfully." };
+      return res.redirect("/dashboard/account-settings");
+    }
     return res.json({ status: 200, success: "Email Preference updated" });
   } catch (error) { next(error); }
 }
