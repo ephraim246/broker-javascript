@@ -25,12 +25,12 @@ export async function startFlutterwavePayment(req, res, next) {
       [req.user.id]
     );
     const [[settings]] = await getPool().query(
-      "SELECT s_currency FROM settings WHERE id = 1 LIMIT 1"
+      "SELECT * FROM settings WHERE id = 1 LIMIT 1"
     );
     if (!user || !settings) throw new Error("User or platform settings could not be loaded.");
 
     const reference = "flw_" + randomUUID().replace(/-/g, "");
-    const currency = String(settings.s_currency || "NGN").toUpperCase();
+    const currency = String(settings.scurrency || settings.s_currency || "NGN").toUpperCase();
     const response = await fetch(API + "/payments", {
       method: "POST",
       headers: {
@@ -82,11 +82,11 @@ export async function handleFlutterwaveCallback(req, res, next) {
     const requestedAmount = Number(payment.meta?.requested_amount);
     const reference = String(payment.tx_ref || "");
     const [[settings]] = await getPool().query(
-      "SELECT currency, s_currency, deposit_bonus, referral_commission, referral_commission1, referral_commission2, referral_commission3, referral_commission4, referral_commission5 FROM settings WHERE id = 1 LIMIT 1"
+      "SELECT * FROM settings WHERE id = 1 LIMIT 1"
     );
     if (!settings || !Number.isSafeInteger(userId) || userId <= 0 ||
         !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(requestedAmount) || Math.abs(amount - requestedAmount) > 0.01 || !reference.startsWith("flw_") ||
-        String(payment.currency || "").toUpperCase() !== String(settings.s_currency || "NGN").toUpperCase() ||
+        String(payment.currency || "").toUpperCase() !== String(settings.scurrency || settings.s_currency || "NGN").toUpperCase() ||
         String(payment.customer?.email || "").trim() === "") {
       throw new Error("Verified Flutterwave payment details are invalid.");
     }
