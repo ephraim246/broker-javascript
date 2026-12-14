@@ -102,11 +102,18 @@ jobs:
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:3000/adminlogin/remedy -o admin-login.html; then
+            STATUS="$(curl -sS -o admin-login.html -w "%{http_code}" http://127.0.0.1:3000/adminlogin/remedy || true)"
+            if [ "$STATUS" = "200" ]; then
               break
             fi
             sleep 1
           done
+          if [ "$STATUS" != "200" ]; then
+            echo "Admin login page returned HTTP $STATUS"
+            cat server.log
+            cat admin-login.html || true
+            exit 1
+          fi
           test -s admin-login.html
           curl -sS -D login-headers -o /dev/null -c cookies.txt -b cookies.txt \
             -H "Origin: http://127.0.0.1:3000" \
