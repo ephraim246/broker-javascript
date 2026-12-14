@@ -31,7 +31,7 @@ router.get("/email/verify/:id/:hash", verifyEmail);
 router.get("/verify-email", showVerifyEmail);
 router.post("/email/verification-notification", resendVerificationEmail);
 
-router.get("/login", showLogin);
+router.get("/forgot-password", showForgotPassword);\nrouter.post("/forgot-password", requestPasswordReset);\nrouter.get("/reset-password", showResetPassword);\nrouter.post("/reset-password", resetPassword);\n\nrouter.get("/login", showLogin);
 router.post("/login", login);
 router.get("/register", showRegister);
 router.post("/register", register);
