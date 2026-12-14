@@ -69,6 +69,7 @@ export async function login(req, res, next) {
         req.session.pendingTwoFactorUserId = user.id;
         req.session.pendingTwoFactorAt = Date.now();
         req.session.twoFactorAttempts = 0;
+        req.session.twoFactorAttemptStartedAt = Date.now();
         req.session.twoFactorEmailPending = Boolean(mustVerifyEmail);
         req.session.pendingTwoFactorRemember = remember;
         return res.redirect("/two-factor-challenge");
