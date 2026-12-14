@@ -115,12 +115,18 @@ jobs:
             exit 1
           fi
           test -s admin-login.html
-          curl -sS -D login-headers -o /dev/null -c cookies.txt -b cookies.txt \
+          LOGIN_STATUS="$(curl -sS -D login-headers -o login-response.html -w "%{http_code}" -c cookies.txt -b cookies.txt \
             -H "Origin: http://127.0.0.1:3000" \
             -H "Content-Type: application/x-www-form-urlencoded" \
             --data-urlencode "email=admin@localhost.test" \
             --data-urlencode "password=$LOCAL_ADMIN_PASSWORD" \
-            http://127.0.0.1:3000/adminlogin/login
+            http://127.0.0.1:3000/adminlogin/login)"
+          if [ "$LOGIN_STATUS" != "302" ]; then
+            echo "Admin login returned HTTP $LOGIN_STATUS"
+            cat server.log
+            cat login-response.html || true
+            exit 1
+          fi
           grep -qi "Location: /admin/dashboard" login-headers
           curl -fsS -b cookies.txt http://127.0.0.1:3000/admin/dashboard -o admin-dashboard.html
           test -s admin-dashboard.html
