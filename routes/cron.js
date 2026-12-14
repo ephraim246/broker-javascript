@@ -1,16 +1,28 @@
 import { Router } from "express";
 import { timingSafeEqual } from "node:crypto";
 import { runAutomaticBotTrading } from "../services/botTradingEngine.js";
+import { processAutomaticRoi } from "../controllers/autoRoiController.js";
 
 const router = Router();
 
-router.get("/cron/bot-trading", async function (req, res) {
+function authorizeCron(req, res) {
   const configuredKey = String(process.env.CRON_KEY || "");
   const suppliedKey = String(req.query.key || "");
   if (!configuredKey || configuredKey.length !== suppliedKey.length ||
       !timingSafeEqual(Buffer.from(configuredKey), Buffer.from(suppliedKey))) {
-    return res.status(403).json({ error: "Unauthorized" });
+    res.status(403).json({ error: "Unauthorized" });
+    return false;
   }
+  return true;
+}
+
+router.get("/cron/roi", async function (req, res, next) {
+  if (!authorizeCron(req, res)) return;
+  return processAutomaticRoi(req, res, next);
+});
+
+router.get("/cron/bot-trading", async function (req, res) {
+  if (!authorizeCron(req, res)) return;
   try {
     const result = await runAutomaticBotTrading();
     return res.json(result);
