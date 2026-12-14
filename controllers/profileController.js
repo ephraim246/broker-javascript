@@ -8,6 +8,7 @@ export async function updateProfile(req, res, next) {
       "UPDATE users SET name = ?, dob = ?, phone = ?, country = ? WHERE id = ?",
       [name || null, dob || null, phone || null, country || null, req.user.id]
     );
+    if (req.is("application/x-www-form-urlencoded") && !req.xhr) { req.session.flash = { success: "Personal information updated successfully." }; return res.redirect("/dashboard/account-settings"); }
     return res.json({ status: 200, success: "Profile Information Updated Sucessfully!" });
   } catch (error) { next(error); }
 }
@@ -19,6 +20,7 @@ export async function updateAccount(req, res, next) {
       "UPDATE users SET bank_name=?, account_name=?, account_number=?, swift_code=?, btc_address=?, eth_address=?, ltc_address=?, usdt_address=? WHERE id=?",
       [bank_name || null, account_name || null, account_no || null, swiftcode || null, btc_address || null, eth_address || null, ltc_address || null, usdt_address || null, req.user.id]
     );
+    if (req.is("application/x-www-form-urlencoded") && !req.xhr) { req.session.flash = { success: "Withdrawal details updated successfully." }; return res.redirect("/dashboard/account-settings"); }
     return res.json({ status: 200, success: "Withdrawal Info updated Sucessfully" });
   } catch (error) { next(error); }
 }
