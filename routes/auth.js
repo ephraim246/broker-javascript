@@ -7,7 +7,11 @@ import {
   logout,
   showVerifyEmail,
   resendVerificationEmail,
-  verifyEmail
+  verifyEmail,
+  showForgotPassword,
+  requestPasswordReset,
+  showResetPassword,
+  resetPassword
 } from "../controllers/authController.js";
 import { apiRegister } from "../controllers/apiAuthController.js";
 import { requireSanctum } from "../middleware/sanctum.js";
