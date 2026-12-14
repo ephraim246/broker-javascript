@@ -290,6 +290,10 @@ export async function addUserPlanPayoutAdmin(req, res, next) {
       [amount, investment.user_id]
     );
     await connection.query(
+      "UPDATE user_plans SET total_profit = COALESCE(total_profit, 0) + ?, last_payout_at = NOW(), updated_at = NOW() WHERE id = ?",
+      [amount, id]
+    );
+    await connection.query(
       "INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'ROI', NOW(), NOW())",
       [investment.user_id, investment.plan_name, amount]
     );
