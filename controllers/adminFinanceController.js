@@ -169,6 +169,10 @@ export async function processDeposit(req,res,next){
  try{
   const [[deposit]]=await getPool().query("SELECT * FROM deposits WHERE id=? LIMIT 1",[id]);
   if(!deposit){req.session.flash={message:"Deposit not found."};return res.redirect("/admin/dashboard/mdeposits")}
+  if(String(deposit.payment_mode||"").toLowerCase()==="stripe" && String(deposit.proof||"")==="Credit Card"){
+   req.session.flash={message:"Stripe card deposits are verified automatically by Stripe. Do not approve them manually."};
+   return res.redirect("/admin/dashboard/mdeposits");
+  }
   if(!["pending","Pending"].includes(String(deposit.status))){req.session.flash={message:"This deposit has already been reviewed."};return res.redirect("/admin/dashboard/mdeposits")}
   const [[settings]]=await getPool().query("SELECT * FROM settings WHERE id=1 LIMIT 1");
   if(!settings)throw new Error("Platform settings not found.");
