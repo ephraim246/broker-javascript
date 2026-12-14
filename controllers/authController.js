@@ -17,7 +17,7 @@ export async function isPasswordResetTokenValid(token, storedHash) {
     const supplied = Buffer.from(actual, "hex");
     return expected.length === supplied.length && timingSafeEqual(expected, supplied);
   }
-  if (/^\\$2[aby]\\$/.test(stored)) {
+  if (stored.startsWith("$2a$") || stored.startsWith("$2b$") || stored.startsWith("$2y$")) {
     return bcrypt.compare(String(token), stored);
   }
   return false;
@@ -318,7 +318,8 @@ export async function requestPasswordReset(req, res, next) {
         );
 
         const [[settings]] = await getPool().query("SELECT site_name FROM settings WHERE id = 1 LIMIT 1");
-        const baseUrl = String(process.env.APP_URL || "").replace(/\\/$/, "");
+        const rawBaseUrl = String(process.env.APP_URL || "");
+        const baseUrl = rawBaseUrl.endsWith("/") ? rawBaseUrl.slice(0, -1) : rawBaseUrl;
         if (!baseUrl) throw new Error("APP_URL must be configured to send password reset links.");
         const resetUrl = baseUrl + "/reset-password/" + encodeURIComponent(token) + "?email=" + encodeURIComponent(user.email);
         try {
