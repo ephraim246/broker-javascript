@@ -42,8 +42,8 @@ app.use("/uploads", async (req, res, next) => {
   try {
     const storedPath = "uploads/" + path.basename(req.path);
     const [[kycDocument]] = await getPool().query(
-      "SELECT id FROM kycs WHERE frontimg = ? OR backimg = ? LIMIT 1",
-      [storedPath, storedPath]
+      "SELECT id FROM kycs WHERE frontimg = ? OR backimg = ? UNION ALL SELECT id FROM deposits WHERE proof = ? LIMIT 1",
+      [storedPath, storedPath, storedPath]
     );
     if (kycDocument) return res.status(404).end();
     return next();
