@@ -61,7 +61,7 @@ router.get("/dashboard/withdraw-funds", async (req, res, next) => {
     res.render("user/withdraw", { title: "Complete Withdrawal Request", payment_mode: req.session.paymentmethod, default: method.defaultpay === "yes", methodtype: method.methodtype === "crypto" ? "crypto" : "currency", user: req.user });
   } catch (error) { next(error); }
 });
-router.get("/dashboard/getotp", requestWithdrawalOtp);
+router.post("/dashboard/getotp", requestWithdrawalOtp);
 router.post("/dashboard/userwithdrawal", verifyWithdrawalCode);
 router.post("/dashboard/completewithdrawal", completeWithdrawal);
 router.get("/dashboard/get-method/:id", getDepositMethod);
@@ -100,7 +100,7 @@ router.post("/dashboard/new-plans/:id/cancel", requireKycComplete, cancelModernP
 router.post("/dashboard/new-plans/:id/compounding", requireKycComplete, toggleModernPlanCompounding);
 router.post("/dashboard/joinplan", joinTrade);
 router.post("/dashboard/joininvestmentplan", joinInvestmentPlan);
-router.get("/dashboard/cancel-plan/:id", cancelInvestment);
+router.post("/dashboard/cancel-plan/:id", cancelInvestment);
 router.post("/dashboard/transfertouser", transferToUser);
 router.get("/dashboard/loan", page("user.loan", "Loan Application"));
 router.post("/dashboard/loan", applyForLoan);
@@ -179,7 +179,7 @@ router.get("/dashboard/trade-signals", tradeSignalsPage);
 router.post("/dashboard/renew-subscription", renewSignalSubscription);
 router.get("/dashboard/transfer-funds", transferPage);
 router.get("/dashboard/properties", propertiesPage);
-router.get("/dashboard/properties/buy/:id", buyProperty);
+router.post("/dashboard/properties/buy/:id", buyProperty);
 router.get("/dashboard/connect-wallet", connectWalletInfo);
 router.post("/dashboard/addusername", addUsername);
 router.post("/dashboard/two-factor/setup", beginUserTwoFactorSetup);

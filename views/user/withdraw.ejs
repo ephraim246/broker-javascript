@@ -13,7 +13,7 @@
     </div></div>
   <% } %>
   <% if (user && user.sendotpemail === "Yes") { %>
-    <p><a class="btn btn-outline-secondary" href="/dashboard/getotp">Request email OTP</a></p>
+    <form method="post" action="/dashboard/getotp" class="mb-3"><button class="btn btn-outline-secondary" type="submit">Request email OTP</button></form>
   <% } %>
   <div class="card"><div class="card-body">
     <h2 class="h5 mb-3">Withdrawal details</h2>

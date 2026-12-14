@@ -21,7 +21,7 @@
             <% if (purchased.has(String(property.name))) { %>
               <span class="mt-4 inline-block rounded-lg bg-emerald-100 px-4 py-2 text-sm font-semibold text-emerald-800">Purchased</span>
             <% } else { %>
-              <a class="mt-4 inline-block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700" href="/dashboard/properties/buy/<%= property.id %>">Buy property</a>
+              <form method="post" action="/dashboard/properties/buy/<%= property.id %>" class="mt-4"><button class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700" type="submit">Buy property</button></form>
             <% } %>
           </div>
         </article>
