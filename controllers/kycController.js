@@ -9,7 +9,7 @@ const uploadDir = path.resolve("public/uploads");
 fs.mkdirSync(uploadDir, { recursive: true });
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, uploadDir),
-  filename: (_req, file, cb) => cb(null, randomBytes(18).toString("hex") + path.extname(file.originalname).toLowerCase())
+  filename: (_req, file, cb) => cb(null, randomBytes(18).toString("hex") + (file.mimetype === "image/png" ? ".png" : ".jpg"))
 });
 export const uploadKycDocuments = multer({
   storage,
