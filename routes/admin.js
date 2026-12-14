@@ -110,7 +110,6 @@ router.post("/admin/dashboard/add-referral", addReferral);
 router.get("/admin/dashboard/add-referral/:id", showReferralPage);
 router.post("/admin/dashboard/edituser", updateUser);
 router.post("/admin/dashboard/email-verify/:id", verifyUserEmail);
-router.get("/admin/dashboard/email-verify/:id", verifyUserEmail);
 router.post("/admin/dashboard/clearacct/:id", clearUserAccount);
 router.post("/admin/dashboard/uublock/:id", (req, res, next) => { req.params.field = "status"; req.params.value = "blocked"; return setUserFlag(req, res, next); });
 router.post("/admin/dashboard/uunblock/:id", (req, res, next) => { req.params.field = "status"; req.params.value = "active"; return setUserFlag(req, res, next); });
@@ -170,7 +169,6 @@ router.post("/admin/delete-sub-account/:id", deleteSubscriberAccount);
 router.post("/admin/renew-trading-account", renewTradingAccount);
 router.post("/admin/start-copy-account", startCopyTrade);
 router.post("/admin/deployment/:id/:deployment", setAccountDeployment);
-router.get("/admin/deployment/:id/:deployment", setAccountDeployment);
 
 // Membership administration routes from Laravel's admin dashboard.
 router.get("/admin/dashboard/membership-settings", membershipSettings);
