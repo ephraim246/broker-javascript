@@ -8,7 +8,7 @@ import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal,
 import { listLoanApplications, updateLoanStatus, deleteLoanApplication } from "../controllers/adminLoanController.js";
 import { showCourses, addCourse, updateCourse, deleteCourse, showLessons, addLesson, updateLesson, deleteLesson, showCategories, addCategory, deleteCategory, lessonsWithoutCourse, uploadCourseImage } from "../controllers/adminMembershipController.js";
 import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount, markAdminNotificationRead, deleteAdminNotification, adminShowNotification } from "../controllers/notificationController.js";
-import { listKycApplications, showKycApplication, processKyc } from "../controllers/adminKycController.js";
+import { listKycApplications, showKycApplication, viewKycDocument, processKyc } from "../controllers/adminKycController.js";
 import { fetchUsers, listManagedUsers, showManagedUser, showReferralPage, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, addUserSignalHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus, showUserInvestments, deleteManagedUser, sendManagedUserPasswordReset, switchManagedUser, stopManagedUserImpersonation, addManualTradeHistory, sendManagedUserEmail, updateManagedTradingProgress } from "../controllers/adminUserManagementController.js";
 import { listBots, createBotPage, createBot, toggleBot, deleteBot, editBotPage, updateBot, showBotPage } from "../controllers/adminBotController.js";
 import { createTask, updateTask, deleteTask, completeTask, assignUser, convertLead, newTaskPage, listTasks, myTasks } from "../controllers/adminCrmController.js";
@@ -128,6 +128,7 @@ router.post("/admin/dashboard/signalmarkas/:status/:id", (req, res, next) => { r
 router.post("/admin/dashboard/:field/:value/:id", setUserFlag);
 router.get("/admin/dashboard/kyc-applications", listKycApplications);
 router.get("/admin/dashboard/kyc-application/:id", showKycApplication);
+router.get("/admin/dashboard/kyc-document/:id/:side", viewKycDocument);
 router.post("/admin/dashboard/processkyc", processKyc);
 router.get("/admin/notifications", adminNotifications);
 router.get("/admin/notifications/show/:id", adminShowNotification);
