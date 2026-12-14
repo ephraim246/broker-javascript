@@ -83,3 +83,47 @@ test("admin record deletion is POST-only", function () {
     assert.equal(methods.get, undefined, path + " must not mutate through GET");
   }
 });
+
+test("administrator mutations are not exposed through GET", function () {
+  const paths = [
+    "/admin/dashboard/loanas/:status/:id",
+    "/admin/dashboard/loan/:id",
+    "/admin/dashboard/deldeposit/:id",
+    "/admin/dashboard/pdeposit/:id",
+    "/admin/dashboard/clear-activity/:id",
+    "/admin/dashboard/clearacct/:id",
+    "/admin/dashboard/uublock/:id",
+    "/admin/dashboard/uunblock/:id",
+    "/admin/dashboard/off_mem_plan_status/:id",
+    "/admin/dashboard/on_mem_plan_status/:id",
+    "/admin/dashboard/off_upgrade_fee_lock/:id",
+    "/admin/dashboard/on_upgrade_fee_lock/:id",
+    "/admin/dashboard/off_withdrawal_fee_lock/:id",
+    "/admin/dashboard/on_withdrawal_fee_lock/:id",
+    "/admin/dashboard/off_commision_fee_lock/:id",
+    "/admin/dashboard/on_commision_fee_lock/:id",
+    "/admin/dashboard/usertrademode/:id/:value",
+    "/admin/dashboard/markas/:status/:id",
+    "/admin/dashboard/signalmarkas/:status/:id",
+    "/admin/dashboard/:field/:value/:id",
+    "/admin/delete-master-account/:id",
+    "/admin/dashboard/delsub/:id",
+    "/admin/dashboard/confirmsub/:id",
+    "/admin/delete-sub-account/:id",
+    "/admin/publish-signals/:id",
+    "/admin/delete-signal/:id",
+    "/admin/delete-id",
+    "/admin/dashboard/trashsignal/:id",
+    "/admin/delete-course/:id",
+    "/admin/delete-lesson/:id",
+    "/admin/delete-cat/:id",
+    "/admin/dashboard/clearcache",
+    "/admin/dashboard/delfaq/:id",
+    "/admin/dashboard/deltestimony/:id"
+  ];
+  for (const path of paths) {
+    const methods = routeMethods(path);
+    assert.equal(methods.post, true, path + " must support POST");
+    assert.equal(methods.get, undefined, path + " must not mutate through GET");
+  }
+});
