@@ -71,3 +71,13 @@ test("example placeholder signing secrets are rejected", function () {
   }, /at least 32 characters/);
   process.env.EMAIL_VERIFICATION_SECRET = previousSecret;
 });
+
+test("unsigned query parameters invalidate a verification URL", function () {
+  const user = { id: 42, email: "trader@example.com" };
+  const url = new URL(createEmailVerificationUrl(user));
+  const parts = url.pathname.split("/");
+  const params = { id: parts[3], hash: parts[4] };
+  const query = Object.fromEntries(url.searchParams);
+  query.redirect = "https://attacker.example";
+  assert.equal(isValidEmailVerificationLink(user, params, query), false);
+});
