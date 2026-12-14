@@ -6,6 +6,20 @@ router.post("/change-language", changeLanguage);
 router.get("/language/:locale", switchLanguage);
 router.get("/current-language", getCurrentLanguage);
 router.get("/", home);
+router.get("/ref/:id", async (req, res, next) => {
+  try {
+    const username = String(req.params.id || "").trim();
+    const [[referrer]] = await (await import("../database/pool.js")).getPool().query(
+      "SELECT id FROM users WHERE username = ? LIMIT 1",
+      [username]
+    );
+    delete req.session.refBy;
+    if (referrer) req.session.refBy = username;
+    return res.redirect("/register");
+  } catch (error) {
+    return next(error);
+  }
+});
 router.get("/about", staticPage("about", "About"));
 router.get("/licensing", staticPage("licensing", "Licensing, Regulation and Registration"));
 router.get("/faq", staticPage("faq", "Frequently Asked Questions"));
