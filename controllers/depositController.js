@@ -82,8 +82,8 @@ export async function startDeposit(req, res, next) {
         userId: req.user.id
       });
       await getPool().query(
-        "INSERT INTO deposits (txn_id, user, amount, payment_mode, plan, status, proof, created_at, updated_at) VALUES (?, ?, ?, 'Stripe', 0, 'Pending', 'Credit Card', NOW(), NOW())",
-        [intent.id, req.user.id, String(amount)]
+        "INSERT INTO deposits (txn_id, user, amount, payment_mode, plan, status, proof, mem_plan_id, created_at, updated_at) VALUES (?, ?, ?, 'Stripe', 0, 'Pending', 'Credit Card', ?, NOW(), NOW())",
+        [intent.id, req.user.id, String(amount), req.body.mem_plan_id || null]
       );
       req.session.deposit = {
         amount,
