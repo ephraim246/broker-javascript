@@ -52,8 +52,10 @@ Protected cron endpoints use the same `CRON_KEY`:
 - `GET /run-crypto-update?key=...` refreshes the top 50 CoinGecko crypto instruments.
 - `GET /run-market-update?key=...` refreshes instruments from Finnhub.
 - `GET /fetchMarket?key=...` runs both market-data updates.
+- `GET /market/prices?key=...` collects one-minute historical price candles into `market_prices`.
+- `GET /cron/notifications-cleanup?key=...` removes notifications older than 30 days by default; optional `days` and `read-only=true` parameters are supported.
 - `GET /cron?key=...` runs investment ROI, trading, copy-trading, and bot-trading tasks.
 
 The legacy Laravel scheduler runs the crypto and market updates every ten minutes. Configure your hosting scheduler to call `/fetchMarket` at that cadence. Configure `/cron` at the cadence appropriate for your trading and investment processing. Finnhub usage is rate-limited; large instrument lists can take several minutes. Verify API quotas and database schema before enabling frequent scheduled calls.
 
-The market-data port currently updates instrument quote fields. Historical `market_prices` collection and the Laravel weekly notification-cleanup command remain to be ported.
+The historical price collector uses CoinGecko for crypto snapshots and Finnhub candles for other instruments. The notification cleanup endpoint defaults to all notifications older than 30 days, matching Laravel's scheduled cleanup command; use `read-only=true` to restrict deletion to read notifications.
