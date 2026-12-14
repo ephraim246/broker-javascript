@@ -1,25 +1,35 @@
 <% layout("layouts/dasht") -%>
-<main class="mx-auto max-w-5xl px-4 py-8">
-  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-    <div><h1 class="text-3xl font-bold text-gray-900 dark:text-white">Notifications</h1><p class="mt-1 text-gray-500 dark:text-gray-400">Updates about your account and activity.</p></div>
-    <form method="post" action="/dashboard/notifications/mark-all-read"><button class="rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600" type="submit">Mark all as read</button></form>
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h1 class="h3">Notifications</h1><p class="text-muted">Updates about your account and activity.</p></div>
+    <form method="post" action="/dashboard/notifications/mark-all-read"><button class="btn btn-outline-primary" type="submit">Mark all as read</button></form>
   </div>
-  <% if (flash?.success) { %><div class="mb-4 rounded-lg bg-green-100 p-3 text-green-800"><%= flash.success %></div><% } %>
-  <% if (flash?.error) { %><div class="mb-4 rounded-lg bg-red-100 p-3 text-red-800"><%= flash.error %></div><% } %>
-  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
-    <% for (const notification of (notifications || [])) { %>
-      <div class="flex flex-col gap-3 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-700">
-        <a href="/dashboard/notifications/<%= notification.id %>" class="min-w-0 flex-1">
-          <div class="flex items-center gap-2"><h2 class="font-semibold text-gray-900 dark:text-white"><%= notification.title || "Notification" %></h2><% if (!notification.is_read) { %><span class="rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-700">New</span><% } %></div>
-          <p class="mt-1 line-clamp-2 text-sm text-gray-600 dark:text-gray-300"><%= notification.message || "" %></p>
-          <p class="mt-2 text-xs text-gray-500"><%= notification.created_at ? new Date(notification.created_at).toLocaleString() : "" %></p>
-        </a>
-        <div class="flex gap-2">
-          <% if (!notification.is_read) { %><form method="post" action="/dashboard/notifications/mark-read"><input type="hidden" name="notification_id" value="<%= notification.id %>"><button class="rounded-lg border border-blue-300 px-3 py-2 text-xs text-blue-700" type="submit">Mark read</button></form><% } %>
-          <form method="post" action="/dashboard/notifications/delete"><input type="hidden" name="notification_id" value="<%= notification.id %>"><button class="rounded-lg border border-red-300 px-3 py-2 text-xs text-red-700" type="submit">Delete</button></form>
-        </div>
-      </div>
-    <% } %>
-    <% if (!notifications || notifications.length === 0) { %><div class="p-10 text-center text-gray-500">You don't have any notifications yet.</div><% } %>
+  <% if (typeof flash !== "undefined" && flash && flash.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <% if (typeof flash !== "undefined" && flash && flash.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+  <div class="card">
+    <div class="card-body">
+      <% if (notifications && notifications.length > 0) { %>
+        <% for (const notification of notifications) { %>
+          <div class="border-bottom py-3">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+              <div>
+                <h2 class="h6 mb-1"><a href="/dashboard/notifications/<%= notification.id %>"><%= notification.title || "Notification" %></a></h2>
+                <p class="mb-1"><%= notification.message || "" %></p>
+                <small class="text-muted"><%= notification.created_at ? new Date(notification.created_at).toLocaleString() : "" %></small>
+                <% if (!notification.is_read) { %><span class="badge bg-primary ms-2">New</span><% } %>
+              </div>
+              <div class="d-flex gap-2">
+                <% if (!notification.is_read) { %>
+                  <form method="post" action="/dashboard/notifications/mark-read"><input type="hidden" name="notification_id" value="<%= notification.id %>"><button class="btn btn-sm btn-outline-primary" type="submit">Mark read</button></form>
+                <% } %>
+                <form method="post" action="/dashboard/notifications/delete"><input type="hidden" name="notification_id" value="<%= notification.id %>"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+              </div>
+            </div>
+          </div>
+        <% } %>
+      <% } else { %>
+        <p class="text-muted text-center py-4 mb-0">You do not have any notifications yet.</p>
+      <% } %>
+    </div>
   </div>
-</main>
+</div>
