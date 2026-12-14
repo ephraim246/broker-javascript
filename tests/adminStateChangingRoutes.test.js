@@ -119,7 +119,9 @@ test("administrator mutations are not exposed through GET", function () {
     "/admin/delete-cat/:id",
     "/admin/dashboard/clearcache",
     "/admin/dashboard/delfaq/:id",
-    "/admin/dashboard/deltestimony/:id"
+    "/admin/dashboard/deltestimony/:id",
+    "/admin/dashboard/email-verify/:id",
+    "/admin/deployment/:id/:deployment"
   ];
   for (const path of paths) {
     const methods = routeMethods(path);
