@@ -114,6 +114,7 @@ export async function showPayment(req, res, next) {
       payment_mode: rows[0],
       intent: deposit.stripeClientSecret || "",
       stripePublishableKey: settings?.s_p_k || "",
+      stripeCurrency: deposit.stripeCurrency || settings?.scurrency || settings?.currency || "",
       mem_plan_id: deposit.memPlanId,
       asset: deposit.asset,
       user: req.user
