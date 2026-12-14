@@ -17,10 +17,11 @@ The JavaScript application includes the main customer and administrator areas, a
 5. Review the SQL files in `database/migrations/` and apply only the tables or columns that are missing from your imported schema. The schema-only bootstrap already contains several custom columns, so do not blindly run every `ALTER TABLE` file. The `mem_plans` creation migration is safe to run even if that table already exists.
 6. Run `npm install`.
 7. Run `npm run db:check` and fix any missing tables or columns it reports before starting the app.
-8. Run `npm test`.
-9. Run `npm start` and open `http://localhost:3000`.
+8. If you imported the schema-only file into an empty database, set `LOCAL_ADMIN_FIRST_NAME`, `LOCAL_ADMIN_LAST_NAME`, `LOCAL_ADMIN_EMAIL`, and a strong `LOCAL_ADMIN_PASSWORD` in `.env`, then run `npm run admin:create`. Remove `LOCAL_ADMIN_PASSWORD` from `.env` after the account is created. Skip this step if your sanitized test database already contains an administrator.
+9. Run `npm test`.
+10. Run `npm start` and open `http://localhost:3000`.
 
-Use existing local test accounts from the database backup. Configure SMTP and payment-provider test credentials only when testing those integrations. Never test deposits or withdrawals with real funds during local verification.
+For a fresh schema-only database, register a normal test user through the website. If you imported a sanitized backup, use only its test accounts. Configure SMTP and payment-provider test credentials only when testing those integrations. Never test deposits or withdrawals with real funds during local verification.
 
 The repository's GitHub Actions workflow checks JavaScript syntax, route/controller imports, EJS templates, and automated tests. These checks do not replace testing against a real local MySQL database and test-mode payment accounts.
 
