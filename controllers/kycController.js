@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 import { getPool } from "../database/pool.js";
 import { sendUserNotificationEmail } from "../services/mailer.js";
 
-const uploadDir = path.resolve("public/uploads");
+const uploadDir = path.resolve("storage/private/kyc");
 fs.mkdirSync(uploadDir, { recursive: true });
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, uploadDir),
@@ -53,7 +53,7 @@ export async function submitKyc(req, res, next) {
       if (existing) throw new Error("This email address has already been used for a KYC application.");
       const [created] = await connection.query(
         "INSERT INTO kycs (user_id, first_name, last_name, email, phone_number, dob, social_media, address, city, state, country, document_type, frontimg, backimg, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Under review', NOW(), NOW())",
-        [req.user.id, req.body.first_name.trim(), req.body.last_name.trim(), req.body.email.trim(), req.body.phone_number.trim(), req.body.dob.trim(), req.body.social_media?.trim() || "Not provided", req.body.address.trim(), req.body.city.trim(), req.body.state.trim(), req.body.country.trim(), req.body.document_type.trim(), "uploads/" + front.filename, "uploads/" + back.filename]
+        [req.user.id, req.body.first_name.trim(), req.body.last_name.trim(), req.body.email.trim(), req.body.phone_number.trim(), req.body.dob.trim(), req.body.social_media?.trim() || "Not provided", req.body.address.trim(), req.body.city.trim(), req.body.state.trim(), req.body.country.trim(), req.body.document_type.trim(), "kyc/" + front.filename, "kyc/" + back.filename]
       );
       await connection.query("UPDATE users SET kyc_id = ?, account_verify = 'Under review', updated_at = NOW() WHERE id = ?", [created.insertId, req.user.id]);
       await connection.commit();
