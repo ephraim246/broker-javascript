@@ -10,9 +10,12 @@ export async function showLogin(req, res, next) {
 
 export async function login(req, res, next) {
   try {
-    const email = String(req.body.email || "").trim().toLowerCase();
+    const loginIdentifier = String(req.body.email || "").trim();
     const password = String(req.body.password || "");
-    const [rows] = await getPool().query("SELECT * FROM users WHERE email = ? LIMIT 1", [email]);
+    const [rows] = await getPool().query(
+      "SELECT * FROM users WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?) LIMIT 1",
+      [loginIdentifier, loginIdentifier]
+    );
     const user = rows[0];
     if (!user || !(await bcrypt.compare(password, user.password))) {
       req.session.flash = { message: "The provided credentials do not match our records." };
