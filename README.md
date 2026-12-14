@@ -17,6 +17,20 @@ The initial Express application foundation is present: EJS, MySQL connection, se
 
 Important: Laravel uses Eloquent, Blade, Sanctum/Jetstream, Fortify, Livewire and payment/trading integrations. These features still require explicit porting. This initial foundation is not a completed migration.
 
+## Email verification
+
+The Laravel email-verification workflow is implemented in the JavaScript application. When `settings.enable_verification` is `true`, new web and API registrations receive a signed verification link that expires after 60 minutes. Users cannot open the dashboard until their email is verified. The verification page supports resending the email, with a limit of six requests per minute per account/IP.
+
+Configure these values in `.env` before enabling verification:
+
+- `APP_URL`: the exact public base URL of the application.
+- `EMAIL_VERIFICATION_SECRET`: a long, random secret used to sign verification links. Do not use the example placeholder or commit the real value.
+- `SESSION_SECRET`: a separate long, random session secret.
+
+Email delivery uses the administrator's **Settings → App Settings → Email Settings** configuration (Sendmail or SMTP). SMTP requires a host, port, encryption mode, username, password, and sender address. Environment variables `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` are supported as a fallback.
+
+The original Laravel users table already contains the nullable `email_verified_at` column, so this workflow does not require a new user-table migration. Run `npm test` to execute the signed-link tests.
+
 ## Paystack deposits
 
 To enable Paystack checkout, set `APP_URL` to the public HTTPS URL of this application and set `PAYSTACK_SECRET_KEY` to the secret key from your Paystack dashboard. The callback endpoint is `/paystackcallback`. Keep the secret key on the server only; never expose it in browser code. The gateway verifies each transaction with Paystack before crediting the account, and uses the provider reference to prevent duplicate credits.
