@@ -15,3 +15,21 @@ jobs:
       - run: npm install
       - name: Check JavaScript syntax
         run: find . -path './node_modules' -prune -o -name '*.js' -type f -print0 | xargs -0 -n1 node --check
+      - name: Check EJS template syntax
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import path from "node:path";
+            import ejs from "ejs";
+            function walk(directory) {
+              for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+                const fullPath = path.join(directory, entry.name);
+                if (entry.isDirectory()) walk(fullPath);
+                else if (entry.isFile() && fullPath.endsWith(".ejs")) {
+                  ejs.compile(fs.readFileSync(fullPath, "utf8"), { filename: fullPath });
+                  console.log("Checked " + fullPath);
+                }
+              }
+            }
+            walk("views");
+          '
