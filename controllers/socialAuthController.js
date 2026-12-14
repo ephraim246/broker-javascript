@@ -67,11 +67,18 @@ async function getProviderProfile(provider, config, code, redirectUri) {
     redirect_uri: redirectUri,
     grant_type: "authorization_code"
   });
-  const tokenData = await fetchJson(config.tokenUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body
-  });
+  let tokenData;
+  if (provider === "facebook") {
+    const tokenUrl = new URL(config.tokenUrl);
+    body.forEach(function (value, key) { tokenUrl.searchParams.set(key, value); });
+    tokenData = await fetchJson(tokenUrl.toString(), {});
+  } else {
+    tokenData = await fetchJson(config.tokenUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body
+    });
+  }
   if (!tokenData.access_token) throw new Error("The identity provider did not return an access token.");
 
   const profile = await fetchJson(config.profileUrl, {
