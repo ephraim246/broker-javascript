@@ -51,6 +51,20 @@ export async function startDeposit(req, res, next) {
       flash(req, "message", "The maximum deposit for this method is " + method.maximum + ".");
       return res.redirect("/dashboard/deposits");
     }
+    if (req.body.mem_plan_id) {
+      const memPlanId = Number(req.body.mem_plan_id);
+      if (!Number.isSafeInteger(memPlanId) || memPlanId <= 0) {
+        flash(req, "message", "Choose a valid membership plan.");
+        return res.redirect("/dashboard/membership");
+      }
+      const [[membershipPlan]] = await getPool().query(
+        "SELECT id FROM mem_plans WHERE id = ? LIMIT 1", [memPlanId]
+      );
+      if (!membershipPlan) {
+        flash(req, "message", "That membership plan does not exist.");
+        return res.redirect("/dashboard/membership");
+      }
+    }
     if (name === "Credit Card") {
       flash(req, "message", "Card payments require the original payment gateway integration. No payment has been taken.");
       return res.redirect("/dashboard/deposits");
@@ -97,6 +111,12 @@ export async function saveDeposit(req, res, next) {
         "INSERT INTO deposits (txn_id, user, amount, payment_mode, status, proof, mem_plan_id, signals, created_at, updated_at) VALUES (?, ?, ?, ?, 'Pending', ?, ?, ?, NOW(), NOW())",
         [randomBytes(12).toString("hex"), req.user.id, String(deposit.amount), deposit.paymentMode, "uploads/" + req.file.filename, deposit.memPlanId, deposit.asset || null]
       );
+      if (deposit.memPlanId) {
+        const [[membershipPlan]] = await connection.query(
+          "SELECT id FROM mem_plans WHERE id = ? LIMIT 1 FOR UPDATE", [deposit.memPlanId]
+        );
+        if (!membershipPlan) throw new Error("The selected membership plan is no longer available.");
+      }
       if (deposit.memPlanId) {
         await connection.query("UPDATE users SET mem_plan_id = ?, updated_at = NOW() WHERE id = ?", [deposit.memPlanId, req.user.id]);
       }
