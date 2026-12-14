@@ -48,6 +48,10 @@ Web sessions are stored persistently in MySQL instead of Express's temporary in-
 
 Sign-in attempts are limited to five failed attempts per minute for each email/username and IP combination, matching Fortify's configured login limiter. Authenticator challenges also allow at most five attempts per minute. The login form's **Remember me** option extends the persistent session lifetime using `REMEMBER_ME_DAYS`.
 
+## Transaction notifications
+
+Manual deposit-proof submissions create in-app notifications for the user and all admins, and send pending-review emails. Successful gateway deposits and admin-approved deposits send confirmation emails. Investment-plan purchases create user/admin notifications and send the admin purchase email. Copy-trading start/stop actions send account emails; automated copy-trading profit notifications are handled by the trading engine.
+
 ## Password confirmation
 
 The Laravel-compatible `/user/confirm-password` screen and POST endpoint are implemented. A successful confirmation records the confirmation time in the user's server-side session; incorrect passwords do not set the confirmation state.
