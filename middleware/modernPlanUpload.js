@@ -9,7 +9,7 @@ fs.mkdirSync(uploadDir, { recursive: true });
 const storage = multer.diskStorage({
   destination: (_req, _file, callback) => callback(null, uploadDir),
   filename: (_req, file, callback) => callback(null,
-    randomBytes(18).toString("hex") + path.extname(file.originalname).toLowerCase())
+    randomBytes(18).toString("hex") + (file.mimetype === "image/png" ? ".png" : file.mimetype === "image/webp" ? ".webp" : ".jpg"))
 });
 
 export const uploadModernPlanProof = multer({
