@@ -96,11 +96,11 @@ export async function investInBot(req, res, next) {
     );
     const purchaseMessage = "Your investment in " + bot.name + " bot for " + (user.currency || "") + amount + " has been activated.";
     await connection.query(
-      "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,'bot_purchase',0,?,'UserBotInvestment',NOW(),NOW())",
+      "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,'bot_purchase',0,?,'App\\Models\\UserBotInvestment',NOW(),NOW())",
       [user.id, "Trading Bot Activated", purchaseMessage, created.insertId]
     );
     await connection.query(
-      "INSERT INTO notifications (admin_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) SELECT id,?,?, 'bot_purchase',0,?,'UserBotInvestment',NOW(),NOW() FROM admins",
+      "INSERT INTO notifications (admin_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) SELECT id,?,?, 'bot_purchase',0,?,'App\\Models\\UserBotInvestment',NOW(),NOW() FROM admins",
       ["New Trading Bot Purchase", "User " + user.name + " (" + user.email + ") purchased the " + bot.name + " bot for " + (user.currency || "") + amount + ".", created.insertId]
     );
     await connection.commit();
@@ -133,7 +133,7 @@ export async function cancelBotInvestment(req, res, next) {
       [req.user.id, "Bot Investment Cancelled - " + investment.bot_name, refund]
     );
     await connection.query(
-      "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,'info',0,?,'UserBotInvestment',NOW(),NOW())",
+      "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,'info',0,?,'App\\Models\\UserBotInvestment',NOW(),NOW())",
       [req.user.id, "Bot Investment Cancelled", "Your investment in " + investment.bot_name + " was cancelled. " + refund + " has been refunded to your account.", investment.id]
     );
     await connection.commit();
