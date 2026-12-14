@@ -51,3 +51,12 @@ CREATE TABLE IF NOT EXISTS telegram_bot_sessions (
   PRIMARY KEY (chat_id),
   KEY idx_telegram_sessions_updated_at (updated_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- Prevent Telegram webhook retries from repeating signal publication or result updates.
+CREATE TABLE IF NOT EXISTS telegram_bot_updates (
+  update_id BIGINT UNSIGNED NOT NULL,
+  received_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (update_id),
+  KEY idx_telegram_updates_received_at (received_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
