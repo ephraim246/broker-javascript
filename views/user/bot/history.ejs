@@ -131,7 +131,7 @@
                     <p class="text-sm text-gray-600 dark:text-gray-400">Detailed history of all trades executed by this bot</p>
                 </div>
                 <div class="flex items-center space-x-2">
-                    <span class="text-sm text-gray-600 dark:text-gray-400"><%= trades.total() %> total trades</span>
+                    <span class="text-sm text-gray-600 dark:text-gray-400"><%= trades.length %> total trades</span>
                 </div>
             </div>
             
@@ -187,9 +187,7 @@
                                     </td>
                                     <td class="py-4 px-6 text-gray-600 dark:text-gray-400">
                                         <% if (trade.opened_at && trade.closed_at) { %>
-                                            @php
-                                                $duration = \Carbon\Carbon::parse($trade->opened_at)->diffInMinutes(\Carbon\Carbon::parse($trade->closed_at));
-                                            @endphp
+                                            <% const duration = Math.max(0, Math.round((new Date(trade.closed_at) - new Date(trade.opened_at)) / 60000)); %>
                                             <%= duration >= 60 ? number_format(duration / 60, 1) + 'h' : duration + 'm' %>
                                         <% } else { %>
                                             N/A
@@ -207,12 +205,7 @@
                     </table>
                 </div>
                 
-                <!-- Pagination -->
-                <% if (trades.hasPages() { %>)
-                    <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
-                        <%= trades.links() %>
-                    </div>
-                <% } %>
+                
             <% } else { %>
                 <!-- Empty State -->
                 <div class="text-center py-16">
