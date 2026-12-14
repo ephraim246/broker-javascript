@@ -10,7 +10,7 @@ import { showCourses, addCourse, updateCourse, deleteCourse, showLessons, addLes
 import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount, markAdminNotificationRead, deleteAdminNotification, adminShowNotification } from "../controllers/notificationController.js";
 import { listKycApplications, showKycApplication, processKyc } from "../controllers/adminKycController.js";
 import { fetchUsers, listManagedUsers, showManagedUser, showReferralPage, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, addUserSignalHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus, showUserInvestments } from "../controllers/adminUserManagementController.js";
-import { listBots, createBotPage, createBot, toggleBot, deleteBot } from "../controllers/adminBotController.js";
+import { listBots, createBotPage, createBot, toggleBot, deleteBot, editBotPage, updateBot } from "../controllers/adminBotController.js";
 import { createTask, updateTask, deleteTask, completeTask, assignUser, convertLead } from "../controllers/adminCrmController.js";
 import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent, showFrontpageEditor } from "../controllers/adminFrontendController.js";
 import { processAutomaticRoi } from "../controllers/autoRoiController.js";
@@ -264,6 +264,8 @@ router.get("/admin/copy/statistics", copyTradingStats);
 router.get("/admin/bots", listBots);
 router.get("/admin/bots/create", createBotPage);
 router.post("/admin/bots/create", createBot);
+router.get("/admin/bots/:id/edit", editBotPage);
+router.post("/admin/bots/:id/edit", updateBot);
 router.post("/admin/bots/:id/toggle", toggleBot);
 router.post("/admin/bots/:id/delete", deleteBot);
 router.post("/admin/tasks", createTask);
