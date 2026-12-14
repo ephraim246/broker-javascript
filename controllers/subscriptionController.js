@@ -3,34 +3,37 @@ import { getPool } from "../database/pool.js";
 function flash(req, type, message) { req.session.flash = { [type]: message }; }
 
 export async function saveTradingAccount(req, res, next) {
-  const amount = Math.max(0, Number(req.body.amount || 0));
-  if (!Number.isFinite(amount)) {
-    flash(req, "message", "Enter a valid subscription amount.");
+  const duration = String(req.body.duration || "");
+  const required = ["userid", "pswrd", "acntype", "currency", "leverage", "server"];
+  if (required.some(function (key) { return !String(req.body[key] || "").trim(); })) {
+    flash(req, "message", "Complete all MT4 account details.");
+    return res.redirect("/dashboard/subtrade");
+  }
+  if (!["Monthly", "Quaterly", "Yearly"].includes(duration)) {
+    flash(req, "message", "Choose a valid subscription duration.");
     return res.redirect("/dashboard/subtrade");
   }
   const connection = await getPool().getConnection();
   try {
     await connection.beginTransaction();
     const [[user]] = await connection.query("SELECT id, account_bal FROM users WHERE id = ? FOR UPDATE", [req.user.id]);
-    if (!user || Number(user.account_bal || 0) < amount) {
+    const [[settings]] = await connection.query("SELECT monthlyfee, quarterlyfee, yearlyfee FROM settings WHERE id = 1 LIMIT 1 FOR UPDATE");
+    if (!user || !settings) throw new Error("User or subscription pricing settings not found.");
+    const amount = Number(duration === "Monthly" ? settings.monthlyfee : duration === "Quaterly" ? settings.quarterlyfee : settings.yearlyfee);
+    if (!Number.isFinite(amount) || amount < 0) throw new Error("The selected subscription fee is not configured correctly.");
+    if (Number(user.account_bal || 0) < amount) {
       await connection.rollback();
-      flash(req, "message", "Sorry, your account balance is insufficient for this request.");
+      flash(req, "message", "Your account balance is insufficient for this subscription. Please make a deposit.");
       return res.redirect("/dashboard/subtrade");
     }
-    const required = ["userid", "pswrd", "acntype", "currency", "leverage", "server", "duration"];
-    if (required.some(key => !String(req.body[key] || "").trim())) {
-      await connection.rollback();
-      flash(req, "message", "Complete all MT4 account details.");
-      return res.redirect("/dashboard/subtrade");
-    }
-    if (amount > 0) await connection.query("UPDATE users SET account_bal = account_bal - ?, updated_at = NOW() WHERE id = ?", [amount, user.id]);
+    await connection.query("UPDATE users SET account_bal = account_bal - ?, updated_at = NOW() WHERE id = ?", [amount, user.id]);
     await connection.query(
       "INSERT INTO mt4_details (client_id, mt4_id, mt4_password, account_type, currency, leverage, server, duration, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pending', NOW(), NOW())",
-      [user.id, String(req.body.userid), String(req.body.pswrd), String(req.body.acntype), String(req.body.currency), String(req.body.leverage), String(req.body.server), String(req.body.duration)]
+      [user.id, String(req.body.userid).trim(), String(req.body.pswrd), String(req.body.acntype), String(req.body.currency), String(req.body.leverage), String(req.body.server), duration]
     );
     await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, 'Subscribed MT4 Trading', ?, 'MT4 Trading', NOW(), NOW())", [user.id, amount]);
     await connection.commit();
-    flash(req, "success", "MT4 details submitted. Please wait for validation.");
+    flash(req, "success", "MT4 details submitted. The configured subscription fee was charged. Please wait for validation.");
     return res.redirect("/dashboard/subtrade");
   } catch (error) {
     try { await connection.rollback(); } catch {}
