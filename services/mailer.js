@@ -112,6 +112,28 @@ export async function sendWelcomeEmail(user, siteName = "Broker") {
 }
 
 
+export async function sendDepositStatusEmail({ to, name, amount, currency, reference, siteName = "Broker", forAdmin = false }) {
+  if (!to) return { sent: false };
+  const safeName = escapeHtml(name || (forAdmin ? "Client" : "there"));
+  const safeSiteName = escapeHtml(siteName || "Broker");
+  const safeAmount = escapeHtml(String(currency || "") + Number(amount || 0).toFixed(2));
+  const safeReference = escapeHtml(reference || "Not available");
+  const baseUrl = String(process.env.APP_URL || "").replace(/\\/$/, "");
+  const dashboardUrl = baseUrl ? baseUrl + (forAdmin ? "/admin/dashboard/mdeposits" : "/dashboard/deposits") : (forAdmin ? "/admin/dashboard/mdeposits" : "/dashboard/deposits");
+  const subject = forAdmin ? "Deposit processed for " + (name || "client") : "Your deposit has been confirmed";
+  const text = forAdmin
+    ? "A deposit for " + safeName + " has been successfully processed. Amount: " + safeAmount + ". Reference: " + safeReference + ". Review deposits: " + dashboardUrl
+    : "Hello " + (name || "there") + ", your deposit of " + safeAmount + " has been successfully processed and credited to your account. Reference: " + safeReference + ". View your deposits: " + dashboardUrl;
+  await deliver({
+    to,
+    subject,
+    text,
+    html: "<!doctype html><html><body style=\\"font-family:Arial,sans-serif;background:#f3f4f6;padding:32px\\"><div style=\\"max-width:560px;margin:auto;background:#fff;border-radius:12px;padding:32px;color:#1f2937\\"><h2>" + (forAdmin ? "Deposit processed" : "Deposit confirmed") + "</h2><p>Hello " + safeName + ",</p><p>" + (forAdmin ? "A client deposit has been successfully processed." : "Your deposit has been successfully processed and credited to your account.") + "</p><p><strong>Amount:</strong> " + safeAmount + "<br><strong>Reference:</strong> " + safeReference + "</p><p><a href=\\""+escapeHtml(dashboardUrl)+"\\">" + (forAdmin ? "Review deposits" : "View your deposits") + "</a></p><p>Thank you for using " + safeSiteName + ".</p><p style=\\"font-size:12px;color:#6b7280\\">If you did not initiate this transaction, contact support immediately. All investments involve risk.</p></div></body></html>"
+  });
+  return { sent: true };
+}
+
+
 export async function sendPasswordResetEmail(user, siteName = "Broker", resetUrl) {
   if (!resetUrl) throw new Error("A password reset URL is required.");
   const safeName = escapeHtml(user.name || "there");
