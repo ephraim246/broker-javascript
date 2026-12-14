@@ -12,7 +12,7 @@ import { listKycApplications, showKycApplication, processKyc } from "../controll
 import { fetchUsers, listManagedUsers, showManagedUser, showReferralPage, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, addUserSignalHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus } from "../controllers/adminUserManagementController.js";
 import { listBots, createBotPage, createBot, toggleBot, deleteBot } from "../controllers/adminBotController.js";
 import { createTask, updateTask, deleteTask, completeTask, assignUser, convertLead } from "../controllers/adminCrmController.js";
-import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent } from "../controllers/adminFrontendController.js";
+import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent, showFrontpageEditor } from "../controllers/adminFrontendController.js";
 import { processAutomaticRoi } from "../controllers/autoRoiController.js";
 import { listCopyExperts, createCopyExpertPage, editCopyExpertPage, createCopyExpert, updateCopyExpert, deleteCopyExpert, activeCopyTrades, copyTradingStats, uploadCopyExpertPhoto } from "../controllers/adminCopyTradingController.js";
 import { listPlansAdmin, createPlanAdmin, deletePlanAdmin, updateUserPlanStatusAdmin, listPlanCategoriesAdmin, storePlanCategory, updatePlanCategory, deletePlanCategory } from "../controllers/adminPlanController.js";
@@ -280,6 +280,8 @@ router.post("/admin/frontend/content", saveContent);
 router.post("/admin/frontend/content/update", updateContent);
 router.post("/admin/process-automatic-roi", processAutomaticRoi);
 
+router.get("/admin/dashboard/frontpage", showFrontpageEditor);
+router.get("/admin/frontend", showFrontpageEditor);
 // Laravel-compatible frontend content routes.
 router.post("/admin/dashboard/savefaq", createFaq);
 router.post("/admin/dashboard/updatefaq", updateFaq);
