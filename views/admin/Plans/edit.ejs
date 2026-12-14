@@ -40,7 +40,7 @@
                                 <label for="icon">Plan Icon</label>
                                 <% if (plan.icon) { %>
                                 <div class="mb-2">
-                                    <img src="<%= asset('storage/' . plan.icon) %>" alt="<%= plan.name %>" style="max-width: 100px; max-height: 100px;">
+                                    <img src="<%= asset('storage/' + plan.icon) %>" alt="<%= plan.name %>" style="max-width: 100px; max-height: 100px;">
                                 </div>
                                 <% } %>
                                 <input type="file" class="form-control" id="icon" name="icon" accept="image/*">
@@ -178,7 +178,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <% if (count(features) { %> > 0)
+                                    <% if (features && features.length > 0) { %>
                                         <% for (const feature of (features || [])) { %>
                                         <tr>
                                             <td><%= feature.feature_text %></td>
