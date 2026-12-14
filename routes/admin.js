@@ -15,7 +15,7 @@ import { createTask, updateTask, deleteTask, completeTask, assignUser, convertLe
 import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent, showFrontpageEditor } from "../controllers/adminFrontendController.js";
 import { processAutomaticRoi } from "../controllers/autoRoiController.js";
 import { listCopyExperts, createCopyExpertPage, editCopyExpertPage, createCopyExpert, updateCopyExpert, deleteCopyExpert, activeCopyTrades, copyTradingStats, uploadCopyExpertPhoto } from "../controllers/adminCopyTradingController.js";
-import { listPlansAdmin, createPlanAdmin, deletePlanAdmin, updateUserPlanStatusAdmin, listPlanCategoriesAdmin, storePlanCategory, updatePlanCategory, deletePlanCategory } from "../controllers/adminPlanController.js";
+import { listPlansAdmin, createPlanAdmin, deletePlanAdmin, updateUserPlanStatusAdmin, listPlanCategoriesAdmin, storePlanCategory, updatePlanCategory, deletePlanCategory, togglePlanStatusAdmin } from "../controllers/adminPlanController.js";
 import { setAssetStatus, setExchangeEnabled, updateExchangeFee } from "../controllers/adminAssetController.js";
 import { pendingBids, approveBid } from "../controllers/adminBidController.js";
 import { ipAddressPage, getBlacklistedAddresses, addBlacklistedAddress, deleteBlacklistedAddress } from "../controllers/adminIpAddressController.js";
@@ -244,6 +244,7 @@ router.post("/admin/assets/:asset/:status", setAssetStatus);
 router.post("/admin/exchange/enable/:value", setExchangeEnabled);
 router.post("/admin/exchange/fee", updateExchangeFee);
 router.get("/admin/plans", listPlansAdmin);
+router.post("/admin/plans/:id/toggle", togglePlanStatusAdmin);
 router.get("/admin/plans/categories", listPlanCategoriesAdmin);
 router.post("/admin/plans/categories", storePlanCategory);
 router.put("/admin/plans/categories/:id", updatePlanCategory);
