@@ -31,5 +31,12 @@
         <p class="text-muted text-center py-4 mb-0">You do not have any notifications yet.</p>
       <% } %>
     </div>
+    <% if (pageCount > 1) { %>
+      <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Notification pages">
+        <a class="btn btn-outline-secondary btn-sm <%= page <= 1 ? 'disabled' : '' %>" href="/dashboard/notifications?page=<%= Math.max(1, page - 1) %>">Previous</a>
+        <span class="small text-muted">Page <%= page %> of <%= pageCount %> · <%= total %> notifications</span>
+        <a class="btn btn-outline-secondary btn-sm <%= page >= pageCount ? 'disabled' : '' %>" href="/dashboard/notifications?page=<%= Math.min(pageCount, page + 1) %>">Next</a>
+      </nav>
+    <% } %>
   </div>
 </div>
