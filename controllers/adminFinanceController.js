@@ -1,4 +1,5 @@
 import { getPool } from "../database/pool.js";
+import { sendDepositStatusEmail } from "../services/mailer.js";
 async function sendWithdrawalEmail({ to, subject, text }) {
   if (!to || !process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) return;
   const nodemailer = (await import("nodemailer")).default;
@@ -211,6 +212,21 @@ export async function processDeposit(req,res,next){
    if(locked.mem_plan_id)await connection.query("UPDATE users SET mem_plan_id=? WHERE id=?",[locked.mem_plan_id,user.id]);
    await connection.commit();
   }catch(error){await connection.rollback();throw error}finally{connection.release()}
+  const [[depositOwner]] = await getPool().query("SELECT name,email,currency FROM users WHERE id = ? LIMIT 1", [deposit.user]);
+  if (depositOwner?.email) {
+   try {
+    await sendDepositStatusEmail({
+     to: depositOwner.email,
+     name: depositOwner.name,
+     amount: deposit.amount,
+     currency: depositOwner.currency || settings.currency || "",
+     reference: deposit.txn_id || deposit.id,
+     siteName: settings.site_name || "Broker"
+    });
+   } catch (mailError) {
+    console.error("Deposit confirmation email failed:", mailError.message);
+   }
+  }
   req.session.flash={success:"Deposit processed and account updated."};
   return res.redirect("/admin/dashboard/mdeposits");
  }catch(error){next(error)}
