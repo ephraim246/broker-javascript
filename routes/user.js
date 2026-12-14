@@ -9,7 +9,7 @@ import { getDepositMethod, startDeposit, showPayment, saveDeposit, uploadDeposit
 import { startPaystackPayment, handlePaystackCallback } from "../controllers/paystackController.js";
 import { startFlutterwavePayment, handleFlutterwaveCallback } from "../controllers/flutterwaveController.js";
 import { joinTrade, joinInvestmentPlan, cancelInvestment } from "../controllers/investmentController.js";
-import { browseModernPlans, showModernPlan, purchaseModernPlan, myModernPlans, modernPlanPayment, submitModernPlanPayment, cancelModernPlan, toggleModernPlanCompounding, modernPlanDetails } from "../controllers/modernUserPlanController.js";
+import { browseModernPlans, showModernPlan, purchaseModernPlan, myModernPlans, modernPlanPayment, submitModernPlanPayment, cancelModernPlan, toggleModernPlanCompounding, modernPlanDetails, modernPlanContract } from "../controllers/modernUserPlanController.js";
 import { transferToUser, applyForLoan, viewLoans, renewSignalSubscription } from "../controllers/transferLoanController.js";
 import { userNotifications, showUserNotification, markUserNotificationRead, markAllUserNotificationsRead, deleteUserNotification, userUnreadCount } from "../controllers/notificationController.js";
 import { submitKyc, uploadKycDocuments } from "../controllers/kycController.js";
@@ -84,6 +84,7 @@ router.post("/dashboard/submit-stripe-payment", (req, res) => { req.session.flas
 router.get("/dashboard/new-plans", browseModernPlans);
 router.get("/dashboard/new-plans/mine", myModernPlans);
 router.get("/dashboard/new-plans/mine/:id", modernPlanDetails);
+router.get("/dashboard/new-plans/contract/:id", modernPlanContract);
 router.get("/dashboard/new-plans/:id", showModernPlan);
 router.post("/dashboard/new-plans/:id/purchase", purchaseModernPlan);
 router.get("/dashboard/new-plans/payment/:id", modernPlanPayment);
