@@ -86,7 +86,7 @@ async function processInvestment(pool, investmentId, now) {
       }
       await connection.query("UPDATE user_bot_investments SET status='completed',updated_at=NOW() WHERE id=?", [investment.id]);
       await connection.query(
-        "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,?,0,?,'UserBotInvestment',NOW(),NOW())",
+        "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,?,0,?,'App\\Models\\UserBotInvestment',NOW(),NOW())",
         [user.id, "Bot Investment Completed", "Your " + bot.name + " bot investment has completed. Final investment balance returned: " + (user.currency || "") + returnAmount + ". Net profit already credited: " + (user.currency || "") + netProfit + ".", netProfit > 0 ? "success" : "info", investment.id]
       );
       await connection.commit();
@@ -115,7 +115,7 @@ async function processInvestment(pool, investmentId, now) {
         [user.id, "Bot Trading Profit - " + bot.name, profit]
       );
       await connection.query(
-        "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,'success',0,?,'UserBotInvestment',NOW(),NOW())",
+        "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,'success',0,?,'App\\Models\\UserBotInvestment',NOW(),NOW())",
         [user.id, "Bot Trading Profit", "Your " + bot.name + " trading bot generated " + (user.currency || "") + profit + " using " + result.strategy + " on " + result.trading_pair + ".", investment.id]
       );
     } else {
@@ -125,7 +125,7 @@ async function processInvestment(pool, investmentId, now) {
       );
       if (result.percentage > 1) {
         await connection.query(
-          "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,'warning',0,?,'UserBotInvestment',NOW(),NOW())",
+          "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,'warning',0,?,'App\\Models\\UserBotInvestment',NOW(),NOW())",
           [user.id, "Bot Trading Alert", "Your " + bot.name + " bot recorded a " + result.percentage + "% loss on " + result.trading_pair + ".", investment.id]
         );
       }
