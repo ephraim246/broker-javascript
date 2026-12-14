@@ -38,6 +38,17 @@ test("previous JavaScript SHA-256 verification links remain valid until expiry",
   assert.equal(isValidEmailVerificationLink(user, { id: "42", hash }, { expires: String(expires), signature }), true);
 });
 
+test("Laravel APP_KEY takes priority for signed verification URLs", function () {
+  const previousKey = process.env.APP_KEY;
+  process.env.APP_KEY = "laravel-compatible-test-application-key-123456";
+  const user = { id: 42, email: "trader@example.com" };
+  const url = new URL(createEmailVerificationUrl(user));
+  const payload = url.origin + url.pathname + "?expires=" + url.searchParams.get("expires");
+  const expected = crypto.createHmac("sha256", process.env.APP_KEY).update(payload).digest("hex");
+  assert.equal(url.searchParams.get("signature"), expected);
+  process.env.APP_KEY = previousKey;
+});
+
 test("a modified signature is rejected", function () {
   const user = { id: 42, email: "trader@example.com" };
   const url = new URL(createEmailVerificationUrl(user));
