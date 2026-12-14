@@ -70,17 +70,17 @@ export async function apiRegister(req, res, next) {
       try {
         const verificationUrl = createEmailVerificationUrl(user);
         await sendVerificationEmail(user, siteName, verificationUrl);
-        return res.status(201).json({
+        return res.status(200).json({
           message: "Registration is successful. Check your email to verify your account before signing in.",
-          status_code: 201,
+          status_code: 200,
           verification_required: true,
           verification_email_sent: true
         });
       } catch (mailError) {
         console.error("API registration verification email failed:", mailError.message);
-        return res.status(201).json({
+        return res.status(200).json({
           message: "Your account was created, but the verification email could not be sent. Please contact support.",
-          status_code: 201,
+          status_code: 200,
           verification_required: true,
           verification_email_sent: false
         });
@@ -93,9 +93,9 @@ export async function apiRegister(req, res, next) {
       console.error("API registration welcome email failed:", mailError.message);
     }
 
-    return res.status(201).json({
+    return res.status(200).json({
       message: "Registration is successful.",
-      status_code: 201,
+      status_code: 200,
       verification_required: false
     });
   } catch (error) {
