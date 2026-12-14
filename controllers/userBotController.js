@@ -37,8 +37,8 @@ export async function showBot(req, res, next) {
       recentTrades = rows;
     }
     const [[stats]] = await getPool().query(
-      "SELECT COUNT(DISTINCT h.id) AS total_trades, SUM(h.result='profit') AS successful_trades, COALESCE(SUM(DISTINCT i.total_profit),0) AS total_profit, COUNT(DISTINCT i.user_id) AS total_users, SUM(i.status='active') AS active_investments FROM user_bot_investments i LEFT JOIN bot_trading_history h ON h.user_bot_investment_id=i.id WHERE i.bot_id=?",
-      [bot.id]
+      "SELECT (SELECT COUNT(*) FROM bot_trading_history h JOIN user_bot_investments x ON x.id=h.user_bot_investment_id WHERE x.bot_id=?) AS total_trades, (SELECT COUNT(*) FROM bot_trading_history h JOIN user_bot_investments x ON x.id=h.user_bot_investment_id WHERE x.bot_id=? AND h.result='profit') AS successful_trades, (SELECT COALESCE(SUM(total_profit),0) FROM user_bot_investments WHERE bot_id=?) AS total_profit, (SELECT COUNT(DISTINCT user_id) FROM user_bot_investments WHERE bot_id=?) AS total_users, (SELECT COUNT(*) FROM user_bot_investments WHERE bot_id=? AND status='active') AS active_investments",
+      [bot.id, bot.id, bot.id, bot.id, bot.id]
     );
     const botStats = {
       ...stats,
