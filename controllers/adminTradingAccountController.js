@@ -1,4 +1,5 @@
 import { getPool } from "../database/pool.js";
+import { decryptMt4Password } from "../services/credentialEncryption.js";
 
 const API = "https://app.getonlinetrader.pro/api/v1";
 
@@ -262,4 +263,50 @@ export async function confirmLocalSubscription(req, res, next) {
     await confirmSubscriber(req, req.params.id);
     return back(req, res, "success", "Subscription account activated and the user was notified.");
   } catch (error) { next(error); }
+}
+
+export async function listSubmittedMt4(req, res, next) {
+  try {
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const [[count]] = await getPool().query("SELECT COUNT(*) AS total FROM mt4_details");
+    const total = Number(count.total || 0);
+    const pageCount = Math.max(1, Math.ceil(total / 10));
+    const currentPage = Math.min(page, pageCount);
+    const [subscriptions] = await getPool().query(
+      "SELECT m.id, m.client_id, m.mt4_id, m.account_type, m.account_name, m.currency, m.leverage, m.server, m.duration, m.status, m.created_at, m.start_date, m.end_date, u.name AS user_name, u.email AS user_email FROM mt4_details m LEFT JOIN users u ON u.id = m.client_id ORDER BY m.id DESC LIMIT 10 OFFSET ?",
+      [(currentPage - 1) * 10]
+    );
+    return res.render("admin/subscription/msubtrade", {
+      title: "Manage submitted MT4 accounts",
+      subscriptions,
+      page: currentPage,
+      pageCount,
+      total
+    });
+  } catch (error) { return next(error); }
+}
+
+export async function createSubscriberAccountFromSavedMt4(req, res, next) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return back(req, res, "message", "Invalid MT4 account.");
+    const [[account]] = await getPool().query("SELECT * FROM mt4_details WHERE id = ? LIMIT 1", [id]);
+    if (!account) return back(req, res, "message", "Submitted MT4 account was not found.");
+    if (String(account.status || "").toLowerCase() !== "pending") {
+      return back(req, res, "message", "Only pending MT4 submissions can be processed.");
+    }
+    const password = decryptMt4Password(account.mt4_password);
+    if (!password) return back(req, res, "message", "The submitted investor password is unavailable.");
+    const body = await provider(req, "/create-sub-account", "POST", {
+      login: account.mt4_id,
+      password,
+      serverName: account.server,
+      name: account.account_name || account.mt4_id,
+      leverage: account.leverage,
+      account_type: account.account_type,
+      baseCurrency: account.currency || "USD"
+    });
+    await confirmSubscriber(req, id);
+    return back(req, res, "success", providerMessage(body));
+  } catch (error) { return next(error); }
 }
