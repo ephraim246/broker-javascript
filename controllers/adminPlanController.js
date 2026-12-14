@@ -180,3 +180,11 @@ export async function updatePlanAdmin(req, res, next) {
     return next(error);
   } finally { connection.release(); }
 }
+
+
+export async function createPlanPageAdmin(req, res, next) {
+  try {
+    const [categories] = await getPool().query("SELECT id, name FROM plan_categories ORDER BY name");
+    return res.render("admin/Plans/create", { title: "Create Investment Plan", categories });
+  } catch (error) { return next(error); }
+}
