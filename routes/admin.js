@@ -78,6 +78,7 @@ router.get("/admin/dashboard/deldeposit/:id", deleteDeposit);
 router.get("/admin/dashboard/pdeposit/:id", processDeposit);
 router.get("/admin/dashboard/viewimage/:id", viewDepositImage);
 
+router.get("/admin/dashboard/adduser", (req, res) => res.render("admin/referuser", { title: "Add User" }));
 router.post("/admin/dashboard/saveuser", createManagedUser);
 router.post("/admin/dashboard/update-user-fields", updateUserFields);
 router.post("/admin/dashboard/usertrademode", updateUserTradeMode);
