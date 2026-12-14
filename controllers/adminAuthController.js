@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { createHash, randomInt, timingSafeEqual } from "node:crypto";
-import { sendAdminPasswordResetCodeEmail } from "../services/mailer.js";
+import { sendAdminPasswordResetCodeEmail, sendAdminTwoFactorEmail } from "../services/mailer.js";
 import { getPool } from "../database/pool.js";
 
 export async function showAdminLogin(req, res, next) {
@@ -28,14 +28,8 @@ export async function adminLogin(req, res, next) {
       const { randomInt } = await import("node:crypto");
       const code = String(randomInt(10000, 100000));
       await getPool().query("UPDATE admins SET token_2fa=?,pass_2fa='false' WHERE id=?",[code,admin.id]);
-      const [settingsRows] = await getPool().query("SELECT site_name FROM settings WHERE id=1 LIMIT 1");
-      if(!process.env.SMTP_HOST||!process.env.SMTP_USER||!process.env.SMTP_PASS){
-        req.session.flash={message:"Two-factor email is not configured. Contact the administrator."};
-        return res.redirect("/adminlogin/remedy");
-      }
-      const nodemailer=(await import("nodemailer")).default;
-      const mailer=nodemailer.createTransport({host:process.env.SMTP_HOST,port:Number(process.env.SMTP_PORT||587),secure:String(process.env.SMTP_SECURE||"false")==="true",auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS}});
-      await mailer.sendMail({from:process.env.SMTP_FROM||process.env.SMTP_USER,to:admin.email,subject:"Admin Two Factor Code",text:"Your "+(settingsRows[0]?.site_name||"admin")+" verification code is "+code+". Do not share this code."});
+      const [[settings]] = await getPool().query("SELECT site_name FROM settings WHERE id = 1 LIMIT 1");
+      await sendAdminTwoFactorEmail(admin, settings?.site_name || "Broker", code);
       req.session.regenerate(error=>{
         if(error)return next(error);
         req.session.pendingAdminId=admin.id;
