@@ -115,6 +115,15 @@ jobs:
             exit 1
           fi
           test -s admin-login.html
+          for path in / /login /register; do
+            PAGE_STATUS="$(curl -sS -o /tmp/page-smoke.html -w "%{http_code}" "http://127.0.0.1:3000$path")"
+            if [ "$PAGE_STATUS" != "200" ]; then
+              echo "Public page $path returned HTTP $PAGE_STATUS"
+              cat server.log
+              cat /tmp/page-smoke.html || true
+              exit 1
+            fi
+          done
           LOGIN_STATUS="$(curl -sS -D login-headers -o login-response.html -w "%{http_code}" -c cookies.txt -b cookies.txt \
             -H "Origin: http://127.0.0.1:3000" \
             -H "Content-Type: application/x-www-form-urlencoded" \
