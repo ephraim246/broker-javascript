@@ -55,6 +55,10 @@ Configure the Stripe secret key, publishable key, currency, and provider in **Ad
 
 Use Stripe test keys and test cards first. Do not enable live card deposits until the webhook is configured, the database schema is verified, and test deposits confirm that only successful Stripe payments credit balances.
 
+## Legacy manual trade schema compatibility
+
+The admin manual-trade workflow writes legacy trade attributes to `user_plans` and leverage to `tp__transactions`. After backing up the database and checking for existing custom columns, run `database/migrations/20261214_add_legacy_trade_history_fields.sql` once after the original Laravel migrations. This keeps the original `activate` field and adds the separate `active`, asset, leverage, and trade-side fields used by the legacy trade-history screen. Do not run it twice without checking the schema first.
+
 ## Settings schema compatibility
 
 The Laravel base migrations do not define every settings field referenced by the newer admin settings pages. After backing up the database, check for existing custom columns and run `database/migrations/20261214_add_missing_settings_columns.sql` once after the original Laravel migrations. It adds the missing payment, KYC, social-login, transfer, and gateway settings fields, extends `settings_conts`, and creates the Paystack settings row/table used by the admin gateway form. Do not run it twice without checking the schema first.

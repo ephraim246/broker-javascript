@@ -239,6 +239,87 @@ export async function setRelatedStatus(req, res, next) {
 
 export async function updateUserFields(req,res,next){const allowed={numberoftrades:"numberoftrades",withdrawal_code:"withdrawal_code",user_withdrawalcode:"user_withdrawalcode",taxtype:"taxtype",taxamount:"taxamount",notify:"notify",notify_status:"notify_status",signal_status:"signal_status",user_signal:"user_signal",plan_status:"plan_status",user_plan_upgade:"user_plan_upgade",mem_plan_status:"mem_plan_status",upgrade_fee_lock:"upgrade_fee_lock",withdrawal_fee_lock:"withdrawal_fee_lock",commision_fee_lock:"commision_fee_lock"};const keys=Object.keys(allowed).filter(k=>req.body[k]!==undefined);if(!req.body.user_id||!keys.length)return back(req,res,"error","No user settings were supplied.");try{const values=keys.map(k=>req.body[k]);values.push(req.body.user_id);const [result]=await getPool().query("UPDATE users SET "+keys.map(k=>"`"+allowed[k]+"`=?").join(",")+",updated_at=NOW() WHERE id=?",values);return back(req,res,result.affectedRows?"success":"message",result.affectedRows?"User settings updated.":"User not found.")}catch(e){next(e)}}
 export async function updateUserTradeMode(req,res,next){const mode=req.body.action;if(!["on","off"].includes(mode))return res.status(400).send("Invalid trade mode.");try{const [r]=await getPool().query("UPDATE users SET tradetype=?,updated_at=NOW() WHERE id=?",[mode==="on"?"Profit":"Loss",req.body.user_id]);return back(req,res,r.affectedRows?"success":"message","User trading mode updated.")}catch(e){next(e)}}
+
+export async function addManualTradeHistory(req, res, next) {
+  const userId = Number(req.body.user_id);
+  const amount = Number(req.body.amount);
+  const leverage = Number(req.body.leverage);
+  const asset = String(req.body.plan || "").trim();
+  const outcome = String(req.body.type || "").trim().toUpperCase();
+  const tradeSide = String(req.body.tradetype || "").trim();
+  const duration = String(req.body.expire || "").trim();
+  const durationMatch = duration.match(/^(\\d{1,3})\\s+(Minutes|Hours|Days)$/i);
+  if (!Number.isSafeInteger(userId) || userId <= 0 || !Number.isFinite(amount) || amount <= 0 ||
+      !Number.isInteger(leverage) || leverage < 10 || leverage > 100 ||
+      !asset || asset.length > 100 || !["WIN", "LOSE"].includes(outcome) ||
+      !["Buy", "Sell"].includes(tradeSide) || !durationMatch) {
+    return back(req, res, "error", "Enter a valid amount, asset, leverage, expiry, result and trade side.");
+  }
+  const durationValue = Number(durationMatch[1]);
+  const durationUnit = durationMatch[2].toLowerCase();
+  const maxDuration = durationUnit === "minutes" ? 60 : durationUnit === "hours" ? 24 : 7;
+  if (durationValue < 1 || durationValue > maxDuration) {
+    return back(req, res, "error", "The selected trade expiry is outside the allowed range.");
+  }
+  const expiresAt = new Date();
+  if (durationUnit === "minutes") expiresAt.setMinutes(expiresAt.getMinutes() + durationValue);
+  else if (durationUnit === "hours") expiresAt.setHours(expiresAt.getHours() + durationValue);
+  else expiresAt.setDate(expiresAt.getDate() + durationValue);
+  const connection = await getPool().getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[user]] = await connection.query("SELECT id, name, account_bal, roi FROM users WHERE id = ? FOR UPDATE", [userId]);
+    if (!user) throw new Error("User not found.");
+    const outcomeAmount = leverage * amount * 0.01;
+    if (outcome === "LOSE" && Number(user.account_bal || 0) < outcomeAmount) {
+      throw new Error("The user's available balance is insufficient for this loss.");
+    }
+    const [planResult] = await connection.query(
+      "INSERT INTO user_plans (plan, user, amount, activate, active, assets, leverage, inv_duration, type, expire_date, activated_at, last_growth, created_at, updated_at) VALUES (1, ?, ?, 'expired', 'expired', ?, ?, ?, ?, ?, NOW(), NOW(), NOW(), NOW())",
+      [user.id, String(amount), asset, leverage, duration, tradeSide, expiresAt]
+    );
+    await connection.query(
+      "INSERT INTO tp__transactions (user, plan, amount, type, leverage, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW())",
+      [user.id, asset, String(amount), tradeSide, leverage]
+    );
+    let notificationTitle, notificationMessage, notificationType;
+    if (outcome === "WIN") {
+      await connection.query("UPDATE users SET roi = COALESCE(roi, 0) + ?, updated_at = NOW() WHERE id = ?", [outcomeAmount, user.id]);
+      await connection.query(
+        "INSERT INTO tp__transactions (user, plan, amount, type, leverage, created_at, updated_at) VALUES (?, ?, ?, 'WIN', ?, NOW(), NOW())",
+        [user.id, asset, String(outcomeAmount), leverage]
+      );
+      notificationTitle = "Trade Profit";
+      notificationMessage = "You earned a profit of " + outcomeAmount.toFixed(2) + " from a " + asset + " trade with " + leverage + "x leverage.";
+      notificationType = "success";
+    } else {
+      await connection.query("UPDATE users SET account_bal = account_bal - ?, updated_at = NOW() WHERE id = ?", [outcomeAmount, user.id]);
+      await connection.query(
+        "INSERT INTO tp__transactions (user, plan, amount, type, leverage, created_at, updated_at) VALUES (?, ?, ?, 'LOSE', ?, NOW(), NOW())",
+        [user.id, asset, String(outcomeAmount), leverage]
+      );
+      notificationTitle = "Trade Loss";
+      notificationMessage = "Your " + asset + " trade with " + leverage + "x leverage resulted in a loss of " + outcomeAmount.toFixed(2) + ".";
+      notificationType = "danger";
+    }
+    await connection.query(
+      "INSERT INTO notifications (user_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, ?, 0, ?, 'user_plans', NOW(), NOW())",
+      [user.id, notificationTitle, notificationMessage, notificationType, planResult.insertId]
+    );
+    const adminName = [req.admin?.firstName, req.admin?.lastName].filter(Boolean).join(" ") || req.admin?.email || "Administrator";
+    await connection.query(
+      "INSERT INTO notifications (admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, ?, 0, ?, 'user_plans', NOW(), NOW())",
+      [req.session.adminId, "Manual Trade Added", adminName + " added a " + outcome.toLowerCase() + " trade of " + amount + " " + asset + " with " + leverage + "x leverage for " + user.name + ".", outcome === "WIN" ? "success" : "warning", planResult.insertId]
+    );
+    await connection.commit();
+    return back(req, res, "success", "Manual trade recorded successfully.");
+  } catch (error) {
+    await connection.rollback().catch(() => {});
+    if (error.message === "User not found." || error.message.includes("insufficient")) return back(req, res, "error", error.message);
+    return next(error);
+  } finally { connection.release(); }
+}
+
 export async function addUserPlanHistory(req,res,next){const amount=Number(req.body.amount);if(!req.body.user_id||!Number.isFinite(amount)||amount<0||!req.body.plan||!req.body.type)return res.status(400).send("Valid user, plan, amount and transaction type are required.");const c=await getPool().getConnection();try{await c.beginTransaction();const [[user]]=await c.query("SELECT id,roi FROM users WHERE id=? FOR UPDATE",[req.body.user_id]);if(!user)throw new Error("User not found.");await c.query("INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,?,NOW(),NOW())",[user.id,req.body.plan,amount,req.body.type]);if(req.body.type==="ROI")await c.query("UPDATE users SET roi=roi+?,updated_at=NOW() WHERE id=?",[amount,user.id]);await c.commit();return back(req,res,"success","Plan transaction added.")}catch(e){await c.rollback().catch(()=>{});next(e)}finally{c.release()}}
 export async function createManagedUser(req,res,next){try{
  const {name,username,email,password,password_confirmation}=req.body;
