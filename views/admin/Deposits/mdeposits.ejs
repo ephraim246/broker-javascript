@@ -1,87 +1,41 @@
 <% layout("layouts/app") -%>
 <%- include("admin/topmenu") %>
-    <%- include("admin/sidebar") %>
-    <div class="main-panel">
-        <div class="content  ">
-            <div class="page-inner">
-                <div class="mt-2 mb-4">
-                    <h1 class="title1 ">Manage clients deposits</h1>
-                </div>
-                <x-danger-alert />
-                <x-success-alert />
-                <div class="mb-5 row">
-
-                    <div class="col-12 card shadow p-4 ">
-                        <div class="table-responsive" data-example-id="hoverable-table">
-                            <table id="ShipTable" class="table table-hover ">
-                                <thead>
-                                    <tr>
-                                        <th>Client name</th>
-                                        <th>Client email</th>
-                                        <th>Amount</th>
-                                        <th>Payment Method</th>
-                                        <th>Deposit type</th>
-                                        <th>Status</th>
-                                        <th>Date created</th>
-                                        <th>Option</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <% for (const deposit of (deposits || [])) { %>
-                                        <tr>
-                                            <% if (isset(deposit.duser.name) { %> && $deposit->duser->name != null) 
-                                            <td><%= deposit.duser.name ?? "N/A" %></td>
-                                                 
-                                                <% } else { %>
-                                                    <td>User deleted.</td>
-                                                <% } %>
-                                                
-                                                <% if (isset(deposit.duser.email) { %> && $deposit->duser->email != null) 
-                                            <td><%= deposit.duser.email ?? "N/A" %></td>
-                                            
-                                            <% } else { %>
-                                                    <td>User deleted.</td>
-                                                <% } %>
-                                            <td><%= settings.currency %><%= number_format(deposit.amount) %></td>
-                                            <td><%= deposit.payment_mode %></td>
-
-                                            <td>
-                                                
-                                                <% if (deposit.signals ==Null) { %>
-                                                Deposit Payment
-                                                <% } else { %>
-                                               Siginal Payment
-                                                <% } %>
-                                            </td>
-                                            <td>
-                                                <% if (deposit.status == 'Processed') { %>
-                                                    <span class="badge badge-success"><%= deposit.status %></span>
-                                                <% } else { %>
-                                                    <span class="badge badge-danger"><%= deposit.status %></span>
-                                                <% } %>
-                                            </td>
-                                            <td><%= deposit.created_at.toDayDateTimeString() %>
-                                            </td>
-                                            <td>
-                                                <a href="<%= route('viewdepositimage', deposit.id) %>"
-                                                    class="btn btn-info btn-sm m-1" title="View payment screenshot">
-                                                    <i class="fa fa-eye"></i>
-                                                </a>
-                                                <a href="<%= url('admin/dashboard/deldeposit') %>/<%= deposit.id %>"
-                                                    class="m-1 btn btn-danger btn-sm">Delete</a>
-
-                                                <% if (deposit.status != 'Processed') { %>
-                                                    <a class="btn btn-primary btn-sm"
-                                                        href="<%= url('admin/dashboard/pdeposit') %>/<%= deposit.id %>">Process</a>
-                                                <% } %>
-                                            </td>
-                                        </tr>
-                                    <% } %>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<%- include("admin/sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="mt-2 mb-4"><h1 class="title1">Manage client deposits</h1></div>
+      <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+      <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
+      <div class="mb-5 row">
+        <div class="col-12 card shadow p-4">
+          <div class="table-responsive">
+            <table id="ShipTable" class="table table-hover">
+              <thead><tr><th>Client name</th><th>Client email</th><th>Amount</th><th>Payment Method</th><th>Deposit type</th><th>Status</th><th>Date created</th><th>Options</th></tr></thead>
+              <tbody>
+                <% for (const deposit of (deposits || [])) { %>
+                  <tr>
+                    <td><%= deposit.user_name || "User deleted" %></td>
+                    <td><%= deposit.user_email || "N/A" %></td>
+                    <td><%= settings?.currency || "" %><%= number_format(deposit.amount) %></td>
+                    <td><%= deposit.payment_mode || "N/A" %></td>
+                    <td><%= deposit.signals == null ? "Deposit Payment" : "Signal Payment" %></td>
+                    <td><span class="badge badge-<%= deposit.status === "Processed" ? "success" : "warning" %>"><%= deposit.status || "Pending" %></span></td>
+                    <td><%= deposit.created_at ? new Date(deposit.created_at).toLocaleString() : "" %></td>
+                    <td>
+                      <a href="/admin/dashboard/viewimage/<%= deposit.id %>" class="btn btn-info btn-sm m-1" title="View payment screenshot"><i class="fa fa-eye"></i></a>
+                      <form method="post" action="/admin/dashboard/deldeposit/<%= deposit.id %>" class="d-inline" onsubmit="return confirm('Delete this deposit?')"><button type="submit" class="btn btn-danger btn-sm m-1">Delete</button></form>
+                      <% if (deposit.status !== "Processed") { %>
+                        <form method="post" action="/admin/dashboard/pdeposit/<%= deposit.id %>" class="d-inline"><button type="submit" class="btn btn-primary btn-sm">Process</button></form>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
         </div>
-    
+      </div>
+    </div>
+  </div>
+</div>
