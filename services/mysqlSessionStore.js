@@ -25,7 +25,7 @@ export default class MySQLSessionStore extends session.Store {
   }
 
   async ensureReady() {
-    await this.ensureReady();
+    await this.ready;
     if (this.initializationError) throw this.initializationError;
   }
 
