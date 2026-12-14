@@ -46,7 +46,8 @@ test("Laravel APP_KEY takes priority for signed verification URLs", function () 
   const payload = url.origin + url.pathname + "?expires=" + url.searchParams.get("expires");
   const expected = crypto.createHmac("sha256", process.env.APP_KEY).update(payload).digest("hex");
   assert.equal(url.searchParams.get("signature"), expected);
-  process.env.APP_KEY = previousKey;
+  if (previousKey === undefined) delete process.env.APP_KEY;
+  else process.env.APP_KEY = previousKey;
 });
 
 test("a modified signature is rejected", function () {
