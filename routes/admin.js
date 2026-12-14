@@ -274,4 +274,34 @@ router.post("/admin/frontend/testimonials/:id/delete", deleteTestimony);
 router.post("/admin/frontend/content", saveContent);
 router.post("/admin/frontend/content/update", updateContent);
 router.post("/admin/process-automatic-roi", processAutomaticRoi);
+
+// Laravel-compatible frontend content routes.
+router.post("/admin/dashboard/savefaq", createFaq);
+router.post("/admin/dashboard/updatefaq", updateFaq);
+router.get("/admin/dashboard/delfaq/:id", deleteFaq);
+router.post("/admin/dashboard/savetestimony", createTestimony);
+router.post("/admin/dashboard/updatetestimony", updateTestimony);
+router.get("/admin/dashboard/deltestimony/:id", deleteTestimony);
+router.post("/admin/dashboard/savecontents", saveContent);
+router.post("/admin/dashboard/updatecontents", updateContent);
+
+// Laravel-compatible application and platform settings routes.
+router.get("/admin/dashboard/settings/app-settings", showAppSettings);
+router.put("/admin/dashboard/updatewebinfo", uploadAppAssets, updateWebInfo);
+router.post("/admin/dashboard/updatewebinfo", uploadAppAssets, updateWebInfo);
+router.put("/admin/dashboard/updatepreference", updatePreferences);
+router.post("/admin/dashboard/updatepreference", updatePreferences);
+router.put("/admin/dashboard/updateemail", updateEmailSettings);
+router.post("/admin/dashboard/updateemail", updateEmailSettings);
+router.get("/admin/dashboard/settings/referral-settings", showReferralSettings);
+router.put("/admin/dashboard/update-bonus", updateReferralSettings);
+router.post("/admin/dashboard/update-bonus", updateReferralSettings);
+router.put("/admin/dashboard/other-bonus", updateOtherBonus);
+router.post("/admin/dashboard/other-bonus", updateOtherBonus);
+router.get("/admin/dashboard/settings/subscription-settings", showSubscriptionSettings);
+router.put("/admin/dashboard/updatesubfee", updateSubscriptionSettings);
+router.post("/admin/dashboard/updatesubfee", updateSubscriptionSettings);
+router.put("/admin/update-theme", changeAdminStyle);
+router.post("/admin/update-theme", changeAdminStyle);
+
 export default router;
