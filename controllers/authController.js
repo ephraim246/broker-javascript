@@ -8,6 +8,21 @@ import { verifyRecaptchaToken } from "../services/recaptcha.js";
 
 const verificationResendAttempts = new Map();
 
+export async function isPasswordResetTokenValid(token, storedHash) {
+  if (!token || !storedHash) return false;
+  const stored = String(storedHash);
+  if (/^[a-f0-9]{64}$/i.test(stored)) {
+    const actual = createHash("sha256").update(String(token)).digest("hex");
+    const expected = Buffer.from(stored, "hex");
+    const supplied = Buffer.from(actual, "hex");
+    return expected.length === supplied.length && timingSafeEqual(expected, supplied);
+  }
+  if (/^\\$2[aby]\\$/.test(stored)) {
+    return bcrypt.compare(String(token), stored);
+  }
+  return false;
+}
+
 export async function showLogin(req, res, next) {
   try {
     const [rows] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
@@ -290,7 +305,7 @@ export async function requestPasswordReset(req, res, next) {
     // Keep the response identical whether or not the account exists.
     if (user) {
       const token = randomBytes(32).toString("hex");
-      const tokenHash = createHash("sha256").update(token).digest("hex");
+      const tokenHash = await bcrypt.hash(token, 12);
       await getPool().query("DELETE FROM password_resets WHERE LOWER(email) = LOWER(?)", [user.email]);
       await getPool().query(
         "INSERT INTO password_resets (email, token, created_at) VALUES (?, ?, NOW())",
@@ -322,22 +337,11 @@ export async function showResetPassword(req, res, next) {
       req.session.flash = { message: "This password reset link is invalid or has expired." };
       return res.redirect("/forgot-password");
     }
-    const [[reset]] = await getPool().query(
-      "SELECT email FROM password_resets WHERE LOWER(email) = LOWER(?) AND created_at >= DATE_SUB(NOW(), INTERVAL 60 MINUTE) LIMIT 1",
-      [email]
-    );
-    if (!reset) {
-      req.session.flash = { message: "This password reset link is invalid or has expired." };
-      return res.redirect("/forgot-password");
-    }
-    const tokenHash = createHash("sha256").update(token).digest("hex");
     const [[stored]] = await getPool().query(
-      "SELECT token FROM password_resets WHERE LOWER(email) = LOWER(?) AND created_at >= DATE_SUB(NOW(), INTERVAL 60 MINUTE) LIMIT 1",
+      "SELECT email, token FROM password_resets WHERE LOWER(email) = LOWER(?) AND created_at >= DATE_SUB(NOW(), INTERVAL 60 MINUTE) LIMIT 1",
       [email]
     );
-    const expected = Buffer.from(String(stored?.token || ""), "hex");
-    const actual = Buffer.from(tokenHash, "hex");
-    if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+    if (!stored || !(await isPasswordResetTokenValid(token, stored.token))) {
       req.session.flash = { message: "This password reset link is invalid or has expired." };
       return res.redirect("/forgot-password");
     }
@@ -361,7 +365,6 @@ export async function resetPassword(req, res, next) {
       return res.redirect("/forgot-password");
     }
 
-    const tokenHash = createHash("sha256").update(token).digest("hex");
     const connection = await getPool().getConnection();
     try {
       await connection.beginTransaction();
@@ -370,9 +373,7 @@ export async function resetPassword(req, res, next) {
         [email]
       );
       const stored = rows[0];
-      const expected = Buffer.from(String(stored?.token || ""), "hex");
-      const actual = Buffer.from(tokenHash, "hex");
-      if (!stored || expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+      if (!stored || !(await isPasswordResetTokenValid(token, stored.token))) {
         await connection.rollback();
         req.session.flash = { message: "This password reset link is invalid or has expired." };
         return res.redirect("/forgot-password");
