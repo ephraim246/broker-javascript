@@ -40,12 +40,30 @@ export async function decideWithdrawal(req, res, next) {
       if (settings.deduction_option === "AdminApprove") {
         await connection.query("UPDATE users SET roi = COALESCE(roi,0) - ?, updated_at = NOW() WHERE id = ?", [Number(withdrawal.to_deduct || withdrawal.amount), user.id]);
       }
+      const approvedMessage = "Your withdrawal request of " + (user.currency || "") + withdrawal.amount + " has been approved and processed. Confirm the funds have been sent to your selected account.";
+      await connection.query(
+        "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, NULL, 'Withdrawal Approved', ?, 'success', 0, NOW(), NOW())",
+        [user.id, approvedMessage]
+      );
+      await connection.query(
+        "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (NULL, ?, 'Withdrawal Processed', ?, 'success', 0, NOW(), NOW())",
+        [req.session.adminId || null, "Withdrawal request of " + (user.currency || "") + withdrawal.amount + " for " + user.name + " has been processed."]
+      );
       flash(req, "success", "Withdrawal marked as processed. Confirm that the funds were sent outside this system.");
     } else if (action === "Reject") {
       if (settings.deduction_option === "userRequest") {
         await connection.query("UPDATE users SET roi = COALESCE(roi,0) + ?, updated_at = NOW() WHERE id = ?", [Number(withdrawal.to_deduct || withdrawal.amount), user.id]);
       }
       await connection.query("UPDATE withdrawals SET status = 'Rejected', updated_at = NOW() WHERE id = ?", [id]);
+      const rejectionMessage = String(req.body.reason || "").trim() || "Your withdrawal request of " + (user.currency || "") + withdrawal.amount + " has been rejected.";
+      await connection.query(
+        "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, NULL, 'Withdrawal Rejected', ?, 'danger', 0, NOW(), NOW())",
+        [user.id, rejectionMessage]
+      );
+      await connection.query(
+        "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (NULL, ?, 'Withdrawal Rejected', ?, 'warning', 0, NOW(), NOW())",
+        [req.session.adminId || null, "Withdrawal request of " + (user.currency || "") + withdrawal.amount + " for " + user.name + " has been rejected."]
+      );
       flash(req, "success", "Withdrawal rejected and the original configured balance adjustment was applied.");
     } else {
       await connection.rollback();
