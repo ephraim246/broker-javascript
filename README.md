@@ -1,21 +1,27 @@
 # Broker JavaScript
 
-JavaScript migration target for ephraim246/broker-laravel.
+JavaScript migration target for `ephraim246/broker-laravel`. The Laravel repository remains unchanged and is the reference for database structure and feature behavior.
 
-## Status
+## Current status
 
-Migration is in progress. The Laravel repository is the source of truth and is not modified by this project.
-
-The initial Express application foundation is present: EJS, MySQL connection, sessions, shared settings middleware, and a public URL route map based on Laravel routes/web.php.
+The JavaScript application includes the main customer and administrator areas, authentication, account management, deposits, withdrawals, investment workflows, payment integrations, notifications, and trading-related modules. The migration is still being audited; passing automated tests does not yet prove full Laravel feature parity or live payment readiness.
 
 ## Run locally
 
-1. Install Node.js 20 or newer and MySQL.
-2. Copy .env.example to .env and enter your database details.
-3. Run npm install.
-4. Run npm start.
+**Important:** This application uses the existing Laravel MySQL schema. An empty database is not enough. For a local copy, use a backup of the Laravel database or import the original Laravel SQL dump, then apply the JavaScript additive migrations listed below.
 
-Important: Laravel uses Eloquent, Blade, Sanctum/Jetstream, Fortify, Livewire and payment/trading integrations. These features still require explicit porting. This initial foundation is not a completed migration.
+1. Install Node.js 20 or newer and MySQL.
+2. Create a MySQL database and import the original Laravel database backup/schema into it. Do not use a production database for testing.
+3. In this repository, copy `.env.example` to `.env` and set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` for that local database.
+4. Set a private local `SESSION_SECRET` (at least 32 random characters). Keep the original Laravel `APP_KEY` if you need to read existing Laravel-encrypted 2FA values.
+5. Back up the database, then review and apply each required SQL file in `database/migrations/` once, after the original Laravel schema is present. Some files contain `ALTER TABLE` statements and must not be run twice. Check for existing custom columns before applying them.
+6. Run `npm install`.
+7. Run `npm test`.
+8. Run `npm start` and open `http://localhost:3000`.
+
+Use existing local test accounts from the database backup. Configure SMTP and payment-provider test credentials only when testing those integrations. Never test deposits or withdrawals with real funds during local verification.
+
+The repository's GitHub Actions workflow checks JavaScript syntax, route/controller imports, EJS templates, and automated tests. These checks do not replace testing against a real local MySQL database and test-mode payment accounts.
 
 ## Email verification
 
