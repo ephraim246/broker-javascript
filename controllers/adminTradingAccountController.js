@@ -1,5 +1,6 @@
 import { getPool } from "../database/pool.js";
 import { decryptMt4Password } from "../services/credentialEncryption.js";
+import { sendMt4SubscriptionEmail } from "../services/mailer.js";
 
 const API = "https://app.getonlinetrader.pro/api/v1";
 
@@ -44,22 +45,12 @@ function providerMessage(body) {
 }
 
 async function sendSubscriptionStartedEmail(user, siteName) {
-  if (!user?.email || !process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
-    return;
-  }
-  const nodemailer = (await import("nodemailer")).default;
-  const mailer = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: String(process.env.SMTP_SECURE || "false") === "true",
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-  });
-  const message = user.name + ", This is to inform you that your trading account management request has been reviewed and processed. Thank you for trusting " + (siteName || "our platform") + ".";
-  await mailer.sendMail({
-    from: process.env.SMTP_FROM || process.env.SMTP_USER,
+  if (!user?.email) return;
+  const message = user.name + ", your trading account management request has been reviewed and processed. Thank you for trusting " + (siteName || "our platform") + ".";
+  await sendMt4SubscriptionEmail({
     to: user.email,
     subject: "Subscription Account Started!",
-    text: message
+    message
   });
 }
 
@@ -96,9 +87,9 @@ async function confirmSubscriber(req, id) {
       "SELECT name, email FROM users WHERE id = ? LIMIT 1", [account.client_id]
     );
     const [[settings]] = await connection.query(
-      "SELECT site_name FROM settings WHERE id = 1 LIMIT 1"
+      "SELECT site_name, contact_email FROM settings WHERE id = 1 LIMIT 1"
     );
-    notification = { user, siteName: settings?.site_name };
+    notification = { user, siteName: settings?.site_name, adminEmail: settings?.contact_email, accountId: account.mt4_id };
     await connection.commit();
   } catch (error) {
     try { await connection.rollback(); } catch {}
@@ -112,6 +103,17 @@ async function confirmSubscriber(req, id) {
       await sendSubscriptionStartedEmail(notification.user, notification.siteName);
     } catch (error) {
       console.error("Subscription activation email failed:", error.message);
+    }
+  }
+  if (notification?.adminEmail) {
+    try {
+      await sendMt4SubscriptionEmail({
+        to: notification.adminEmail,
+        subject: "MT4 subscription activated",
+        message: "The MT4 account " + notification.accountId + " for " + (notification.user?.name || "a customer") + " was activated."
+      });
+    } catch (error) {
+      console.error("MT4 admin activation email failed:", error.message);
     }
   }
 }
