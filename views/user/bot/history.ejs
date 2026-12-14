@@ -7,7 +7,7 @@
                 <nav class="flex mb-4" aria-label="Breadcrumb">
                     <ol class="inline-flex items-center space-x-1 md:space-x-3">
                         <li class="inline-flex items-center">
-                            <a href="<%= route('user.bots.dashboard') %>" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white">
+                            <a href="<%= "/dashboard/bot-trading/dashboard" %>" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white">
                                 <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
                                 </svg>
@@ -25,11 +25,11 @@
                     </ol>
                 </nav>
                 
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-white"><%= investment.bot.name ?? 'Bot' %> Trading History</h1>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white"><%= investment.bot_name ?? 'Bot' %> Trading History</h1>
                 <p class="text-gray-600 dark:text-gray-400 mt-2">Track detailed trading performance and analytics</p>
             </div>
             
-            <a href="<%= route('user.bots.dashboard') %>"
+            <a href="<%= "/dashboard/bot-trading/dashboard" %>"
                class="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-xl font-medium transition-all duration-200">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
@@ -53,7 +53,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                             </svg>
                         </div>
-                        <div class="text-2xl font-bold text-gray-900 dark:text-white">$<%= number_format(investment.amount, 2) %></div>
+                        <div class="text-2xl font-bold text-gray-900 dark:text-white">$<%= number_format(investment.investment_amount, 2) %></div>
                         <div class="text-sm text-gray-600 dark:text-gray-400">Initial Investment</div>
                     </div>
                     
@@ -135,7 +135,7 @@
                 </div>
             </div>
             
-            <% if (trades.count() { %> > 0)
+            <% if ((trades || []).length > 0) {
                 <div class="overflow-x-auto">
                     <table class="w-full">
                         <thead class="bg-gray-50 dark:bg-gray-700/50">
