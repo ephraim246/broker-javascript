@@ -109,7 +109,11 @@ export async function myModernPlans(req, res, next) {
     }
     sql += " ORDER BY up.created_at DESC";
     const [plans] = await getPool().query(sql, params);
-    return res.render("user/plan/my-plans", { title: "My investment plans", plans, status });
+    const [[stats]] = await getPool().query(
+      "SELECT SUM(status='active') AS active, SUM(status='completed') AS completed, SUM(status='pending') AS pending, COALESCE(SUM(invested_amount),0) AS total_invested, COALESCE(SUM(total_profit),0) AS total_profit FROM user_plans WHERE user_id=?",
+      [req.user.id]
+    );
+    return res.render("user/plan/my-plans", { title: "My investment plans", plans, status, stats });
   } catch (error) { return next(error); }
 }
 
@@ -133,7 +137,7 @@ export async function submitModernPlanPayment(req, res, next) {
   try {
     const [result] = await getPool().query(
       "UPDATE user_plans SET payment_reference=?, notes=?, updated_at=NOW() WHERE id=? AND user_id=? AND status='pending'",
-      [reference, req.file ? "Payment proof uploaded: " + req.file.filename : null, req.params.id, req.user.id]
+      [reference, req.file ? "Payment proof uploaded: payment_proofs/" + req.file.filename : null, req.params.id, req.user.id]
     );
     if (!result.affectedRows) return res.status(404).send("Pending investment not found.");
     flash(req, "success", "Payment details submitted. The administrator must verify the payment.");
