@@ -3,6 +3,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { randomBytes } from "node:crypto";
 import { getPool } from "../database/pool.js";
+import { sendDepositStatusEmail } from "../services/mailer.js";
 import { createStripePaymentIntent, retrieveStripePaymentIntent, creditStripePaymentIntent, verifyStripeWebhookSignature } from "../services/stripePayments.js";
 
 const uploadDir = path.resolve("public/uploads");
@@ -152,6 +153,32 @@ export async function saveDeposit(req, res, next) {
         await connection.query("UPDATE users SET mem_plan_id = ?, updated_at = NOW() WHERE id = ?", [deposit.memPlanId, req.user.id]);
       }
       await connection.commit();
+      try {
+        const [[settings]] = await getPool().query("SELECT contact_email,site_name FROM settings WHERE id=1 LIMIT 1");
+        await sendDepositStatusEmail({
+          to: req.user.email,
+          name: req.user.name,
+          amount: deposit.amount,
+          currency: req.user.currency || "",
+          reference: created.insertId,
+          siteName: settings?.site_name || "Broker",
+          status: "Pending"
+        });
+        if (settings?.contact_email) {
+          await sendDepositStatusEmail({
+            to: settings.contact_email,
+            name: req.user.name,
+            amount: deposit.amount,
+            currency: req.user.currency || "",
+            reference: created.insertId,
+            siteName: settings.site_name || "Broker",
+            forAdmin: true,
+            status: "Pending"
+          });
+        }
+      } catch (mailError) {
+        console.error("Pending deposit notification email failed:", mailError.message);
+      }
       delete req.session.deposit;
       flash(req, "success", "Your deposit proof was submitted as pending review. Funds have not been credited.");
       return res.redirect("/dashboard/deposits");
