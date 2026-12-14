@@ -52,5 +52,14 @@ export async function deleteCopyExpert(req,res,next){try{
  try{await connection.beginTransaction();const [[expert]]=await connection.query("SELECT photo FROM copytradings WHERE id=? FOR UPDATE",[req.params.id]);if(!expert){await connection.rollback();req.session.flash={message:"Expert trader not found."};return res.redirect("back")}const [[count]]=await connection.query("SELECT COUNT(*) total FROM user_copytradings WHERE cptrading=? AND active='yes'",[req.params.id]);if(Number(count.total)>0){await connection.rollback();req.session.flash={message:"Cannot delete an expert with active copiers."};return res.redirect("back")}await connection.query("DELETE FROM user_copytradings WHERE cptrading=?",[req.params.id]);await connection.query("DELETE FROM copytradings WHERE id=?",[req.params.id]);await connection.commit();removeCopyExpertPhoto(expert.photo);req.session.flash={success:"Expert trader deleted."};res.redirect("/admin/copy");}
  catch(e){await connection.rollback();throw e}finally{connection.release()}
 }catch(e){next(e)}}
-export async function activeCopyTrades(req,res,next){try{const [copyTrades]=await getPool().query("SELECT u.*,c.name expert_name,usr.name user_name FROM user_copytradings u LEFT JOIN copytradings c ON c.id=u.cptrading LEFT JOIN users usr ON usr.id=u.user WHERE u.active='yes' ORDER BY u.created_at DESC");res.render("admin/copy/active-trades",{title:"Active Copy Trades",copyTrades})}catch(e){next(e)}}
+export async function activeCopyTrades(req,res,next){
+  try{
+    const [copyTrades]=await getPool().query(
+      "SELECT u.*,c.name AS expert_name,usr.name AS user_name,usr.email AS user_email FROM user_copytradings u LEFT JOIN copytradings c ON c.id=u.cptrading LEFT JOIN users usr ON usr.id=u.user WHERE u.active='yes' ORDER BY u.created_at DESC"
+    );
+    const totalVolume=copyTrades.reduce(function(sum,trade){return sum+Number(trade.amount||0)},0);
+    const totalProfit=copyTrades.reduce(function(sum,trade){return sum+Number(trade.profit||0)},0);
+    res.render("admin/copy/active-trades",{title:"Active Copy Trades",copyTrades,stats:{total_positions:copyTrades.length,total_volume:totalVolume,total_profit:totalProfit,average_roi:totalVolume?totalProfit/totalVolume*100:0}});
+  }catch(error){next(error)}
+}
 export async function copyTradingStats(req,res,next){try{const [[stats]]=await getPool().query("SELECT (SELECT COUNT(*) FROM copytradings) total_experts,(SELECT COUNT(*) FROM copytradings WHERE status='active') active_experts,(SELECT COUNT(*) FROM user_copytradings) total_copy_trades,(SELECT COUNT(*) FROM user_copytradings WHERE active='yes') active_copy_trades,(SELECT COALESCE(SUM(price),0) FROM user_copytradings WHERE active='yes') total_invested,(SELECT COALESCE(SUM(total_profit),0) FROM user_copytradings WHERE active='yes') total_profit,(SELECT COUNT(DISTINCT user) FROM user_copytradings WHERE active='yes') total_users_copying");res.render("admin/copy/statistics",{title:"Copy Trading Statistics",stats})}catch(e){next(e)}}
