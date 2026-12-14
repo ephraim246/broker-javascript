@@ -1,5 +1,6 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { getPool } from "../database/pool.js";
+import { createCoinPaymentsWithdrawal } from "../services/coinpayments.js";
 
 function message(req, key, value) {
   req.session.flash = { [key]: value };
@@ -158,12 +159,18 @@ export async function completeWithdrawal(req, res, next) {
       }
     }
 
-    // The original Laravel flow sends eligible crypto withdrawals to CoinPayments.
-    // Do not mark one as processed until that gateway has been ported and configured.
-    if (settings.withdrawal_option === "auto" && method.methodtype === "crypto") {
-      await connection.rollback();
-      message(req, "message", "Automatic crypto withdrawals are not enabled in this JavaScript version yet. Please contact support; no withdrawal was submitted.");
-      return res.redirect("/dashboard/withdraw-funds");
+    const autoCoin = { Bitcoin: "BTC", Ethereum: "ETH", Litecoin: "LTC", USDT: "USDT.TRC20" }[methodName];
+    const automaticCrypto = settings.withdrawal_option === "auto" && method.methodtype === "crypto" && Boolean(autoCoin);
+    let gatewayResult = null;
+
+    if (automaticCrypto) {
+      gatewayResult = await createCoinPaymentsWithdrawal({
+        amount,
+        coin: autoCoin,
+        address: payDetails,
+        currency2: settings.s_currency,
+        addTxFee: true
+      });
     }
 
     if (settings.deduction_option === "userRequest") {
@@ -175,10 +182,20 @@ export async function completeWithdrawal(req, res, next) {
       await connection.query("UPDATE users SET " + updates.join(", ") + ", updated_at = NOW() WHERE id = ?", values);
     }
 
+    const withdrawalStatus = automaticCrypto ? "Processed" : "Pending";
+    const withdrawalMode = automaticCrypto ? autoCoin + " CoinPayments" : methodName;
+    const withdrawalTxnId = gatewayResult?.transactionId || randomBytes(12).toString("hex");
     const [created] = await connection.query(
-      "INSERT INTO withdrawals (txn_id, user, amount, to_deduct, status, payment_mode, paydetails, created_at, updated_at) VALUES (?, ?, ?, ?, 'Pending', ?, ?, NOW(), NOW())",
-      [randomBytes(12).toString("hex"), user.id, String(amount), String(totalDebit), methodName, payDetails]
+      "INSERT INTO withdrawals (txn_id, user, amount, to_deduct, status, payment_mode, paydetails, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())",
+      [withdrawalTxnId, user.id, String(amount), String(totalDebit), withdrawalStatus, withdrawalMode, payDetails]
     );
+
+    if (automaticCrypto) {
+      await connection.query(
+        "INSERT INTO cp_transactions (txn_id, item_name, type, amount_paid, user_id, status, currency1, currency2, created_at, updated_at) VALUES (?, 'Funds withdrawal', 'Withdrawal', ?, ?, ?, 'USD', ?, NOW(), NOW())",
+        [gatewayResult.transactionId, String(amount), user.id, gatewayResult.status ?? "pending", autoCoin]
+      );
+    }
 
     const withdrawalId = created.insertId;
     const userNotification = "Your withdrawal request of " + (settings.currency || "") + amount + " has been received and is awaiting processing.";
