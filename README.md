@@ -25,6 +25,6 @@ To enable Paystack checkout, set `APP_URL` to the public HTTPS URL of this appli
 
 Withdrawal email delivery uses the SMTP settings in `.env`: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and optionally `SMTP_FROM`.
 
-Automatic CoinPayments withdrawals require either `COINPAYMENTS_PUBLIC_KEY` and `COINPAYMENTS_PRIVATE_KEY`, or the existing Laravel-compatible credentials row in `cp_transactions` (id 1, columns `cp_p_key` and `cp_pv_key`). The integration requests a withdrawal with email confirmation disabled only when explicitly configured by the gateway call; by default this port sends `auto_confirm=0`, matching the original Laravel trait. Gateway credentials must be valid and the merchant account must be funded.
+Automatic CoinPayments withdrawals require either `COINPAYMENTS_PUBLIC_KEY` and `COINPAYMENTS_PRIVATE_KEY`, or the existing Laravel-compatible credentials row in `cp_transactions` (id 1, columns `cp_p_key` and `cp_pv_key`). The integration sends `auto_confirm=0`, matching the original Laravel trait and leaving CoinPayments email confirmation enabled. Gateway credentials must be valid and the merchant account must be funded.
 
 Do not test automatic withdrawals with real funds until the CoinPayments account, supported currencies, wallet addresses, database schema, and withdrawal fees have been verified. Keep all secrets out of Git and use environment variables in deployment.
