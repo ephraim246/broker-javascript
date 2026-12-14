@@ -5,6 +5,8 @@ import { processAutomaticRoi } from "../controllers/autoRoiController.js";
 import { runAutomaticCopyTrading } from "../services/copyTradingEngine.js";
 import { runAutomaticTrading } from "../services/automaticTradingEngine.js";
 import { runAutomaticInvestmentRoi } from "../services/automaticInvestmentRoi.js";
+import { updateCryptoPrices } from "../services/cryptoPriceUpdater.js";
+import { updateMarketInstruments } from "../services/marketInstrumentUpdater.js";
 
 const router = Router();
 
@@ -19,6 +21,40 @@ function authorizeCron(req, res) {
   return true;
 }
 
+
+
+router.get("/run-crypto-update", async function (req, res) {
+  if (!authorizeCron(req, res)) return;
+  try {
+    return res.json(await updateCryptoPrices());
+  } catch (error) {
+    console.error("Crypto price update failed:", error);
+    return res.status(500).json({ error: "Crypto price update failed", details: error.message });
+  }
+});
+
+router.get("/run-market-update", async function (req, res) {
+  if (!authorizeCron(req, res)) return;
+  try {
+    const forexOnly = req.query["forex-only"] === "true";
+    return res.json(await updateMarketInstruments({ forexOnly }));
+  } catch (error) {
+    console.error("Market instrument update failed:", error);
+    return res.status(500).json({ error: "Market instrument update failed", details: error.message });
+  }
+});
+
+router.get("/fetchMarket", async function (req, res) {
+  if (!authorizeCron(req, res)) return;
+  try {
+    const crypto = await updateCryptoPrices();
+    const market = await updateMarketInstruments();
+    return res.json({ success: true, crypto, market });
+  } catch (error) {
+    console.error("Scheduled market update failed:", error);
+    return res.status(500).json({ error: "Scheduled market update failed", details: error.message });
+  }
+});
 
 router.get("/cron", async function (req, res) {
   if (!authorizeCron(req, res)) return;
