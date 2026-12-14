@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { getPool } from "../database/pool.js";
+import { sendUserNotificationEmail } from "../services/mailer.js";
 
 export async function transferToUser(req, res, next) {
   const amount = Number(req.body.amount);
@@ -62,6 +63,21 @@ export async function applyForLoan(req, res, next) {
       "INSERT INTO loans (user, amount, income, purpose, duration, facility, active, inv_duration, activated_at, last_growth, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'Pending', ?, NOW(), NOW(), NOW(), NOW())",
       [req.user.id, amount, income, purpose, duration, facility, duration]
     );
+    try {
+      const [[settings]] = await getPool().query("SELECT contact_email, site_name, currency FROM settings WHERE id = 1 LIMIT 1");
+      if (settings?.contact_email) {
+        await sendUserNotificationEmail({
+          to: settings.contact_email,
+          name: "Administrator",
+          subject: "Loan Application by " + req.user.name,
+          message: req.user.name + " (" + req.user.email + ") applied for a loan of " +
+            (settings.currency || "") + amount + ". Purpose: " + purpose +
+            ". Requested duration: " + duration + ". Facility: " + facility + "."
+        });
+      }
+    } catch (mailError) {
+      console.error("Loan application notification email failed:", mailError.message);
+    }
     req.session.flash = { success: "You have successfully applied for a loan. Your loan is currently pending." };
     return res.redirect("/dashboard/viewloan");
   } catch (error) { next(error); }
