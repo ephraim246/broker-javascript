@@ -9,3 +9,13 @@ export async function updateTestimony(req,res,next){try{await getPool().query("U
 export async function deleteTestimony(req,res,next){try{await getPool().query("DELETE FROM testimonies WHERE id=?",[req.params.id]);req.session.flash={success:"Testimonial deleted."};res.redirect("back")}catch(e){next(e)}}
 export async function saveContent(req,res,next){try{await getPool().query("INSERT INTO contents (title,ref_key,description,created_at,updated_at) VALUES (?,?,?,NOW(),NOW())",[req.body.title,key(),req.body.content]);req.session.flash={success:"Content saved."};res.redirect("back")}catch(e){next(e)}}
 export async function updateContent(req,res,next){try{await getPool().query("UPDATE contents SET title=?,description=?,updated_at=NOW() WHERE id=?",[req.body.title,req.body.content,req.body.id]);req.session.flash={success:"Content updated."};res.redirect("back")}catch(e){next(e)}}
+
+export async function showFrontpageEditor(req,res,next){
+  try{
+    const [faqs]=await getPool().query("SELECT * FROM faqs ORDER BY id DESC");
+    const [testimonies]=await getPool().query("SELECT * FROM testimonies ORDER BY id DESC");
+    const [contents]=await getPool().query("SELECT * FROM contents ORDER BY id DESC");
+    const [images]=await getPool().query("SELECT * FROM images ORDER BY id DESC");
+    return res.render("admin/Settings/FrontendSettings/frontpage",{title:"Website front page editor",faqs,testimonies,contents,images});
+  }catch(error){next(error)}
+}
