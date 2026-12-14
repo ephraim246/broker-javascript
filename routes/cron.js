@@ -7,6 +7,7 @@ import { runAutomaticTrading } from "../services/automaticTradingEngine.js";
 import { runAutomaticInvestmentRoi } from "../services/automaticInvestmentRoi.js";
 import { updateCryptoPrices } from "../services/cryptoPriceUpdater.js";
 import { updateMarketInstruments } from "../services/marketInstrumentUpdater.js";
+import { cleanupOldNotifications } from "../services/notificationCleanup.js";
 
 const router = Router();
 
@@ -53,6 +54,19 @@ router.get("/fetchMarket", async function (req, res) {
   } catch (error) {
     console.error("Scheduled market update failed:", error);
     return res.status(500).json({ error: "Scheduled market update failed", details: error.message });
+  }
+});
+
+
+router.get("/cron/notifications-cleanup", async function (req, res) {
+  if (!authorizeCron(req, res)) return;
+  try {
+    const days = req.query.days;
+    const readOnly = req.query["read-only"] === "true";
+    return res.json(await cleanupOldNotifications({ days, readOnly }));
+  } catch (error) {
+    console.error("Notification cleanup failed:", error);
+    return res.status(500).json({ error: "Notification cleanup failed" });
   }
 });
 
