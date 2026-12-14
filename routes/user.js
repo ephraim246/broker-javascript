@@ -23,6 +23,7 @@ import { tradeSignalsPage } from "../controllers/userSignalSubscriptionControlle
 import { listCourses, courseDetails, myCourses, myCourseDetails, watchLesson, buyCourse } from "../controllers/userMembershipController.js";
 import { membershipDepositPage } from "../controllers/membershipDepositController.js";
 import { nftGallery, myNfts, showNft, createNftPage, mintNft, uploadNftImage, makeNftAvailable } from "../controllers/userNftController.js";
+import { listBots, showBot, investInBot, cancelBotInvestment, botTradingDashboard, botInvestmentHistory, botInvestmentAnalytics } from "../controllers/userBotController.js";
 
 const router = Router();
 router.use("/dashboard", requireUser);
@@ -83,6 +84,14 @@ router.get("/dashboard/subtrade", async (req, res, next) => { try { const [accou
 router.post("/dashboard/savemt4details", saveTradingAccount);
 router.get("/dashboard/delsubtrade/:id", deleteTradingAccount);
 router.get("/dashboard/renew/subscription/:id", renewTradingAccount);
+router.get("/dashboard/bot-trading", listBots);
+router.get("/dashboard/bot-trading/", listBots);
+router.get("/dashboard/bot-trading/dashboard", botTradingDashboard);
+router.get("/dashboard/bot-trading/:bot", showBot);
+router.post("/dashboard/bot-trading/:bot/invest", investInBot);
+router.post("/dashboard/bot-trading/investments/:investment/cancel", cancelBotInvestment);
+router.get("/dashboard/bot-trading/investments/:investment/history", botInvestmentHistory);
+router.get("/dashboard/bot-trading/investments/:investment/analytics", botInvestmentAnalytics);
 router.get("/dashboard/nfts", nftGallery);
 router.get("/dashboard/nfts/create", createNftPage);
 router.post("/dashboard/nfts", uploadNftImage, mintNft);
