@@ -10,6 +10,7 @@ import publicRoutes from "./routes/public.js";
 import authRoutes from "./routes/auth.js";
 import userRoutes from "./routes/user.js";
 import adminRoutes from "./routes/admin.js";
+import cronRoutes from "./routes/cron.js";
 import { flashLocals } from "./middleware/flash.js";
 import { attachSettings } from "./middleware/settings.js";
 
@@ -58,6 +59,7 @@ app.use("/", authRoutes);
 app.use("/", publicRoutes);
 app.use("/", userRoutes);
 app.use("/", adminRoutes);
+app.use("/", cronRoutes);
 app.use((req, res) => res.status(404).render("errors/404", { title: "Page not found" }));
 app.use((error, req, res, next) => { console.error(error); res.status(500).render("errors/500", { title: "Server error" }); });
 const port = Number(process.env.PORT || 3000);
