@@ -129,7 +129,7 @@
             <div class="modal-body ">
                 <p class="">You are clearing account for <%= user.name %> to <%= user.currency %>0.00
                 </p>
-                <a class="btn " href="<%= url('admin/dashboard/clearacct') %>/<%= user.id %>">Proceed</a>
+                <form method="post" action="<%= url('admin/dashboard/clearacct') %>/<%= user.id %>" onsubmit="return confirm('Clear this user account?')"><button class="btn" type="submit">Proceed</button></form>
             </div>
         </div>
     </div>
