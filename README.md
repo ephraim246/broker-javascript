@@ -24,6 +24,10 @@ Use existing local test accounts from the database backup. Configure SMTP and pa
 
 The repository's GitHub Actions workflow checks JavaScript syntax, route/controller imports, EJS templates, and automated tests. These checks do not replace testing against a real local MySQL database and test-mode payment accounts.
 
+## Private identity and payment documents
+
+New KYC identity documents and deposit proof images are stored under `storage/private/`, outside the public static-file directory. Administrators view them through authenticated routes. The application also blocks direct static access to legacy KYC and deposit proof files still stored under `public/uploads`. Keep `storage/private/` out of source control and include it in secure backups where required.
+
 ## Membership plan table for clean installs
 
 The original database dump includes `mem_plans`, but the checked-in Laravel migrations do not create it. The JavaScript user dashboard reads this table, so clean installs that use Laravel migrations must apply `database/migrations/20261214_create_membership_plans.sql`. It uses `CREATE TABLE IF NOT EXISTS`, so it is safe to apply when the table already exists.
