@@ -305,3 +305,54 @@ export async function addUserPlanPayoutAdmin(req, res, next) {
     return next(error);
   } finally { connection.release(); }
 }
+
+export async function storePlanFeatureAdmin(req, res, next) {
+  try {
+    const feature = String(req.body.feature || req.body.text || "").trim();
+    const included = req.body.included === "1" || req.body.included === "on" || req.body.included === true ? 1 : 0;
+    const icon = String(req.body.icon || "").trim().slice(0, 100) || null;
+    if (!feature || feature.length > 255) {
+      req.session.flash = { message: "Enter a feature description (maximum 255 characters)." };
+      return res.redirect("back");
+    }
+    const [[plan]] = await getPool().query("SELECT id FROM plans WHERE id=? AND deleted_at IS NULL", [req.params.id]);
+    if (!plan) return res.status(404).send("Investment plan not found.");
+    await getPool().query(
+      "INSERT INTO plan_features (plan_id, feature, included, icon, sort_order, created_at, updated_at) SELECT ?, ?, ?, ?, COALESCE(MAX(sort_order),0)+1, NOW(), NOW() FROM plan_features WHERE plan_id=?",
+      [plan.id, feature, included, icon, plan.id]
+    );
+    req.session.flash = { success: "Plan feature added." };
+    return res.redirect("/admin/plans/" + plan.id + "/edit");
+  } catch (error) { return next(error); }
+}
+
+export async function updatePlanFeatureAdmin(req, res, next) {
+  try {
+    const feature = String(req.body.feature || req.body.text || "").trim();
+    const included = req.body.included === "1" || req.body.included === "on" || req.body.included === true ? 1 : 0;
+    const icon = String(req.body.icon || "").trim().slice(0, 100) || null;
+    if (!feature || feature.length > 255) {
+      req.session.flash = { message: "Enter a valid feature description." };
+      return res.redirect("back");
+    }
+    const [result] = await getPool().query(
+      "UPDATE plan_features SET feature=?, included=?, icon=?, updated_at=NOW() WHERE id=? AND plan_id=?",
+      [feature, included, icon, req.params.feature, req.params.id]
+    );
+    if (!result.affectedRows) return res.status(404).send("Plan feature not found.");
+    req.session.flash = { success: "Plan feature updated." };
+    return res.redirect("/admin/plans/" + req.params.id + "/edit");
+  } catch (error) { return next(error); }
+}
+
+export async function deletePlanFeatureAdmin(req, res, next) {
+  try {
+    const [result] = await getPool().query(
+      "DELETE FROM plan_features WHERE id=? AND plan_id=?",
+      [req.params.feature, req.params.id]
+    );
+    if (!result.affectedRows) return res.status(404).send("Plan feature not found.");
+    req.session.flash = { success: "Plan feature deleted." };
+    return res.redirect("/admin/plans/" + req.params.id + "/edit");
+  } catch (error) { return next(error); }
+}
