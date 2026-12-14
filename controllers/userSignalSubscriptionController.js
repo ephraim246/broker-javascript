@@ -14,6 +14,6 @@ async function providerGet(path){
 export async function tradeSignalsPage(req,res,next){
  try{
   const [subscription,settings]=await Promise.all([providerGet("/subscription?id="+encodeURIComponent(req.user.id)),providerGet("/signal-settings")]);
-  return res.render("user/signals/subscribe",{title:"Trade signals",subscription:subscription.data||{},set:settings.data?.settings||settings.settings||{}});
+  return res.render("user/signals/subscribe",{title:"Trade signals",subscription:subscription.data||null,set:settings.data?.settings||settings.settings||{}});
  }catch(e){next(e)}
 }
