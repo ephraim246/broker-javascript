@@ -14,6 +14,6 @@
       <button type="submit" class="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-500">Verify and continue</button>
     </form>
     <p class="mt-5 text-center text-xs text-gray-500">If you did not request this code, do not share it with anyone.</p>
-    <a href="/adminlogin/logout" class="mt-5 block text-center text-sm text-gray-400 hover:text-white">Cancel and sign out</a>
+    <form action="/adminlogin/logout" method="POST" class="mt-5"><input type="hidden" name="_csrf" value="<%= csrfToken || '' %>"><button type="submit" class="w-full text-center text-sm text-gray-400 hover:text-white">Cancel and sign out</button></form>
   </section>
 </main>
