@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title || "Dashboard" %> | <%= settings?.site_name || "Broker" %></title>
+  <link rel="icon" href="<%= settings?.favicon || "" %>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{color-scheme:dark;--dash-bg:#080d18;--dash-panel:#111a2b;--dash-border:#243149;--dash-muted:#9aa9bf;--dash-accent:#6366f1}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--dash-bg);color:#e7edf7;font-family:Inter,system-ui,sans-serif;min-height:100vh}
+    .dash-topbar{background:#0d1524;border-bottom:1px solid var(--dash-border)}
+    .dash-brand{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.02em}
+    .dash-brand img{max-height:38px;max-width:170px;object-fit:contain}
+    .dash-nav a{color:#bdc9dc;text-decoration:none;padding:.55rem .75rem;border-radius:.55rem;font-size:.9rem;white-space:nowrap}
+    .dash-nav a:hover,.dash-nav a.active{background:#202d45;color:#fff}
+    .dash-panel{background:var(--dash-panel);border:1px solid var(--dash-border);border-radius:1rem}
+    .dash-main{min-height:calc(100vh - 150px)}
+    .dash-muted{color:var(--dash-muted)}
+    .dash-flash{border-radius:.75rem;padding:.85rem 1rem;margin-bottom:1rem}
+    .dash-flash.success{background:#123524;border:1px solid #246b48;color:#baf2d1}
+    .dash-flash.error,.dash-flash.message{background:#3b2028;border:1px solid #7b3446;color:#ffd0d8}
+    .dash-flash.info{background:#172d4a;border:1px solid #315d91;color:#d4e7ff}
+    .dash-footer{border-top:1px solid var(--dash-border);color:var(--dash-muted)}
+    .dash-main .card{background:var(--dash-panel);color:#e7edf7;border:1px solid var(--dash-border)}
+    .dash-main .text-muted{color:var(--dash-muted)!important}
+    .dash-main .form-control,.dash-main .form-select{background:#0b1321;border-color:#34435c;color:#e7edf7}
+    .dash-main .form-control:focus,.dash-main .form-select:focus{border-color:#818cf8;box-shadow:0 0 0 .2rem #6366f133}
+    .dash-main table{color:#e7edf7}
+    .dash-main .table{--bs-table-bg:transparent;--bs-table-color:#e7edf7;--bs-table-border-color:var(--dash-border)}
+    @media(max-width:767px){.dash-nav{overflow-x:auto;padding-bottom:.4rem}.dash-nav a{font-size:.82rem;padding:.5rem}.dash-main{padding-left:.75rem!important;padding-right:.75rem!important}}
+  </style>
+</head>
+<body>
+  <header class="dash-topbar sticky-top">
+    <div class="container-fluid px-3 px-lg-4 py-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <a class="dash-brand d-flex align-items-center gap-2" href="/dashboard">
+          <% if (settings?.logo) { %><img src="<%= settings.logo %>" alt="<%= settings?.site_name || 'Broker' %>"><% } else { %><span><%= settings?.site_name || "Broker" %></span><% } %>
+        </a>
+        <div class="d-flex align-items-center gap-3">
+          <div class="text-end d-none d-sm-block">
+            <div class="small dash-muted">Account balance</div>
+            <strong><%= user?.currency || settings?.currency || "$" %><%= Number(user?.account_bal || 0).toFixed(2) %></strong>
+          </div>
+          <div class="text-end">
+            <div class="fw-semibold"><%= user?.name || user?.username || "Account" %></div>
+            <div class="small dash-muted"><%= user?.email || "" %></div>
+          </div>
+          <form method="post" action="/logout" class="m-0">
+            <button type="submit" class="btn btn-sm btn-outline-light"><i class="fa-solid fa-right-from-bracket me-1"></i> Sign out</button>
+          </form>
+        </div>
+      </div>
+      <nav class="dash-nav d-flex align-items-center gap-1 mt-3" aria-label="Dashboard navigation">
+        <a href="/dashboard"><i class="fa-solid fa-house me-1"></i> Overview</a>
+        <a href="/dashboard/accounthistory">Account history</a>
+        <a href="/dashboard/deposits">Deposits</a>
+        <a href="/dashboard/withdrawals">Withdrawals</a>
+        <a href="/dashboard/buy-plan">Plans</a>
+        <a href="/dashboard/myplans/All">My investments</a>
+        <a href="/dashboard/trade">Markets</a>
+        <a href="/dashboard/copy-trading-dashboard">Copy trading</a>
+        <a href="/dashboard/mysignals/All">Signals</a>
+        <a href="/dashboard/asset-balance">Crypto</a>
+        <a href="/dashboard/courses">Courses</a>
+        <a href="/dashboard/notifications">Notifications</a>
+        <a href="/dashboard/account-settings">Profile</a>
+        <a href="/dashboard/support">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="dash-main container-fluid px-3 px-lg-4 py-4">
+    <% if (flash?.success) { %><div class="dash-flash success" role="status"><%= flash.success %></div><% } %>
+    <% if (flash?.error) { %><div class="dash-flash error" role="alert"><%= flash.error %></div><% } %>
+    <% if (flash?.message) { %><div class="dash-flash message" role="status"><%= flash.message %></div><% } %>
+    <% if (flash?.info) { %><div class="dash-flash info" role="status"><%= flash.info %></div><% } %>
+    <%- body %>
+  </main>
+
+  <footer class="dash-footer py-3">
+    <div class="container-fluid px-3 px-lg-4 d-flex flex-wrap justify-content-between gap-2 small">
+      <span>© <%= new Date().getFullYear() %> <%= settings?.site_name || "Broker" %></span>
+      <span>Trading involves risk. Only trade with funds you can afford to lose.</span>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>if(window.lucide){window.lucide.createIcons();}</script>
+</body>
+</html>
