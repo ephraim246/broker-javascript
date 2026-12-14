@@ -106,7 +106,7 @@ export async function completeWithdrawal(req, res, next) {
       return res.redirect("/dashboard/withdrawals");
     }
 
-    if (user.user_withdrawalcode && user.withdrawal_code !== "off") {
+    if (user.withdrawal_code === "on") {
       await connection.rollback();
       message(req, "message", "Verify your withdrawal code before submitting this request.");
       return res.redirect("/dashboard/withdraw-funds");
