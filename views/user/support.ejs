@@ -1,13 +1,13 @@
 <% layout("layouts/dasht") -%>
 <div class="container-fluid py-4">
-  <div class="mb-4"><h1 class="h3">Support center</h1><p class="text-muted">Send a message to the support team.</p></div>
+  <div class="mb-4"><h1 class="h3">Support center</h1><p class="text-muted">Send a message to our support team.</p></div>
   <% if (typeof flash !== "undefined" && flash && flash.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
   <% if (typeof flash !== "undefined" && flash && flash.message) { %><div class="alert alert-warning"><%= flash.message %></div><% } %>
   <div class="row g-4">
     <div class="col-lg-4"><div class="card h-100"><div class="card-body">
       <h2 class="h5">Email support</h2>
       <p class="text-muted">For direct assistance, contact:</p>
-      <a href="mailto:<%= settings.contact_email %>"><%= settings.contact_email %></a>
+      <a href="mailto:<%= (settings?.contact_email || 'support@example.com') %>"><%= (settings?.contact_email || 'support@example.com') %></a>
     </div></div></div>
     <div class="col-lg-8"><div class="card"><div class="card-body">
       <h2 class="h5 mb-3">Send us a message</h2>
