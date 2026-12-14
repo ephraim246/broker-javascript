@@ -221,16 +221,13 @@ export async function completeWithdrawal(req, res, next) {
       ? "Your automatic crypto withdrawal of " + (settings.currency || "") + amount + " was submitted to CoinPayments. Gateway transaction: " + gatewayResult.transactionId
       : "Your withdrawal request of " + (settings.currency || "") + amount + " has been received and is awaiting processing.";
     await connection.query(
-      "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, NULL, 'Withdrawal Request Received', ?, 'info', 0, NOW(), NOW())",
-      [user.id, userNotification]
+      "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, NULL, 'Withdrawal Request Received', ?, 'withdrawal', 0, ?, ?, NOW(), NOW())",
+      [user.id, userNotification, withdrawalId, "App\\\\Models\\\\Withdrawal"]
     );
-    const [[admin]] = await connection.query("SELECT id FROM admins ORDER BY id ASC LIMIT 1");
-    if (admin) {
-      await connection.query(
-        "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (NULL, ?, 'New Withdrawal Request', ?, 'info', 0, NOW(), NOW())",
-        [admin.id, "A withdrawal request of " + (settings.currency || "") + amount + " was submitted by " + user.name + "."]
-      );
-    }
+    await connection.query(
+      "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) SELECT NULL, id, 'New Withdrawal Request', ?, 'withdrawal', 0, ?, ?, NOW(), NOW() FROM admins",
+      ["A withdrawal request of " + (settings.currency || "") + amount + " was submitted by " + user.name + ".", withdrawalId, "App\\\\Models\\\\Withdrawal"]
+    );
 
     await connection.commit();
     const emailText = automaticCrypto
