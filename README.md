@@ -58,7 +58,7 @@ Protected cron endpoints use the same `CRON_KEY`:
 
 The legacy Laravel scheduler runs the crypto and market updates every ten minutes. Configure your hosting scheduler to call `/fetchMarket` at that cadence. Configure `/cron` at the cadence appropriate for your trading and investment processing. Finnhub usage is rate-limited; large instrument lists can take several minutes. Verify API quotas and database schema before enabling frequent scheduled calls.
 
-The historical price collector uses CoinGecko for crypto snapshots and Finnhub candles for other instruments. The notification cleanup endpoint defaults to all notifications older than 30 days, matching Laravel's scheduled cleanup command; use `read-only=true` to restrict deletion to read notifications.
+The historical price collector uses CoinGecko for crypto snapshots and Finnhub candles for other instruments. The notification cleanup endpoint defaults to all notifications older than 30 days, matching Laravel's cleanup command. Laravel schedules it weekly, so configure your hosting scheduler to call `/cron/notifications-cleanup?key=YOUR_CRON_KEY` once per week. Use `read-only=true` to restrict deletion to read notifications.
 
 
 ## API authentication
@@ -74,3 +74,8 @@ Set `FLW_SECRET_KEY` in the server environment. The deposit form can POST to `/p
 ### Investment plan categories
 
 Admin plan categories are available at `/admin/plans/categories`. Administrators can create, edit, and delete categories. Deleting a category removes its plan-category links first; it does not delete the plans themselves.
+
+
+## Migration notes: Telegram signal bot
+
+The Laravel `/get-started` Telegram BotMan conversation is not yet ported. It depends on Telegram Bot API credentials and the external `app.getonlinetrader.pro/api/v1` licensing/merchant service for creating, publishing, and updating signals. The checked-in Laravel `settings_conts` migration only defines `use_crypto_feature`; it does not define the `telegram_bot_api` or `purchase_code` fields read by the BotMan controller. Do not enable or claim parity for this bot until the deployed database schema and external service credentials/contracts are confirmed.
