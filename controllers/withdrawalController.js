@@ -1,4 +1,4 @@
-import { randomBytes, randomInt } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { getPool } from "../database/pool.js";
 import { createCoinPaymentsWithdrawal } from "../services/coinpayments.js";
 
@@ -75,7 +75,7 @@ export async function verifyWithdrawalCode(req, res, next) {
     const [settingsRows] = await getPool().query("SELECT contact_email FROM settings WHERE id = 1 LIMIT 1");
     const [users] = await getPool().query("SELECT id, user_withdrawalcode FROM users WHERE id = ? LIMIT 1", [req.user.id]);
     const user = users[0];
-    if (!user || String(req.body.withdrawal_code || "") !== String(user.user_withdrawalcode || "")) {
+    if (!user || !String(req.body.withdrawal_code || "").trim() || String(req.body.withdrawal_code).trim() !== String(user.user_withdrawalcode || "").trim()) {
       message(req, "message", "Withdrawal Code is incorrect. Please contact " + (settingsRows[0]?.contact_email || "support") + " for assistance.");
       return res.redirect("/dashboard/withdraw-funds");
     }
@@ -104,6 +104,12 @@ export async function completeWithdrawal(req, res, next) {
       await connection.rollback();
       message(req, "message", "The selected withdrawal method is unavailable.");
       return res.redirect("/dashboard/withdrawals");
+    }
+
+    if (user.user_withdrawalcode && user.withdrawal_code !== "off") {
+      await connection.rollback();
+      message(req, "message", "Verify your withdrawal code before submitting this request.");
+      return res.redirect("/dashboard/withdraw-funds");
     }
 
     if (settings.enable_kyc === "yes" && user.account_verify !== "Verified") {
