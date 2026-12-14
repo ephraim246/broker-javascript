@@ -1,19 +1,6 @@
 import { withdrawalRefundBalanceColumn } from "../services/withdrawalAccounting.js";
 import { getPool } from "../database/pool.js";
-import { sendDepositStatusEmail } from "../services/mailer.js";
-async function sendWithdrawalEmail({ to, subject, text }) {
-  if (!to || !process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) return;
-  const nodemailer = (await import("nodemailer")).default;
-  const mailer = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: String(process.env.SMTP_SECURE || "false") === "true",
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-  });
-  await mailer.sendMail({ from: process.env.SMTP_FROM || process.env.SMTP_USER, to, subject, text });
-}
-
-
+import { sendDepositStatusEmail, sendUserNotificationEmail } from "../services/mailer.js";
 function flash(req, key, value) { req.session.flash = { [key]: value }; }
 
 export async function processWithdrawalPage(req, res, next) {
@@ -100,7 +87,7 @@ export async function decideWithdrawal(req, res, next) {
     }
     await connection.commit();
     if (emailNotice?.to) {
-      try { await sendWithdrawalEmail(emailNotice); }
+      try { await sendUserNotificationEmail({ to: emailNotice.to, subject: emailNotice.subject, message: emailNotice.text }); }
       catch (mailError) { console.error("Withdrawal decision email failed:", mailError.message); }
     }
     return res.redirect("/admin/dashboard/mwithdrawals");
