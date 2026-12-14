@@ -11,7 +11,15 @@ export async function updateUserPlanStatusAdmin(req,res,next){try{
  if(!plan)return res.status(404).send("Plan not found");
  const activating=status==="active"&&plan.status!=="active";
  let expires=plan.expires_at;
- if(activating){const days={days:1,weeks:7,months:30,years:365}[plan.duration_type]||1;expires=new Date(Date.now()+Number(plan.duration)*days*86400000)}
+ if(activating){
+  const durationUnit=String(plan.duration_type||"").toLowerCase();
+  const days={days:1,weeks:7,months:30,years:365}[durationUnit];
+  if(!Number.isFinite(Number(plan.duration))||Number(plan.duration)<=0||!days){
+   req.session.flash={message:"This plan has an invalid duration and cannot be activated."};
+   return res.redirect("back");
+  }
+  expires=new Date(Date.now()+Number(plan.duration)*days*86400000);
+ }
  if(activating) await getPool().query("UPDATE user_plans SET status=?,notes=?,activated_at=NOW(),expires_at=?,updated_at=NOW() WHERE id=?",[status,notes??plan.notes,expires,req.params.id]);
  else await getPool().query("UPDATE user_plans SET status=?,notes=?,updated_at=NOW() WHERE id=?",[status,notes??plan.notes,req.params.id]);
  req.session.flash={success:"User investment plan updated."};res.redirect("back");
