@@ -2,13 +2,18 @@ import bcrypt from "bcryptjs";
 import { getPool } from "../database/pool.js";
 import { sendWelcomeEmail, sendVerificationEmail } from "../services/mailer.js";
 import { createEmailVerificationUrl, emailVerificationEnabled } from "../services/emailVerification.js";
+import { isValidFortifyPassword } from "./profileController.js";
+
+export function hasValidApiRegistrationPassword(password, confirmation) {
+  return isValidFortifyPassword(password) && password === confirmation;
+}
 
 export async function apiRegister(req, res, next) {
   let connection;
   let transactionStarted = false;
 
   try {
-    const { name, email, username, phone, country, password } = req.body;
+    const { name, email, username, phone, country, password, password_confirmation } = req.body;
     const normalizedName = String(name || "").trim();
     const normalizedEmail = String(email || "").trim().toLowerCase();
     const normalizedUsername = String(username || "").trim();
@@ -21,11 +26,10 @@ export async function apiRegister(req, res, next) {
       !normalizedPhone ||
       !normalizedCountry ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) ||
-      typeof password !== "string" ||
-      password.length < 8
+      !hasValidApiRegistrationPassword(password, password_confirmation)
     ) {
       return res.status(422).json({
-        message: "Valid name, email, username, phone, country and password (at least 8 characters) are required.",
+        message: "Valid name, email, username, phone and country are required. Password must be at least 8 characters, include uppercase, lowercase and a number, and match password_confirmation.",
         status_code: 422
       });
     }
