@@ -18,6 +18,8 @@ import { requireSanctum } from "../middleware/sanctum.js";
 import { changeLanguage, switchLanguage, getCurrentLanguage } from "../controllers/languageController.js";
 import { socialRedirect, socialCallback } from "../controllers/socialAuthController.js";
 import { showUserTwoFactorChallenge, verifyUserTwoFactorChallenge } from "../controllers/userTwoFactorController.js";
+import { showConfirmPassword, confirmPassword } from "../controllers/passwordConfirmationController.js";
+import { requireUser } from "../middleware/auth.js";
 
 const router = Router();
 
@@ -39,6 +41,9 @@ router.get("/language", getCurrentLanguage);
 router.get("/email/verify/:id/:hash", verifyEmail);
 router.get("/verify-email", showVerifyEmail);
 router.post("/email/verification-notification", resendVerificationEmail);
+
+router.get("/user/confirm-password", requireUser, showConfirmPassword);
+router.post("/user/confirm-password", requireUser, confirmPassword);
 
 router.get("/forgot-password", showForgotPassword);
 router.post("/forgot-password", requestPasswordReset);
