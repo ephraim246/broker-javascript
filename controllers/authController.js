@@ -18,7 +18,8 @@ export async function isPasswordResetTokenValid(token, storedHash) {
     return expected.length === supplied.length && timingSafeEqual(expected, supplied);
   }
   if (stored.startsWith("$2a$") || stored.startsWith("$2b$") || stored.startsWith("$2y$")) {
-    return bcrypt.compare(String(token), stored);
+    const compatibleHash = stored.startsWith("$2y$") ? "$2a$" + stored.slice(4) : stored;
+    return bcrypt.compare(String(token), compatibleHash);
   }
   return false;
 }
