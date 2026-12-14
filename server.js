@@ -72,6 +72,15 @@ app.use("/", userRoutes);
 app.use("/", adminRoutes);
 app.use("/", cronRoutes);
 app.use((req, res) => res.status(404).render("errors/404", { title: "Page not found" }));
-app.use((error, req, res, next) => { console.error(error); res.status(500).render("errors/500", { title: "Server error" }); });
+app.use((error, req, res, next) => {
+  console.error(error);
+  const requestedStatus = Number(error.statusCode || error.status || 500);
+  const statusCode = Number.isInteger(requestedStatus) && requestedStatus >= 400 && requestedStatus <= 599 ? requestedStatus : 500;
+  const titles = { 401: "Authentication required", 403: "Access denied", 419: "Page expired", 429: "Too many requests", 503: "Service unavailable" };
+  const title = titles[statusCode] || (statusCode === 404 ? "Page not found" : "Server error");
+  if (statusCode === 404) return res.status(404).render("errors/404", { title });
+  if (statusCode === 500) return res.status(500).render("errors/500", { title });
+  return res.status(statusCode).render("errors/status", { title, statusCode });
+});
 const port = Number(process.env.PORT || 3000);
 app.listen(port, () => console.log("Broker JavaScript server running on port " + port));
