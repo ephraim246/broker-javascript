@@ -108,18 +108,23 @@ export async function purchaseModernPlan(req, res, next) {
 export async function myModernPlans(req, res, next) {
   try {
     const status = String(req.query.status || "all");
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const params = [req.user.id];
-    let sql = "SELECT up.*, p.name AS plan_name, p.duration, p.duration_type FROM user_plans up LEFT JOIN plans p ON p.id=up.plan_id WHERE up.user_id=?";
+    let where = " WHERE up.user_id=?";
     if (["pending", "active", "completed", "cancelled"].includes(status)) {
-      sql += " AND up.status=?"; params.push(status);
+      where += " AND up.status=?"; params.push(status);
     }
-    sql += " ORDER BY up.created_at DESC";
-    const [plans] = await getPool().query(sql, params);
+    const [[countRow]] = await getPool().query("SELECT COUNT(*) AS total FROM user_plans up" + where, params);
+    const total = Number(countRow.total || 0);
+    const pageCount = Math.max(1, Math.ceil(total / 10));
+    const currentPage = Math.min(page, pageCount);
+    const sql = "SELECT up.*, p.name AS plan_name, p.duration, p.duration_type FROM user_plans up LEFT JOIN plans p ON p.id=up.plan_id" + where + " ORDER BY up.created_at DESC LIMIT 10 OFFSET ?";
+    const [plans] = await getPool().query(sql, [...params, (currentPage - 1) * 10]);
     const [[stats]] = await getPool().query(
       "SELECT SUM(status='active') AS active, SUM(status='completed') AS completed, SUM(status='pending') AS pending, COALESCE(SUM(invested_amount),0) AS total_invested, COALESCE(SUM(total_profit),0) AS total_profit FROM user_plans WHERE user_id=?",
       [req.user.id]
     );
-    return res.render("user/plan/my-plans", { title: "My investment plans", plans, status, stats });
+    return res.render("user/plan/my-plans", { title: "My investment plans", plans, status, stats, page: currentPage, pageCount, total });
   } catch (error) { return next(error); }
 }
 
