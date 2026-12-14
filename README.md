@@ -31,6 +31,10 @@ Email delivery uses the administrator's **Settings → App Settings → Email Se
 
 The original Laravel users table already contains the nullable `email_verified_at` column, so this workflow does not require a new user-table migration. Run `npm test` to execute the signed-link tests.
 
+## Registration CAPTCHA
+
+The web registration form supports the original Google reCAPTCHA v2 checkbox flow. When the platform setting `captcha` is `true`, configure `NOCAPTCHA_SITEKEY` and `NOCAPTCHA_SECRET` in `.env`. The browser widget is displayed and the server verifies `g-recaptcha-response` with Google's siteverify endpoint before creating the account. Missing keys, invalid tokens, and verification-service failures are rejected. The Laravel API registration endpoint remains unchanged because the original API registration action did not require CAPTCHA.
+
 ## Paystack deposits
 
 To enable Paystack checkout, set `APP_URL` to the public HTTPS URL of this application and set `PAYSTACK_SECRET_KEY` to the secret key from your Paystack dashboard. The callback endpoint is `/paystackcallback`. Keep the secret key on the server only; never expose it in browser code. The gateway verifies each transaction with Paystack before crediting the account, and uses the provider reference to prevent duplicate credits.
