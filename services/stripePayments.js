@@ -3,7 +3,7 @@ import { getPool } from "../database/pool.js";
 
 const ZERO_DECIMAL = new Set([
   "bif", "clp", "djf", "gnf", "jpy", "kmf", "krw", "mga", "pyg",
-  "rwf", "ugx", "vnd", "vuv", "xaf", "xof", "xpf"
+  "rwf", "ugx", "isk", "vnd", "vuv", "xaf", "xof", "xpf"
 ]);
 const THREE_DECIMAL = new Set(["bhd", "jod", "kwd", "omr", "tnd"]);
 
@@ -13,7 +13,9 @@ export function stripeMinorAmount(amount, currency) {
   const exponent = ZERO_DECIMAL.has(code) ? 0 : THREE_DECIMAL.has(code) ? 3 : 2;
   const value = Number(amount);
   if (!Number.isFinite(value) || value <= 0) throw new Error("Deposit amount must be greater than zero.");
-  const minor = Math.round(value * (10 ** exponent));
+  const scaled = value * (10 ** exponent);
+  const minor = Math.round(scaled);
+  if (Math.abs(scaled - minor) > 1e-7) throw new Error("Deposit amount has too many decimal places for this currency.");
   if (!Number.isSafeInteger(minor) || minor <= 0) throw new Error("Deposit amount is outside the supported range.");
   return minor;
 }
