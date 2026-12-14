@@ -87,6 +87,8 @@ router.get("/dashboard/new-plans/mine/:id", modernPlanDetails);
 router.get("/dashboard/new-plans/contract/:id", modernPlanContract);
 router.get("/dashboard/new-plans/:id", showModernPlan);
 router.post("/dashboard/new-plans/:id/purchase", purchaseModernPlan);
+router.get("/dashboard/new-plans/:id/invest", showModernPlan);
+router.post("/dashboard/new-plans/:id/invest", purchaseModernPlan);
 router.get("/dashboard/new-plans/payment/:id", modernPlanPayment);
 router.post("/dashboard/new-plans/payment/:id", uploadModernPlanProof, submitModernPlanPayment);
 router.post("/dashboard/new-plans/:id/cancel", cancelModernPlan);
