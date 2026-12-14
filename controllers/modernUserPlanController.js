@@ -69,6 +69,10 @@ export async function purchaseModernPlan(req, res, next) {
     if (method === "balance" && Number(user.account_bal || 0) < amount) {
       throw new Error("Your account balance is insufficient. Please make a deposit.");
     }
+    if (!Number.isFinite(Number(plan.duration)) || Number(plan.duration) <= 0 ||
+        !["days", "weeks", "months", "years"].includes(String(plan.duration_type || "").toLowerCase())) {
+      throw new Error("This investment plan has an invalid duration. Please contact support.");
+    }
     const expiry = new Date(Date.now() + durationDays(plan) * 86400000);
     const roi = (Number(plan.min_return || 0) + Number(plan.max_return || 0)) / 2;
     const total = expectedReturn(plan, amount);
