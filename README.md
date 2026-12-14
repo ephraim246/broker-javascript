@@ -114,9 +114,13 @@ Set `FLW_SECRET_KEY` in the server environment. The deposit form can POST to `/p
 Admin plan categories are available at `/admin/plans/categories`. Administrators can create, edit, and delete categories. Deleting a category removes its plan-category links first; it does not delete the plans themselves.
 
 
-## Migration notes: Telegram signal bot
+## Telegram signal bot
 
-The Laravel `/get-started` Telegram BotMan conversation is not yet ported. It depends on Telegram Bot API credentials and the external `app.getonlinetrader.pro/api/v1` licensing/merchant service for creating, publishing, and updating signals. The checked-in Laravel `settings_conts` migration only defines `use_crypto_feature`; it does not define the `telegram_bot_api` or `purchase_code` fields read by the BotMan controller. Do not enable or claim parity for this bot until the deployed database schema and external service credentials/contracts are confirmed.
+The Laravel `/get-started` BotMan workflow is now ported as a Telegram webhook. Authorized operators can start a conversation with `Hi`, post a trading signal through the external signal provider, or look up a signal and publish a result update. Conversation state is stored in `telegram_bot_sessions`.
+
+Configure the Telegram bot token in **Admin → Signal Settings**. The token is stored in `settings_conts.telegram_bot_api`; the external signal provider uses `settings.merchant_key` and `settings_conts.purchase_code`. Set `TELEGRAM_ALLOWED_USER_IDS` to a comma-separated list of trusted Telegram numeric user IDs. If this allowlist is empty, the bot ignores all users. Optionally set `TELEGRAM_WEBHOOK_SECRET` and configure the same `secret_token` with Telegram.
+
+Set the Telegram webhook URL to `https://YOUR-DOMAIN/get-started` and allow `message` and `callback_query` updates. The settings compatibility migration adds the required `telegram_bot_api`, `purchase_code`, and conversation-session schema. The bot uses the existing external signal provider; that provider's merchant key and license must be active before signal actions can succeed.
 
 
 ## Modern investment plans
