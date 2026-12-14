@@ -13,6 +13,7 @@ import adminRoutes from "./routes/admin.js";
 import cronRoutes from "./routes/cron.js";
 import { flashLocals } from "./middleware/flash.js";
 import { attachSettings } from "./middleware/settings.js";
+import { getPool } from "./database/pool.js";
 
 dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
@@ -30,8 +31,16 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use(session({ secret: process.env.SESSION_SECRET || "replace-before-deployment", resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" } }));
 app.use(attachSettings);
 app.use(flashLocals);
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
   res.locals.user = req.user || null;
+  res.locals.currentPath = req.path;
+  res.locals.admin = null;
+  if (req.session.adminId) {
+    try {
+      const [[admin]] = await getPool().query("SELECT id, firstName, lastName, type, dashboard_style FROM admins WHERE id = ? LIMIT 1", [req.session.adminId]);
+      res.locals.admin = admin || null;
+    } catch (error) { return next(error); }
+  }
   res.locals.asset = function (filePath) { return "/" + String(filePath || "").replace(/^\/+/, ""); };
   res.locals.number_format = function (value, decimals) {
     const digits = Number.isInteger(Number(decimals)) ? Number(decimals) : 0;
