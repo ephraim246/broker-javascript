@@ -4,6 +4,7 @@ import { requireKycComplete } from "../middleware/requireKycComplete.js";
 import { uploadModernPlanProof } from "../middleware/modernPlanUpload.js";
 import { dashboard, profilePage, depositsPage, tradingHistoryPage, accountHistoryPage, page } from "../controllers/userController.js";
 import { updateProfile, updateAccount, updatePassword, updateEmailPreferences, addUsername } from "../controllers/profileController.js";
+import { deleteOwnAccount } from "../controllers/accountController.js";
 import { beginUserTwoFactorSetup, confirmUserTwoFactorSetup, disableUserTwoFactor } from "../controllers/userTwoFactorController.js";
 import { getPool } from "../database/pool.js";
 import { requestWithdrawalOtp, verifyWithdrawalCode, completeWithdrawal } from "../controllers/withdrawalController.js";
@@ -189,6 +190,7 @@ router.post("/dashboard/profileinfo", updateProfile);
 router.put("/dashboard/updateacct", updateAccount);
 router.put("/dashboard/updatepass", updatePassword);
 router.put("/dashboard/update-email-preference", updateEmailPreferences);
+router.post("/dashboard/delete-account", deleteOwnAccount);
 
 router.use("/notifications", requireUser);
 router.get("/notifications", userNotifications);
