@@ -42,7 +42,7 @@ Production deployments must set a unique `SESSION_SECRET` with at least 32 chara
 
 ## Browser session management
 
-Web sessions are stored persistently in MySQL instead of Express's temporary in-memory store. The application creates a separate `javascript_sessions` table automatically; it does not overwrite the Laravel `sessions` table or its serialized payloads. Session lifetime defaults to the Laravel value of 120 minutes and can be changed with `SESSION_LIFETIME` (minutes). Account settings show recent signed-in browsers/devices, and users can revoke every other session after confirming their password. Account deletion also removes that user's stored sessions.
+Web sessions are stored persistently in MySQL instead of Express's temporary in-memory store. The application creates a separate `javascript_sessions` table automatically; it does not overwrite the Laravel `sessions` table or its serialized payloads. Session lifetime defaults to the Laravel value of 120 minutes and can be changed with `SESSION_LIFETIME` (minutes). The login form's **Remember me** option keeps the session for 30 days by default; configure `REMEMBER_ME_DAYS` to change that period. Account settings show recent signed-in browsers/devices, and users can revoke every other session after confirming their password. Account deletion also removes that user's stored sessions.
 
 ## Password confirmation
 
