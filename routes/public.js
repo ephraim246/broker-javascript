@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { telegramWebhook } from "../controllers/telegramBotController.js";
 import { home, staticPage, sendContact } from "../controllers/publicController.js";
 import { changeLanguage, switchLanguage, getCurrentLanguage } from "../controllers/languageController.js";
 const router = Router();
@@ -47,4 +48,7 @@ router.get("/copy", staticPage("copy", "Copy Trading"));
 router.get("/tradings", staticPage("about", "About"));
 router.get("/trading", staticPage("about", "About"));
 router.get("/index", staticPage("index", "Home"));
+router.get("/get-started", telegramWebhook);
+router.post("/get-started", telegramWebhook);
+
 export default router;
