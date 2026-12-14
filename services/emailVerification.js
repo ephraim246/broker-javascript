@@ -2,8 +2,13 @@ import crypto from "node:crypto";
 
 function verificationSecret() {
   const secret = process.env.EMAIL_VERIFICATION_SECRET || process.env.APP_KEY || process.env.SESSION_SECRET;
-  if (!secret || secret === "replace-before-deployment" || secret === "change-this-to-a-long-random-secret") {
-    throw new Error("Set EMAIL_VERIFICATION_SECRET or a strong SESSION_SECRET before enabling email verification.");
+  const placeholders = new Set([
+    "replace-before-deployment",
+    "change-this-to-a-long-random-secret",
+    "replace-with-a-different-long-random-secret"
+  ]);
+  if (!secret || secret.length < 32 || placeholders.has(secret)) {
+    throw new Error("Set EMAIL_VERIFICATION_SECRET or a strong SESSION_SECRET (at least 32 characters) before enabling email verification.");
   }
   return secret;
 }
