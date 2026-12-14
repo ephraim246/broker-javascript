@@ -35,6 +35,7 @@ export async function login(req, res, next) {
   try {
     const loginIdentifier = String(req.body.email || "").trim();
     const password = String(req.body.password || "");
+    const remember = ["on", "true", "1"].includes(String(req.body.remember || "").toLowerCase());
     const [rows] = await getPool().query(
       "SELECT * FROM users WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?) LIMIT 1",
       [loginIdentifier, loginIdentifier]
@@ -59,6 +60,7 @@ export async function login(req, res, next) {
         req.session.pendingTwoFactorAt = Date.now();
         req.session.twoFactorAttempts = 0;
         req.session.twoFactorEmailPending = Boolean(mustVerifyEmail);
+        req.session.pendingTwoFactorRemember = remember;
         return res.redirect("/two-factor-challenge");
       });
       return;
@@ -67,6 +69,9 @@ export async function login(req, res, next) {
     req.session.regenerate(error => {
       if (error) return next(error);
       req.session.userId = user.id;
+      req.session.cookie.maxAge = remember
+        ? 30 * 24 * 60 * 60 * 1000
+        : Math.max(1, Number(process.env.SESSION_LIFETIME || 120)) * 60 * 1000;
       if (mustVerifyEmail) {
         req.session.flash = { message: "Please verify your email address before opening your dashboard." };
         return res.redirect("/verify-email");
