@@ -35,6 +35,14 @@ The original Laravel users table already contains the nullable `email_verified_a
 
 To enable Paystack checkout, set `APP_URL` to the public HTTPS URL of this application and set `PAYSTACK_SECRET_KEY` to the secret key from your Paystack dashboard. The callback endpoint is `/paystackcallback`. Keep the secret key on the server only; never expose it in browser code. The gateway verifies each transaction with Paystack before crediting the account, and uses the provider reference to prevent duplicate credits.
 
+## Stripe card deposits
+
+Stripe card deposits use server-created PaymentIntents and the Stripe Payment Element. The server verifies the PaymentIntent directly with Stripe before crediting the account; client-side success messages are never trusted. Deposit bonuses and referral commissions are credited in the same database transaction, and repeat confirmations do not credit the same deposit twice.
+
+Configure the Stripe secret key, publishable key, currency, and provider in **Admin → Settings → Payment Settings** (`s_s_k`, `s_p_k`, `s_currency`, and `credit_card_provider=Stripe`). Set `STRIPE_WEBHOOK_SECRET` in `.env` to the signing secret for a Stripe webhook endpoint pointing to `https://YOUR-DOMAIN/stripe/webhook`. Subscribe to `payment_intent.succeeded`. The authenticated return route also verifies the PaymentIntent directly, while the webhook covers cases where the customer closes the page before returning.
+
+Use Stripe test keys and test cards first. Do not enable live card deposits until the webhook is configured, the database schema is verified, and test deposits confirm that only successful Stripe payments credit balances.
+
 ## Withdrawal configuration
 
 Withdrawal email delivery uses the SMTP settings in `.env`: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and optionally `SMTP_FROM`.
