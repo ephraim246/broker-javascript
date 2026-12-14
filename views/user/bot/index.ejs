@@ -44,7 +44,7 @@
                     <i data-lucide="arrow-left" class="w-4 h-4 transition-transform group-hover:-translate-x-1"></i>
                     Back to Dashboard
                 </a>
-                <a href="<%= route('user.bots.dashboard') %>"
+                <a href="<%= "/dashboard/bot-trading/dashboard" %>"
    class="group relative inline-flex items-center gap-2 px-6 py-3 
           bg-emerald-600 hover:bg-emerald-700 rounded-xl 
           text-white transition-all duration-300">
@@ -68,7 +68,7 @@
 <div class="bg-gray-50 dark:bg-gray-900 min-h-screen">
     <div class="container mx-auto px-6 py-12">
 
-        <% if (userInvestments.count() { %> > 0)
+        <% if ((userInvestments || []).length > 0) {
         <!-- Active Investments Overview -->
         <div class="mb-12">
             <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Your Active Bot Investments</h2>
@@ -77,9 +77,9 @@
                 <div class="bg-white dark:bg-gray-900 backdrop-blur-sm rounded-3xl shadow-xl border border-gray-200/20 dark:border-gray-700/30 p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-3">
-                            <% if (investment.bot.image) { %>
-                                <img src="<%= asset('storage/' . investment.bot.image) %>"
-                                     alt="<%= investment.bot.name %>"
+                            <% if (investment.bot_image) { %>
+                                <img src="<%= '/storage/' + investment.bot_image %>"
+                                     alt="<%= investment.bot_name %>"
                                      class="w-12 h-12 rounded-xl object-cover">
                             <% } else { %>
                                 <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
@@ -87,8 +87,8 @@
                                 </div>
                             <% } %>
                             <div>
-                                <h3 class="font-semibold text-gray-900 dark:text-white"><%= investment.bot.name %></h3>
-                                <p class="text-sm text-gray-500 dark:text-gray-400"><%= ucfirst(investment.bot.bot_type) %></p>
+                                <h3 class="font-semibold text-gray-900 dark:text-white"><%= investment.bot_name %></h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400"><%= ucfirst(investment.bot_type) %></p>
                             </div>
                         </div>
                         <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-full">
@@ -117,7 +117,7 @@
 
                     <div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
                         <div class="flex gap-2">
-                            <a href="<%= route('user.bots.show', investment.bot) %>"
+                            <a href="<%= "/dashboard/bot-trading/" + investment.bot %>"
                                class="flex-1 text-center py-2 px-3 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-lg text-sm font-medium transition-colors">
                                 View Details
                             </a>
@@ -250,7 +250,7 @@
     </div>
 
     <!-- Action Button -->
-    <a href="<%= route('user.bots.show', bot) %>"
+    <a href="<%= "/dashboard/bot-trading/" + bot %>"
        class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 
               bg-gradient-to-r from-emerald-600 to-emerald-600 
               hover:from-emerald-700 hover:to-emerald-700 
