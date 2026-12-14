@@ -1,8 +1,18 @@
 import { Router } from "express";
-import { showLogin, login, showRegister, register, logout } from "../controllers/authController.js";
+import {
+  showLogin,
+  login,
+  showRegister,
+  register,
+  logout,
+  showVerifyEmail,
+  resendVerificationEmail,
+  verifyEmail
+} from "../controllers/authController.js";
 import { apiRegister } from "../controllers/apiAuthController.js";
 import { requireSanctum } from "../middleware/sanctum.js";
 import { changeLanguage, switchLanguage, getCurrentLanguage } from "../controllers/languageController.js";
+
 const router = Router();
 
 router.post("/api/register", apiRegister);
@@ -12,12 +22,19 @@ router.get("/api/user", requireSanctum, function (req, res) {
   delete user.password;
   return res.json(user);
 });
+
 router.post("/language", changeLanguage);
 router.get("/language/:locale", switchLanguage);
 router.get("/language", getCurrentLanguage);
+
+router.get("/email/verify/:id/:hash", verifyEmail);
+router.get("/verify-email", showVerifyEmail);
+router.post("/email/verification-notification", resendVerificationEmail);
+
 router.get("/login", showLogin);
 router.post("/login", login);
 router.get("/register", showRegister);
 router.post("/register", register);
 router.post("/logout", logout);
+
 export default router;
