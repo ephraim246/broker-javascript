@@ -93,7 +93,7 @@ export async function login(req, res, next) {
 export async function showRegister(req, res, next) {
   try {
     const [rows] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
-    res.render("auth/register", { title: "Create Account", settings: rows[0] || {}, formData: {}, captchaSiteKey: process.env.NOCAPTCHA_SITEKEY || "" });
+    res.render("auth/register", { title: "Create Account", settings: rows[0] || {}, formData: {}, errors: {}, captchaSiteKey: process.env.NOCAPTCHA_SITEKEY || "" });
   } catch (error) { next(error); }
 }
 
