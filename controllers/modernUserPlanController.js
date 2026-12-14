@@ -76,12 +76,18 @@ export async function purchaseModernPlan(req, res, next) {
     const expiry = new Date(Date.now() + durationDays(plan) * 86400000);
     const roi = (Number(plan.min_return || 0) + Number(plan.max_return || 0)) / 2;
     const total = expectedReturn(plan, amount);
+    const compoundingEnabled = Boolean(plan.allow_compounding) &&
+      ["1", "true", "on"].includes(String(req.body.compounding || "").toLowerCase());
+    const compoundingPercentage = compoundingEnabled ? Number(req.body.compounding_percentage) : null;
+    if (compoundingEnabled && (!Number.isFinite(compoundingPercentage) || compoundingPercentage < 1 || compoundingPercentage > 100)) {
+      throw new Error("Compounding percentage must be between 1 and 100.");
+    }
     if (method === "balance") {
       await connection.query("UPDATE users SET account_bal=account_bal-?, updated_at=NOW() WHERE id=?", [amount, user.id]);
     }
     const [created] = await connection.query(
-      "INSERT INTO user_plans (user_id, plan_id, invested_amount, current_value, roi_percentage, expected_return, total_profit, status, activated_at, expires_at, compounding_enabled, compounding_percentage, payment_method, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, 0, NULL, ?, NOW(), NOW())",
-      [user.id, plan.id, amount, amount, roi, total, status, status === "active" ? new Date() : null, status === "active" ? expiry : null, method]
+      "INSERT INTO user_plans (user_id, plan_id, invested_amount, current_value, roi_percentage, expected_return, total_profit, status, activated_at, expires_at, compounding_enabled, compounding_percentage, payment_method, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, NOW(), NOW())",
+      [user.id, plan.id, amount, amount, roi, total, status, status === "active" ? new Date() : null, status === "active" ? expiry : null, compoundingEnabled ? 1 : 0, compoundingPercentage, method]
     );
     if (method === "balance") {
       await connection.query(
