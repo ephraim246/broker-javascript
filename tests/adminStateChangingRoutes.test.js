@@ -71,3 +71,15 @@ test("legacy admin plan and signal editor pages have GET handlers", function () 
     assert.equal(routeMethods(path).get, true, path + " must be available");
   }
 });
+
+test("admin record deletion is POST-only", function () {
+  for (const path of [
+    "/admin/dashboard/deleteplan/:id",
+    "/admin/dashboard/deletesignal/:id",
+    "/admin/dashboard/deleteloan/:id"
+  ]) {
+    const methods = routeMethods(path);
+    assert.equal(methods.post, true, path + " must support POST");
+    assert.equal(methods.get, undefined, path + " must not mutate through GET");
+  }
+});
