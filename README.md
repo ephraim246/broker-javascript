@@ -112,6 +112,10 @@ The historical price collector uses CoinGecko for crypto snapshots and Finnhub c
 
 ## API authentication
 
+The original `POST /api/create-account` and `GET /api/user` endpoints are mounted under `/api`. The user endpoint accepts a stateful browser session or a Sanctum personal access token in the standard `Authorization: Bearer ID|TOKEN` format and verifies its SHA-256 hash against `personal_access_tokens`. The API registration endpoint preserves the original controller behavior, including optional signed email verification when enabled.
+
+After backing up the database, apply `database/migrations/20261214_create_personal_access_tokens.sql` once to create Sanctum-compatible token storage. Existing Laravel Sanctum tokens remain compatible. The original Laravel app's API token-management UI is not exposed as a separate JavaScript page; this migration restores the API authentication contract.
+
 The Laravel-compatible `GET /api/user` endpoint accepts a Sanctum personal access token in the standard `Authorization: Bearer ID|TOKEN` format and verifies its SHA-256 hash against `personal_access_tokens`. It also accepts an authenticated web session, matching Sanctum's stateful browser authentication behavior. The API registration endpoint preserves Laravel's response and does not issue a token, matching the original controller.
 
 
