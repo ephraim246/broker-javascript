@@ -43,7 +43,13 @@ export async function showModernPlan(req, res, next) {
     const [features] = await getPool().query(
       "SELECT feature, included, icon FROM plan_features WHERE plan_id=? ORDER BY sort_order, id", [plan.id]
     );
-    return res.render("user/plan/show", { title: plan.name, plan, features });
+    const minAmount = Number(plan.min_price);
+    const maxAmount = Number(plan.max_price);
+    const examples = [minAmount, (minAmount + maxAmount) / 2, maxAmount].map(function (investment) {
+      const totalReturn = expectedReturn(plan, investment);
+      return { investment, totalReturn, profit: totalReturn - investment };
+    });
+    return res.render("user/plan/show", { title: plan.name, plan, features, examples });
   } catch (error) { return next(error); }
 }
 
