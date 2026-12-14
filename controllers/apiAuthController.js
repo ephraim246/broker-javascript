@@ -19,7 +19,7 @@ export async function apiRegister(req, res, next) {
       !normalizedUsername ||
       !normalizedPhone ||
       !normalizedCountry ||
-      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail) ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) ||
       typeof password !== "string" ||
       password.length < 8
     ) {
