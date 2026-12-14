@@ -33,3 +33,5 @@ jobs:
             }
             walk("views");
           '
+      - name: Run automated tests
+        run: npm test
