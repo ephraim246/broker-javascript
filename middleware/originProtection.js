@@ -7,6 +7,7 @@ const STATE_CHANGING_GET_PATHS = [
   /^\/admin\/(?:delete-master-account|delete-sub-account|delete-signal|delete-course|delete-lesson|delete-cat|delete-id|publish-signals)\/[^/]+$/,
   /^\/admin\/dashboard\/(?:delsub|delfaq|deltestimony)\/[^/]+$/,
   /^\/admin\/dashboard\/clearcache$/,
+  /^\/admin\/delete-id$/,
 ];
 
 function requestHost(req) {
