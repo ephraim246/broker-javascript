@@ -13,8 +13,6 @@
                             Back</a>
                     </div>
                 </div>
-                <x-danger-alert />
-                <x-success-alert />
                 <div class="mb-5 row">
                     <div class="col-lg-12 ">
                         <div class="p-3 card ">
@@ -126,7 +124,6 @@
                                     </div>
                                     <div class="form-group col-md-12">
                                         <input type="hidden" name="id" value="<%= plan.id %>">
-                                        <input type="hidden" name="_token" value="<%= csrf_token() %>">
                                         <input type="submit" class="btn btn-primary" value="Update Plan">
                                     </div>
                                 </div>
