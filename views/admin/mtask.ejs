@@ -7,8 +7,6 @@
                 <div class="my-2 mb-4">
                     <h1 class="title1 ">Manage All Task</h1>
                 </div>
-                <x-danger-alert />
-                <x-success-alert />
                 <div class="row">
                     <div class="col-lg-12">
                         <div class="card">
@@ -30,7 +28,7 @@
                                             <% for (const task of (tasks || [])) { %>
                                                 <tr>
                                                     <td><%= task.title %></td>
-                                                    <td><%= task.tuser.firstName %> <%= task.tuser.lastName %></td>
+                                                    <td><%= task.assigned_admin_name %> <%=  %></td>
                                                     <td><%= task.start_date %></td>
                                                     <td><%= task.end_date %></td>
                                                     <td>
@@ -40,7 +38,7 @@
                                                             <span class=" badge badge-success"><%= task.status %></span>
                                                         <% } %>
                                                     </td>
-                                                    <td><%= task.created_at.toDayDateTimeString() %></td>
+                                                    <td><%= new Date(task.created_at).toLocaleString() %></td>
                                                     <td>
                                                         <% if (task.status == 'Pending') { %>
                                                             <a class="btn btn-success btn-sm m-1 text-white"
@@ -48,8 +46,7 @@
                                                                 data-target="#edittaskModal<%= task.id %>">Edit</a>
                                                         <% } %>
 
-                                                        <a href="<%= url('admin/dashboard/deltask') %>/<%= task.id %>"
-                                                            class="btn btn-danger btn-sm m-1">Delete</a>
+                                                        <form method="post" action="/admin/dashboard/deltask/<%= task.id %>" class="d-inline" onsubmit="return confirm('Delete this task?')"><button type="submit" class="btn btn-danger btn-sm m-1">Delete</button></form>
                                                     </td>
                                                 </tr>
 
@@ -88,9 +85,9 @@
                                                                         <select class="form-control  " name="delegation"
                                                                             required>
                                                                             <option value="<%= task.designation %>">
-                                                                                <%= task.tuser.firstName %>
-                                                                                <%= task.tuser.lastName %></option>
-                                                                            <% for (const user of (admin || [])) { %>
+                                                                                <%= task.assigned_admin_name %>
+                                                                                <%=  %></option>
+                                                                            <% for (const user of (admins || [])) { %>
                                                                                 <option value="<%= user.id %>">
                                                                                     <%= user.firstName %>
                                                                                     <%= user.lastName %>
@@ -133,7 +130,6 @@
                                                                         <input type="hidden" name="id"
                                                                             value="<%= task.id %>">
                                                                         <input type="hidden" name="_token"
-                                                                            value="<%= csrf_token() %>">
                                                                         <input type="submit" class="btn btn-primary"
                                                                             value="Apply Change">
                                                                     </div>
