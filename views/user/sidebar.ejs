@@ -1,26 +1,33 @@
-<aside class="sidebar p-3">
-  <div class="mb-4">
-    <a href="/dashboard" class="h5 text-decoration-none">Account dashboard</a>
-    <div class="small text-muted"><%= user ? (user.name || user.username || user.email) : "Member" %></div>
-    <% if (user) { %><div class="small">Balance: <%= user.currency || "$" %><%= Number(user.account_bal || 0).toFixed(2) %></div><% } %>
+<aside class="w-full space-y-5 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+  <div class="flex items-center gap-3 border-b border-gray-200 pb-4 dark:border-gray-700">
+    <div class="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-blue-700"><%= (user?.name || "U").slice(0,1).toUpperCase() %></div>
+    <div class="min-w-0"><p class="truncate font-semibold text-gray-900 dark:text-white"><%= user?.name || "User" %></p><p class="truncate text-xs text-gray-500"><%= user?.email || "" %></p><p class="mt-1 text-sm font-medium text-emerald-600"><%= user?.currency || "" %><%= number_format(user?.account_bal || 0,2) %></p></div>
   </div>
-  <nav class="nav flex-column gap-1">
-    <a class="nav-link" href="/dashboard">Home</a>
-    <a class="nav-link" href="/dashboard/deposits">Deposits</a>
-    <a class="nav-link" href="/dashboard/withdrawals">Withdrawals</a>
-    <a class="nav-link" href="/dashboard/tradinghistory">Trading history</a>
-    <a class="nav-link" href="/dashboard/accounthistory">Account transactions</a>
-    <a class="nav-link" href="/dashboard/notifications">Notifications</a>
-    <a class="nav-link" href="/dashboard/asset-balance">Crypto exchange</a>
-    <a class="nav-link" href="/dashboard/transfer">Transfer funds</a>
-    <a class="nav-link" href="/dashboard/subtrade">Managed accounts</a>
-    <a class="nav-link" href="/dashboard/account-settings">Profile and settings</a>
-    <a class="nav-link" href="/dashboard/buy-plan">Investment plans</a>
-    <a class="nav-link" href="/dashboard/myplans">My investments</a>
-    <a class="nav-link" href="/dashboard/signal">Trading signals</a>
-    <a class="nav-link" href="/dashboard/trade-signals">Signal subscription</a>
-    <a class="nav-link" href="/dashboard/bot-trading">Trading bots</a>
-    <a class="nav-link" href="/dashboard/nfts">NFT marketplace</a>
-    <a class="nav-link" href="/dashboard/support">Support</a>
+  <nav class="grid grid-cols-2 gap-2 sm:grid-cols-1">
+    <a href="/dashboard" class="rounded-lg px-3 py-2 text-sm <%= currentPath === '/dashboard' ? 'bg-blue-100 text-blue-800' : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700' %>">Dashboard</a>
+    <a href="/dashboard/deposits" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Deposits</a>
+    <a href="/dashboard/withdrawals" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Withdrawals</a>
+    <a href="/dashboard/accounthistory" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Transactions</a>
+    <a href="/dashboard/notifications" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Notifications</a>
+    <a href="/dashboard/account-settings" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Profile & Settings</a>
+    <a href="/dashboard/buy-plan" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Investment Plans</a>
+    <a href="/dashboard/myplans" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">My Investments</a>
+    <a href="/dashboard/signal" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Trading Signals</a>
+    <a href="/dashboard/mysignals" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">My Signals</a>
+    <a href="/dashboard/courses" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Education</a>
+    <a href="/dashboard/my-courses" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">My Courses</a>
+    <a href="/dashboard/mcopytradings" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Copy Trading</a>
+    <a href="/dashboard/copy-trading-dashboard" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">My Copy Trades</a>
+    <a href="/dashboard/bot-trading" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Trading Bots</a>
+    <a href="/dashboard/nfts" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">NFT Marketplace</a>
+    <a href="/dashboard/nfts/my" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">My NFTs</a>
+    <a href="/dashboard/asset-balance" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Crypto Exchange</a>
+    <a href="/dashboard/swap-history" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Exchange History</a>
+    <a href="/dashboard/loan" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Loan Application</a>
+    <a href="/dashboard/referuser" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Referrals</a>
+    <a href="/dashboard/transfer-funds" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Transfer Funds</a>
+    <a href="/dashboard/properties" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Properties</a>
+    <a href="/dashboard/support" class="rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Support</a>
   </nav>
+  <form method="post" action="/logout" class="border-t border-gray-200 pt-4 dark:border-gray-700"><button type="submit" class="w-full rounded-lg border border-red-200 px-3 py-2 text-left text-sm font-medium text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300">Sign out</button></form>
 </aside>
