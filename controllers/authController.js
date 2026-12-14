@@ -72,17 +72,23 @@ export async function register(req, res, next) {
     );
     await connection.query("INSERT INTO crypto_accounts (user_id, created_at, updated_at) VALUES (?, NOW(), NOW())", [created.insertId]);
     await connection.commit();
+    const userId = created.insertId;
     delete req.session.refBy;
-    req.session.userId = created.insertId;
-    res.redirect("/dashboard");
+    req.session.regenerate(error => {
+      if (error) return next(error);
+      req.session.userId = userId;
+      res.redirect("/dashboard");
+    });
   } catch (error) {
     await connection.rollback();
     next(error);
   } finally { connection.release(); }
 }
 
-export function logout(req, res) {
-  req.session.userId = null;
-  req.session.flash = { success: "You have been logged out." };
-  res.redirect("/login");
+export function logout(req, res, next) {
+  req.session.destroy(error => {
+    if (error) return next(error);
+    res.clearCookie("connect.sid");
+    res.redirect("/login");
+  });
 }
