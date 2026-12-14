@@ -1,7 +1,8 @@
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const EXEMPT_PREFIXES = ["/api/", "/cron", "/run-crypto-update", "/run-market-update", "/fetchMarket", "/market/prices", "/stripe/webhook", "/get-started"];
 const STATE_CHANGING_GET_PATHS = [
-  /^\/admin\/dashboard\/(?:deleteplan|deletesignal|deleteloan|loanas|deldeposit|pdeposit|clear-activity|clearacct|uublock|uunblock|off_mem_plan_status|on_mem_plan_status|markas|signalmarkas|trashsignal)\/[^/]+$/,
+  /^\\/admin\\/dashboard\\/(?:deleteplan|deletesignal|deleteloan|deldeposit|pdeposit|clear-activity|clearacct|uublock|uunblock|off_mem_plan_status|on_mem_plan_status|trashsignal)\\/[^/]+$/,
+  /^\\/admin\\/dashboard\\/(?:loanas|markas|signalmarkas)\\/[^/]+\\/[^/]+$/,
   /^\/admin\/dashboard\/loan\/[^/]+$/,
   /^\/admin\/(?:delete-master-account|delete-sub-account|delete-signal|delete-course|delete-lesson|delete-cat|delete-id|publish-signals)\/[^/]+$/,
   /^\/admin\/dashboard\/(?:delsub|delfaq|deltestimony)\/[^/]+$/,
