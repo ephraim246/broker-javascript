@@ -4,6 +4,7 @@ import { runAutomaticBotTrading } from "../services/botTradingEngine.js";
 import { processAutomaticRoi } from "../controllers/autoRoiController.js";
 import { runAutomaticCopyTrading } from "../services/copyTradingEngine.js";
 import { runAutomaticTrading } from "../services/automaticTradingEngine.js";
+import { runAutomaticInvestmentRoi } from "../services/automaticInvestmentRoi.js";
 
 const router = Router();
 
@@ -18,7 +19,21 @@ function authorizeCron(req, res) {
   return true;
 }
 
-router.get("/cron/roi", async function (req, res, next) {
+
+router.get("/cron", async function (req, res) {
+  if (!authorizeCron(req, res)) return;
+  try {
+    const investmentRoi = await runAutomaticInvestmentRoi();
+    const trading = await runAutomaticTrading();
+    const copyTrading = await runAutomaticCopyTrading();
+    const botTrading = await runAutomaticBotTrading();
+    return res.json({ success: true, investmentRoi, trading, copyTrading, botTrading });
+  } catch (error) {
+    console.error("Automatic task scheduler failed:", error);
+    return res.status(500).json({ error: "Automatic task scheduler failed" });
+  }
+});
+\nrouter.get("/cron/roi", async function (req, res, next) {
   if (!authorizeCron(req, res)) return;
   return processAutomaticRoi(req, res, next);
 });
