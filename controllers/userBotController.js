@@ -10,7 +10,7 @@ export async function listBots(req, res, next) {
       "SELECT b.*, (SELECT COUNT(*) FROM user_bot_investments i WHERE i.bot_id=b.id AND i.status='active') AS active_investments FROM trading_bots b WHERE b.status='active' ORDER BY b.id DESC"
     );
     const [userInvestments] = await getPool().query(
-      "SELECT i.*, b.name AS bot_name, b.image AS bot_image, b.bot_type FROM user_bot_investments i LEFT JOIN trading_bots b ON b.id=i.bot_id WHERE i.user_id=? AND i.status='active' ORDER BY i.id DESC",
+      "SELECT i.*, b.name AS bot_name, b.image AS bot_image, b.bot_type, b.description AS bot_description FROM user_bot_investments i LEFT JOIN trading_bots b ON b.id=i.bot_id WHERE i.user_id=? AND i.status='active' ORDER BY i.id DESC",
       [req.user.id]
     );
     return res.render("user/bot/index", { title: "Bot Trading", bots, userInvestments });
@@ -124,7 +124,7 @@ export async function cancelBotInvestment(req, res, next) {
 export async function botTradingDashboard(req, res, next) {
   try {
     const [investments] = await getPool().query(
-      "SELECT i.*,b.name AS bot_name,b.image AS bot_image,b.bot_type FROM user_bot_investments i LEFT JOIN trading_bots b ON b.id=i.bot_id WHERE i.user_id=? ORDER BY i.created_at DESC",
+      "SELECT i.*,b.name AS bot_name,b.image AS bot_image,b.bot_type,b.description AS bot_description FROM user_bot_investments i LEFT JOIN trading_bots b ON b.id=i.bot_id WHERE i.user_id=? ORDER BY i.created_at DESC",
       [req.user.id]
     );
     const [recentTrades] = await getPool().query(
@@ -148,7 +148,7 @@ export async function botTradingDashboard(req, res, next) {
 export async function botInvestmentHistory(req, res, next) {
   try {
     const [[investment]] = await getPool().query(
-      "SELECT i.*,b.name AS bot_name,b.image AS bot_image,b.bot_type FROM user_bot_investments i JOIN trading_bots b ON b.id=i.bot_id WHERE i.id=? AND i.user_id=? LIMIT 1",
+      "SELECT i.*,b.name AS bot_name,b.image AS bot_image,b.bot_type,b.description AS bot_description FROM user_bot_investments i JOIN trading_bots b ON b.id=i.bot_id WHERE i.id=? AND i.user_id=? LIMIT 1",
       [req.params.investment, req.user.id]
     );
     if (!investment) return res.status(404).render("errors/404", { title: "Investment not found" });
