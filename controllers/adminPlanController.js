@@ -31,6 +31,7 @@ export async function storePlanCategory(req, res, next) {
   try {
     const name = String(req.body.name || "").trim();
     const description = String(req.body.description || "").trim() || null;
+    const active = req.body.active === "1" || req.body.active === "on" || req.body.active === true ? 1 : 0;
     if (!name || name.length > 255) {
       req.session.flash = { message: "Enter a category name (maximum 255 characters)." };
       return res.redirect("/admin/plans/categories");
@@ -41,8 +42,8 @@ export async function storePlanCategory(req, res, next) {
       return res.redirect("/admin/plans/categories");
     }
     await getPool().query(
-      "INSERT INTO plan_categories (name, description, active, sort_order, created_at, updated_at) SELECT ?, ?, 1, COALESCE(MAX(sort_order),0)+1, NOW(), NOW() FROM plan_categories",
-      [name, description]
+      "INSERT INTO plan_categories (name, description, active, sort_order, created_at, updated_at) SELECT ?, ?, ?, COALESCE(MAX(sort_order),0)+1, NOW(), NOW() FROM plan_categories",
+      [name, description, active]
     );
     req.session.flash = { success: "Category created successfully." };
     return res.redirect("/admin/plans/categories");
@@ -53,6 +54,7 @@ export async function updatePlanCategory(req, res, next) {
   try {
     const name = String(req.body.name || "").trim();
     const description = String(req.body.description || "").trim() || null;
+    const active = req.body.active === "1" || req.body.active === "on" || req.body.active === true ? 1 : 0;
     if (!name || name.length > 255) {
       req.session.flash = { message: "Enter a valid category name." };
       return res.redirect("/admin/plans/categories");
@@ -66,8 +68,8 @@ export async function updatePlanCategory(req, res, next) {
       return res.redirect("/admin/plans/categories");
     }
     const [result] = await getPool().query(
-      "UPDATE plan_categories SET name = ?, description = ?, updated_at = NOW() WHERE id = ?",
-      [name, description, req.params.id]
+      "UPDATE plan_categories SET name = ?, description = ?, active = ?, updated_at = NOW() WHERE id = ?",
+      [name, description, active, req.params.id]
     );
     if (!result.affectedRows) return res.status(404).send("Category not found.");
     req.session.flash = { success: "Category updated successfully." };
