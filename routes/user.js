@@ -187,6 +187,20 @@ router.get("/notifications/count", userUnreadCount);
 router.get("/notifications/:id", showUserNotification);
 router.post("/notifications/mark-read", markUserNotificationRead);
 router.post("/notifications/mark-all-read", markAllUserNotificationsRead);
+
 router.delete("/notifications/delete", deleteUserNotification);
+
+// Laravel-compatible investment plan URLs.
+router.get("/plans", requireUser, browseModernPlans);
+router.get("/plans/my-plans", requireUser, myModernPlans);
+router.get("/plans/details/:id", requireUser, modernPlanDetails);
+router.get("/plans/contract/:id", requireUser, modernPlanContract);
+router.get("/plans/payment/:id", requireUser, modernPlanPayment);
+router.post("/plans/payment/:id", requireUser, uploadModernPlanProof, submitModernPlanPayment);
+router.post("/plans/cancel/:id", requireUser, cancelModernPlan);
+router.post("/plans/:id/compounding", requireUser, toggleModernPlanCompounding);
+router.get("/plans/:id/invest", requireUser, showModernPlan);
+router.post("/plans/:id/invest", requireUser, purchaseModernPlan);
+router.get("/plans/:id", requireUser, showModernPlan);
 
 export default router;
