@@ -35,6 +35,18 @@ export async function login(req, res, next) {
     const [[settings]] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
     const mustVerifyEmail = emailVerificationEnabled(settings) && !user.email_verified_at;
 
+    if (user.two_factor_secret) {
+      req.session.regenerate(error => {
+        if (error) return next(error);
+        req.session.pendingTwoFactorUserId = user.id;
+        req.session.pendingTwoFactorAt = Date.now();
+        req.session.twoFactorAttempts = 0;
+        req.session.twoFactorEmailPending = Boolean(mustVerifyEmail);
+        return res.redirect("/two-factor-challenge");
+      });
+      return;
+    }
+
     req.session.regenerate(error => {
       if (error) return next(error);
       req.session.userId = user.id;
