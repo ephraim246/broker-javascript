@@ -1,5 +1,7 @@
 import bcrypt from "bcryptjs";
 import { getPool } from "../database/pool.js";
+import { createEmailVerificationUrl, emailVerificationEnabled } from "../services/emailVerification.js";
+import { sendVerificationEmail } from "../services/mailer.js";
 
 export function isValidFortifyPassword(password) {
   return typeof password === "string" &&
@@ -11,13 +13,58 @@ export function isValidFortifyPassword(password) {
 
 export async function updateProfile(req, res, next) {
   try {
-    const { name, dob, phone, country } = req.body;
-    await getPool().query(
-      "UPDATE users SET name = ?, dob = ?, phone = ?, country = ? WHERE id = ?",
-      [name || null, dob || null, phone || null, country || null, req.user.id]
+    const name = String(req.body.name || "").trim();
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const { dob, phone, country } = req.body;
+    if (!name || name.length > 255 || email.length > 255 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      req.session.flash = { message: "Enter your name and a valid email address (maximum 255 characters)." };
+      return res.redirect("/dashboard/account-settings");
+    }
+
+    const [[existing]] = await getPool().query(
+      "SELECT email FROM users WHERE id = ? LIMIT 1",
+      [req.user.id]
     );
-    if (req.is("application/x-www-form-urlencoded") && !req.xhr) { req.session.flash = { success: "Personal information updated successfully." }; return res.redirect("/dashboard/account-settings"); }
-    return res.json({ status: 200, success: "Profile Information Updated Sucessfully!" });
+    if (!existing) return res.redirect("/login");
+    const emailChanged = String(existing.email || "").toLowerCase() !== email;
+    if (emailChanged) {
+      const [duplicates] = await getPool().query(
+        "SELECT id FROM users WHERE LOWER(email) = LOWER(?) AND id <> ? LIMIT 1",
+        [email, req.user.id]
+      );
+      if (duplicates.length) {
+        req.session.flash = { message: "That email address is already in use." };
+        return res.redirect("/dashboard/account-settings");
+      }
+      await getPool().query(
+        "UPDATE users SET name = ?, email = ?, email_verified_at = NULL, dob = ?, phone = ?, country = ?, updated_at = NOW() WHERE id = ?",
+        [name, email, dob || null, phone || null, country || null, req.user.id]
+      );
+
+      const [[settings]] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
+      if (emailVerificationEnabled(settings)) {
+        try {
+          const verificationUrl = createEmailVerificationUrl({ id: req.user.id, email });
+          await sendVerificationEmail({ id: req.user.id, name, email }, settings?.site_name || "Broker", verificationUrl);
+          req.session.flash = { success: "Your email address was changed. Verify the new address using the link we just sent." };
+        } catch (mailError) {
+          console.error("Profile email verification failed:", mailError.message);
+          req.session.flash = { message: "Your email address was changed, but the verification email could not be sent. Check mail settings and resend the link." };
+        }
+        return res.redirect("/verify-email");
+      }
+    } else {
+      await getPool().query(
+        "UPDATE users SET name = ?, dob = ?, phone = ?, country = ?, updated_at = NOW() WHERE id = ?",
+        [name, dob || null, phone || null, country || null, req.user.id]
+      );
+    }
+
+    if (req.is("application/x-www-form-urlencoded") && !req.xhr) {
+      req.session.flash = { success: "Personal information updated successfully." };
+      return res.redirect("/dashboard/account-settings");
+    }
+    return res.json({ status: 200, success: "Profile information updated successfully." });
   } catch (error) { next(error); }
 }
 
