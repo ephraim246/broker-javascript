@@ -127,6 +127,13 @@ export async function listDeposits(req, res, next) {
 
 export async function deleteDeposit(req, res, next) {
   try {
+    const [[deposit]] = await getPool().query("SELECT payment_mode, proof, status FROM deposits WHERE id = ? LIMIT 1", [req.params.id]);
+    if (deposit && String(deposit.payment_mode || "").toLowerCase() === "stripe" &&
+        String(deposit.proof || "") === "Credit Card" &&
+        String(deposit.status || "").toLowerCase() === "pending") {
+      flash(req, "message", "A pending Stripe payment cannot be deleted while the customer may still complete checkout.");
+      return res.redirect("/admin/dashboard/mdeposits");
+    }
     const [result] = await getPool().query("DELETE FROM deposits WHERE id = ?", [req.params.id]);
     flash(req, result.affectedRows ? "success" : "message", result.affectedRows ? "Deposit history deleted." : "Deposit not found.");
     return res.redirect("/admin/dashboard/mdeposits");
