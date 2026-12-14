@@ -36,6 +36,21 @@ app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json({ verify: function (req, res, buffer) { if (req.originalUrl.split("?")[0] === "/stripe/webhook") req.rawBody = Buffer.from(buffer); } }));
 app.use(methodOverride("_method"));
+// Older KYC submissions may still reference files in public/uploads. Block
+// direct static access to those identity documents; admins use the protected route.
+app.use("/uploads", async (req, res, next) => {
+  try {
+    const storedPath = "uploads/" + path.basename(req.path);
+    const [[kycDocument]] = await getPool().query(
+      "SELECT id FROM kycs WHERE frontimg = ? OR backimg = ? LIMIT 1",
+      [storedPath, storedPath]
+    );
+    if (kycDocument) return res.status(404).end();
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+});
 app.use(express.static(path.join(__dirname, "public")));
 app.use(session({ store: new MySQLSessionStore(), secret: process.env.SESSION_SECRET || "replace-before-deployment", resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: getSessionMaxAge(false) } }));
 app.use((req, res, next) => {
