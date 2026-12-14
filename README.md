@@ -103,3 +103,8 @@ The newer Laravel `UserPlanController` and its `user.plan.*` views are not safel
 ## Modern investment-plan admin compatibility warning
 
 The Laravel `routes/admin/plan-routes.php` exposes plan CRUD, plan-feature CRUD, user-plan approval/cancellation, and manual payouts. The JavaScript admin implementation currently covers plan listing/creation/deletion, category management, and user-plan status changes; it does not yet implement the full Laravel feature-management and payout route set. The Laravel controller and JavaScript implementation both rely on the newer plan schema (`slug`, `description`, `min_return`, `max_return`, duration/payout/compounding fields, `plan_features`, `plan_plan_category`, and newer `user_plans` columns), but the checked-in migrations do not establish that complete schema. The only checked-in base plan migrations define legacy `minr`/`maxr` fields and legacy `user_plans` columns; no checked-in migration creates `plan_features` or `plan_payouts`. Treat these newer admin functions as schema-dependent and verify the production database migrations before using them. Do not assume the admin plan routes are a complete port of Laravel's newer route file.
+
+
+## Password reset
+
+The user sign-in flow includes **Forgot Password**. Reset requests use the Laravel-compatible `password_resets` table, store only a SHA-256 hash of a random token, and send a single-use reset link that expires after 60 minutes. Configure `APP_URL` and the SMTP or Sendmail settings before testing email delivery. The reset updates the existing user's password hash and deletes the token after successful use.
