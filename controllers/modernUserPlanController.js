@@ -20,11 +20,11 @@ export async function browseModernPlans(req, res, next) {
     const [categories] = await getPool().query(
       "SELECT id, name, description FROM plan_categories WHERE active = 1 ORDER BY sort_order, name"
     );
-    let sql = "SELECT p.*, (SELECT COUNT(*) FROM plan_features f WHERE f.plan_id=p.id) AS feature_count FROM plans p WHERE p.active=1 ORDER BY p.featured DESC, p.sort_order, p.id DESC";
+    let sql = "SELECT p.*, (SELECT COUNT(*) FROM plan_features f WHERE f.plan_id=p.id) AS feature_count FROM plans p WHERE p.active=1 AND p.deleted_at IS NULL ORDER BY p.featured DESC, p.sort_order, p.id DESC";
     let plans;
     if (categoryId && Number.isInteger(categoryId)) {
       [plans] = await getPool().query(
-        "SELECT DISTINCT p.*, (SELECT COUNT(*) FROM plan_features f WHERE f.plan_id=p.id) AS feature_count FROM plans p INNER JOIN plan_plan_category pc ON pc.plan_id=p.id WHERE p.active=1 AND pc.plan_category_id=? ORDER BY p.featured DESC, p.sort_order, p.id DESC",
+        "SELECT DISTINCT p.*, (SELECT COUNT(*) FROM plan_features f WHERE f.plan_id=p.id) AS feature_count FROM plans p INNER JOIN plan_plan_category pc ON pc.plan_id=p.id WHERE p.active=1 AND p.deleted_at IS NULL AND pc.plan_category_id=? ORDER BY p.featured DESC, p.sort_order, p.id DESC",
         [categoryId]
       );
     } else {
@@ -37,7 +37,7 @@ export async function browseModernPlans(req, res, next) {
 export async function showModernPlan(req, res, next) {
   try {
     const [[plan]] = await getPool().query(
-      "SELECT * FROM plans WHERE id=? AND active=1 LIMIT 1", [req.params.id]
+      "SELECT * FROM plans WHERE id=? AND active=1 AND deleted_at IS NULL LIMIT 1", [req.params.id]
     );
     if (!plan) return res.status(404).send("Investment plan not found.");
     const [features] = await getPool().query(
@@ -66,7 +66,7 @@ export async function purchaseModernPlan(req, res, next) {
   try {
     await connection.beginTransaction();
     const [[user]] = await connection.query("SELECT id, account_bal FROM users WHERE id=? FOR UPDATE", [req.user.id]);
-    const [[plan]] = await connection.query("SELECT * FROM plans WHERE id=? AND active=1 LIMIT 1 FOR UPDATE", [planId]);
+    const [[plan]] = await connection.query("SELECT * FROM plans WHERE id=? AND active=1 AND deleted_at IS NULL LIMIT 1 FOR UPDATE", [planId]);
     if (!user || !plan) throw new Error("The user or selected plan could not be found.");
     if (amount < Number(plan.min_price) || amount > Number(plan.max_price)) {
       throw new Error("Investment amount must be between " + plan.min_price + " and " + plan.max_price + ".");
