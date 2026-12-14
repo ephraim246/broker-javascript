@@ -121,7 +121,7 @@ if (Auth('admin')->User()->dashboard_style == "light") {
                                 <button id="bulkTradeBtn" class="btn btn-success btn-round mr-2" onclick="generateBulkTrades()">
                                     <i class="fa fa-chart-line"></i> Generate 20 Trades Per Bot
                                 </button>
-                                <a href="<%= route('admin.bots.create') %>" class="btn btn-primary btn-round">
+                                <a href="<%= '/admin/bots/create' %>" class="btn btn-primary btn-round">
                                     <i class="fa fa-plus"></i> Add New Bot
                                 </a>
                             </div>
@@ -200,12 +200,12 @@ if (Auth('admin')->User()->dashboard_style == "light") {
                                         </td>
                                         <td>
                                             <div class="form-button-action">
-                                                <a href="<%= route('admin.bots.show', bot) %>"
+                                                <a href="<%= '/admin/bots' %>"
                                                    class="btn btn-link btn-primary btn-lg"
                                                    data-toggle="tooltip" data-original-title="View Details">
                                                     <i class="fa fa-eye"></i>
                                                 </a>
-                                                <a href="<%= route('admin.bots.edit', bot) %>"
+                                                <a href="<%= '/admin/bots/' + bot.id + '/edit' %>"
                                                    class="btn btn-link btn-primary btn-lg"
                                                    data-toggle="tooltip" data-original-title="Edit Bot">
                                                     <i class="fa fa-edit"></i>
@@ -216,7 +216,7 @@ if (Auth('admin')->User()->dashboard_style == "light") {
                                                     <i class="fa fa-times"></i>
                                                 </button>
                                                 <form id="delete-form-<%= bot.id %>"
-                                                      action="<%= route('admin.bots.destroy', bot) %>"
+                                                      action="<%= '/admin/bots/' + bot.id + '/delete' %>"
                                                       method="POST" style="display: none;">
                                                     
                                                     <input type="hidden" name="_method" value="DELETE">
@@ -231,7 +231,7 @@ if (Auth('admin')->User()->dashboard_style == "light") {
                                                 <i class="fas fa-robot fa-3x text-muted mb-3"></i>
                                                 <h5 class="text-muted">No trading bots found</h5>
                                                 <p class="text-muted">Create your first trading bot to get started</p>
-                                                <a href="<%= route('admin.bots.create') %>" class="btn btn-primary">
+                                                <a href="<%= '/admin/bots/create' %>" class="btn btn-primary">
                                                     <i class="fa fa-plus"></i> Create Trading Bot
                                                 </a>
                                             </div>
