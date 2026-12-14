@@ -25,6 +25,15 @@ async function main() {
         "INSERT INTO wdmethods (name, minimum, maximum, charges_amount, charges_type, duration, bankname, account_name, account_number, methodtype, type, status, defaultpay, created_at, updated_at) VALUES ('Bank Transfer', '1', '1000000', '0', 'fixed', 'Manual review', 'Local Test Bank', 'Broker Local', '0000000000', 'bank', 'deposit', 'enabled', 'yes', NOW(), NOW())"
       );
     }
+    const [[testPlan]] = await pool.query(
+      "SELECT id FROM plans WHERE slug = 'local-test-plan' LIMIT 1"
+    );
+    if (!testPlan) {
+      await pool.query(
+        "INSERT INTO plans (name, price, min_price, max_price, minr, maxr, gift, expiration, active, description, slug, min_return, max_return, duration, duration_type, payout_interval, return_type, profit_calculation, allow_compounding, featured, badge_text, color_scheme, sort_order, created_at, updated_at) VALUES ('Local Test Plan', '10', '10', '1000', '1', '2', '0', '30 days', 1, 'Local-only test investment plan. Do not use real funds.', 'local-test-plan', 1, 2, 30, 'days', 'daily', 'percentage', 'simple', 0, 1, 'LOCAL TEST', 'blue', 0, NOW(), NOW())"
+      );
+    }
+
     const [[withdrawalMethod]] = await pool.query(
       "SELECT id FROM wdmethods WHERE name = 'Bank Transfer' AND type IN ('withdrawal','both') LIMIT 1"
     );
