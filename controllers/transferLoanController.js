@@ -41,6 +41,16 @@ export async function transferToUser(req, res, next) {
       receiver.id, "Received from " + sender.name, amount
     ]);
     await connection.commit();
+    try {
+      await sendUserNotificationEmail({
+        to: receiver.email,
+        name: receiver.name,
+        subject: "Credit Alert",
+        message: "You just received " + (settings.currency || "") + amount + " from " + sender.name + " and your account balance is now " + (settings.currency || "") + (Number(receiver.account_bal || 0) + amount) + "."
+      });
+    } catch (mailError) {
+      console.error("Funds transfer notification email failed:", mailError.message);
+    }
     return res.json({ status: 200, message: "Transfer Completed, Refreshing page" });
   } catch (error) {
     try { await connection.rollback(); } catch {}
