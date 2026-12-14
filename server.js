@@ -33,7 +33,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json({ verify: function (req, res, buffer) { if (req.originalUrl.split("?")[0] === "/stripe/webhook") req.rawBody = Buffer.from(buffer); } }));
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "public")));
-app.use(session({ store: new MySQLSessionStore(), secret: process.env.SESSION_SECRET || "replace-before-deployment", resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 120 * 60 * 1000 } }));
+app.use(session({ store: new MySQLSessionStore(), secret: process.env.SESSION_SECRET || "replace-before-deployment", resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: Math.max(1, Number(process.env.SESSION_LIFETIME || 120)) * 60 * 1000 } }));
 app.use((req, res, next) => {
   if (req.session?.userId) {
     req.session._clientIp = req.ip;
