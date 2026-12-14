@@ -41,7 +41,7 @@ export async function processAutomaticRoi(req, res, next) {
         if (locked.expires_at && now >= new Date(locked.expires_at)) {
           if (settings.return_capital) {
             await connection.query("UPDATE users SET account_bal = account_bal + ? WHERE id = ?", [locked.invested_amount, locked.user_id]);
-            await connection.query("INSERT INTO tp_transactions (user, plan, amount, type, user_plan_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW())", [locked.user_id, item.plan_name, locked.invested_amount, "Investment capital return", locked.id]);
+            await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, ?, NOW(), NOW())", [locked.user_id, item.plan_name, locked.invested_amount, "Investment capital return"]);
             await connection.query("INSERT INTO plan_payouts (user_plan_id, user_id, amount, type, status, processed_at, remarks, created_at, updated_at) VALUES (?, ?, ?, 'capital_return', 'processed', NOW(), ?, NOW(), NOW())", [locked.id, locked.user_id, locked.invested_amount, `Investment capital return for ${item.plan_name}`]);
           }
           await connection.query("UPDATE user_plans SET status = 'completed', last_payout_at = ?, updated_at = NOW() WHERE id = ?", [now, item.id]);
@@ -61,11 +61,12 @@ export async function processAutomaticRoi(req, res, next) {
           await connection.query("UPDATE users SET roi = roi + ?, account_bal = account_bal + ? WHERE id = ?", [roiAmount, roiAmount, locked.user_id]);
           await connection.query("UPDATE user_plans SET total_profit = total_profit + ?, last_payout_at = ?, updated_at = NOW() WHERE id = ?", [roiAmount, now, locked.id]);
         }
-        await connection.query("INSERT INTO tp_transactions (user, plan, amount, type, user_plan_id, created_at, updated_at) VALUES (?, ?, ?, 'ROI', ?, NOW(), NOW())", [locked.user_id, item.plan_name, roiAmount, locked.id]);
+        await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'ROI', NOW(), NOW())", [locked.user_id, item.plan_name, roiAmount]);
         await connection.commit();
         processed++;
       } catch (error) {
         await connection.rollback();
+        console.error("Automatic ROI plan " + item.id + " failed:", error.message);
         // Keep processing other accounts; one bad record must not block all payouts.
       }
     }
