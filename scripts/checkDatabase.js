@@ -1,0 +1,63 @@
+import dotenv from "dotenv";
+dotenv.config();
+
+import { getPool } from "../database/pool.js";
+
+const requiredSchema = {
+  users: ["id", "name", "email", "username", "password", "status", "email_verified_at", "account_bal", "roi", "bonus", "ref_by", "currency", "mem_plan_id", "withdrawotp", "sendotpemail", "withdrawal_code", "user_withdrawalcode"],
+  admins: ["id", "firstName", "lastName", "email", "password", "status", "enable_2fa", "token_2fa", "token_2fa_expiry", "pass_2fa"],
+  settings: ["id", "site_name", "contact_email", "currency", "s_currency", "enable_verification", "enable_kyc", "deduction_option", "withdrawal_option", "deposit_bonus", "referral_commission", "s_s_k", "s_p_k", "credit_card_provider", "mail_server", "emailfrom", "emailfromname", "smtp_host", "smtp_port", "smtp_encrypt", "smtp_user", "smtp_password"],
+  deposits: ["id", "txn_id", "user", "amount", "payment_mode", "plan", "status", "proof", "mem_plan_id", "signals"],
+  withdrawals: ["id", "txn_id", "user", "amount", "to_deduct", "status", "payment_mode", "paydetails"],
+  wdmethods: ["id", "name", "minimum", "maximum", "charges_amount", "charges_type", "methodtype", "type", "status", "defaultpay"],
+  tp__transactions: ["id", "user", "plan", "amount", "type"],
+  notifications: ["id", "user_id", "admin_id", "title", "message", "type", "is_read", "source_id", "source_type"],
+  crypto_accounts: ["id", "user_id"],
+  mem_plans: ["id", "name", "price", "duration", "status"],
+  user_plans: ["id", "user", "plan", "amount", "active", "created_at"],
+  mt4_details: ["id", "client_id", "mt4_id", "account_type", "account_name", "currency", "leverage", "server", "duration", "status", "start_date", "end_date"]
+};
+
+function findMissingSchema(rows) {
+  const actual = new Map();
+  for (const row of rows) {
+    const table = String(row.TABLE_NAME).toLowerCase();
+    if (!actual.has(table)) actual.set(table, new Set());
+    actual.get(table).add(String(row.COLUMN_NAME).toLowerCase());
+  }
+  const missing = [];
+  for (const [table, columns] of Object.entries(requiredSchema)) {
+    const present = actual.get(table.toLowerCase()) || new Set();
+    const missingColumns = columns.filter(function (column) {
+      return !present.has(column.toLowerCase());
+    });
+    if (!actual.has(table.toLowerCase())) missing.push({ table, missingColumns: ["<table missing>"] });
+    else if (missingColumns.length) missing.push({ table, missingColumns });
+  }
+  return missing;
+}
+
+async function main() {
+  const pool = getPool();
+  try {
+    const [rows] = await pool.query(
+      "SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
+    );
+    const missing = findMissingSchema(rows);
+    if (missing.length) {
+      console.error("Database schema is missing required items:");
+      for (const item of missing) console.error("- " + item.table + ": " + item.missingColumns.join(", "));
+      process.exitCode = 1;
+      return;
+    }
+    console.log("Database schema check passed. Core Broker tables and columns are present.");
+  } catch (error) {
+    console.error("Could not check the database. Verify MySQL is running and DB_* values in .env are correct.");
+    console.error(error.message);
+    process.exitCode = 1;
+  } finally {
+    await pool.end();
+  }
+}
+
+main();
