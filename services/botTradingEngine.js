@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { getPool } from "../database/pool.js";
+import { sendUserNotificationEmail } from "./mailer.js";
 
 const BASE_PRICES = {
   "EUR/USD": 1.085, "GBP/USD": 1.265, "USD/JPY": 149.5, "USD/CHF": 0.895,
@@ -90,6 +91,18 @@ async function processInvestment(pool, investmentId, now) {
         [user.id, "Bot Investment Completed", "Your " + bot.name + " bot investment has completed. Final investment balance returned: " + (user.currency || "") + returnAmount + ". Net profit already credited: " + (user.currency || "") + netProfit + ".", netProfit > 0 ? "success" : "info", investment.id]
       );
       await connection.commit();
+      if (user.sendroiemail === "Yes") {
+        try {
+          await sendUserNotificationEmail({
+            to: user.email,
+            name: user.name,
+            subject: "Bot Investment Completed",
+            message: "Your " + bot.name + " bot investment has completed. Final balance returned: " + (user.currency || "") + returnAmount + ". Net profit already credited: " + (user.currency || "") + netProfit + "."
+          });
+        } catch (mailError) {
+          console.error("Bot investment completion email failed for user " + user.id + ":", mailError.message);
+        }
+      }
       return "expired";
     }
 
