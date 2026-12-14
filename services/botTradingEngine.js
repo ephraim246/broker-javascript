@@ -78,7 +78,7 @@ async function processInvestment(pool, investmentId, now) {
       if (balance > 0) {
         await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,updated_at=NOW() WHERE id=?", [balance, user.id]);
         await connection.query(
-          "INSERT INTO tp__transactions (user,plan,amount,type,status,created_at,updated_at) VALUES (?,?,?,'Bot Investment Return','Processed',NOW(),NOW())",
+          "INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,'Bot Investment Return',NOW(),NOW())",
           [user.id, "Bot Investment Completed - " + bot.name, balance]
         );
       }
@@ -109,8 +109,8 @@ async function processInvestment(pool, investmentId, now) {
         [nextBalance, profit, investment.id]
       );
       await connection.query(
-        "INSERT INTO tp__transactions (user,plan,amount,type,leverage,created_at,updated_at) VALUES (?,?,?,'Bot Trading Profit',?,NOW(),NOW())",
-        [user.id, "Bot Trading Profit - " + bot.name, profit, result.percentage]
+        "INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,'Bot Trading Profit',NOW(),NOW())",
+        [user.id, "Bot Trading Profit - " + bot.name, profit]
       );
       await connection.query(
         "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,'success',0,?,'UserBotInvestment',NOW(),NOW())",
