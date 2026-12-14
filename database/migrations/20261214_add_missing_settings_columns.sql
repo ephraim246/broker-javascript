@@ -41,3 +41,13 @@ CREATE TABLE IF NOT EXISTS paystacks (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT IGNORE INTO paystacks (id) VALUES (1);
+
+CREATE TABLE IF NOT EXISTS telegram_bot_sessions (
+  chat_id BIGINT NOT NULL,
+  telegram_user_id BIGINT NOT NULL,
+  state VARCHAR(40) NOT NULL DEFAULT 'idle',
+  data JSON NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (chat_id),
+  KEY idx_telegram_sessions_updated_at (updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
