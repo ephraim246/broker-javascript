@@ -62,7 +62,8 @@ export function isValidEmailVerificationLink(user, params, query) {
   // format so links already issued by the migration remain valid until expiry.
   const acceptedHashes = [
     emailHash(user.email, "sha1"),
-    emailHash(user.email, "sha256")
+    emailHash(user.email, "sha256"),
+    crypto.createHash("sha256").update(String(user.email).trim().toLowerCase()).digest("hex")
   ];
   const matchingHash = acceptedHashes.find(function (hash) { return safeEqual(hash, params.hash); });
   if (!matchingHash) return false;
