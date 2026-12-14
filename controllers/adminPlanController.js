@@ -188,3 +188,60 @@ export async function createPlanPageAdmin(req, res, next) {
     return res.render("admin/Plans/create", { title: "Create Investment Plan", categories });
   } catch (error) { return next(error); }
 }
+
+
+export async function listUserPlansAdmin(req, res, next) {
+  try {
+    const filters = [];
+    const params = [];
+    const status = String(req.query.status || "all");
+    const userId = String(req.query.user_id || "").trim();
+    if (["pending", "active", "completed", "cancelled"].includes(status)) {
+      filters.push("up.status = ?");
+      params.push(status);
+    }
+    if (userId && /^\\d+$/.test(userId)) {
+      filters.push("up.user_id = ?");
+      params.push(Number(userId));
+    }
+    const where = filters.length ? "WHERE " + filters.join(" AND ") : "";
+    const [userPlans] = await getPool().query(
+      `SELECT up.*, u.name AS user_name, u.email AS user_email, p.name AS plan_name,
+              p.min_return, p.max_return,
+              COALESCE((SELECT SUM(pp.amount) FROM plan_payouts pp WHERE pp.user_plan_id = up.id AND pp.status = 'processed'), 0) AS total_paid_amount
+       FROM user_plans up
+       LEFT JOIN users u ON u.id = up.user_id
+       LEFT JOIN plans p ON p.id = up.plan_id
+       ${where}
+       ORDER BY up.id DESC LIMIT 500`,
+      params
+    );
+    return res.render("admin/Plans/user-plans", {
+      title: "User Investment Plans", userPlans, filters: { status, user_id: userId }
+    });
+  } catch (error) { return next(error); }
+}
+
+export async function showUserPlanDetailsAdmin(req, res, next) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) return res.status(400).send("Invalid user plan ID.");
+    const [[userPlan]] = await getPool().query(
+      `SELECT up.*, u.name AS user_name, u.email AS user_email, p.name AS plan_name,
+              p.duration, p.duration_type, p.payout_interval, p.min_return, p.max_return
+       FROM user_plans up
+       LEFT JOIN users u ON u.id = up.user_id
+       LEFT JOIN plans p ON p.id = up.plan_id
+       WHERE up.id = ? LIMIT 1`,
+      [id]
+    );
+    if (!userPlan) return res.status(404).send("User investment plan not found.");
+    const [payouts] = await getPool().query(
+      "SELECT * FROM plan_payouts WHERE user_plan_id = ? ORDER BY id DESC",
+      [id]
+    );
+    return res.render("admin/Plans/user-plan-details", {
+      title: "User Investment Details", userPlan, payouts
+    });
+  } catch (error) { return next(error); }
+}
