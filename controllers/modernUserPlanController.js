@@ -1,0 +1,169 @@
+import { getPool } from "../database/pool.js";
+
+function flash(req, key, value) { req.session.flash = { [key]: value }; }
+function durationDays(plan) {
+  const n = Number(plan.duration || 1);
+  const unit = String(plan.duration_type || "days").toLowerCase();
+  const multiplier = unit === "weeks" ? 7 : unit === "months" ? 30 : unit === "years" ? 365 : 1;
+  return Math.max(1, Math.round(n * multiplier));
+}
+function expectedReturn(plan, amount) {
+  const rate = (Number(plan.min_return || 0) + Number(plan.max_return || 0)) / 2;
+  return String(plan.return_type || "percentage") === "percentage"
+    ? amount + amount * rate / 100
+    : amount + Number(plan.price || 0);
+}
+
+export async function browseModernPlans(req, res, next) {
+  try {
+    const categoryId = req.query.category ? Number(req.query.category) : null;
+    const [categories] = await getPool().query(
+      "SELECT id, name, description FROM plan_categories WHERE active = 1 ORDER BY sort_order, name"
+    );
+    let sql = "SELECT p.*, (SELECT COUNT(*) FROM plan_features f WHERE f.plan_id=p.id) AS feature_count FROM plans p WHERE p.active=1 ORDER BY p.featured DESC, p.sort_order, p.id DESC";
+    let plans;
+    if (categoryId && Number.isInteger(categoryId)) {
+      [plans] = await getPool().query(
+        "SELECT DISTINCT p.*, (SELECT COUNT(*) FROM plan_features f WHERE f.plan_id=p.id) AS feature_count FROM plans p INNER JOIN plan_plan_category pc ON pc.plan_id=p.id WHERE p.active=1 AND pc.plan_category_id=? ORDER BY p.featured DESC, p.sort_order, p.id DESC",
+        [categoryId]
+      );
+    } else {
+      [plans] = await getPool().query(sql);
+    }
+    return res.render("user/plan/index", { title: "Investment plans", plans, categories, categoryId });
+  } catch (error) { return next(error); }
+}
+
+export async function showModernPlan(req, res, next) {
+  try {
+    const [[plan]] = await getPool().query(
+      "SELECT * FROM plans WHERE id=? AND active=1 LIMIT 1", [req.params.id]
+    );
+    if (!plan) return res.status(404).send("Investment plan not found.");
+    const [features] = await getPool().query(
+      "SELECT feature, included, icon FROM plan_features WHERE plan_id=? ORDER BY sort_order, id", [plan.id]
+    );
+    return res.render("user/plan/show", { title: plan.name, plan, features });
+  } catch (error) { return next(error); }
+}
+
+export async function purchaseModernPlan(req, res, next) {
+  const planId = Number(req.params.id);
+  const amount = Number(req.body.amount);
+  const method = String(req.body.payment_method || "");
+  if (!Number.isInteger(planId) || !Number.isFinite(amount) || amount <= 0 ||
+      !["balance", "bitcoin", "ethereum", "bank_transfer"].includes(method)) {
+    flash(req, "error", "Enter a valid investment amount and payment method.");
+    return res.redirect("back");
+  }
+  const connection = await getPool().getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[user]] = await connection.query("SELECT id, account_bal FROM users WHERE id=? FOR UPDATE", [req.user.id]);
+    const [[plan]] = await connection.query("SELECT * FROM plans WHERE id=? AND active=1 LIMIT 1 FOR UPDATE", [planId]);
+    if (!user || !plan) throw new Error("The user or selected plan could not be found.");
+    if (amount < Number(plan.min_price) || amount > Number(plan.max_price)) {
+      throw new Error("Investment amount must be between " + plan.min_price + " and " + plan.max_price + ".");
+    }
+    const status = method === "balance" ? "active" : "pending";
+    if (method === "balance" && Number(user.account_bal || 0) < amount) {
+      throw new Error("Your account balance is insufficient. Please make a deposit.");
+    }
+    const expiry = new Date(Date.now() + durationDays(plan) * 86400000);
+    const roi = (Number(plan.min_return || 0) + Number(plan.max_return || 0)) / 2;
+    const total = expectedReturn(plan, amount);
+    if (method === "balance") {
+      await connection.query("UPDATE users SET account_bal=account_bal-?, updated_at=NOW() WHERE id=?", [amount, user.id]);
+    }
+    const [created] = await connection.query(
+      "INSERT INTO user_plans (user_id, plan_id, invested_amount, current_value, roi_percentage, expected_return, total_profit, status, activated_at, expires_at, compounding_enabled, compounding_percentage, payment_method, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, 0, NULL, ?, NOW(), NOW())",
+      [user.id, plan.id, amount, amount, roi, total, status, status === "active" ? new Date() : null, status === "active" ? expiry : null, method]
+    );
+    if (method === "balance") {
+      await connection.query(
+        "INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'Plan purchase', NOW(), NOW())",
+        [user.id, plan.name, amount]
+      );
+    }
+    await connection.commit();
+    flash(req, "success", status === "active" ? "Your investment plan is now active." : "Your plan request was created. Complete the payment details.");
+    return res.redirect(status === "active" ? "/dashboard/new-plans/mine" : "/dashboard/new-plans/payment/" + created.insertId);
+  } catch (error) {
+    try { await connection.rollback(); } catch {}
+    flash(req, "error", error.message || "Unable to create the investment.");
+    return res.redirect("back");
+  } finally { connection.release(); }
+}
+
+export async function myModernPlans(req, res, next) {
+  try {
+    const status = String(req.query.status || "all");
+    const params = [req.user.id];
+    let sql = "SELECT up.*, p.name AS plan_name, p.duration, p.duration_type FROM user_plans up LEFT JOIN plans p ON p.id=up.plan_id WHERE up.user_id=?";
+    if (["pending", "active", "completed", "cancelled"].includes(status)) {
+      sql += " AND up.status=?"; params.push(status);
+    }
+    sql += " ORDER BY up.created_at DESC";
+    const [plans] = await getPool().query(sql, params);
+    return res.render("user/plan/my-plans", { title: "My investment plans", plans, status });
+  } catch (error) { return next(error); }
+}
+
+export async function modernPlanPayment(req, res, next) {
+  try {
+    const [[userPlan]] = await getPool().query(
+      "SELECT up.*, p.name AS plan_name FROM user_plans up JOIN plans p ON p.id=up.plan_id WHERE up.id=? AND up.user_id=? AND up.status='pending' LIMIT 1",
+      [req.params.id, req.user.id]
+    );
+    if (!userPlan) return res.status(404).send("Pending investment not found.");
+    return res.render("user/plan/payment", { title: "Complete investment payment", userPlan });
+  } catch (error) { return next(error); }
+}
+
+export async function submitModernPlanPayment(req, res, next) {
+  const reference = String(req.body.transaction_id || "").trim();
+  if (!reference || reference.length > 255) {
+    flash(req, "error", "Enter a valid payment reference.");
+    return res.redirect("back");
+  }
+  try {
+    const [result] = await getPool().query(
+      "UPDATE user_plans SET payment_reference=?, notes=?, updated_at=NOW() WHERE id=? AND user_id=? AND status='pending'",
+      [reference, req.file ? "Payment proof uploaded: " + req.file.filename : null, req.params.id, req.user.id]
+    );
+    if (!result.affectedRows) return res.status(404).send("Pending investment not found.");
+    flash(req, "success", "Payment details submitted. The administrator must verify the payment.");
+    return res.redirect("/dashboard/new-plans/mine");
+  } catch (error) { return next(error); }
+}
+
+export async function cancelModernPlan(req, res, next) {
+  try {
+    const [result] = await getPool().query(
+      "UPDATE user_plans SET status='cancelled', updated_at=NOW() WHERE id=? AND user_id=? AND status='pending'",
+      [req.params.id, req.user.id]
+    );
+    if (!result.affectedRows) {
+      flash(req, "error", "Only your pending investment plans can be cancelled.");
+    } else flash(req, "success", "Your pending investment was cancelled.");
+    return res.redirect("/dashboard/new-plans/mine");
+  } catch (error) { return next(error); }
+}
+
+export async function toggleModernPlanCompounding(req, res, next) {
+  const enabled = req.body.compounding === "1" ? 1 : 0;
+  const percentage = enabled ? Number(req.body.compounding_percentage) : null;
+  if (enabled && (!Number.isFinite(percentage) || percentage < 1 || percentage > 100)) {
+    flash(req, "error", "Compounding percentage must be between 1 and 100.");
+    return res.redirect("back");
+  }
+  try {
+    const [result] = await getPool().query(
+      "UPDATE user_plans up JOIN plans p ON p.id=up.plan_id SET up.compounding_enabled=?, up.compounding_percentage=?, up.updated_at=NOW() WHERE up.id=? AND up.user_id=? AND up.status='active' AND p.allow_compounding=1",
+      [enabled, percentage, req.params.id, req.user.id]
+    );
+    if (!result.affectedRows) flash(req, "error", "This plan cannot be changed or does not allow compounding.");
+    else flash(req, "success", "Compounding settings updated.");
+    return res.redirect("back");
+  } catch (error) { return next(error); }
+}
