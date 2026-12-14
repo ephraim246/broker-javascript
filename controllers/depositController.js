@@ -68,13 +68,13 @@ export async function startDeposit(req, res, next) {
     }
     if (name === "Credit Card") {
       const [[settings]] = await getPool().query(
-        "SELECT s_s_k, s_p_k, s_currency, credit_card_provider FROM settings WHERE id = 1 LIMIT 1"
+        "SELECT * FROM settings WHERE id = 1 LIMIT 1"
       );
-      if (settings?.credit_card_provider !== "Stripe" || !settings.s_s_k || !settings.s_p_k) {
+      if (String(settings?.credit_card_provider || "Stripe") !== "Stripe" || !settings?.s_s_k || !settings?.s_p_k) {
         flash(req, "message", "Stripe card payments are not fully configured. No payment has been taken.");
         return res.redirect("/dashboard/deposits");
       }
-      const currency = String(settings.s_currency || "USD").toLowerCase();
+      const currency = String(settings.s_currency || settings.scurrency || settings.currency || "USD").toLowerCase();
       const intent = await createStripePaymentIntent({
         secretKey: settings.s_s_k,
         amount,
