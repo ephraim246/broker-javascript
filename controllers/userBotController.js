@@ -10,7 +10,7 @@ export async function listBots(req, res, next) {
       "SELECT b.*, (SELECT COUNT(*) FROM user_bot_investments i WHERE i.bot_id=b.id AND i.status='active') AS active_investments FROM trading_bots b WHERE b.status='active' ORDER BY b.id DESC"
     );
     const [userInvestments] = await getPool().query(
-      "SELECT i.*, b.name AS bot_name FROM user_bot_investments i LEFT JOIN trading_bots b ON b.id=i.bot_id WHERE i.user_id=? AND i.status='active' ORDER BY i.id DESC",
+      "SELECT i.*, b.name AS bot_name, b.image AS bot_image, b.bot_type FROM user_bot_investments i LEFT JOIN trading_bots b ON b.id=i.bot_id WHERE i.user_id=? AND i.status='active' ORDER BY i.id DESC",
       [req.user.id]
     );
     return res.render("user/bot/index", { title: "Bot Trading", bots, userInvestments });
@@ -37,7 +37,7 @@ export async function showBot(req, res, next) {
       recentTrades = rows;
     }
     const [[stats]] = await getPool().query(
-      "SELECT COUNT(*) AS total_trades, SUM(result='profit') AS successful_trades, COALESCE(SUM(profit_loss),0) AS total_profit FROM bot_trading_history h JOIN user_bot_investments i ON i.id=h.user_bot_investment_id WHERE i.bot_id=?",
+      "SELECT COUNT(*) AS total_trades, SUM(h.result='profit') AS successful_trades, COALESCE(SUM(i.total_profit),0) AS total_profit FROM user_bot_investments i LEFT JOIN bot_trading_history h ON h.user_bot_investment_id=i.id WHERE i.bot_id=?",
       [bot.id]
     );
     const botStats = {
@@ -121,7 +121,7 @@ export async function cancelBotInvestment(req, res, next) {
 export async function botTradingDashboard(req, res, next) {
   try {
     const [investments] = await getPool().query(
-      "SELECT i.*,b.name AS bot_name,b.bot_type FROM user_bot_investments i LEFT JOIN trading_bots b ON b.id=i.bot_id WHERE i.user_id=? ORDER BY i.created_at DESC",
+      "SELECT i.*,b.name AS bot_name,b.image AS bot_image,b.bot_type FROM user_bot_investments i LEFT JOIN trading_bots b ON b.id=i.bot_id WHERE i.user_id=? ORDER BY i.created_at DESC",
       [req.user.id]
     );
     const [recentTrades] = await getPool().query(
