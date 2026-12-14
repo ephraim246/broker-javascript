@@ -115,8 +115,8 @@ export async function sendPasswordResetEmail(user, siteName = "Broker", resetUrl
   await deliver({
     to: user.email,
     subject: "Reset your " + (siteName || "Broker") + " password",
-    text: "Hello " + (user.name || "there") + ",\\n\\nUse this link to reset your password. It expires in 60 minutes:\\n" + resetUrl + "\\n\\nIf you did not request this, ignore this email.",
-    html: "<!doctype html><html><body style=\\"font-family:Arial,sans-serif;background:#f3f4f6;padding:32px\\"><div style=\\"max-width:560px;margin:auto;background:#fff;border-radius:12px;padding:32px\\"><h2>Password reset</h2><p>Hello " + safeName + ",</p><p>We received a request to reset your " + safeSiteName + " password.</p><p style=\\"margin:28px 0\\"><a href=\\"" + escapeHtml(resetUrl) + "\\" style=\\"background:#2563eb;color:#fff;text-decoration:none;padding:14px 22px;border-radius:8px;display:inline-block\\">Reset Password</a></p><p>This link expires in 60 minutes. If you did not request a reset, you can ignore this email.</p></div></body></html>"
+    text: "Hello " + (user.name || "there") + ",\n\nUse this link to reset your password. It expires in 60 minutes:\n" + resetUrl + "\n\nIf you did not request this, ignore this email.",
+    html: "<!doctype html><html><body style=\"font-family:Arial,sans-serif;background:#f3f4f6;padding:32px\"><div style=\"max-width:560px;margin:auto;background:#fff;border-radius:12px;padding:32px\"><h2>Password reset</h2><p>Hello " + safeName + ",</p><p>We received a request to reset your " + safeSiteName + " password.</p><p style=\"margin:28px 0\"><a href=\"" + escapeHtml(resetUrl) + "\" style=\"background:#2563eb;color:#fff;text-decoration:none;padding:14px 22px;border-radius:8px;display:inline-block\">Reset Password</a></p><p>This link expires in 60 minutes. If you did not request a reset, you can ignore this email.</p></div></body></html>"
   });
   return { sent: true };
 }
