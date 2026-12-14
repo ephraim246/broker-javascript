@@ -1,7 +1,7 @@
 <% layout("layouts/dasht") -%>
 <div class="container-fluid py-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-    <div><h1 class="h3">Loan history</h1><p class="text-muted">Review your loan applications and their current status.</p></div>
+    <div><h1 class="h3">Loan history</h1><p class="text-muted">Review your submitted loan applications and their current status.</p></div>
     <a href="/dashboard/loan" class="btn btn-primary">New application</a>
   </div>
   <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
