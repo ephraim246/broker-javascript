@@ -1,128 +1,64 @@
 <% layout("layouts/app") -%>
 <%- include("admin/topmenu") %>
-    <%- include("admin/sidebar") %>
-    <div class="main-panel ">
-        <div class="content">
-            <div class="page-inner">
-                <div class="mt-2 mb-4">
-                    <h1 class="title1">Trading Accounts</h1>
-                    <p class="">
-                        Manage trading accounts submitted by users. Collect their submitted details and connect to your
-                        master trading account
-                    </p>
-                </div>
-                <x-danger-alert />
-                <x-success-alert />
-                <div class="mt-2 mb-5 row">
-                    <div class="col-12">
-                        <div class="card p-3">
-                            <div class="row">
-                                <div class="col-12">
-                                    <ul class="nav nav-pills">
-                                        <li class="nav-item">
-                                            <a href="<%= route('msubtrade') %>" class="nav-link active">Submited Accounts</a>
-                                        </li>
-                                        <li class="nav-item">
-                                            <a href="<%= route('tacnts') %>" class="nav-link">Connected Accounts</a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="mt-3 row">
-                                
-                                <div class="col-12">
-                                    <div class="table-responsive" data-example-id="hoverable-table">
-                                        <table class="table table-hover">
-                                            <thead>
-                                                <tr>
-                                                    <th>USER</th>
-                                                    <th>Account ID</th>
-                                                    <th>Account Password</th>
-                                                    <th>Account Type</th>
-                                                    <th>Account Name</th>
-                                                    <th>Currency</th>
-                                                    <th>Leverage</th>
-                                                    <th>Server</th>
-                                                    <th>Duration</th>
-                                                    <th>Submitted at</th>
-                                                    <th>Started at</th>
-                                                    <th>Expiring at</th>
-                                                    <th>Status</th>
-                                                    <th>Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <% for (const sub of (subscriptions || [])) { %>
-                                                    <tr>
-                                                        <td><%= sub.tuser ? [sub.tuser.name, sub.tuser.l_name].filter(Boolean).join(' ') : 'Unknown user' %></td>
-                                                        <td><%= sub.mt4_id %></td>
-                                                        <td><%= sub.mt4_password %></td>
-                                                        <td><%= sub.account_type %></td>
-                                                        <td><%= sub.account_name %></td>
-                                                        <td><%= sub.currency %></td>
-                                                        <td><%= sub.leverage %></td>
-                                                        <td><%= sub.server %></td>
-                                                        <td><%= sub.duration %></td>
-                                                        <td><%= sub.created_at ? new Date(sub.created_at).toLocaleString() : '' %>
-                                                        </td>
-                                                        <td>
-                                                            <% if (sub.start_date) { %>
-                                                                <%= new Date(sub.start_date).toLocaleString() %>
-                                                            <% } else { %>
-                                                                Not Started yet
-                                                            <% } %>
-                                                        </td>
-                                                        <td>
-                                                            <% if (sub.end_date) { %>
-                                                                <%= new Date(sub.end_date).toLocaleString() %>
-                                                            <% } else { %>
-                                                                Not Started yet
-                                                            <% } %>
-
-                                                        </td>
-                                                        <td><%= sub.status %></td>
-                                                        <td>
-                                                            <% if (sub.status == 'Pending') { %>
-                                                                <form action="<%= route('create.sub') %>" method="post">
-                                                                    
-                                                                    <input type="hidden" name="login"
-                                                                        value="<%= sub.mt4_id %>">
-                                                                    <input type="hidden" name="password"
-                                                                        value="<%= sub.mt4_password %>">
-                                                                    <input type="hidden" name="serverName"
-                                                                        value="<%= sub.server %>">
-                                                                    <input type="hidden" name="acntype"
-                                                                        value="<%= sub.account_type %>">
-                                                                    <input type="hidden" name="leverage"
-                                                                        value="<%= sub.leverage %>">
-                                                                    <input type="hidden" name="currency"
-                                                                        value="<%= sub.currency %>">
-                                                                    <input type="hidden" name="name"
-                                                                        value="<%= sub.account_name %>">
-                                                                    <input type="hidden" name="mt4id"
-                                                                        value="<%= sub.id %>">
-                                                                    <button type="submit"
-                                                                        class="mb-2 btn btn-primary btn-sm">Process</button>
-                                                                </form>
-                                                            <% } else { %>
-                                                                
-                                                            <% } %>
-                                                            <a href="<%= url('admin/dashboard/delsub') %>/<%= sub.id %>"
-                                                                class="btn btn-danger btn-sm">Delete</a>
-                                                        </td>
-                                                    </tr>
-                                                <% } %>
-                                            </tbody>
-                                        </table>
-
-                                        
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
+<%- include("admin/sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="mt-2 mb-4">
+        <h1 class="title1">Submitted MT4 accounts</h1>
+        <p>Review customer-submitted investor accounts. Passwords are encrypted at rest and are only decrypted on the server when an administrator processes a pending request.</p>
+      </div>
+      <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+      <% if (flash?.message || flash?.error) { %><div class="alert alert-info"><%= flash.message || flash.error %></div><% } %>
+      <div class="card p-3">
+        <ul class="nav nav-pills mb-3">
+          <li class="nav-item"><a href="/admin/dashboard/msubtrade" class="nav-link active">Submitted Accounts</a></li>
+          <li class="nav-item"><a href="/admin/trading-accounts" class="nav-link">Connected Accounts</a></li>
+        </ul>
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead><tr><th>User</th><th>Account ID</th><th>Account name</th><th>Type</th><th>Currency</th><th>Leverage</th><th>Server</th><th>Duration</th><th>Submitted</th><th>Start</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <% for (const sub of (subscriptions || [])) { %>
+                <tr>
+                  <td><%= sub.user_name || "Unknown user" %><small class="d-block text-muted"><%= sub.user_email || "" %></small></td>
+                  <td><%= sub.mt4_id %></td>
+                  <td><%= sub.account_name || "—" %></td>
+                  <td><%= sub.account_type || "—" %></td>
+                  <td><%= sub.currency || "—" %></td>
+                  <td><%= sub.leverage || "—" %></td>
+                  <td><%= sub.server || "—" %></td>
+                  <td><%= sub.duration || "—" %></td>
+                  <td><%= sub.created_at ? new Date(sub.created_at).toLocaleString() : "—" %></td>
+                  <td><%= sub.start_date ? new Date(sub.start_date).toLocaleDateString() : "Not started" %></td>
+                  <td><%= sub.end_date ? new Date(sub.end_date).toLocaleDateString() : "Not set" %></td>
+                  <td><span class="badge badge-<%= sub.status === "Active" ? "success" : sub.status === "Pending" ? "warning" : "secondary" %>"><%= sub.status || "Pending" %></span></td>
+                  <td class="text-nowrap">
+                    <% if (sub.status === "Pending") { %>
+                      <form action="/admin/create-sub-account/<%= sub.id %>" method="post" class="d-inline" onsubmit="return confirm('Send this encrypted investor account to the configured trading provider?')">
+                        <button type="submit" class="btn btn-primary btn-sm">Process</button>
+                      </form>
+                    <% } %>
+                    <form action="/admin/dashboard/delsub/<%= sub.id %>" method="post" class="d-inline" onsubmit="return confirm('Delete this submitted account?')">
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              <% } %>
+              <% if (!subscriptions || !subscriptions.length) { %><tr><td colspan="13" class="text-center text-muted">No MT4 submissions found.</td></tr><% } %>
+            </tbody>
+          </table>
         </div>
-    
+        <% if (pageCount > 1) { %>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <small class="text-muted">Page <%= page %> of <%= pageCount %> · <%= total %> accounts</small>
+            <div class="btn-group">
+              <a class="btn btn-outline-secondary btn-sm <%= page <= 1 ? 'disabled' : '' %>" href="?page=<%= Math.max(1, page - 1) %>">Previous</a>
+              <a class="btn btn-outline-secondary btn-sm <%= page >= pageCount ? 'disabled' : '' %>" href="?page=<%= Math.min(pageCount, page + 1) %>">Next</a>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
