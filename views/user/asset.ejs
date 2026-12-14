@@ -134,16 +134,6 @@
         </div>
         <% } %>
 
-        @php
-        $cryptoRates = [
-            'bnb' => 300,
-            'ada' => 0.5,
-            'link' => 8,
-            'aave' => 80,
-            'bch' => 250,
-            'xlm' => 0.3
-        ];
-        @endphp
 
         <!-- Additional crypto cards with fixed prices -->
         <% for (const crypto of (['bnb', 'ada', 'link', 'aave', 'bch', 'xlm'] || [])) { %>
@@ -151,31 +141,12 @@
             <div class="bg-gray-800 border border-gray-700 rounded-xl p-6 hover:border-purple-500/50 transition-all duration-300">
                 <div class="flex items-center justify-between mb-4">
                     <div class="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center">
-                        @switch($crypto)
-                            @case('link')
-                                <img src="https://img.icons8.com/cotton/64/000000/chainlink.png" alt="LINK" class="w-8 h-8">
-                                @break
-                            @case('bnb')
-                                <img src="https://s2.coinmarketcap.com/static/img/coins/64x64/1839.png" alt="BNB" class="w-8 h-8">
-                                @break
-                            @case('ada')
-                                <img src="https://s2.coinmarketcap.com/static/img/coins/64x64/2010.png" alt="ADA" class="w-8 h-8">
-                                @break
-                            @case('aave')
-                                <img src="https://dynamic-assets.coinbase.com/6ad513d3c9108b163cf0a4c9fd3441cadcb9cf656ea7b9fb333eb7e4a94cd503528e0a94188285d31aedfc392f0793fd4161f7ad4e04d5f6b82e4d70a314d295/asset_icons/80f3d2256652f5ccd680fc48702d130dd01f1bd7c9737fac560a02949efac3b9.png" alt="AAVE" class="w-6 h-6">
-                                @break
-                            @case('bch')
-                                <img src="https://img.icons8.com/material-sharp/24/000000/bitcoin.png" alt="BCH" class="w-8 h-8">
-                                @break
-                            @case('xlm')
-                                <img src="https://img.icons8.com/ios/50/000000/stellar.png" alt="XLM" class="w-8 h-8">
-                                @break
-                        @endswitch
+                        <span class="text-sm font-bold text-white"><%= crypto.toUpperCase() %></span>
                     </div>
                     <div class="text-right">
                         <p class="text-xs text-gray-400 uppercase tracking-wide"><%= strtoupper(crypto) %></p>
-                        <p class="text-lg font-bold text-white"><%= round(cbalance.crypto, 8) %> <%= strtoupper(crypto) %></p>
-                        <p class="text-xs text-gray-400">~<%= user.currency %><%= number_format(round(cbalance.crypto * cryptoRates[crypto])) %></p>
+                        <p class="text-lg font-bold text-white"><%= round(cbalance[crypto], 8) %> <%= strtoupper(crypto) %></p>
+                        <p class="text-xs text-gray-400">~<%= user.currency %><%= number_format(round(cbalance[crypto] * cryptoRates[crypto])) %></p>
                     </div>
                 </div>
                 <div class="w-full h-1 bg-gray-700 rounded-full">
