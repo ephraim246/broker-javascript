@@ -605,8 +605,7 @@
                  <button type="button" class="close " data-dismiss="modal">&times;</button>
              </div>
              <div class="modal-body ">
-                 <a class="btn btn-success"
-                     href="<%= url('admin/dashboard/switchuser') %>/<%= user.id %>">Proceed</a>
+                 <form method="post" action="<%= url('admin/dashboard/switchuser') %>/<%= user.id %>" onsubmit="return confirm('Open this account in an admin-controlled session?')"><button class="btn btn-success" type="submit">Proceed</button></form>
              </div>
          </div>
      </div>

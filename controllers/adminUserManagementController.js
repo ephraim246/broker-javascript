@@ -146,6 +146,43 @@ export async function deleteManagedUser(req, res, next) {
 }
 
 
+
+export async function switchManagedUser(req, res, next) {
+  const userId = Number(req.params.id);
+  if (!Number.isSafeInteger(userId) || userId <= 0) return res.status(400).send("Invalid user.");
+  try {
+    const [[user]] = await getPool().query("SELECT id, status FROM users WHERE id = ? LIMIT 1", [userId]);
+    if (!user) return res.status(404).send("User not found.");
+    if (user.status !== "active") return back(req, res, "error", "Only active user accounts can be opened.");
+    const adminId = req.session.adminId;
+    req.session.regenerate(function (error) {
+      if (error) return next(error);
+      req.session.adminId = adminId;
+      req.session.userId = user.id;
+      req.session.impersonatingUserId = user.id;
+      req.session.save(function (saveError) {
+        if (saveError) return next(saveError);
+        return res.redirect("/dashboard");
+      });
+    });
+  } catch (error) { next(error); }
+}
+
+export function stopManagedUserImpersonation(req, res, next) {
+  if (!req.session?.impersonatingUserId || !req.session?.adminId) {
+    return res.redirect("/admin/dashboard");
+  }
+  const adminId = req.session.adminId;
+  req.session.regenerate(function (error) {
+    if (error) return next(error);
+    req.session.adminId = adminId;
+    req.session.save(function (saveError) {
+      if (saveError) return next(saveError);
+      return res.redirect("/admin/dashboard");
+    });
+  });
+}
+
 export async function sendManagedUserPasswordReset(req, res, next) {
   const userId = Number(req.params.id);
   if (!Number.isSafeInteger(userId) || userId <= 0) return res.status(400).send("Invalid user.");

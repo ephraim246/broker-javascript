@@ -20,6 +20,7 @@ export async function requireUser(req, res, next) {
 
     req.user = user;
     res.locals.user = user;
+    res.locals.impersonatingUserId = req.session.impersonatingUserId || null;
     next();
   } catch (error) {
     next(error);

@@ -9,7 +9,7 @@ import { listLoanApplications, updateLoanStatus, deleteLoanApplication } from ".
 import { showCourses, addCourse, updateCourse, deleteCourse, showLessons, addLesson, updateLesson, deleteLesson, showCategories, addCategory, deleteCategory, lessonsWithoutCourse, uploadCourseImage } from "../controllers/adminMembershipController.js";
 import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount, markAdminNotificationRead, deleteAdminNotification, adminShowNotification } from "../controllers/notificationController.js";
 import { listKycApplications, showKycApplication, processKyc } from "../controllers/adminKycController.js";
-import { fetchUsers, listManagedUsers, showManagedUser, showReferralPage, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, addUserSignalHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus, showUserInvestments, deleteManagedUser, sendManagedUserPasswordReset } from "../controllers/adminUserManagementController.js";
+import { fetchUsers, listManagedUsers, showManagedUser, showReferralPage, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, addUserSignalHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus, showUserInvestments, deleteManagedUser, sendManagedUserPasswordReset, switchManagedUser, stopManagedUserImpersonation } from "../controllers/adminUserManagementController.js";
 import { listBots, createBotPage, createBot, toggleBot, deleteBot, editBotPage, updateBot, showBotPage } from "../controllers/adminBotController.js";
 import { createTask, updateTask, deleteTask, completeTask, assignUser, convertLead } from "../controllers/adminCrmController.js";
 import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent, showFrontpageEditor } from "../controllers/adminFrontendController.js";
@@ -89,6 +89,8 @@ router.get("/admin/dashboard/adduser", (req, res) => res.render("admin/referuser
 router.post("/admin/dashboard/saveuser", createManagedUser);
 router.post("/admin/dashboard/delsystemuser/:id", deleteManagedUser);
 router.post("/admin/dashboard/resetpswd/:id", sendManagedUserPasswordReset);
+router.post("/admin/dashboard/switchuser/:id", switchManagedUser);
+router.post("/admin/dashboard/stop-switchuser", stopManagedUserImpersonation);
 router.post("/admin/dashboard/update-user-fields", updateUserFields);
 router.post("/admin/dashboard/usertrademode", updateUserTradeMode);
 router.post("/admin/dashboard/addplanhistory", addUserPlanHistory);
