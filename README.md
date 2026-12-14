@@ -43,6 +43,10 @@ Configure the Stripe secret key, publishable key, currency, and provider in **Ad
 
 Use Stripe test keys and test cards first. Do not enable live card deposits until the webhook is configured, the database schema is verified, and test deposits confirm that only successful Stripe payments credit balances.
 
+## Settings schema compatibility
+
+The Laravel base migrations do not define every settings field referenced by the newer admin settings pages. After backing up the database, check for existing custom columns and run `database/migrations/20261214_add_missing_settings_columns.sql` once after the original Laravel migrations. It adds the missing payment, KYC, social-login, transfer, and gateway settings fields, extends `settings_conts`, and creates the Paystack settings row/table used by the admin gateway form. Do not run it twice without checking the schema first.
+
 ## Withdrawal configuration
 
 Withdrawal email delivery uses the SMTP settings in `.env`: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and optionally `SMTP_FROM`.
