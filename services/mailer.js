@@ -1,19 +1,75 @@
 import nodemailer from "nodemailer";
+import { getPool } from "../database/pool.js";
 
-function createTransporter() {
-  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
-    throw new Error("SMTP is not configured. Set SMTP_HOST, SMTP_USER and SMTP_PASS.");
+async function createTransporter() {
+  let settings = null;
+
+  try {
+    const [[row]] = await getPool().query(
+      "SELECT mail_server, emailfrom, emailfromname, smtp_host, smtp_port, smtp_encrypt, smtp_user, smtp_password FROM settings WHERE id = 1 LIMIT 1"
+    );
+    settings = row || null;
+  } catch (error) {
+    if (!process.env.SMTP_HOST) throw error;
   }
 
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: String(process.env.SMTP_SECURE || "false") === "true",
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS
-    }
-  });
+  const fromAddress = settings?.emailfrom || process.env.SMTP_FROM || process.env.SMTP_USER;
+  const fromName = settings?.emailfromname || process.env.SMTP_FROM_NAME || "";
+  const from = fromAddress ? (fromName ? { name: fromName, address: fromAddress } : fromAddress) : undefined;
+
+  if (settings?.mail_server === "sendmail") {
+    return {
+      transporter: nodemailer.createTransport({
+        sendmail: true,
+        newline: "unix",
+        path: process.env.SENDMAIL_PATH || "/usr/sbin/sendmail"
+      }),
+      from
+    };
+  }
+
+  if (settings?.mail_server === "smtp" && settings.smtp_host && settings.smtp_user && settings.smtp_password) {
+    const port = Number(settings.smtp_port || 587);
+    const encryption = String(settings.smtp_encrypt || "tls").toLowerCase();
+    return {
+      transporter: nodemailer.createTransport({
+        host: settings.smtp_host,
+        port,
+        secure: encryption === "ssl" || port === 465,
+        requireTLS: encryption === "tls",
+        auth: {
+          user: settings.smtp_user,
+          pass: settings.smtp_password
+        }
+      }),
+      from
+    };
+  }
+
+  if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
+    const port = Number(process.env.SMTP_PORT || 587);
+    return {
+      transporter: nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port,
+        secure: String(process.env.SMTP_SECURE || "false") === "true" || port === 465,
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS
+        }
+      }),
+      from: process.env.SMTP_FROM
+        ? (process.env.SMTP_FROM_NAME ? { name: process.env.SMTP_FROM_NAME, address: process.env.SMTP_FROM } : process.env.SMTP_FROM)
+        : process.env.SMTP_USER
+    };
+  }
+
+  throw new Error("Email delivery is not configured. Configure SMTP in Admin > Email Settings or set SMTP environment variables.");
+}
+
+async function deliver(message) {
+  const config = await createTransporter();
+  return config.transporter.sendMail({ from: config.from, ...message });
 }
 
 function escapeHtml(value) {
@@ -28,8 +84,7 @@ export async function sendVerificationEmail(user, siteName = "Broker", verificat
   const safeName = escapeHtml(user.name || "there");
   const safeSiteName = escapeHtml(siteName || "Broker");
 
-  await createTransporter().sendMail({
-    from: process.env.SMTP_FROM || process.env.SMTP_USER,
+  await deliver({
     to: user.email,
     subject: "Verify your email address for " + (siteName || "Broker"),
     text: "Hello " + (user.name || "there") + ",\n\nPlease verify your email address by opening this secure link. It expires in 60 minutes:\n" + verificationUrl + "\n\nIf you did not create this account, you can ignore this email.",
@@ -43,8 +98,7 @@ export async function sendWelcomeEmail(user, siteName = "Broker") {
   const safeName = String(user.name || "there").replace(/[<>]/g, "");
   const safeSiteName = String(siteName || "Broker").replace(/[<>]/g, "");
 
-  await createTransporter().sendMail({
-    from: process.env.SMTP_FROM || process.env.SMTP_USER,
+  await deliver({
     to: user.email,
     subject: "Welcome to " + safeSiteName,
     text: "Hello " + safeName + ",\n\nWelcome to " + safeSiteName + ". Your account has been created successfully.\n\nIf you did not create this account, please contact support."
