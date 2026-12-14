@@ -3,6 +3,6 @@
   <div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3">Deposit proof</h1><a class="btn btn-outline-primary" href="/admin/dashboard/mdeposits">Back to deposits</a></div>
   <section class="card card-body text-center">
     <p class="text-muted">Deposit #<%= deposit.id %></p>
-    <% if (deposit.proof) { %><img src="/storage/<%= String(deposit.proof).replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/') %>" alt="Deposit payment proof" class="img-fluid mx-auto" style="max-height:75vh;object-fit:contain"><% } else { %><p class="text-muted">No proof image was attached to this deposit.</p><% } %>
+    <% if (deposit.proof) { %><img src="<%= proofUrl %>" alt="Deposit payment proof" class="img-fluid mx-auto" style="max-height:75vh;object-fit:contain"><% } else { %><p class="text-muted">No proof image was attached to this deposit.</p><% } %>
   </section>
 </main>
