@@ -67,84 +67,23 @@ Automatic CoinPayments withdrawals require either `COINPAYMENTS_PUBLIC_KEY` and 
 
 Do not test automatic withdrawals with real funds until the CoinPayments account, supported currencies, wallet addresses, database schema, and withdrawal fees have been verified. Keep all secrets out of Git and use environment variables in deployment.
 
-## Telegram signal bot
+## CoinPayments integration
 
-The Laravel BotMan conversation at `/get-started` is now handled by the JavaScript Telegram webhook. It supports posting a trading signal, looking up a signal by reference, and submitting its result. Conversation state is stored in MySQL and expires after 40 minutes.
+The JavaScript service currently supports CoinPayments withdrawals using server-side HMAC-authenticated API requests. Configure `COINPAYMENTS_PUBLIC_KEY` and `COINPAYMENTS_PRIVATE_KEY`, or use the existing Laravel-compatible credentials row in `cp_transactions` (id 1).
 
-1. Configure the Telegram bot token in the admin signal-provider settings (the `settings_conts.telegram_bot_api` field).
-2. Set `TELEGRAM_ALLOWED_USER_IDS` to a comma-separated list of Telegram numeric user IDs allowed to operate the bot. Requests from all other users are ignored.
-3. Set `TELEGRAM_WEBHOOK_SECRET` to a long random value (required), then register the webhook with Telegram using the same value as `secret_token`. The webhook URL is `https://YOUR-DOMAIN/get-started`.
-4. The bot calls the signal provider using the merchant key stored in `settings.merchant_key`.
-
-Do not expose the bot token or webhook secret in source control. The `/get-started` GET endpoint only reports that the webhook endpoint is available; Telegram sends updates using POST.
-
-## MT4 managed-account credentials
-
-MT4 account submissions now charge the server-configured monthly, quarterly, or yearly fee inside a database transaction. Investor passwords are encrypted with AES-256-GCM before storage and are never sent to the browser after submission. Admin processing decrypts the password only on the server when forwarding the pending account to the configured trading provider. Customer account deletion and renewal are scoped to the signed-in owner.
-
-Set `MT4_CREDENTIALS_ENCRYPTION_KEY` in `.env` to a unique 32-byte key encoded as 64 hexadecimal characters. Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Back it up securely: losing or changing this key makes previously encrypted investor passwords unrecoverable. Do not commit the real key.
-
-After backing up the database and checking for existing custom columns, run `database/migrations/20261214_add_mt4_management_fields.sql` once. It adds the MT4 account-name and reminder fields and expands the password column to hold authenticated ciphertext. Existing legacy plaintext records remain readable by the admin processing code until they are replaced; new submissions require the encryption key.
-
-## Automatic bot trading
-
-The Laravel bot-trading profit engine is ported to `services/botTradingEngine.js`. It checks active bot investments, records simulated profit/loss trades, credits simulated profits to account balances, and returns remaining investment balances when an investment expires. It also writes the corresponding transaction and in-app notification records.
-
-Set a long random `CRON_KEY` in `.env`, then configure your hosting scheduler to request:
-
-```text
-GET https://YOUR-DOMAIN/cron/bot-trading?key=YOUR_CRON_KEY
-```
-
-Run the endpoint only on a trusted scheduler and keep the key secret. The engine runs only when `settings.trade_mode` is `on`.
-
-**Important:** this is a port of the original Laravel simulation. It generates synthetic trade outcomes and uses fixed example prices; it does not connect to a live exchange or execute real market orders. Do not treat its generated returns as real trading performance.
-
-
-## Market data and scheduled tasks
-
-Configure `FINNHUB_API_KEY` in `.env` for stock, forex, index, and commodity quotes. The crypto updater uses CoinGecko's public markets endpoint.
-
-Protected cron endpoints use the same `CRON_KEY`:
-- `GET /run-crypto-update?key=...` refreshes the top 50 CoinGecko crypto instruments.
-- `GET /run-market-update?key=...` refreshes instruments from Finnhub.
-- `GET /fetchMarket?key=...` runs both market-data updates.
-- `GET /market/prices?key=...` collects one-minute historical price candles into `market_prices`.
-- `GET /cron/notifications-cleanup?key=...` removes notifications older than 30 days by default; optional `days` and `read-only=true` parameters are supported.
-- `GET /cron?key=...` runs investment ROI, trading, copy-trading, and bot-trading tasks.
-
-The legacy Laravel scheduler runs the crypto and market updates every ten minutes. Configure your hosting scheduler to call `/fetchMarket` at that cadence. Configure `/cron` at the cadence appropriate for your trading and investment processing. Finnhub usage is rate-limited; large instrument lists can take several minutes. Verify API quotas and database schema before enabling frequent scheduled calls.
-
-The historical price collector uses CoinGecko for crypto snapshots and Finnhub candles for other instruments. The notification cleanup endpoint defaults to all notifications older than 30 days, matching Laravel's cleanup command. Laravel schedules it weekly, so configure your hosting scheduler to call `/cron/notifications-cleanup?key=YOUR_CRON_KEY` once per week. Use `read-only=true` to restrict deletion to read notifications.
-
-
-## API authentication
-
-The original `POST /api/create-account` and `GET /api/user` endpoints are mounted under `/api`. The user endpoint accepts a stateful browser session or a Sanctum personal access token in the standard `Authorization: Bearer ID|TOKEN` format and verifies its SHA-256 hash against `personal_access_tokens`. The API registration endpoint preserves the original controller behavior, including optional signed email verification when enabled.
-
-After backing up the database, apply `database/migrations/20261214_create_personal_access_tokens.sql` once to create Sanctum-compatible token storage. Existing Laravel Sanctum tokens remain compatible. The original Laravel app's API token-management UI is not exposed as a separate JavaScript page; this migration restores the API authentication contract.
-
-The Laravel-compatible `GET /api/user` endpoint accepts a Sanctum personal access token in the standard `Authorization: Bearer ID|TOKEN` format and verifies its SHA-256 hash against `personal_access_tokens`. It also accepts an authenticated web session, matching Sanctum's stateful browser authentication behavior. The API registration endpoint preserves Laravel's response and does not issue a token, matching the original controller.
-
-
-### Flutterwave deposits
-
-Set `FLW_SECRET_KEY` in the server environment. The deposit form can POST to `/payviaflutterwave`; Flutterwave returns to `/rave/callback`. The callback verifies the transaction directly with Flutterwave, checks the user, amount, and currency, and credits the deposit once inside a database transaction. Configure the Flutterwave dashboard redirect URL to your deployed `/rave/callback` URL. Test with Flutterwave test credentials before enabling live payments.
-
-
-### Investment plan categories
-
-Admin plan categories are available at `/admin/plans/categories`. Administrators can create, edit, and delete categories. Deleting a category removes its plan-category links first; it does not delete the plans themselves.
-
+The Laravel repository contains legacy CoinPayments deposit code, but its old `new_p` callback branch credits a balance from request-supplied user and amount values without authenticating a completed provider transaction. It is not exposed by the current Laravel web routes. That unsafe, dormant callback is deliberately not copied. Do not enable it or manually credit accounts from callback query parameters. A future deposit integration must bind the provider transaction to a server-created pending deposit, verify the CoinPayments IPN HMAC or query the provider over its authenticated API, check the expected amount/currency and final payment status, and credit exactly once in a database transaction.
 
 ## Telegram signal bot
 
-The Laravel `/get-started` BotMan workflow is now ported as a Telegram webhook. Authorized operators can start a conversation with `Hi`, post a trading signal through the external signal provider, or look up a signal and publish a result update. Conversation state is stored in `telegram_bot_sessions`.
+The Laravel BotMan workflow at `/get-started` is handled by the JavaScript Telegram webhook. Authorized operators can start a conversation, post a trading signal through the external signal provider, look up a signal by reference, and publish a result update. Conversation state is stored in MySQL and expires after 40 minutes.
 
-Configure the Telegram bot token in **Admin → Signal Settings**. The token is stored in `settings_conts.telegram_bot_api`; the external signal provider uses `settings.merchant_key` and `settings_conts.purchase_code`. Set `TELEGRAM_ALLOWED_USER_IDS` to a comma-separated list of trusted Telegram numeric user IDs. If this allowlist is empty, the bot ignores all users. Optionally set `TELEGRAM_WEBHOOK_SECRET` and configure the same `secret_token` with Telegram.
+1. Configure the Telegram bot token in **Admin → Signal Settings** (`settings_conts.telegram_bot_api`).
+2. Configure the signal provider merchant key in `settings.merchant_key` and its license/purchase code in `settings_conts.purchase_code`.
+3. Set `TELEGRAM_ALLOWED_USER_IDS` to a comma-separated list of trusted Telegram numeric user IDs. If the allowlist is empty, the bot ignores all users.
+4. Set `TELEGRAM_WEBHOOK_SECRET` to a long random secret, then register the webhook with Telegram using the same `secret_token`. This secret is required; requests without a valid Telegram secret header are rejected.
+5. Set the webhook URL to `https://YOUR-DOMAIN/get-started` and allow `message` and `callback_query` updates.
 
-Set the Telegram webhook URL to `https://YOUR-DOMAIN/get-started` and allow `message` and `callback_query` updates. The settings compatibility migration adds the required `telegram_bot_api`, `purchase_code`, and conversation-session schema. The bot uses the existing external signal provider; that provider's merchant key and license must be active before signal actions can succeed.
-
+Telegram update IDs are recorded to prevent duplicate processing. If processing fails after an update is claimed, the claim is released and an error response allows Telegram to retry. Do not expose the bot token or webhook secret in source control. The GET endpoint only reports availability; Telegram sends updates using POST.
 
 ## Modern investment plans
 
