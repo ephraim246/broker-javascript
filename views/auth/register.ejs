@@ -92,7 +92,7 @@
                 </div>
 
                 <!-- Registration Form -->
-                <form action="/register" method="POST" class="space-y-6" id="register" x-cloak>
+                <form action="/register" method="POST" class="space-y-6" id="register" data-captcha-required="<%= settings?.captcha === 'true' ? 'true' : 'false' %>" x-cloak>
                     
 
                     <!-- Step 1: Personal Information -->
@@ -326,8 +326,13 @@
                     </div>
 
                     <% if (settings?.captcha === "true") { %>
-                        <div class="mt-6 rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-4 text-sm text-yellow-200">
-                            CAPTCHA verification is enabled but has not yet been connected. Registration is temporarily unavailable.
+                        <div class="mt-6 rounded-xl border border-gray-700 bg-gray-800/60 p-4">
+                            <label class="mb-3 block text-sm font-bold text-gray-200">Security verification <span class="text-red-400">*</span></label>
+                            <% if (captchaSiteKey) { %>
+                                <div class="g-recaptcha" data-sitekey="<%= captchaSiteKey %>"></div>
+                            <% } else { %>
+                                <p class="text-sm text-amber-300">CAPTCHA is enabled, but the administrator must configure NOCAPTCHA_SITEKEY and NOCAPTCHA_SECRET.</p>
+                            <% } %>
                         </div>
                     <% } %>
 
@@ -467,7 +472,9 @@
     </script>
     <script type="text/javascript" src="https://translate.google.com/translate_a/elementa0d8.js?cb=googleTranslateElementInit"></script>
 
-    <!-- CAPTCHA scripts are intentionally omitted until a provider is configured. -->
+    <% if (settings?.captcha === "true" && captchaSiteKey) { %>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <% } %>
     <script>
         function registrationForm() {
             return {
@@ -599,6 +606,13 @@
 
                         if (!agree) {
                             missingFields.push('Terms Agreement');
+                            isValid = false;
+                        }
+
+                        const registrationFormElement = document.getElementById('register');
+                        if (registrationFormElement && registrationFormElement.dataset.captchaRequired === 'true' &&
+                            (!window.grecaptcha || !window.grecaptcha.getResponse())) {
+                            missingFields.push('CAPTCHA verification');
                             isValid = false;
                         }
                     }
