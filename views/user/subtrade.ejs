@@ -1,24 +1,49 @@
 <% layout("layouts/dasht") -%>
-<div class="container-fluid py-4">
-  <div class="mb-4"><h1 class="h3">Managed trading accounts</h1><p class="text-muted">Review the status of your submitted trading account records.</p></div>
-  <% if (typeof flash !== "undefined" && flash && flash.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
-  <% if (typeof flash !== "undefined" && flash && flash.message) { %><div class="alert alert-warning"><%= flash.message %></div><% } %>
-  <div class="alert alert-warning">New account submissions are temporarily disabled. The legacy form requested trading-account passwords and stored them without an approved secure credential-handling process.</div>
-  <div class="card"><div class="card-header"><strong>Your account records</strong></div><div class="card-body">
+<main class="mx-auto max-w-6xl px-4 py-8">
+  <div class="mb-7"><h1 class="text-3xl font-bold text-gray-900 dark:text-white">Managed Trading Accounts</h1><p class="mt-2 text-gray-600 dark:text-gray-400"><%= settings?.site_name || "Our platform" %> account management service. Contact <%= settings?.contact_email || "support" %> for service information.</p></div>
+  <% if (flash?.success) { %><div class="mb-4 rounded-lg bg-green-100 p-3 text-green-800"><%= flash.success %></div><% } %>
+  <% if (flash?.message || flash?.error) { %><div class="mb-4 rounded-lg bg-red-100 p-3 text-red-800"><%= flash.message || flash.error %></div><% } %>
+
+  <section class="mb-8 rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800">
+    <h2 class="mb-4 text-xl font-semibold text-gray-900 dark:text-white">Request account management</h2>
+    <p class="mb-5 text-sm text-gray-600 dark:text-gray-300">Provide your MT4 account details. Only provide a dedicated investor/read-only password. Never submit your main trading password.</p>
+    <form method="post" action="/dashboard/savemt4details" class="grid gap-4 sm:grid-cols-2">
+      <div><label class="mb-1 block text-sm font-medium">MT4 account ID</label><input name="userid" required class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 dark:border-gray-600 dark:bg-gray-900"></div>
+      <div><label class="mb-1 block text-sm font-medium">Investor password</label><input type="password" name="pswrd" required autocomplete="new-password" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 dark:border-gray-600 dark:bg-gray-900"></div>
+      <div><label class="mb-1 block text-sm font-medium">Account type</label><select name="acntype" required class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 dark:border-gray-600 dark:bg-gray-900"><option value="Demo">Demo</option><option value="Real">Real</option></select></div>
+      <div><label class="mb-1 block text-sm font-medium">Account currency</label><input name="currency" placeholder="USD" required class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 dark:border-gray-600 dark:bg-gray-900"></div>
+      <div><label class="mb-1 block text-sm font-medium">Leverage</label><input name="leverage" placeholder="1:100" required class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 dark:border-gray-600 dark:bg-gray-900"></div>
+      <div><label class="mb-1 block text-sm font-medium">Trading server</label><input name="server" required class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 dark:border-gray-600 dark:bg-gray-900"></div>
+      <div class="sm:col-span-2"><label class="mb-1 block text-sm font-medium">Subscription duration</label><select name="duration" required class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 dark:border-gray-600 dark:bg-gray-900"><option value="Monthly">Monthly — <%= user?.currency || "" %><%= number_format(settings.monthlyfee || 0,2) %></option><option value="Quaterly">Quarterly — <%= user?.currency || "" %><%= number_format(settings.quarterlyfee || 0,2) %></option><option value="Yearly">Yearly — <%= user?.currency || "" %><%= number_format(settings.yearlyfee || 0,2) %></option></select><p class="mt-1 text-xs text-gray-500">The server calculates the fee from the configured prices. The form cannot set its own charge.</p></div>
+      <div class="sm:col-span-2"><button type="submit" class="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white">Submit account details</button></div>
+    </form>
+  </section>
+
+  <section class="rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800">
+    <h2 class="mb-5 text-xl font-semibold text-gray-900 dark:text-white">My trading accounts</h2>
     <% if (accounts && accounts.length) { %>
-      <div class="table-responsive"><table class="table table-striped">
-        <thead><tr><th>Account ID</th><th>Type</th><th>Currency</th><th>Leverage</th><th>Server</th><th>Duration</th><th>Status</th></tr></thead>
-        <tbody>
-          <% for (const account of accounts) { %>
-            <tr>
-              <td><%= account.mt4_id || "—" %></td><td><%= account.account_type || "—" %></td>
-              <td><%= account.currency || "—" %></td><td><%= account.leverage || "—" %></td>
-              <td><%= account.server || "—" %></td><td><%= account.duration || "—" %></td>
-              <td><span class="badge bg-secondary"><%= account.status || "—" %></span></td>
-            </tr>
-          <% } %>
-        </tbody>
-      </table></div>
-    <% } else { %><p class="text-muted mb-0">No managed trading account records were found.</p><% } %>
-  </div></div>
-</div>
+      <div class="grid gap-4 md:grid-cols-2">
+        <% for (const account of accounts) { %>
+          <article class="rounded-xl border border-gray-200 p-5 dark:border-gray-700">
+            <div class="mb-3 flex items-center justify-between"><h3 class="font-semibold text-gray-900 dark:text-white">Account <%= account.mt4_id %></h3><span class="rounded-full bg-gray-100 px-3 py-1 text-xs dark:bg-gray-700"><%= account.status || "Pending" %></span></div>
+            <dl class="grid grid-cols-2 gap-3 text-sm">
+              <div><dt class="text-gray-500">Account type</dt><dd><%= account.account_type || "N/A" %></dd></div>
+              <div><dt class="text-gray-500">Currency</dt><dd><%= account.currency || "N/A" %></dd></div>
+              <div><dt class="text-gray-500">Leverage</dt><dd><%= account.leverage || "N/A" %></dd></div>
+              <div><dt class="text-gray-500">Server</dt><dd><%= account.server || "N/A" %></dd></div>
+              <div><dt class="text-gray-500">Duration</dt><dd><%= account.duration || "N/A" %></dd></div>
+              <div><dt class="text-gray-500">Submitted</dt><dd><%= account.created_at ? new Date(account.created_at).toLocaleDateString() : "N/A" %></dd></div>
+              <div><dt class="text-gray-500">Start date</dt><dd><%= account.start_date ? new Date(account.start_date).toLocaleDateString() : "Not started" %></dd></div>
+              <div><dt class="text-gray-500">Expiry date</dt><dd><%= account.end_date ? new Date(account.end_date).toLocaleDateString() : "Not set" %></dd></div>
+            </dl>
+            <p class="mt-3 text-xs text-gray-500">Your account password is not displayed here.</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <% if (account.status !== "Pending") { %><form method="post" action="/dashboard/renew/subscription/<%= account.id %>" onsubmit="return confirm('Renew this account using the configured subscription fee?')"><button class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white" type="submit">Renew</button></form><% } %>
+              <form method="post" action="/dashboard/delsubtrade/<%= account.id %>" onsubmit="return confirm('Delete these saved account details? This does not refund past charges.')"><button class="rounded-lg border border-red-300 px-3 py-2 text-sm text-red-700" type="submit">Delete details</button></form>
+            </div>
+          </article>
+        <% } %>
+      </div>
+    <% } else { %><p class="text-sm text-gray-500">You have not submitted any trading accounts yet.</p><% } %>
+  </section>
+</main>
