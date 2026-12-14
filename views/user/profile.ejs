@@ -64,6 +64,33 @@
       </form>
     </section>
 
+    <section class="mb-7 rounded-2xl bg-white p-6 shadow dark:bg-gray-800">
+      <h2 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Email Notifications</h2>
+      <p class="mb-5 text-sm text-gray-500 dark:text-gray-400">Choose which account notifications you want to receive by email.</p>
+      <form action="/dashboard/update-email-preference" method="POST" class="grid gap-5 sm:grid-cols-2">
+        <input type="hidden" name="_method" value="PUT">
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">Withdrawal verification codes
+          <select name="otpsend" class="mt-2 w-full rounded-lg border border-gray-300 p-3 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
+            <option value="Yes" <%= userinfo?.sendotpemail === "Yes" ? "selected" : "" %>>Enabled</option>
+            <option value="No" <%= userinfo?.sendotpemail !== "Yes" ? "selected" : "" %>>Disabled</option>
+          </select>
+        </label>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">Investment profit updates
+          <select name="roiemail" class="mt-2 w-full rounded-lg border border-gray-300 p-3 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
+            <option value="Yes" <%= userinfo?.sendroiemail === "Yes" ? "selected" : "" %>>Enabled</option>
+            <option value="No" <%= userinfo?.sendroiemail !== "Yes" ? "selected" : "" %>>Disabled</option>
+          </select>
+        </label>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">Investment plan updates
+          <select name="invplanemail" class="mt-2 w-full rounded-lg border border-gray-300 p-3 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
+            <option value="Yes" <%= userinfo?.sendinvplanemail === "Yes" ? "selected" : "" %>>Enabled</option>
+            <option value="No" <%= userinfo?.sendinvplanemail !== "Yes" ? "selected" : "" %>>Disabled</option>
+          </select>
+        </label>
+        <div class="sm:col-span-2"><button type="submit" class="rounded-lg bg-emerald-600 px-6 py-3 font-semibold text-white">Save Email Preferences</button></div>
+      </form>
+    </section>
+
     <section class="rounded-2xl bg-white p-6 shadow dark:bg-gray-800">
       <h2 class="mb-5 text-xl font-bold text-gray-900 dark:text-white">Change Password</h2>
       <form action="/dashboard/updatepass" method="POST" class="grid gap-5 sm:grid-cols-2">
