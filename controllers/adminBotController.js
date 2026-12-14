@@ -44,3 +44,19 @@ export async function updateBot(req,res,next){
     req.session.flash={success:"Trading bot updated."};return res.redirect("/admin/bots");
   }catch(error){if(error.code==="ER_DUP_ENTRY"){req.session.flash={message:"A bot with that name already exists."};return res.redirect("back")}next(error)}
 }
+
+export async function showBotPage(req,res,next){
+  try{
+    const [[bot]]=await getPool().query("SELECT * FROM trading_bots WHERE id=? LIMIT 1",[req.params.id]);
+    if(!bot)return res.status(404).render("errors/404",{title:"Bot not found"});
+    const [investments]=await getPool().query(
+      "SELECT i.*,u.name AS user_name,u.email AS user_email FROM user_bot_investments i LEFT JOIN users u ON u.id=i.user_id WHERE i.bot_id=? ORDER BY i.created_at DESC LIMIT 100",
+      [bot.id]
+    );
+    const [[stats]]=await getPool().query(
+      "SELECT COUNT(*) AS investor_count,COALESCE(SUM(investment_amount),0) AS total_investments,COALESCE(SUM(total_profit),0) AS total_profit,COALESCE(SUM(total_loss),0) AS total_loss,SUM(status='active') AS active_investments FROM user_bot_investments WHERE bot_id=?",
+      [bot.id]
+    );
+    return res.render("admin/bots/show",{title:bot.name+" details",bot:{...bot,trading_pairs:parseJson(bot.trading_pairs)},investments,stats:stats||{}});
+  }catch(error){next(error)}
+}
