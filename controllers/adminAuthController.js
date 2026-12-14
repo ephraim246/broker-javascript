@@ -179,22 +179,13 @@ export async function requestAdminPasswordReset(req, res, next) {
     }
 
     req.session.flash = { success: "If an active admin account matches that address, a recovery code will be sent shortly." };
-    return res.redirect("/admin/forgot-password");
+    return res.redirect("/admin/reset-password/" + encodeURIComponent(email));
   } catch (error) { next(error); }
 }
 
 export async function showAdminResetPassword(req, res, next) {
   try {
     const email = String(req.params.email || "").trim().toLowerCase();
-    const resetEmail = adminResetKey(email);
-    const [[reset]] = await getPool().query(
-      "SELECT email FROM password_resets WHERE email = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE) LIMIT 1",
-      [resetEmail]
-    );
-    if (!reset) {
-      req.session.flash = { message: "The recovery code is invalid or has expired. Request a new code." };
-      return res.redirect("/admin/forgot-password");
-    }
     const [[settings]] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
     return res.render("auth/admin-reset-password", {
       title: "Reset Admin Password",
