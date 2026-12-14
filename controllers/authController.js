@@ -249,7 +249,7 @@ export async function showForgotPassword(req, res, next) {
 export async function requestPasswordReset(req, res, next) {
   try {
     const email = String(req.body.email || "").trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       req.session.flash = { message: "Enter a valid email address." };
       return res.redirect("/forgot-password");
     }
@@ -270,7 +270,7 @@ export async function requestPasswordReset(req, res, next) {
       );
 
       const [[settings]] = await getPool().query("SELECT site_name FROM settings WHERE id = 1 LIMIT 1");
-      const baseUrl = String(process.env.APP_URL || "").replace(/\\/$/, "");
+      const baseUrl = String(process.env.APP_URL || "").replace(/\/$/, "");
       if (!baseUrl) throw new Error("APP_URL must be configured to send password reset links.");
       const resetUrl = baseUrl + "/reset-password?email=" + encodeURIComponent(user.email) + "&token=" + encodeURIComponent(token);
       try {
