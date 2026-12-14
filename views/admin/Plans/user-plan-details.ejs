@@ -37,6 +37,21 @@
       </div>
       <div class="col-12"><button class="btn btn-primary" type="submit">Save status</button></div>
     </form>
+    <div class="d-flex flex-wrap gap-2 my-3">
+      <% if (userPlan.status === "pending") { %>
+        <form method="POST" action="/admin/user-plans/<%= userPlan.id %>/approve"><button class="btn btn-success" type="submit">Approve investment</button></form>
+      <% } %>
+      <% if (userPlan.status === "pending" || userPlan.status === "active") { %>
+        <form method="POST" action="/admin/user-plans/<%= userPlan.id %>/cancel" onsubmit="return confirm('Cancel this investment?')"><button class="btn btn-danger" type="submit">Cancel investment</button></form>
+      <% } %>
+    </div>
+    <hr>
+    <h5>Record manual payout</h5>
+    <form method="POST" action="/admin/user-plans/<%= userPlan.id %>/payout" class="row g-3 mb-4">
+      <div class="col-md-4"><label class="form-label">Payout amount</label><input class="form-control" type="number" name="amount" min="0.00000001" step="0.00000001" required></div>
+      <div class="col-md-8"><label class="form-label">Remarks</label><input class="form-control" name="remarks" maxlength="1000" placeholder="Reason or payout note"></div>
+      <div class="col-12"><button class="btn btn-primary" type="submit">Credit payout</button></div>
+    </form>
     <hr>
     <h5>Payout history</h5>
     <div class="table-responsive">
