@@ -2,19 +2,8 @@ import { shouldConsumeWithdrawalOtp } from "../services/withdrawalAccounting.js"
 import { randomBytes, randomInt } from "node:crypto";
 import { getPool } from "../database/pool.js";
 import { createCoinPaymentsWithdrawal } from "../services/coinpayments.js";
+import { sendUserNotificationEmail } from "../services/mailer.js";
 
-
-async function sendWithdrawalEmail({ to, subject, text }) {
-  if (!to || !process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) return;
-  const nodemailer = (await import("nodemailer")).default;
-  const mailer = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: String(process.env.SMTP_SECURE || "false") === "true",
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-  });
-  await mailer.sendMail({ from: process.env.SMTP_FROM || process.env.SMTP_USER, to, subject, text });
-}
 
 function message(req, key, value) {
   req.session.flash = { [key]: value };
@@ -35,34 +24,21 @@ export async function requestWithdrawalOtp(req, res, next) {
       message(req, "message", "Email OTP verification is not enabled for your account.");
       return res.redirect("/dashboard/withdraw-funds");
     }
-    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
-      message(req, "message", "Email delivery is not configured. Please contact support.");
-      return res.redirect("/dashboard/withdraw-funds");
-    }
-
     const code = Array.from({ length: 5 }, () => {
       const alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
       return alphabet[randomInt(alphabet.length)];
     }).join("");
-
-    const nodemailer = (await import("nodemailer")).default;
-    const mailer = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT || 587),
-      secure: String(process.env.SMTP_SECURE || "false") === "true",
-      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-    });
 
     await getPool().query(
       "UPDATE users SET withdrawotp = ?, updated_at = NOW() WHERE id = ?",
       [code, user.id]
     );
 
-    await mailer.sendMail({
-      from: process.env.SMTP_FROM || process.env.SMTP_USER,
+    await sendUserNotificationEmail({
       to: user.email,
+      name: user.name,
       subject: "OTP Request",
-      text: "You have initiated a withdrawal request. Use this OTP to complete your request: " + code
+      message: "You have initiated a withdrawal request. Use this OTP to complete your request: " + code
     });
     message(req, "success", "Your withdrawal OTP has been sent to your email.");
     return res.redirect("/dashboard/withdraw-funds");
@@ -238,8 +214,8 @@ export async function completeWithdrawal(req, res, next) {
       : "Your withdrawal request of " + (settings.currency || "") + amount + " has been received and is awaiting processing.";
     try {
       await Promise.all([
-        sendWithdrawalEmail({ to: settings.contact_email, subject: "Withdrawal Request", text: user.name + " submitted a withdrawal request for " + (settings.currency || "") + amount + "." }),
-        sendWithdrawalEmail({ to: user.email, subject: "Successful Withdrawal Request", text: emailText })
+        sendUserNotificationEmail({ to: settings.contact_email, name: "Administrator", subject: "Withdrawal Request", message: user.name + " submitted a withdrawal request for " + (settings.currency || "") + amount + "." }),
+        sendUserNotificationEmail({ to: user.email, name: user.name, subject: "Successful Withdrawal Request", message: emailText })
       ]);
     } catch (mailError) {
       console.error("Withdrawal request email failed:", mailError.message);
