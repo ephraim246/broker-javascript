@@ -167,3 +167,19 @@ export async function toggleModernPlanCompounding(req, res, next) {
     return res.redirect("back");
   } catch (error) { return next(error); }
 }
+
+
+export async function modernPlanDetails(req, res, next) {
+  try {
+    const [[userPlan]] = await getPool().query(
+      "SELECT up.*, p.name AS plan_name, p.allow_compounding FROM user_plans up JOIN plans p ON p.id=up.plan_id WHERE up.id=? AND up.user_id=? LIMIT 1",
+      [req.params.id, req.user.id]
+    );
+    if (!userPlan) return res.status(404).send("Investment plan not found.");
+    const [payouts] = await getPool().query(
+      "SELECT amount, roi_percentage, type, status, processed_at, remarks FROM plan_payouts WHERE user_plan_id=? AND user_id=? ORDER BY created_at DESC",
+      [userPlan.id, req.user.id]
+    );
+    return res.render("user/plan/plan-details", { title: userPlan.plan_name, userPlan, payouts });
+  } catch (error) { return next(error); }
+}
