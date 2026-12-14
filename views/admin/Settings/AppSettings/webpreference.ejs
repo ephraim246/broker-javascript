@@ -10,20 +10,13 @@
                         value="<%= settings.contact_email %>" required>
                 </div>
 
-                <input name="s_currency" value="<%= settings.s_currency %>" id="s_c" type="hidden">
+                <input name="s_currency" value="<%= settings.s_currency || settings.currency || '' %>" id="s_c" type="hidden">
                 <div class="form-group col-md-6">
-                    <h5 class="">Website Currency</h5>
-                    <select name="currency" id="select_c" class="form-control   select2" onchange="changecurr()"
-                        style="width: 100%">
-                        <option value="<?php echo htmlentities($settings->currency); ?>"><%= settings.currency %></option>
-                        @foreach ($currencies as $key => $currency)
-                            <option id="<%= key %>" value="<?php echo html_entity_decode($currency); ?>">
-                                <%= key . ' (' . html_entity_decode(currency) . ')' %></option>
-                        <% } %>
-                    </select>
-
+                    <h5>Website Currency</h5>
+                    <input name="currency" id="select_c" class="form-control" value="<%= settings.currency || '' %>" required>
+                    <small>Enter the currency label used by the website (for example, USD).</small>
                 </div>
-                <input type="hidden" value="<%= settings.site_preference %>" name="site_preference">
+                <input type="hidden" value="<%= settings.site_preference || '' %>" name="site_preference">
                 <div class="form-group col-md-6">
                     <h5 class="">HomePage Url (Redirect)</h5>
                     <input type="text" class="form-control " name="redirect_url"
