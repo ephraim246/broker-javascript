@@ -58,6 +58,7 @@ router.post("/admin/dashboard/numberoftrades", updateUserFields);
 router.post("/admin/dashboard/upgradesignalstatus", (req, res, next) => { req.params.kind = "signal"; return updateManagedUpgradeStatus(req, res, next); });
 router.post("/admin/dashboard/upgradeplanstatus", (req, res, next) => { req.params.kind = "plan"; return updateManagedUpgradeStatus(req, res, next); });
 router.get("/admin/dashboard/deleteplan/:id", (req, res, next) => { req.params.kind = "plan"; return deleteManagedRecord(req, res, next); });
+router.post("/admin/dashboard/trashplan/:id", (req, res, next) => { req.params.kind = "plan"; return deleteManagedRecord(req, res, next); });
 router.post("/admin/dashboard/deleteplan/:id", (req, res, next) => { req.params.kind = "plan"; return deleteManagedRecord(req, res, next); });
 router.get("/admin/dashboard/deletesignal/:id", (req, res, next) => { req.params.kind = "signal"; return deleteManagedRecord(req, res, next); });
 router.post("/admin/dashboard/deletesignal/:id", (req, res, next) => { req.params.kind = "signal"; return deleteManagedRecord(req, res, next); });
