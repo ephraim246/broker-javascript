@@ -150,9 +150,6 @@ export async function saveDeposit(req, res, next) {
         );
         if (!membershipPlan) throw new Error("The selected membership plan is no longer available.");
       }
-      if (deposit.memPlanId) {
-        await connection.query("UPDATE users SET mem_plan_id = ?, updated_at = NOW() WHERE id = ?", [deposit.memPlanId, req.user.id]);
-      }
       await connection.commit();
       try {
         const [[settings]] = await getPool().query("SELECT contact_email,site_name FROM settings WHERE id=1 LIMIT 1");
