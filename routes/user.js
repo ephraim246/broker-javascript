@@ -72,7 +72,9 @@ router.get("/dashboard/binance/error", (req, res) => {
   return res.redirect("/dashboard/deposits");
 });
 router.post("/pay", requireUser, startPaystackPayment);
+router.post("/dashboard/pay", startPaystackPayment);
 router.get("/paystackcallback", handlePaystackCallback);
+router.get("/dashboard/paystackcallback", handlePaystackCallback);
 router.post("/payviaflutterwave", requireUser, startFlutterwavePayment);
 router.get("/rave/callback", handleFlutterwaveCallback);
 router.post("/dashboard/savedeposit", uploadDepositProof, saveDeposit);
@@ -91,6 +93,7 @@ router.get("/dashboard/notifications/:id", showUserNotification);
 router.post("/dashboard/notifications/mark-read", markUserNotificationRead);
 router.post("/dashboard/notifications/mark-all-read", markAllUserNotificationsRead);
 router.post("/dashboard/notifications/delete", deleteUserNotification);
+router.delete("/dashboard/notifications/delete", deleteUserNotification);
 router.get("/dashboard/subtrade", async (req, res, next) => { try { const [accounts] = await getPool().query("SELECT * FROM mt4_details WHERE client_id = ? ORDER BY id DESC", [req.user.id]); res.render("user.subtrade", { title: "MT4 Trading Subscription", accounts }); } catch (error) { next(error); } });
 router.post("/dashboard/savemt4details", saveTradingAccount);
 router.get("/dashboard/delsubtrade/:id", deleteTradingAccount);
