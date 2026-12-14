@@ -54,7 +54,7 @@ router.get("/dashboard/withdraw-funds", async (req, res, next) => {
     const [rows] = await getPool().query("SELECT * FROM wdmethods WHERE name = ? LIMIT 1", [req.session.paymentmethod || ""]);
     const method = rows[0];
     if (!method) return res.redirect("/dashboard/withdrawals");
-    res.render("user/withdraw", { title: "Complete Withdrawal Request", payment_mode: req.session.paymentmethod, default: method.defaultpay === "yes", methodtype: method.methodtype === "crypto" ? "crypto" : "currency" });
+    res.render("user/withdraw", { title: "Complete Withdrawal Request", payment_mode: req.session.paymentmethod, default: method.defaultpay === "yes", methodtype: method.methodtype === "crypto" ? "crypto" : "currency", user: req.user });
   } catch (error) { next(error); }
 });
 router.get("/dashboard/getotp", requestWithdrawalOtp);
