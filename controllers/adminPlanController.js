@@ -16,3 +16,81 @@ export async function updateUserPlanStatusAdmin(req,res,next){try{
  else await getPool().query("UPDATE user_plans SET status=?,notes=?,updated_at=NOW() WHERE id=?",[status,notes??plan.notes,req.params.id]);
  req.session.flash={success:"User investment plan updated."};res.redirect("back");
 }catch(e){next(e)}}
+
+
+export async function listPlanCategoriesAdmin(req, res, next) {
+  try {
+    const [categories] = await getPool().query(
+      "SELECT c.*, COUNT(pc.plan_id) AS plans_count FROM plan_categories c LEFT JOIN plan_plan_category pc ON pc.plan_category_id = c.id GROUP BY c.id ORDER BY c.sort_order, c.name"
+    );
+    return res.render("admin/Plans/categories", { title: "Plan Categories", categories });
+  } catch (error) { return next(error); }
+}
+
+export async function storePlanCategory(req, res, next) {
+  try {
+    const name = String(req.body.name || "").trim();
+    const description = String(req.body.description || "").trim() || null;
+    if (!name || name.length > 255) {
+      req.session.flash = { message: "Enter a category name (maximum 255 characters)." };
+      return res.redirect("/admin/plans/categories");
+    }
+    const [[existing]] = await getPool().query("SELECT id FROM plan_categories WHERE LOWER(name) = LOWER(?) LIMIT 1", [name]);
+    if (existing) {
+      req.session.flash = { message: "A category with that name already exists." };
+      return res.redirect("/admin/plans/categories");
+    }
+    await getPool().query(
+      "INSERT INTO plan_categories (name, description, active, sort_order, created_at, updated_at) SELECT ?, ?, 1, COALESCE(MAX(sort_order),0)+1, NOW(), NOW() FROM plan_categories",
+      [name, description]
+    );
+    req.session.flash = { success: "Category created successfully." };
+    return res.redirect("/admin/plans/categories");
+  } catch (error) { return next(error); }
+}
+
+export async function updatePlanCategory(req, res, next) {
+  try {
+    const name = String(req.body.name || "").trim();
+    const description = String(req.body.description || "").trim() || null;
+    if (!name || name.length > 255) {
+      req.session.flash = { message: "Enter a valid category name." };
+      return res.redirect("/admin/plans/categories");
+    }
+    const [[existing]] = await getPool().query(
+      "SELECT id FROM plan_categories WHERE LOWER(name) = LOWER(?) AND id <> ? LIMIT 1",
+      [name, req.params.id]
+    );
+    if (existing) {
+      req.session.flash = { message: "A category with that name already exists." };
+      return res.redirect("/admin/plans/categories");
+    }
+    const [result] = await getPool().query(
+      "UPDATE plan_categories SET name = ?, description = ?, updated_at = NOW() WHERE id = ?",
+      [name, description, req.params.id]
+    );
+    if (!result.affectedRows) return res.status(404).send("Category not found.");
+    req.session.flash = { success: "Category updated successfully." };
+    return res.redirect("/admin/plans/categories");
+  } catch (error) { return next(error); }
+}
+
+export async function deletePlanCategory(req, res, next) {
+  const connection = await getPool().getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[category]] = await connection.query("SELECT id FROM plan_categories WHERE id = ? FOR UPDATE", [req.params.id]);
+    if (!category) {
+      await connection.rollback();
+      return res.status(404).send("Category not found.");
+    }
+    await connection.query("DELETE FROM plan_plan_category WHERE plan_category_id = ?", [req.params.id]);
+    await connection.query("DELETE FROM plan_categories WHERE id = ?", [req.params.id]);
+    await connection.commit();
+    req.session.flash = { success: "Category deleted successfully." };
+    return res.redirect("/admin/plans/categories");
+  } catch (error) {
+    await connection.rollback();
+    return next(error);
+  } finally { connection.release(); }
+}
