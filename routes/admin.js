@@ -15,7 +15,7 @@ import { createTask, updateTask, deleteTask, completeTask, assignUser, convertLe
 import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent, showFrontpageEditor } from "../controllers/adminFrontendController.js";
 import { processAutomaticRoi } from "../controllers/autoRoiController.js";
 import { listCopyExperts, createCopyExpertPage, editCopyExpertPage, createCopyExpert, updateCopyExpert, deleteCopyExpert, activeCopyTrades, copyTradingStats, uploadCopyExpertPhoto } from "../controllers/adminCopyTradingController.js";
-import { listPlansAdmin, createPlanAdmin, deletePlanAdmin, updateUserPlanStatusAdmin, listPlanCategoriesAdmin, storePlanCategory, updatePlanCategory, deletePlanCategory, togglePlanStatusAdmin, editPlanAdmin, updatePlanAdmin, createPlanPageAdmin, listUserPlansAdmin, showUserPlanDetailsAdmin } from "../controllers/adminPlanController.js";
+import { listPlansAdmin, createPlanAdmin, deletePlanAdmin, updateUserPlanStatusAdmin, listPlanCategoriesAdmin, storePlanCategory, updatePlanCategory, deletePlanCategory, togglePlanStatusAdmin, editPlanAdmin, updatePlanAdmin, createPlanPageAdmin, listUserPlansAdmin, showUserPlanDetailsAdmin, approveUserPlanAdmin, cancelUserPlanAdmin, addUserPlanPayoutAdmin } from "../controllers/adminPlanController.js";
 import { setAssetStatus, setExchangeEnabled, updateExchangeFee } from "../controllers/adminAssetController.js";
 import { pendingBids, approveBid } from "../controllers/adminBidController.js";
 import { ipAddressPage, getBlacklistedAddresses, addBlacklistedAddress, deleteBlacklistedAddress } from "../controllers/adminIpAddressController.js";
@@ -257,7 +257,7 @@ router.delete("/admin/plans/categories/:id", deletePlanCategory);
 router.post("/admin/plans/categories/:id/delete", deletePlanCategory);
 router.post("/admin/plans", createPlanAdmin);
 router.post("/admin/plans/:id/delete", deletePlanAdmin);
-router.get("/admin/user-plans", listUserPlansAdmin);\nrouter.get("/admin/user-plans/:id", showUserPlanDetailsAdmin);\nrouter.post("/admin/user-plans/:id/status", updateUserPlanStatusAdmin);
+router.get("/admin/user-plans", listUserPlansAdmin);\nrouter.get("/admin/user-plans/:id", showUserPlanDetailsAdmin);\nrouter.post("/admin/user-plans/:id/status", updateUserPlanStatusAdmin);\nrouter.post("/admin/user-plans/:id/approve", approveUserPlanAdmin);\nrouter.post("/admin/user-plans/:id/cancel", cancelUserPlanAdmin);\nrouter.post("/admin/user-plans/:id/payout", addUserPlanPayoutAdmin);
 router.get("/admin/copy", listCopyExperts);
 router.get("/admin/copy/create", createCopyExpertPage);
 router.get("/admin/copy/:id/edit", editCopyExpertPage);
