@@ -25,7 +25,7 @@ app.set("views", path.join(__dirname, "views"));
 
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+app.use(express.json({ verify: function (req, res, buffer) { if (req.originalUrl.split("?")[0] === "/stripe/webhook") req.rawBody = Buffer.from(buffer); } }));
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "public")));
 app.use(session({ secret: process.env.SESSION_SECRET || "replace-before-deployment", resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" } }));
