@@ -48,6 +48,7 @@ router.post("/user/confirm-password", requireUser, confirmPassword);
 router.get("/forgot-password", showForgotPassword);
 router.post("/forgot-password", requestPasswordReset);
 router.get("/reset-password", showResetPassword);
+router.get("/reset-password/:token", showResetPassword);
 router.post("/reset-password", resetPassword);
 
 router.get("/two-factor-challenge", showUserTwoFactorChallenge);
