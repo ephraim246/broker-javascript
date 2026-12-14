@@ -4,7 +4,7 @@ import { getPool } from "../database/pool.js";
 import { requireAdmin } from "../middleware/adminAuth.js";
 import { showAdminLogin, adminLogin, adminLogout, showAdminTwoFactor, verifyAdminTwoFactor, showAdminForgotPassword, requestAdminPasswordReset, showAdminResetPassword, resetAdminPassword } from "../controllers/adminAuthController.js";
 import { dashboard, plans, activeInvestments, signals, activeSignals } from "../controllers/adminController.js";
-import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal, deleteDeposit, processDeposit, viewDepositImage } from "../controllers/adminFinanceController.js";
+import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal, deleteDeposit, processDeposit, viewDepositImage, viewDepositProof } from "../controllers/adminFinanceController.js";
 import { listLoanApplications, updateLoanStatus, deleteLoanApplication } from "../controllers/adminLoanController.js";
 import { showCourses, addCourse, updateCourse, deleteCourse, showLessons, addLesson, updateLesson, deleteLesson, showCategories, addCategory, deleteCategory, lessonsWithoutCourse, uploadCourseImage } from "../controllers/adminMembershipController.js";
 import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount, markAdminNotificationRead, deleteAdminNotification, adminShowNotification } from "../controllers/notificationController.js";
@@ -87,6 +87,7 @@ router.post("/admin/dashboard/pwithdrawal", decideWithdrawal);
 router.post("/admin/dashboard/deldeposit/:id", deleteDeposit);
 router.post("/admin/dashboard/pdeposit/:id", processDeposit);
 router.get("/admin/dashboard/viewimage/:id", viewDepositImage);
+router.get("/admin/dashboard/deposit-proof/:id", viewDepositProof);
 
 router.get("/admin/dashboard/adduser", (req, res) => res.render("admin/referuser", { title: "Add User" }));
 router.post("/admin/dashboard/saveuser", createManagedUser);
