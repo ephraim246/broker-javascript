@@ -1,60 +1,38 @@
-<?php
-if (Auth('admin')->User()->dashboard_style == 'light') {
-    $text = 'dark';
-} else {
-    $text = 'light';
-}
-?>
 <% layout("layouts/app") -%>
 <%- include("admin/topmenu") %>
-    <%- include("admin/sidebar") %>
-    <div class="main-panel">
-        <div class="content  ">
-            <div class="page-inner">
-                <div class="mt-2 mb-4">
-                    <h1 class="title1  d-inline"><%= user.name %> login activities</h1>
-                    <div class="d-inline">
-                        <div class="float-right btn-group">
-                            <a class="btn btn-primary btn-sm" href="<%= route('viewuser', user.id) %>"> <i
-                                    class="fa fa-arrow-left"></i> back</a>
-                        </div>
-                    </div>
-                </div>
-                <x-danger-alert />
-                <x-success-alert />
-                <div class="mb-5 row">
-                    <% if (count(activities) { %> > 0)
-                        <div class="mb-4 col-md-12">
-                            <a class="btn btn-danger btn-sm" href="<%= route('clearactivity', user.id) %>"> <i
-                                    class="fa fa-trash"></i> Clear Data</a>
-                        </div>
-                    <% } %>
-                    <div class="col-md-12 card shadow p-4 ">
-                        <div class="table-responsive" data-example-id="hoverable-table">
-                            <table id="ShipTable" class="table table-hover ">
-                                <thead>
-                                    <tr>
-                                        
-                                        <th>IP Address</th>
-                                        <th>Device/OS/Browser</th>
-                                        <th>Date/Time logged in</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <% for (const activity of (activities || [])) { %>
-                                        <tr>
-                                            
-                                            <td><%= activity.ip_address %></td>
-                                            <td><%= activity.device %>/<%= activity.os %>/<%= activity.browser %></td>
-                                            <td><%= \Carbon\Carbon::parse(activity.created_at).toDayDateTimeString() %>
-                                            </td>
-                                        </tr>
-                                    <% } %>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<%- include("admin/sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="mt-2 mb-4 d-flex justify-content-between align-items-center">
+        <h1 class="title1"><%= user.name %> login activities</h1>
+        <a class="btn btn-primary btn-sm" href="/admin/dashboard/viewuser/<%= user.id %>"><i class="fa fa-arrow-left"></i> Back</a>
+      </div>
+      <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+      <% if (activities && activities.length > 0) { %>
+        <div class="mb-4">
+          <form method="post" action="/admin/dashboard/clearactivity/<%= user.id %>" onsubmit="return confirm('Clear all login activity for this user?')">
+            <button class="btn btn-danger btn-sm" type="submit"><i class="fa fa-trash"></i> Clear data</button>
+          </form>
         </div>
-    
+      <% } %>
+      <div class="col-md-12 card shadow p-4">
+        <div class="table-responsive">
+          <table id="ShipTable" class="table table-hover">
+            <thead><tr><th>IP address</th><th>Device / OS / Browser</th><th>Date and time</th></tr></thead>
+            <tbody>
+              <% for (const activity of (activities || [])) { %>
+                <tr>
+                  <td><%= activity.ip_address || "N/A" %></td>
+                  <td><%= [activity.device, activity.os, activity.browser].filter(Boolean).join(" / ") || "N/A" %></td>
+                  <td><%= activity.created_at ? new Date(activity.created_at).toLocaleString() : "N/A" %></td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (!activities || activities.length === 0) { %><p class="text-muted text-center py-4">No login activity recorded.</p><% } %>
+      </div>
+    </div>
+  </div>
+</div>
