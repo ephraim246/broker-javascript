@@ -312,10 +312,20 @@ export async function createSubscriberAccountFromSavedMt4(req, res, next) {
   }
 
   let password;
+  let body;
   try {
     password = decryptMt4Password(account.mt4_password);
     if (!password) throw new Error("The submitted investor password is unavailable.");
-    const body = await provider(req, "/create-sub-account", "POST", {
+  } catch (error) {
+    await getPool().query(
+      "UPDATE mt4_details SET status = 'Pending', updated_at = NOW() WHERE id = ? AND status = 'Processing'",
+      [id]
+    ).catch(function (resetError) { console.error("Could not reset MT4 submission status:", resetError.message); });
+    return next(error);
+  }
+
+  try {
+    body = await provider(req, "/create-sub-account", "POST", {
       login: account.mt4_id,
       password,
       serverName: account.server,
@@ -324,17 +334,24 @@ export async function createSubscriberAccountFromSavedMt4(req, res, next) {
       account_type: account.account_type,
       baseCurrency: account.currency || "USD"
     });
-    await confirmSubscriber(req, id);
-    return back(req, res, "success", providerMessage(body));
   } catch (error) {
     // A definitive provider rejection is safe to retry. Network/5xx failures
     // stay in Processing so an admin can check the provider before retrying.
-    if (!error.status || error.status < 500) {
+    if (error.status && error.status < 500) {
       await getPool().query(
         "UPDATE mt4_details SET status = 'Pending', updated_at = NOW() WHERE id = ? AND status = 'Processing'",
         [id]
       ).catch(function (resetError) { console.error("Could not reset MT4 submission status:", resetError.message); });
     }
+    return next(error);
+  }
+
+  try {
+    await confirmSubscriber(req, id);
+    return back(req, res, "success", providerMessage(body));
+  } catch (error) {
+    // The provider accepted the account. Keep Processing so an admin can
+    // confirm locally without accidentally creating a second provider account.
     return next(error);
   }
 }
