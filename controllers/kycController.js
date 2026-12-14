@@ -3,6 +3,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { randomBytes } from "node:crypto";
 import { getPool } from "../database/pool.js";
+import { sendUserNotificationEmail } from "../services/mailer.js";
 
 const uploadDir = path.resolve("public/uploads");
 fs.mkdirSync(uploadDir, { recursive: true });
@@ -33,6 +34,11 @@ export async function submitKyc(req, res, next) {
         req.session.flash = { message: "Please complete all required identity-verification fields." };
         return res.redirect("/dashboard/kyc-form");
       }
+    }
+    if (String(req.body.first_name || "").trim().length > 255) {
+      cleanup();
+      req.session.flash = { message: "First name must not exceed 255 characters." };
+      return res.redirect("/dashboard/kyc-form");
     }
     if (!front || !back) {
       cleanup();
@@ -66,19 +72,12 @@ export async function submitKyc(req, res, next) {
     }
     try {
       const [[settings]] = await getPool().query("SELECT site_name, contact_email, site_address FROM settings WHERE id = 1 LIMIT 1");
-      if (settings?.contact_email && process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
-        const nodemailer = (await import("nodemailer")).default;
-        const transporter = nodemailer.createTransport({
-          host: process.env.SMTP_HOST,
-          port: Number(process.env.SMTP_PORT || 587),
-          secure: String(process.env.SMTP_SECURE || "false") === "true",
-          auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-        });
-        await transporter.sendMail({
-          from: process.env.SMTP_FROM || process.env.SMTP_USER,
+      if (settings?.contact_email) {
+        await sendUserNotificationEmail({
           to: settings.contact_email,
+          name: "Administrator",
           subject: "Identity Verification Request from " + req.user.name,
-          text: req.user.name + " (" + req.user.email + ") submitted a KYC application. Review it in the admin dashboard: " + String(settings.site_address || "").replace(/\/$/, "") + "/admin/dashboard/kyc-applications"
+          message: req.user.name + " (" + req.user.email + ") submitted a KYC application. Review it in the admin dashboard: " + String(settings.site_address || "").replace(/\/$/, "") + "/admin/dashboard/kyc-applications"
         });
       }
     } catch (mailError) {
