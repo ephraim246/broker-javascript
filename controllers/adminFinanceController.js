@@ -17,12 +17,12 @@ function flash(req, key, value) { req.session.flash = { [key]: value }; }
 export async function processWithdrawalPage(req, res, next) {
   try {
     const [[withdrawal]] = await getPool().query(
-      "SELECT w.*, u.name AS user_name, u.email AS user_email, u.currency FROM withdrawals w LEFT JOIN users u ON u.id = w.user WHERE w.id = ? LIMIT 1",
+      "SELECT w.*, u.name AS user_name, u.email AS user_email, u.currency, u.bank_name, u.account_name, u.account_number, u.swift_code, u.btc_address, u.eth_address, u.ltc_address, u.usdt_address FROM withdrawals w LEFT JOIN users u ON u.id = w.user WHERE w.id = ? LIMIT 1",
       [req.params.id]
     );
     if (!withdrawal) return res.status(404).render("errors/404", { title: "Withdrawal not found" });
     const [[method]] = await getPool().query("SELECT * FROM wdmethods WHERE name = ? LIMIT 1", [withdrawal.payment_mode]);
-    return res.render("admin/Withdrawals/pwithrdawal", { title: "Process withdrawal request", withdrawal, method, user: withdrawal });
+    return res.render("admin/Withdrawals/pwithrdawal", { title: "Process withdrawal request", withdrawal, method, user: { name: withdrawal.user_name, email: withdrawal.user_email } });
   } catch (error) { next(error); }
 }
 
