@@ -31,13 +31,13 @@ export async function submitKyc(req, res, next) {
       if (!String(req.body[field] || "").trim()) {
         cleanup();
         req.session.flash = { message: "Please complete all required identity-verification fields." };
-        return res.redirect("/dashboard/verify-account");
+        return res.redirect("/dashboard/kyc-form");
       }
     }
     if (!front || !back) {
       cleanup();
       req.session.flash = { message: "Upload both the front and back of your identity document." };
-      return res.redirect("/dashboard/verify-account");
+      return res.redirect("/dashboard/kyc-form");
     }
     connection = await getPool().getConnection();
     try {
@@ -60,7 +60,7 @@ export async function submitKyc(req, res, next) {
       cleanup();
       if (error.code === "ER_DUP_ENTRY") {
         req.session.flash = { message: "This email address has already been used for a KYC application." };
-        return res.redirect("/dashboard/verify-account");
+        return res.redirect("/dashboard/kyc-form");
       }
       throw error;
     }
@@ -85,7 +85,7 @@ export async function submitKyc(req, res, next) {
       console.error("KYC admin notification email failed:", mailError.message);
     }
     req.session.flash = { success: "Your identity-verification application was submitted and is under review." };
-    return res.redirect("/dashboard/verify-account");
+    return res.redirect("/dashboard/kyc-form");
   } catch (error) {
     if (connection && transactionStarted) {
       try { await connection.rollback(); } catch (rollbackError) { error.rollbackError = rollbackError; }
