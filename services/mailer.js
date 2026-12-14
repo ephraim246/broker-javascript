@@ -135,3 +135,9 @@ export async function sendAdminPasswordResetCodeEmail(admin, siteName = "Broker"
   });
   return { sent: true };
 }
+
+export async function sendMt4SubscriptionEmail({ to, subject, message }) {
+  if (!to) return { sent: false };
+  await deliver({ to, subject: String(subject || "MT4 subscription update"), text: String(message || "") });
+  return { sent: true };
+}
