@@ -262,6 +262,10 @@ export async function setAccountDeployment(req, res, next) {
 
 export async function confirmLocalSubscription(req, res, next) {
   try {
+    const [[account]] = await getPool().query("SELECT status FROM mt4_details WHERE id = ? LIMIT 1", [req.params.id]);
+    if (!account || String(account.status || "").toLowerCase() !== "processing") {
+      return back(req, res, "message", "Only a provider-processed MT4 submission can be confirmed.");
+    }
     await confirmSubscriber(req, req.params.id);
     return back(req, res, "success", "Subscription account activated and the user was notified.");
   } catch (error) { next(error); }
