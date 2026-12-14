@@ -1,7 +1,8 @@
 import bcrypt from "bcryptjs";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { getPool } from "../database/pool.js";
 import { createEmailVerificationUrl, emailVerificationEnabled, isValidEmailVerificationLink } from "../services/emailVerification.js";
-import { sendVerificationEmail } from "../services/mailer.js";
+import { sendVerificationEmail, sendPasswordResetEmail } from "../services/mailer.js";
 
 const verificationResendAttempts = new Map();
 
@@ -235,4 +236,130 @@ export function logout(req, res, next) {
     res.clearCookie("connect.sid");
     res.redirect("/login");
   });
+}
+
+
+export async function showForgotPassword(req, res, next) {
+  try {
+    const [[settings]] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
+    return res.render("auth/forgot-password", { title: "Forgot Password", settings: settings || {}, formData: {}, errors: {} });
+  } catch (error) { next(error); }
+}
+
+export async function requestPasswordReset(req, res, next) {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      req.session.flash = { message: "Enter a valid email address." };
+      return res.redirect("/forgot-password");
+    }
+
+    const [[user]] = await getPool().query(
+      "SELECT id, name, email FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1",
+      [email]
+    );
+
+    // Keep the response identical whether or not the account exists.
+    if (user) {
+      const token = randomBytes(32).toString("hex");
+      const tokenHash = createHash("sha256").update(token).digest("hex");
+      await getPool().query("DELETE FROM password_resets WHERE LOWER(email) = LOWER(?)", [user.email]);
+      await getPool().query(
+        "INSERT INTO password_resets (email, token, created_at) VALUES (?, ?, NOW())",
+        [user.email, tokenHash]
+      );
+
+      const [[settings]] = await getPool().query("SELECT site_name FROM settings WHERE id = 1 LIMIT 1");
+      const baseUrl = String(process.env.APP_URL || "").replace(/\\/$/, "");
+      if (!baseUrl) throw new Error("APP_URL must be configured to send password reset links.");
+      const resetUrl = baseUrl + "/reset-password?email=" + encodeURIComponent(user.email) + "&token=" + encodeURIComponent(token);
+      try {
+        await sendPasswordResetEmail(user, settings?.site_name || "Broker", resetUrl);
+      } catch (mailError) {
+        await getPool().query("DELETE FROM password_resets WHERE LOWER(email) = LOWER(?)", [user.email]);
+        throw mailError;
+      }
+    }
+
+    req.session.flash = { success: "If an account matches that email address, a password reset link will be sent shortly." };
+    return res.redirect("/forgot-password");
+  } catch (error) { next(error); }
+}
+
+export async function showResetPassword(req, res, next) {
+  try {
+    const email = String(req.query.email || "").trim().toLowerCase();
+    const token = String(req.query.token || "");
+    if (!email || !/^[a-f0-9]{64}$/i.test(token)) {
+      req.session.flash = { message: "This password reset link is invalid or has expired." };
+      return res.redirect("/forgot-password");
+    }
+    const [[reset]] = await getPool().query(
+      "SELECT email FROM password_resets WHERE LOWER(email) = LOWER(?) AND created_at >= DATE_SUB(NOW(), INTERVAL 60 MINUTE) LIMIT 1",
+      [email]
+    );
+    if (!reset) {
+      req.session.flash = { message: "This password reset link is invalid or has expired." };
+      return res.redirect("/forgot-password");
+    }
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    const [[stored]] = await getPool().query(
+      "SELECT token FROM password_resets WHERE LOWER(email) = LOWER(?) AND created_at >= DATE_SUB(NOW(), INTERVAL 60 MINUTE) LIMIT 1",
+      [email]
+    );
+    const expected = Buffer.from(String(stored?.token || ""), "hex");
+    const actual = Buffer.from(tokenHash, "hex");
+    if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+      req.session.flash = { message: "This password reset link is invalid or has expired." };
+      return res.redirect("/forgot-password");
+    }
+    const [[settings]] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
+    return res.render("auth/reset-password", { title: "Reset Password", settings: settings || {}, email, token, errors: {} });
+  } catch (error) { next(error); }
+}
+
+export async function resetPassword(req, res, next) {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const token = String(req.body.token || "");
+    const password = String(req.body.password || "");
+    const confirmation = String(req.body.password_confirmation || "");
+    if (password.length < 8 || password !== confirmation) {
+      req.session.flash = { message: "Passwords must match and contain at least 8 characters." };
+      return res.redirect("/reset-password?email=" + encodeURIComponent(email) + "&token=" + encodeURIComponent(token));
+    }
+    if (!/^[a-f0-9]{64}$/i.test(token)) {
+      req.session.flash = { message: "This password reset link is invalid or has expired." };
+      return res.redirect("/forgot-password");
+    }
+
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    const connection = await getPool().getConnection();
+    try {
+      await connection.beginTransaction();
+      const [rows] = await connection.query(
+        "SELECT email, token FROM password_resets WHERE LOWER(email) = LOWER(?) AND created_at >= DATE_SUB(NOW(), INTERVAL 60 MINUTE) LIMIT 1 FOR UPDATE",
+        [email]
+      );
+      const stored = rows[0];
+      const expected = Buffer.from(String(stored?.token || ""), "hex");
+      const actual = Buffer.from(tokenHash, "hex");
+      if (!stored || expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+        await connection.rollback();
+        req.session.flash = { message: "This password reset link is invalid or has expired." };
+        return res.redirect("/forgot-password");
+      }
+      const passwordHash = await bcrypt.hash(password, 12);
+      await connection.query("UPDATE users SET password = ?, updated_at = NOW() WHERE LOWER(email) = LOWER(?)", [passwordHash, email]);
+      await connection.query("DELETE FROM password_resets WHERE LOWER(email) = LOWER(?)", [email]);
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+    req.session.flash = { success: "Your password has been reset. Please sign in." };
+    return res.redirect("/login");
+  } catch (error) { next(error); }
 }
