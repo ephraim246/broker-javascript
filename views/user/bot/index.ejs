@@ -121,7 +121,7 @@
                                class="flex-1 text-center py-2 px-3 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-lg text-sm font-medium transition-colors">
                                 View Details
                             </a>
-                            <a href="<%= route('user.bots.history', investment) %>"
+                            <a href="<%= "/dashboard/bot-trading/investments/" + investment.id + "/history" %>"
                                class="flex-1 text-center py-2 px-3 bg-gray-50 hover:bg-gray-100 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-400 rounded-lg text-sm font-medium transition-colors">
                                 History
                             </a>
@@ -264,7 +264,7 @@
                 <% } %>
             </div>
 
-            <% if (bots.count() { %> === 0)
+            <% if (!(bots || []).length) {
             <div class="text-center py-12">
                 <div class="w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
                     <i data-lucide="bot" class="w-12 h-12 text-gray-400"></i>
