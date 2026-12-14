@@ -1,6 +1,2 @@
 <% layout("layouts/dasht") -%>
-<div class="container py-4">
-  <h1 class="h3">Plan payment unavailable</h1>
-  <p>This legacy investment-plan payment flow is disabled because its payment and payout schema has not been verified.</p>
-  <a href="/dashboard/deposits">Go to supported deposits</a>
-</div>
+<div class="container py-4"><div class="row justify-content-center"><div class="col-lg-7"><div class="card shadow-sm"><div class="card-body p-4"><h1 class="h4">Complete investment payment</h1><p class="text-muted">Plan: <strong><%= userPlan.plan_name %></strong></p><p>Amount: <strong><%= userPlan.invested_amount %></strong></p><p class="small text-muted">Complete your payment using the payment instructions provided by the platform, then submit the transaction reference below. Your investment remains pending until an administrator verifies it.</p><form method="POST" action="/dashboard/new-plans/payment/<%= userPlan.id %>"><div class="mb-3"><label class="form-label" for="transaction_id">Transaction reference</label><input class="form-control" id="transaction_id" name="transaction_id" maxlength="255" required value="<%= userPlan.payment_reference || '' %>"></div><button class="btn btn-primary" type="submit">Submit payment reference</button> <a class="btn btn-outline-secondary" href="/dashboard/new-plans/mine">Back</a></form></div></div></div></div></div>
