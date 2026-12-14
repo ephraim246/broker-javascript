@@ -1,4 +1,6 @@
 import { getPool } from "../database/pool.js";
+import { createHash, randomBytes } from "node:crypto";
+import { sendPasswordResetEmail } from "../services/mailer.js";
 function flash(req, type, message) { req.session.flash = { [type]: message }; }
 function back(req, res, type, message) { flash(req, type, message); return res.redirect("back"); }
 
@@ -141,6 +143,43 @@ export async function deleteManagedUser(req, res, next) {
     await connection.rollback().catch(() => {});
     return next(error);
   } finally { connection.release(); }
+}
+
+
+export async function sendManagedUserPasswordReset(req, res, next) {
+  const userId = Number(req.params.id);
+  if (!Number.isSafeInteger(userId) || userId <= 0) return res.status(400).send("Invalid user.");
+  try {
+    const [[user]] = await getPool().query("SELECT id, name, email FROM users WHERE id = ? LIMIT 1", [userId]);
+    if (!user) return res.status(404).send("User not found.");
+    const email = String(user.email || "").trim().toLowerCase();
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      return back(req, res, "error", "This user does not have a valid email address.");
+    }
+    const baseUrl = String(process.env.APP_URL || "").replace(/\\/$/, "");
+    if (!baseUrl) throw new Error("APP_URL must be configured to send password reset links.");
+    const token = randomBytes(32).toString("hex");
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    const connection = await getPool().getConnection();
+    try {
+      await connection.beginTransaction();
+      await connection.query("DELETE FROM password_resets WHERE LOWER(email) = LOWER(?)", [email]);
+      await connection.query("INSERT INTO password_resets (email, token, created_at) VALUES (?, ?, NOW())", [email, tokenHash]);
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback().catch(() => {});
+      throw error;
+    } finally { connection.release(); }
+    const [[settings]] = await getPool().query("SELECT site_name FROM settings WHERE id = 1 LIMIT 1");
+    const resetUrl = baseUrl + "/reset-password?email=" + encodeURIComponent(email) + "&token=" + encodeURIComponent(token);
+    try {
+      await sendPasswordResetEmail(user, settings?.site_name || "Broker", resetUrl);
+    } catch (mailError) {
+      await getPool().query("DELETE FROM password_resets WHERE LOWER(email) = LOWER(?) AND token = ?", [email, tokenHash]);
+      throw mailError;
+    }
+    return back(req, res, "success", "A secure password reset link was sent to the user's email address.");
+  } catch (error) { next(error); }
 }
 
 export async function setRelatedStatus(req, res, next) {

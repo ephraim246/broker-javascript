@@ -556,9 +556,8 @@
                  <button type="button" class="close " data-dismiss="modal">&times;</button>
              </div>
              <div class="modal-body ">
-                 <p class="">Are you sure you want to reset password for <%= user.name %> to <span
-                         class="text-primary font-weight-bolder">user01236</span></p>
-                 <a class="btn " href="<%= url('admin/dashboard/resetpswd') %>/<%= user.id %>">Reset Now</a>
+                 <p class="">Send a secure, time-limited password reset link to <%= user.name %> at <%= user.email %>. The user's current password will not be changed until they use the link.</p>
+                 <form method="post" action="<%= url('admin/dashboard/resetpswd') %>/<%= user.id %>" onsubmit="return confirm('Send a password reset link to this user?')"><button class="btn btn-primary" type="submit">Send reset link</button></form>
              </div>
          </div>
      </div>
