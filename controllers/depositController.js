@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { randomBytes } from "node:crypto";
 import { getPool } from "../database/pool.js";
 import { sendDepositStatusEmail } from "../services/mailer.js";
+import { notifyDepositReceived } from "../services/notificationService.js";
 import { createStripePaymentIntent, retrieveStripePaymentIntent, creditStripePaymentIntent, verifyStripeWebhookSignature } from "../services/stripePayments.js";
 
 const uploadDir = path.resolve("public/uploads");
@@ -178,6 +179,18 @@ export async function saveDeposit(req, res, next) {
         }
       } catch (mailError) {
         console.error("Pending deposit notification email failed:", mailError.message);
+      }
+      try {
+        await notifyDepositReceived({
+          userId: req.user.id,
+          userName: req.user.name,
+          userEmail: req.user.email,
+          amount: deposit.amount,
+          currency: req.user.currency || "",
+          depositId: created.insertId
+        });
+      } catch (notificationError) {
+        console.error("Pending deposit notification creation failed:", notificationError.message);
       }
       delete req.session.deposit;
       flash(req, "success", "Your deposit proof was submitted as pending review. Funds have not been credited.");
