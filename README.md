@@ -118,3 +118,13 @@ The admin sign-in page includes a recovery flow. It sends a six-digit code to th
 ## Social sign-in
 
 Google and Facebook OAuth sign-in are supported through the authorization-code flow with session-bound, short-lived state validation. Configure each provider's client ID, client secret, and exact callback URL in `.env`; callback URLs must also be registered in the provider developer console. Google sign-in requires a verified email address. Facebook sign-in additionally requires a supported `FACEBOOK_GRAPH_VERSION`. Other Laravel Socialite provider routes are not enabled because the checked-in Laravel services configuration only defines Google and Facebook credentials.
+
+
+## Crypto exchange history ownership
+
+Before using cryptocurrency exchanges on an existing database, run
+`database/migrations/20261214_add_user_id_to_crypto_records.sql` once. The legacy
+`crypto_records` table did not store a user ID, so old records are left unassigned
+rather than exposed to every account. New exchanges are saved with the authenticated
+user ID, and the history page displays only that user's records. Back up the database
+before applying the SQL migration.
