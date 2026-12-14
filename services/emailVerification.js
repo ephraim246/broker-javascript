@@ -36,6 +36,8 @@ export function createEmailVerificationUrl(user) {
 export function isValidEmailVerificationLink(user, params, query) {
   if (!user || String(user.id) !== String(params.id)) return false;
 
+  if (!query || Object.keys(query).some(function (key) { return key !== "expires" && key !== "signature"; })) return false;
+
   const expires = Number(query.expires);
   if (!Number.isSafeInteger(expires) || expires <= Math.floor(Date.now() / 1000)) return false;
 
