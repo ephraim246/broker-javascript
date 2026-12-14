@@ -38,17 +38,17 @@ export async function requestWithdrawalOtp(req, res, next) {
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
     });
 
+    await getPool().query(
+      "UPDATE users SET withdrawotp = ?, updated_at = NOW() WHERE id = ?",
+      [code, user.id]
+    );
+
     await mailer.sendMail({
       from: process.env.SMTP_FROM || process.env.SMTP_USER,
       to: user.email,
       subject: "OTP Request",
       text: "You have initiated a withdrawal request. Use this OTP to complete your request: " + code
     });
-
-    await getPool().query(
-      "UPDATE users SET withdrawotp = ?, updated_at = NOW() WHERE id = ?",
-      [code, user.id]
-    );
     message(req, "success", "Your withdrawal OTP has been sent to your email.");
     return res.redirect("/dashboard/withdraw-funds");
   } catch (error) {
