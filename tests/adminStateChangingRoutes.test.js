@@ -31,6 +31,8 @@ const mutationRoutes = [
   "/admin/dashboard/addsignal",
   "/admin/dashboard/updatesignal",
   "/admin/dashboard/addsignalhistory",
+  "/admin/dashboard/sendmailtooneuser",
+  "/admin/dashboard/tradingprogress",
   "/admin/dashboard/off_upgrade_fee_lock/:id",
   "/admin/dashboard/on_upgrade_fee_lock/:id",
   "/admin/dashboard/off_withdrawal_fee_lock/:id",

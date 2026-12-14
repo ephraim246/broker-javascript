@@ -80,6 +80,8 @@ app.use(async (req, res, next) => {
       usertax: "/admin/dashboard/usertax",
       withdrawalcode: "/admin/dashboard/withdrawalcode",
       notifyuser: "/admin/dashboard/notifyuser",
+      sendmailtooneuser: "/admin/dashboard/sendmailtooneuser",
+      tradingprogress: "/admin/dashboard/tradingprogress",
       upgradeplanstatus: "/admin/dashboard/upgradeplanstatus",
       upgradesignalstatus: "/admin/dashboard/upgradesignalstatus",
       topup: "/admin/topup"
