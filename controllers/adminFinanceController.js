@@ -149,12 +149,12 @@ async function callEarnings(action,path,data,req){
 async function creditReferralTree(connection,userId,amount,settings){
  let parentId=userId;
  const seen=new Set([Number(userId)]);
- for(let level=0;level<5;level++){
+ for(let level=0;level<6;level++){
   const [[current]]=await connection.query("SELECT ref_by FROM users WHERE id=? LIMIT 1",[parentId]);
   const ancestorId=Number(current?.ref_by||0);
   if(!ancestorId||seen.has(ancestorId))break;
   seen.add(ancestorId);
-  const percentage=Number(settings["referral_commission"+(level+1)]||0);
+  const percentage=level===0?0:Number(settings["referral_commission"+level]||0);
   const commission=amount*percentage/100;
   if(commission>0){
    await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,ref_bonus=COALESCE(ref_bonus,0)+?,updated_at=NOW() WHERE id=?",[commission,commission,ancestorId]);
@@ -195,7 +195,7 @@ export async function processDeposit(req,res,next){
      await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,ref_bonus=COALESCE(ref_bonus,0)+?,updated_at=NOW() WHERE id=?",[commission,commission,user.ref_by]);
      await connection.query("INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,'Credit',?,'Ref_bonus',NOW(),NOW())",[user.ref_by,commission]);
     }
-    await creditReferralTree(connection,user.ref_by,amount,settings);
+    await creditReferralTree(connection,user.id,amount,settings);
    }
    if(locked.mem_plan_id)await connection.query("UPDATE users SET mem_plan_id=? WHERE id=?",[locked.mem_plan_id,user.id]);
    await connection.commit();
