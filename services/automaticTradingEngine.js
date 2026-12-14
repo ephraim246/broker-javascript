@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { getPool } from "../database/pool.js";
+import { sendUserNotificationEmail } from "./mailer.js";
 
 function between(min, max) {
   return randomInt(min, max + 1);
@@ -93,6 +94,20 @@ async function processTrade(pool, id, now, winRate) {
     );
 
     await connection.commit();
+    if (user.sendroiemail === "Yes") {
+      try {
+        await sendUserNotificationEmail({
+          to: user.email,
+          name: user.name,
+          subject: "Trading Result: " + outcome.result,
+          message: outcome.result === "WIN"
+            ? "Your " + asset + " trade completed successfully with a profit of " + (user.currency || "") + profit + "."
+            : "Your " + asset + " trade resulted in a " + outcome.percentage + "% loss. " + (user.currency || "") + refund + " was refunded to your account."
+        });
+      } catch (mailError) {
+        console.error("Trading result email failed for user " + user.id + ":", mailError.message);
+      }
+    }
     return outcome.result === "WIN" ? "win" : "loss";
   } catch (error) {
     await connection.rollback().catch(() => {});
