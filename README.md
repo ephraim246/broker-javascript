@@ -11,10 +11,10 @@ The JavaScript application includes the main customer and administrator areas, a
 **Important:** This application uses the existing Laravel MySQL schema. An empty database is not enough. For a local copy, create the schema from the original Laravel migrations or use a sanitized local database backup. Do not import an unredacted production dump into a development machine; it may contain real customer, transaction, contact, and access data. Then apply the JavaScript additive migrations listed below.
 
 1. Install Node.js 20 or newer and MySQL.
-2. Create a MySQL database and import the original Laravel database backup/schema into it. Do not use a production database for testing.
+2. Create an empty local MySQL database (for example, `broker`). Import `database/schema/laravel-base-schema.sql` into it. This is a schema-only bootstrap with 59 tables and no customer records. In MySQL Workbench, use **Server → Data Import → Import from Self-Contained File**, select that SQL file, choose your new schema as the target, and start the import. Do not import an unredacted production dump.
 3. In this repository, copy `.env.example` to `.env` and set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` for that local database.
 4. Set a private local `SESSION_SECRET` (at least 32 random characters). Keep the original Laravel `APP_KEY` if you need to read existing Laravel-encrypted 2FA values.
-5. Back up the database, then review and apply each required SQL file in `database/migrations/` once, after the original Laravel schema is present. Some files contain `ALTER TABLE` statements and must not be run twice. Check for existing custom columns before applying them.
+5. Review the SQL files in `database/migrations/` and apply only the tables or columns that are missing from your imported schema. The schema-only bootstrap already contains several custom columns, so do not blindly run every `ALTER TABLE` file. The `mem_plans` creation migration is safe to run even if that table already exists.
 6. Run `npm install`.
 7. Run `npm run db:check` and fix any missing tables or columns it reports before starting the app.
 8. Run `npm test`.
