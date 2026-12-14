@@ -75,17 +75,19 @@ async function processInvestment(pool, investmentId, now) {
 
     if (new Date(investment.expires_at) <= now) {
       const netProfit = Number(investment.total_profit || 0) - Number(investment.total_loss || 0);
-      if (balance > 0) {
-        await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,updated_at=NOW() WHERE id=?", [balance, user.id]);
+      // Profits were credited as trades occurred; do not credit them again at expiry.
+      const returnAmount = Math.max(0, balance - Number(investment.total_profit || 0));
+      if (returnAmount > 0) {
+        await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,updated_at=NOW() WHERE id=?", [returnAmount, user.id]);
         await connection.query(
           "INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,'Bot Investment Return',NOW(),NOW())",
-          [user.id, "Bot Investment Completed - " + bot.name, balance]
+          [user.id, "Bot Investment Completed - " + bot.name, returnAmount]
         );
       }
       await connection.query("UPDATE user_bot_investments SET status='completed',updated_at=NOW() WHERE id=?", [investment.id]);
       await connection.query(
         "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,?,0,?,'UserBotInvestment',NOW(),NOW())",
-        [user.id, "Bot Investment Completed", "Your " + bot.name + " bot investment has completed. Final balance returned: " + (user.currency || "") + balance + ". Net profit: " + (user.currency || "") + netProfit + ".", netProfit > 0 ? "success" : "info", investment.id]
+        [user.id, "Bot Investment Completed", "Your " + bot.name + " bot investment has completed. Final investment balance returned: " + (user.currency || "") + returnAmount + ". Net profit already credited: " + (user.currency || "") + netProfit + ".", netProfit > 0 ? "success" : "info", investment.id]
       );
       await connection.commit();
       return "expired";
