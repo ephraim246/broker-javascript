@@ -117,6 +117,33 @@
       <% } %>
     </section>
 
+    <section class="mb-7 rounded-2xl bg-white p-6 shadow dark:bg-gray-800">
+      <h2 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Browser Sessions</h2>
+      <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">Review recent browsers and devices signed in to your account. The list shows up to 20 active sessions.</p>
+      <% if (browserSessions?.length) { %>
+        <div class="mb-5 space-y-3">
+          <% browserSessions.forEach(function(session) { %>
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+              <div>
+                <p class="font-semibold text-gray-900 dark:text-white"><%= session.platform %> · <%= session.browser %></p>
+                <p class="text-sm text-gray-600 dark:text-gray-400"><%= session.deviceType %> · <%= session.ipAddress %></p>
+                <p class="text-xs text-gray-500 dark:text-gray-400"><%= session.isCurrentDevice ? "This device" : "Last active " + session.lastActive %></p>
+              </div>
+              <% if (session.isCurrentDevice) { %><span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">Current session</span><% } %>
+            </div>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <p class="mb-5 text-sm text-gray-500 dark:text-gray-400">No active browser sessions were found.</p>
+      <% } %>
+      <form action="/dashboard/logout-other-sessions" method="POST" onsubmit="return confirm('Log out every other browser and device?');" class="grid gap-3 sm:max-w-md">
+        <label class="text-sm font-medium text-gray-700 dark:text-gray-200">Current password to confirm
+          <input name="current_password" type="password" autocomplete="current-password" required class="mt-2 w-full rounded-lg border border-gray-300 p-3 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
+        </label>
+        <button type="submit" class="w-fit rounded-lg bg-amber-600 px-5 py-3 font-semibold text-white">Log Out Other Browser Sessions</button>
+      </form>
+    </section>
+
     <section class="rounded-2xl bg-white p-6 shadow dark:bg-gray-800">
       <h2 class="mb-5 text-xl font-bold text-gray-900 dark:text-white">Change Password</h2>
       <form action="/dashboard/updatepass" method="POST" class="grid gap-5 sm:grid-cols-2">
