@@ -1,7 +1,6 @@
 import { Router } from "express";
 import { showLogin, login, showRegister, register, logout } from "../controllers/authController.js";
 import { apiRegister } from "../controllers/apiAuthController.js";
-import { getPool } from "../database/pool.js";
 import { requireSanctum } from "../middleware/sanctum.js";
 import { changeLanguage, switchLanguage, getCurrentLanguage } from "../controllers/languageController.js";
 const router = Router();
