@@ -1,4 +1,4 @@
-import { randomInt } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import { getPool } from "../database/pool.js";
 import { createCoinPaymentsWithdrawal } from "../services/coinpayments.js";
 
