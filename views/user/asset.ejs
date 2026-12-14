@@ -827,61 +827,46 @@
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<div class="flex items-center justify-center"><div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>Processing...</div>';
 
-            // Submit to server
-            fetch('/dashboard/exchange', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': ''
-                },
-                body: JSON.stringify(submitData)
-            })
-            .then(response => response.json())
-            .then(data => {
-                // Re-enable button
-                submitBtn.disabled = false;
-
-                if (!buyFormEl.classList.contains('hidden')) {
-                    submitBtn.innerHTML = 'Buy Crypto Now';
-                } else {
-                    submitBtn.innerHTML = 'Sell Crypto Now';
-                }
-
-                if (data.status === 'success') {
-                    // Show success message
-                    alert(data.message || 'Transaction completed successfully!');
-
-                    // Reset form
-                    if (!buyFormEl.classList.contains('hidden')) {
-                        buyAmountEl.value = '';
-                        updateBuyForm();
-                    } else {
-                        sellAmountEl.value = '';
-                        updateSellForm();
+            // Ask the server for the authoritative quote before submitting the exchange.
+            const quoteUrl = '/dashboard/asset-price/' + encodeURIComponent(submitData.source) + '/' +
+                encodeURIComponent(submitData.destination) + '/' + encodeURIComponent(submitData.amount);
+            fetch(quoteUrl)
+                .then(function (response) { return response.json(); })
+                .then(function (quote) {
+                    if (quote.status !== 200 || !Number.isFinite(Number(quote.data))) {
+                        throw new Error(quote.message || 'Unable to calculate the exchange quote.');
                     }
-
-                    // Refresh page after 2 seconds
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 2000);
-                } else {
-                    // Show error message
-                    alert(data.message || 'An error occurred during the transaction.');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-
-                // Re-enable button
-                submitBtn.disabled = false;
-                if (!buyFormEl.classList.contains('hidden')) {
-                    submitBtn.innerHTML = 'Buy Crypto Now';
-                } else {
-                    submitBtn.innerHTML = 'Sell Crypto Now';
-                }
-
-                alert('Network error. Please try again.');
-            });
+                    submitData.quantity = Number(quote.data);
+                    return fetch('/dashboard/exchange', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(submitData)
+                    });
+                })
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    if (data.status === 200) {
+                        alert(data.success || 'Exchange completed successfully.');
+                        if (!buyFormEl.classList.contains('hidden')) {
+                            buyAmountEl.value = '';
+                            updateBuyForm();
+                        } else {
+                            sellAmountEl.value = '';
+                            updateSellForm();
+                        }
+                        setTimeout(function () { window.location.reload(); }, 1500);
+                        return;
+                    }
+                    throw new Error(data.message || 'The exchange could not be completed.');
+                })
+                .catch(function (error) {
+                    console.error('Exchange error:', error);
+                    alert(error.message || 'Network error. Please try again.');
+                })
+                .finally(function () {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = !buyFormEl.classList.contains('hidden') ? 'Buy Crypto Now' : 'Sell Crypto Now';
+                });
         });
 
         // Initialize forms
