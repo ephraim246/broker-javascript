@@ -2,22 +2,16 @@ import { Router } from "express";
 import { showLogin, login, showRegister, register, logout } from "../controllers/authController.js";
 import { apiRegister } from "../controllers/apiAuthController.js";
 import { getPool } from "../database/pool.js";
+import { requireSanctum } from "../middleware/sanctum.js";
 import { changeLanguage, switchLanguage, getCurrentLanguage } from "../controllers/languageController.js";
 const router = Router();
 
 router.post("/api/register", apiRegister);
 router.post("/api/create-account", apiRegister);
-router.get("/api/user", async function (req, res, next) {
-  try {
-    const userId = req.session?.userId;
-    if (!userId) return res.status(401).json({ message: "Unauthenticated." });
-    const [[user]] = await getPool().query("SELECT * FROM users WHERE id = ? AND status = 'active' LIMIT 1", [userId]);
-    if (!user) return res.status(401).json({ message: "Unauthenticated." });
-    delete user.password;
-    return res.json(user);
-  } catch (error) {
-    return next(error);
-  }
+router.get("/api/user", requireSanctum, function (req, res) {
+  const user = { ...req.user };
+  delete user.password;
+  return res.json(user);
 });
 router.post("/language", changeLanguage);
 router.get("/language/:locale", switchLanguage);
