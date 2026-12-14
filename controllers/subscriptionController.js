@@ -1,5 +1,6 @@
 import { getPool } from "../database/pool.js";
 import { encryptMt4Password } from "../services/credentialEncryption.js";
+import { sendMt4SubscriptionEmail } from "../services/mailer.js";
 
 function flash(req, type, message) { req.session.flash = { [type]: message }; }
 
@@ -27,8 +28,8 @@ export async function saveTradingAccount(req, res, next) {
   const connection = await getPool().getConnection();
   try {
     await connection.beginTransaction();
-    const [[user]] = await connection.query("SELECT id, account_bal FROM users WHERE id = ? FOR UPDATE", [req.user.id]);
-    const [[settings]] = await connection.query("SELECT monthlyfee, quarterlyfee, yearlyfee FROM settings WHERE id = 1 LIMIT 1 FOR UPDATE");
+    const [[user]] = await connection.query("SELECT id, name, email, account_bal FROM users WHERE id = ? FOR UPDATE", [req.user.id]);
+    const [[settings]] = await connection.query("SELECT monthlyfee, quarterlyfee, yearlyfee, contact_email, site_name FROM settings WHERE id = 1 LIMIT 1 FOR UPDATE");
     if (!user || !settings) throw new Error("User or subscription pricing settings not found.");
     const amount = Number(duration === "Monthly" ? settings.monthlyfee : duration === "Quaterly" ? settings.quarterlyfee : settings.yearlyfee);
     if (!Number.isFinite(amount) || amount < 0) throw new Error("The selected subscription fee is not configured correctly.");
@@ -44,6 +45,15 @@ export async function saveTradingAccount(req, res, next) {
     );
     await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, 'Subscribed MT4 Trading', ?, 'MT4 Trading', NOW(), NOW())", [user.id, amount]);
     await connection.commit();
+    if (settings.contact_email) {
+      try {
+        await sendMt4SubscriptionEmail({
+          to: settings.contact_email,
+          subject: "MT4 account details submitted",
+          message: (user.name || "A customer") + " submitted MT4 account " + String(req.body.userid).trim() + " for review. Please sign in to the admin dashboard to process it."
+        });
+      } catch (mailError) { console.error("MT4 submission notification failed:", mailError.message); }
+    }
     flash(req, "success", "MT4 details submitted. The configured subscription fee was charged. Please wait for validation.");
     return res.redirect("/dashboard/subtrade");
   } catch (error) {
@@ -65,8 +75,8 @@ export async function renewTradingAccount(req, res, next) {
   try {
     await connection.beginTransaction();
     const [[account]] = await connection.query("SELECT * FROM mt4_details WHERE id = ? AND client_id = ? FOR UPDATE", [req.params.id, req.user.id]);
-    const [[user]] = await connection.query("SELECT id, account_bal FROM users WHERE id = ? FOR UPDATE", [req.user.id]);
-    const [[settings]] = await connection.query("SELECT monthlyfee, quarterlyfee, yearlyfee FROM settings WHERE id = 1 LIMIT 1");
+    const [[user]] = await connection.query("SELECT id, name, email, account_bal FROM users WHERE id = ? FOR UPDATE", [req.user.id]);
+    const [[settings]] = await connection.query("SELECT monthlyfee, quarterlyfee, yearlyfee, contact_email, site_name FROM settings WHERE id = 1 LIMIT 1");
     if (!account || !user || !settings) throw new Error("Trading account or subscription settings not found.");
     if (!["Active", "Expired"].includes(String(account.status))) throw new Error("Only active or expired MT4 subscriptions can be renewed.");
     const months = account.duration === "Monthly" ? 1 : account.duration === "Quaterly" ? 4 : account.duration === "Yearly" ? 12 : 0;
@@ -89,6 +99,20 @@ export async function renewTradingAccount(req, res, next) {
     await connection.query("UPDATE mt4_details SET start_date = NOW(), end_date = ?, reminded_at = ?, status = 'Active', updated_at = NOW() WHERE id = ?", [previousEnd, reminder, account.id]);
     await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'MT4 Trading Renewal', NOW(), NOW())", [user.id, "Renewed MT4 " + account.mt4_id, amount]);
     await connection.commit();
+    try {
+      await sendMt4SubscriptionEmail({
+        to: user.email,
+        subject: "Your MT4 subscription has been renewed",
+        message: "Your MT4 subscription for account " + account.mt4_id + " has been renewed successfully."
+      });
+      if (settings.contact_email) {
+        await sendMt4SubscriptionEmail({
+          to: settings.contact_email,
+          subject: "MT4 subscription renewed",
+          message: "The MT4 subscription for account " + account.mt4_id + " belonging to " + (user.name || "a customer") + " has been renewed."
+        });
+      }
+    } catch (mailError) { console.error("MT4 renewal notification failed:", mailError.message); }
     flash(req, "success", "Your trading subscription has been renewed.");
     return res.redirect("/dashboard/subtrade");
   } catch (error) {
