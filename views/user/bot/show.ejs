@@ -1,5 +1,4 @@
-@extends('layouts.dasht', ['title' => $title])
-
+<% layout("layouts/dasht") -%>
 <div class="min-h-screen bg-white dark:bg-gray-900" x-cloak>
     <!-- Simple Header -->
     <div class="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
@@ -7,7 +6,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <div class="flex items-center space-x-3 mb-3">
-                        <a href="<%= route('user.bots.index') %>" class="inline-flex items-center text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors">
+                        <a href="<%= "/dashboard/bot-trading" %>" class="inline-flex items-center text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors">
                             <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
                             Back to Bots
                         </a>
@@ -45,7 +44,7 @@
                             <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Total Profit</div>
                         </div>
                         <div class="text-center p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                            <div class="text-2xl font-medium text-gray-900 dark:text-white"><%= number_format(botStats['expected_return'], 1) %>%</div>
+                            <div class="text-2xl font-medium text-gray-900 dark:text-white"><%= number_format((bot.expected_return || 0), 1) %>%</div>
                             <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Expected Return</div>
                         </div>
                     </div>
