@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { getPool } from "../database/pool.js";
+import { sendWelcomeEmail } from "../services/mailer.js";
 
 export async function apiRegister(req, res, next) {
   let connection;
@@ -59,6 +60,13 @@ export async function apiRegister(req, res, next) {
 
     await connection.commit();
     transactionStarted = false;
+
+    try {
+      const [[settings]] = await getPool().query("SELECT site_name FROM settings WHERE id = 1 LIMIT 1");
+      await sendWelcomeEmail({ name: normalizedName, email: normalizedEmail }, settings?.site_name || "Broker");
+    } catch (mailError) {
+      console.error("API registration welcome email failed:", mailError.message);
+    }
 
     return res.status(200).json({
       message: "Registration is successful.",
