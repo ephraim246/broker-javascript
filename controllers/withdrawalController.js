@@ -1,13 +1,59 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import { getPool } from "../database/pool.js";
 
 function message(req, key, value) {
   req.session.flash = { [key]: value };
 }
 
-export async function requestWithdrawalOtp(req, res) {
-  message(req, "message", "Email delivery is not connected yet, so a withdrawal OTP cannot safely be issued. Please try again after email service is configured.");
-  return res.redirect("/dashboard/withdraw-funds");
+export async function requestWithdrawalOtp(req, res, next) {
+  try {
+    const [rows] = await getPool().query(
+      "SELECT id, name, email, sendotpemail FROM users WHERE id = ? LIMIT 1",
+      [req.user.id]
+    );
+    const user = rows[0];
+    if (!user) {
+      message(req, "message", "Your account could not be found.");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
+    if (user.sendotpemail !== "Yes") {
+      message(req, "message", "Email OTP verification is not enabled for your account.");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
+    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+      message(req, "message", "Email delivery is not configured. Please contact support.");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
+
+    const code = Array.from({ length: 5 }, () => {
+      const alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      return alphabet[randomInt(alphabet.length)];
+    }).join("");
+
+    const nodemailer = (await import("nodemailer")).default;
+    const mailer = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port: Number(process.env.SMTP_PORT || 587),
+      secure: String(process.env.SMTP_SECURE || "false") === "true",
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+    });
+
+    await mailer.sendMail({
+      from: process.env.SMTP_FROM || process.env.SMTP_USER,
+      to: user.email,
+      subject: "OTP Request",
+      text: "You have initiated a withdrawal request. Use this OTP to complete your request: " + code
+    });
+
+    await getPool().query(
+      "UPDATE users SET withdrawotp = ?, updated_at = NOW() WHERE id = ?",
+      [code, user.id]
+    );
+    message(req, "success", "Your withdrawal OTP has been sent to your email.");
+    return res.redirect("/dashboard/withdraw-funds");
+  } catch (error) {
+    next(error);
+  }
 }
 
 export async function verifyWithdrawalCode(req, res, next) {
