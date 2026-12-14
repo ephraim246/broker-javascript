@@ -57,6 +57,26 @@ export async function submitKyc(req, res, next) {
       }
       throw error;
     } finally { connection.release(); }
+    try {
+      const [[settings]] = await getPool().query("SELECT site_name, contact_email, site_address FROM settings WHERE id = 1 LIMIT 1");
+      if (settings?.contact_email && process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
+        const nodemailer = (await import("nodemailer")).default;
+        const transporter = nodemailer.createTransport({
+          host: process.env.SMTP_HOST,
+          port: Number(process.env.SMTP_PORT || 587),
+          secure: String(process.env.SMTP_SECURE || "false") === "true",
+          auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+        });
+        await transporter.sendMail({
+          from: process.env.SMTP_FROM || process.env.SMTP_USER,
+          to: settings.contact_email,
+          subject: "Identity Verification Request from " + req.user.name,
+          text: req.user.name + " (" + req.user.email + ") submitted a KYC application. Review it in the admin dashboard: " + String(settings.site_address || "").replace(/\\/$/, "") + "/admin/dashboard/kyc-applications"
+        });
+      }
+    } catch (mailError) {
+      console.error("KYC admin notification email failed:", mailError.message);
+    }
     req.session.flash = { success: "Your identity-verification application was submitted and is under review." };
     return res.redirect("/dashboard/verify-account");
   } catch (error) { next(error); }
