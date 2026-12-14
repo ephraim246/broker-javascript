@@ -16,8 +16,10 @@ import { flashLocals } from "./middleware/flash.js";
 import { attachSettings } from "./middleware/settings.js";
 import { getPool } from "./database/pool.js";
 import { protectCrossOriginRequests } from "./middleware/originProtection.js";
+import { validateSessionSecret } from "./config/security.js";
 
 dotenv.config();
+validateSessionSecret();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const app = express();
