@@ -7,7 +7,7 @@ import { dashboard, plans, activeInvestments, signals, activeSignals } from "../
 import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal, deleteDeposit, processDeposit, viewDepositImage } from "../controllers/adminFinanceController.js";
 import { listLoanApplications, updateLoanStatus, deleteLoanApplication } from "../controllers/adminLoanController.js";
 import { showCourses, addCourse, updateCourse, deleteCourse, showLessons, addLesson, updateLesson, deleteLesson, showCategories, addCategory, deleteCategory, lessonsWithoutCourse, uploadCourseImage } from "../controllers/adminMembershipController.js";
-import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount, markAdminNotificationRead, deleteAdminNotification } from "../controllers/notificationController.js";
+import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount, markAdminNotificationRead, deleteAdminNotification, adminShowNotification } from "../controllers/notificationController.js";
 import { listKycApplications, showKycApplication, processKyc } from "../controllers/adminKycController.js";
 import { fetchUsers, listManagedUsers, showManagedUser, showReferralPage, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, addUserSignalHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus } from "../controllers/adminUserManagementController.js";
 import { listBots, createBotPage, createBot, toggleBot, deleteBot } from "../controllers/adminBotController.js";
@@ -114,6 +114,7 @@ router.get("/admin/dashboard/kyc-applications", listKycApplications);
 router.get("/admin/dashboard/kyc-application/:id", showKycApplication);
 router.post("/admin/dashboard/processkyc", processKyc);
 router.get("/admin/notifications", adminNotifications);
+router.get("/admin/notifications/show/:id", adminShowNotification);
 router.get("/admin/notifications/send", (req, res, next) => getPool().query("SELECT id, name, email FROM users ORDER BY name").then(([users]) => res.render("admin/notifications/send-message", { title: "Send Notification", users })).catch(next));
 router.post("/admin/notifications/send", sendAdminNotification);
 router.get("/admin/notifications/count", adminUnreadCount);
