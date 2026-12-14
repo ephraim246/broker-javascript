@@ -26,6 +26,11 @@ const mutationRoutes = [
   "/admin/dashboard/switchuser/:id",
   "/admin/dashboard/stop-switchuser",
   "/admin/dashboard/addhistory",
+  "/admin/dashboard/addplan",
+  "/admin/dashboard/updateplan",
+  "/admin/dashboard/addsignal",
+  "/admin/dashboard/updatesignal",
+  "/admin/dashboard/addsignalhistory",
   "/admin/dashboard/off_upgrade_fee_lock/:id",
   "/admin/dashboard/on_upgrade_fee_lock/:id",
   "/admin/dashboard/off_withdrawal_fee_lock/:id",
@@ -51,5 +56,16 @@ const mutationRoutes = [
 test("legacy admin mutation endpoints also expose POST handlers", function () {
   for (const path of mutationRoutes) {
     assert.equal(routeMethods(path).post, true, path + " must support POST");
+  }
+});
+
+test("legacy admin plan and signal editor pages have GET handlers", function () {
+  for (const path of [
+    "/admin/dashboard/new-plan",
+    "/admin/dashboard/edit-plan/:id",
+    "/admin/dashboard/new-signal",
+    "/admin/dashboard/edit-signal/:id"
+  ]) {
+    assert.equal(routeMethods(path).get, true, path + " must be available");
   }
 });
