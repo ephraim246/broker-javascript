@@ -83,7 +83,7 @@
                 </div>
 
                 <!-- Recent Trades -->
-                <% if (recentTrades && recentTrades.count() { %> > 0)
+                <% if (recentTrades && recentTrades.length > 0) {
                 <div class="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 p-6">
                     <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Recent Trades</h2>
 
@@ -188,7 +188,7 @@
                             </div>
                         </div>
 
-                        <form id="cancelInvestmentForm" action="<%= route('user.bots.cancel', ['investment' => userInvestment.id]) %>" method="POST">
+                        <form id="cancelInvestmentForm" action="<%= "/dashboard/bot-trading/investments/" + userInvestment.id + "/cancel" %>" method="POST">
                             
                             <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-4 rounded-lg transition-colors">
                                 <i data-lucide="x-circle" class="w-4 h-4 mr-2 inline"></i>
@@ -197,7 +197,7 @@
                         </form>
                     <% } else { %>
                         <!-- Investment Form -->
-                        <form action="<%= route('user.bots.invest', bot) %>" method="POST" class="space-y-4" x-data="{ amount: <%= bot.min_investment %>, autoReinvest: false }" x-cloak>
+                        <form action="<%= "/dashboard/bot-trading/" + bot.id + "/invest" %>" method="POST" class="space-y-4" x-data="{ amount: <%= bot.min_investment %>, autoReinvest: false }" x-cloak>
                             
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Investment Amount</label>
