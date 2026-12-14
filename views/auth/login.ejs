@@ -20,15 +20,10 @@
                 <!-- Remove glow effect -->
 
                 <div class="relative">
-                    <!-- Status Alert -->
-                    <% if (Session::has('status') { %>)
-                        <div class="mb-6 p-4 bg-blue-500/20 border border-blue-400/30 rounded-2xl" role="alert">
-                            <div class="flex items-center gap-3">
-                                <i data-lucide="info" class="h-5 w-5 text-blue-400 flex-shrink-0"></i>
-                                <div class="text-sm text-blue-100">
-                                    <%= flash?.status || "" %>
-                                </div>
-                            </div>
+                    <!-- Flash Message -->
+                    <% if (flash?.message) { %>
+                        <div class="mb-6 p-4 bg-red-500/20 border border-red-400/30 rounded-2xl" role="alert">
+                            <div class="text-sm text-red-100"><%= flash.message %></div>
                         </div>
                     <% } %>
 
@@ -82,18 +77,6 @@
                             </div>
                         </div>
                     </div>
-                    <!-- Error Messages -->
-                    <% if (errors && errors.email) { %>
-                        <div class="mb-6 p-4 bg-red-500/20 border border-red-400/30 rounded-2xl">
-                            <div class="flex items-center gap-3">
-                                <i data-lucide="alert-circle" class="h-5 w-5 text-red-400 flex-shrink-0"></i>
-                                <div class="text-sm text-red-100">
-                                    <%= errors?.email || "" %>
-                                </div>
-                            </div>
-                        </div>
-                    <% } %>
-
                     <!-- Login Form -->
                     <form action="/login" method="post" class="space-y-6">
                         
