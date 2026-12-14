@@ -4,6 +4,7 @@ import { getPool } from "../database/pool.js";
 import { createEmailVerificationUrl, emailVerificationEnabled, isValidEmailVerificationLink } from "../services/emailVerification.js";
 import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail } from "../services/mailer.js";
 import { isValidFortifyPassword } from "./profileController.js";
+import { getSessionMaxAge } from "../services/sessionLifetime.js";
 import { verifyRecaptchaToken } from "../services/recaptcha.js";
 
 const verificationResendAttempts = new Map();
@@ -69,9 +70,7 @@ export async function login(req, res, next) {
     req.session.regenerate(error => {
       if (error) return next(error);
       req.session.userId = user.id;
-      req.session.cookie.maxAge = remember
-        ? 30 * 24 * 60 * 60 * 1000
-        : Math.max(1, Number(process.env.SESSION_LIFETIME || 120)) * 60 * 1000;
+      req.session.cookie.maxAge = getSessionMaxAge(remember);
       if (mustVerifyEmail) {
         req.session.flash = { message: "Please verify your email address before opening your dashboard." };
         return res.redirect("/verify-email");
