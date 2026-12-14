@@ -16,12 +16,12 @@ export async function updateCryptoPrices() {
     const symbol = String(coin.symbol).toUpperCase() + "/USD";
     await pool.query(
       `INSERT INTO instruments
-        (symbol, name, type, open, high, low, close, price, percent_change_24h, `change`, market_cap, volume, logo, created_at, updated_at)
+        (symbol, name, type, open, high, low, close, price, percent_change_24h, \`change\`, market_cap, volume, logo, created_at, updated_at)
        VALUES (?, ?, 'crypto', NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
        ON DUPLICATE KEY UPDATE
         name=VALUES(name), type='crypto', high=VALUES(high), low=VALUES(low),
         close=VALUES(close), price=VALUES(price), percent_change_24h=VALUES(percent_change_24h),
-        `change`=VALUES(`change`), market_cap=VALUES(market_cap), volume=VALUES(volume),
+        \`change\`=VALUES(\`change\`), market_cap=VALUES(market_cap), volume=VALUES(volume),
         logo=VALUES(logo), updated_at=NOW()`,
       [symbol, coin.name, coin.high_24h, coin.low_24h, coin.current_price,
        coin.current_price, coin.price_change_percentage_24h, coin.price_change_24h,
