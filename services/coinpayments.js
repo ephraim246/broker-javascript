@@ -37,7 +37,8 @@ export async function createCoinPaymentsWithdrawal({ amount, coin, address, curr
     add_tx_fee: addTxFee ? "1" : "0",
     currency: String(coin),
     currency2: String(currency2),
-    address: String(address)
+    address: String(address),
+    auto_confirm: "0"
   });
   const body = params.toString();
   const signature = createHmac("sha512", keys.privateKey).update(body).digest("hex");
