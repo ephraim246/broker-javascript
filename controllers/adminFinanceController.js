@@ -10,6 +10,12 @@ export async function processWithdrawalPage(req, res, next) {
     );
     if (!withdrawal) return res.status(404).render("errors/404", { title: "Withdrawal not found" });
     const [[method]] = await getPool().query("SELECT * FROM wdmethods WHERE name = ? LIMIT 1", [withdrawal.payment_mode]);
+    if (req.session.adminId) {
+      await getPool().query(
+        "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (NULL, ?, 'Withdrawal Reviewed', ?, 'info', 0, NOW(), NOW())",
+        [req.session.adminId, "Withdrawal request of " + (withdrawal.currency || "") + withdrawal.amount + " for " + (withdrawal.user_name || "a user") + " is being reviewed."]
+      );
+    }
     return res.render("admin/Withdrawals/pwithrdawal", { title: "Process withdrawal request", withdrawal, method, user: withdrawal });
   } catch (error) { next(error); }
 }
