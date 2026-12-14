@@ -1,6 +1,10 @@
 import { Router } from "express";
 import { home, staticPage, sendContact } from "../controllers/publicController.js";
+import { changeLanguage, switchLanguage, getCurrentLanguage } from "../controllers/languageController.js";
 const router = Router();
+router.post("/change-language", changeLanguage);
+router.get("/language/:locale", switchLanguage);
+router.get("/current-language", getCurrentLanguage);
 router.get("/", home);
 router.get("/about", staticPage("about", "About"));
 router.get("/licensing", staticPage("licensing", "Licensing, Regulation and Registration"));
