@@ -144,6 +144,24 @@ router.post("/admin/renew-trading-account", renewTradingAccount);
 router.post("/admin/start-copy-account", startCopyTrade);
 router.get("/admin/deployment/:id/:deployment", setAccountDeployment);
 
+// Membership administration routes from Laravel's admin dashboard.
+router.get("/admin/dashboard/membership-settings", membershipSettings);
+router.get("/admin/dashboard/memberships", membershipPlanIndex);
+router.get("/admin/dashboard/memberships/create", membershipPlanCreatePage);
+router.post("/admin/dashboard/memberships/store", uploadMembershipCard, membershipPlanStore);
+router.get("/admin/dashboard/memberships/edit/:id", membershipPlanEditPage);
+router.post("/admin/dashboard/memberships/update/:id", uploadMembershipCard, membershipPlanUpdate);
+router.delete("/admin/dashboard/memberships/delete/:id", membershipPlanDelete);
+router.post("/admin/dashboard/memberships/delete/:id", membershipPlanDelete);
+
+// Also expose the JavaScript membership-management URLs.
+router.get("/admin/memberships", membershipPlanIndex);
+router.get("/admin/memberships/create", membershipPlanCreatePage);
+router.post("/admin/memberships", uploadMembershipCard, membershipPlanStore);
+router.get("/admin/memberships/:id/edit", membershipPlanEditPage);
+router.post("/admin/memberships/:id", uploadMembershipCard, membershipPlanUpdate);
+router.post("/admin/memberships/:id/delete", membershipPlanDelete);
+
 router.get("/admin/trading-signals", providerSignals);
 router.get("/admin/signal-settings", providerSignalSettings);
 router.get("/admin/signal-subscribers", providerSignalSubscribers);
