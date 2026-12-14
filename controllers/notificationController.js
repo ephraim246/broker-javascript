@@ -102,3 +102,18 @@ export async function deleteAdminNotification(req, res, next) {
     return res.redirect("/admin/notifications");
   } catch (error) { next(error); }
 }
+
+
+export async function adminShowNotification(req, res, next) {
+  try {
+    const [[notification]] = await getPool().query(
+      "SELECT n.*, u.name AS user_name, u.email AS user_email FROM notifications n LEFT JOIN users u ON u.id = n.user_id WHERE n.id = ? LIMIT 1",
+      [req.params.id]
+    );
+    if (!notification) return res.status(404).render("errors/404", { title: "Notification not found" });
+    return res.render("admin/notifications/show", {
+      title: "Admin Notification Details",
+      notification
+    });
+  } catch (error) { next(error); }
+}
