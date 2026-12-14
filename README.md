@@ -8,7 +8,7 @@ The JavaScript application includes the main customer and administrator areas, a
 
 ## Run locally
 
-**Important:** This application uses the existing Laravel MySQL schema. An empty database is not enough. For a local copy, use a backup of the Laravel database or import the original Laravel SQL dump, then apply the JavaScript additive migrations listed below.
+**Important:** This application uses the existing Laravel MySQL schema. An empty database is not enough. For a local copy, create the schema from the original Laravel migrations or use a sanitized local database backup. Do not import an unredacted production dump into a development machine; it may contain real customer, transaction, contact, and access data. Then apply the JavaScript additive migrations listed below.
 
 1. Install Node.js 20 or newer and MySQL.
 2. Create a MySQL database and import the original Laravel database backup/schema into it. Do not use a production database for testing.
