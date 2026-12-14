@@ -136,6 +136,9 @@ const PROVIDER="https://app.getonlinetrader.pro/api/v1";
 
 async function callEarnings(action,path,data,req){
  const [[license]]=await getPool().query("SELECT purchase_code FROM settings_conts WHERE id=1 LIMIT 1");
+ if (process.env.NODE_ENV !== "production" && (!license?.purchase_code || license.purchase_code === "LOCAL-DEVELOPMENT")) {
+  return { localDevelopment: true };
+ }
  if(!license?.purchase_code)throw new Error("The earnings service license is not configured.");
  const url=new URL(PROVIDER+path);
  for(const [key,value] of Object.entries(data))if(value!==undefined&&value!==null)url.searchParams.set(key,String(value));
