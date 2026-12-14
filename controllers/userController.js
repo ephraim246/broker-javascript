@@ -65,7 +65,7 @@ export async function dashboard(req, res, next) {
   }
 }
 
-export async function page(view, title, query) {
+export function page(view, title, query) {
   return async function (req, res, next) {
     try {
       const data = query ? await query(req) : {};
