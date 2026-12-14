@@ -6,7 +6,7 @@ ALTER TABLE settings
   ADD COLUMN deposit_option VARCHAR(50) NULL,
   ADD COLUMN auto_merchant_option VARCHAR(50) NULL,
   ADD COLUMN deduction_option VARCHAR(50) NULL,
-  ADD COLUMN credit_card_provider VARCHAR(50) NULL,
+  ADD COLUMN credit_card_provider VARCHAR(50) NOT NULL DEFAULT 'Stripe',
   ADD COLUMN enable_kyc_registration VARCHAR(10) NOT NULL DEFAULT 'no',
   ADD COLUMN enable_social_login VARCHAR(10) NOT NULL DEFAULT 'no',
   ADD COLUMN social VARCHAR(10) NULL,
