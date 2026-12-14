@@ -1,6 +1,7 @@
 import { getPool } from "../database/pool.js";
 import { createHash, randomBytes } from "node:crypto";
 import { sendPasswordResetEmail } from "../services/mailer.js";
+import { sendUserNotificationEmail } from "../services/mailer.js";
 function flash(req, type, message) { req.session.flash = { [type]: message }; }
 function back(req, res, type, message) { flash(req, type, message); return res.redirect("back"); }
 
@@ -185,6 +186,35 @@ export function stopManagedUserImpersonation(req, res, next) {
       return res.redirect("/admin/dashboard");
     });
   });
+}
+
+export async function sendManagedUserEmail(req, res, next) {
+  const userId = Number(req.body.user_id);
+  const subject = String(req.body.subject || "").trim();
+  const message = String(req.body.message || "").trim();
+  if (!Number.isSafeInteger(userId) || userId <= 0 || !subject || subject.length > 255 || !message || message.length > 10000) {
+    return back(req, res, "error", "Enter a valid recipient, subject and message.");
+  }
+  try {
+    const [[user]] = await getPool().query("SELECT id, name, email FROM users WHERE id = ? LIMIT 1", [userId]);
+    if (!user) return res.status(404).send("User not found.");
+    if (!user.email) return back(req, res, "error", "This user does not have an email address.");
+    await sendUserNotificationEmail({ to: user.email, name: user.name || "User", subject, message });
+    return back(req, res, "success", "Email sent successfully.");
+  } catch (error) { return next(error); }
+}
+
+export async function updateManagedTradingProgress(req, res, next) {
+  const userId = Number(req.body.user_id);
+  const progress = Number(req.body.progress);
+  if (!Number.isSafeInteger(userId) || userId <= 0 || !Number.isFinite(progress) || progress < 0 || progress > 100) {
+    return back(req, res, "error", "Trading signal strength must be between 0 and 100.");
+  }
+  try {
+    const [result] = await getPool().query("UPDATE users SET progress = ?, updated_at = NOW() WHERE id = ?", [progress, userId]);
+    if (!result.affectedRows) return res.status(404).send("User not found.");
+    return back(req, res, "success", "Trading signal strength updated.");
+  } catch (error) { return next(error); }
 }
 
 export async function sendManagedUserPasswordReset(req, res, next) {

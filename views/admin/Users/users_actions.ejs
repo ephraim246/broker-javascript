@@ -185,7 +185,7 @@
              </div>
              <div class="modal-body ">
                  <p class="">This message will be sent to <%= user.name %></p>
-                 <form style="padding:3px;" role="form" method="post" action="<%= route('sendmailtooneuser') %>">
+                 <form style="padding:3px;" role="form" method="post" action="/admin/dashboard/sendmailtooneuser">
                      
                      <div class=" form-group">
                          <input type="text" name="subject" class="form-control  " placeholder="Subject" required>
@@ -575,7 +575,7 @@
 
             </div>
             <div class="modal-body bg-<%= bg %>">
-                <form role="form" method="post" action="<%= route('tradingprogress') %>">
+                <form role="form" method="post" action="/admin/dashboard/tradingprogress">
                     <div class="form-group">
                         <h5 class=" text-<%= text %>">Trading Signal %</h5>
                         <input class="form-control bg-<%= bg %> text-<%= text %>"  value="<%= user.progress %>" type="number" name="progress" required>
