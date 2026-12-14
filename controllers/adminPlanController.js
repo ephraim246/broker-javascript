@@ -245,3 +245,59 @@ export async function showUserPlanDetailsAdmin(req, res, next) {
     });
   } catch (error) { return next(error); }
 }
+
+
+export async function approveUserPlanAdmin(req, res, next) {
+  req.body.status = "active";
+  return updateUserPlanStatusAdmin(req, res, next);
+}
+
+export async function cancelUserPlanAdmin(req, res, next) {
+  req.body.status = "cancelled";
+  return updateUserPlanStatusAdmin(req, res, next);
+}
+
+export async function addUserPlanPayoutAdmin(req, res, next) {
+  const connection = await getPool().getConnection();
+  try {
+    const id = Number(req.params.id);
+    const amount = Number(req.body.amount);
+    const remarks = String(req.body.remarks || "").trim();
+    if (!Number.isSafeInteger(id) || id < 1 || !Number.isFinite(amount) || amount <= 0 || amount > 1e12 || remarks.length > 1000) {
+      req.session.flash = { message: "Enter a valid payout amount and remarks." };
+      return res.redirect("back");
+    }
+    await connection.beginTransaction();
+    const [[investment]] = await connection.query(
+      "SELECT up.*, p.name AS plan_name FROM user_plans up JOIN plans p ON p.id = up.plan_id WHERE up.id = ? FOR UPDATE",
+      [id]
+    );
+    if (!investment) {
+      await connection.rollback();
+      return res.status(404).send("User investment plan not found.");
+    }
+    const [[user]] = await connection.query("SELECT id FROM users WHERE id = ? FOR UPDATE", [investment.user_id]);
+    if (!user) {
+      await connection.rollback();
+      return res.status(404).send("Investment owner not found.");
+    }
+    await connection.query(
+      "INSERT INTO plan_payouts (user_plan_id, user_id, amount, type, status, processed_at, remarks, created_at, updated_at) VALUES (?, ?, ?, 'manual', 'processed', NOW(), ?, NOW(), NOW())",
+      [id, investment.user_id, amount, remarks || "Manual investment payout"]
+    );
+    await connection.query(
+      "UPDATE users SET account_bal = COALESCE(account_bal, 0) + ?, updated_at = NOW() WHERE id = ?",
+      [amount, investment.user_id]
+    );
+    await connection.query(
+      "INSERT INTO tp__transactions (user, plan, amount, type, user_plan_id, created_at, updated_at) VALUES (?, ?, ?, 'ROI', ?, NOW(), NOW())",
+      [investment.user_id, investment.plan_name, amount, id]
+    );
+    await connection.commit();
+    req.session.flash = { success: "Manual payout recorded and credited to the user's balance." };
+    return res.redirect("/admin/user-plans/" + id);
+  } catch (error) {
+    await connection.rollback();
+    return next(error);
+  } finally { connection.release(); }
+}
