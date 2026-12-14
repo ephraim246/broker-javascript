@@ -111,3 +111,72 @@ export async function togglePlanStatusAdmin(req, res, next) {
     return next(error);
   }
 }
+
+
+export async function editPlanAdmin(req, res, next) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) return res.status(400).send("Invalid plan ID.");
+    const [[plan]] = await getPool().query("SELECT * FROM plans WHERE id = ? AND deleted_at IS NULL LIMIT 1", [id]);
+    if (!plan) return res.status(404).send("Investment plan not found.");
+    const [categories] = await getPool().query("SELECT id, name FROM plan_categories ORDER BY name");
+    const [features] = await getPool().query("SELECT id, plan_id, feature, included, icon, sort_order FROM plan_features WHERE plan_id = ? ORDER BY sort_order, id", [id]);
+    const [selectedRows] = await getPool().query("SELECT plan_category_id FROM plan_plan_category WHERE plan_id = ?", [id]);
+    return res.render("admin/Plans/edit", { title: "Edit Investment Plan", plan, categories, features, selectedCategoryIds: selectedRows.map(row => Number(row.plan_category_id)) });
+  } catch (error) { return next(error); }
+}
+
+export async function updatePlanAdmin(req, res, next) {
+  const connection = await getPool().getConnection();
+  let transactionStarted = false;
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) return res.status(400).send("Invalid plan ID.");
+    const b = req.body;
+    if (!validatePlan(b) || !b.name || String(b.name).trim().length > 255 ||
+        (b.allow_compounding && !(Number(b.compounding_percentage) >= 1 && Number(b.compounding_percentage) <= 100)) ||
+        (b.badge_text && String(b.badge_text).length > 50) || (b.color_scheme && String(b.color_scheme).length > 50)) {
+      req.session.flash = { message: "Please check all investment plan details." };
+      return res.redirect("back");
+    }
+    const categoryIds = Array.isArray(b.categories) ? b.categories : (b.categories ? [b.categories] : []);
+    await connection.beginTransaction();
+    transactionStarted = true;
+    const [[existing]] = await connection.query("SELECT id FROM plans WHERE id = ? AND deleted_at IS NULL FOR UPDATE", [id]);
+    if (!existing) {
+      await connection.rollback();
+      transactionStarted = false;
+      return res.status(404).send("Investment plan not found.");
+    }
+    if (categoryIds.length) {
+      const [validCategories] = await connection.query("SELECT id FROM plan_categories WHERE id IN (?)", [categoryIds]);
+      if (validCategories.length !== new Set(categoryIds.map(Number)).size) {
+        await connection.rollback();
+        transactionStarted = false;
+        req.session.flash = { message: "One or more selected categories are invalid." };
+        return res.redirect("back");
+      }
+    }
+    await connection.query(
+      "UPDATE plans SET name=?, slug=?, description=?, min_price=?, max_price=?, min_return=?, max_return=?, duration=?, duration_type=?, payout_interval=?, return_type=?, profit_calculation=?, allow_compounding=?, compounding_percentage=?, featured=?, badge_text=?, color_scheme=?, active=?, updated_at=NOW() WHERE id=?",
+      [String(b.name).trim(), slugify(b.name), b.description || null, Number(b.min_price), Number(b.max_price), Number(b.min_return), Number(b.max_return), Number(b.duration), b.duration_type, b.payout_interval, b.return_type, b.profit_calculation, b.allow_compounding ? 1 : 0, b.allow_compounding ? Number(b.compounding_percentage) : null, b.featured ? 1 : 0, b.badge_text || null, b.color_scheme || null, b.active ? 1 : 0, id]
+    );
+    await connection.query("DELETE FROM plan_plan_category WHERE plan_id = ?", [id]);
+    for (const categoryId of categoryIds) await connection.query("INSERT INTO plan_plan_category (plan_id, plan_category_id) VALUES (?, ?)", [id, Number(categoryId)]);
+    if (Array.isArray(b.features)) {
+      await connection.query("DELETE FROM plan_features WHERE plan_id = ?", [id]);
+      for (const [index, feature] of b.features.entries()) {
+        if (feature && String(feature.text || "").trim()) {
+          await connection.query("INSERT INTO plan_features (plan_id, feature, included, icon, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW())", [id, String(feature.text).trim(), feature.included ? 1 : 0, feature.icon || null, index]);
+        }
+      }
+    }
+    await connection.commit();
+    transactionStarted = false;
+    req.session.flash = { success: "Investment plan updated successfully." };
+    return res.redirect("/admin/plans");
+  } catch (error) {
+    if (transactionStarted) await connection.rollback();
+    return next(error);
+  } finally { connection.release(); }
+}
