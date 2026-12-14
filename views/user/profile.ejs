@@ -96,6 +96,20 @@
       <p class="mb-5 text-sm text-gray-600 dark:text-gray-400">Protect your account with an authenticator app such as Google Authenticator or Microsoft Authenticator.</p>
       <% if (userinfo?.two_factor_secret) { %>
         <p class="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">Authenticator-based two-factor authentication is enabled.</p>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <form action="/dashboard/two-factor/recovery-codes" method="POST" class="grid gap-3">
+            <label class="text-sm font-medium text-gray-700 dark:text-gray-200">Current password to view recovery codes
+              <input name="current_password" type="password" autocomplete="current-password" required class="mt-2 w-full rounded-lg border p-3 dark:bg-gray-900 dark:text-white">
+            </label>
+            <button class="w-fit rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold dark:border-gray-600 dark:text-white">Show Recovery Codes</button>
+          </form>
+          <form action="/dashboard/two-factor/recovery-codes/regenerate" method="POST" class="grid gap-3">
+            <label class="text-sm font-medium text-gray-700 dark:text-gray-200">Current password to replace recovery codes
+              <input name="current_password" type="password" autocomplete="current-password" required class="mt-2 w-full rounded-lg border p-3 dark:bg-gray-900 dark:text-white">
+            </label>
+            <button onclick="return confirm('Replace all existing recovery codes? Old codes will stop working.')" class="w-fit rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white">Regenerate Recovery Codes</button>
+          </form>
+        </div>
         <form action="/dashboard/two-factor/disable" method="POST" class="mt-5 grid gap-3 sm:max-w-md"><label class="text-sm font-medium text-gray-700 dark:text-gray-200">Confirm your password to disable 2FA<input name="current_password" type="password" autocomplete="current-password" required class="mt-2 w-full rounded-lg border p-3 dark:bg-gray-900 dark:text-white"></label><button class="w-fit rounded-lg bg-red-600 px-5 py-3 font-semibold text-white">Disable Two-Factor Authentication</button></form>
       <% } else { %>
         <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">After setup, you will enter a six-digit authenticator code whenever you sign in.</p>
