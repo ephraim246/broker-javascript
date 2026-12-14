@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { withdrawalRefundBalanceColumn } from "../services/withdrawalAccounting.js";
 import { getPool } from "../database/pool.js";
 import { sendDepositStatusEmail, sendUserNotificationEmail } from "../services/mailer.js";
@@ -226,6 +228,24 @@ export async function viewDepositImage(req,res,next){
  try{
   const [[deposit]]=await getPool().query("SELECT * FROM deposits WHERE id=? LIMIT 1",[req.params.id]);
   if(!deposit)return res.status(404).send("Deposit not found.");
-  return res.render("admin/Deposits/depositimg",{title:"View Deposit Screenshot",deposit});
+  return res.render("admin/Deposits/depositimg",{title:"View Deposit Screenshot",deposit,proofUrl:"/admin/dashboard/deposit-proof/"+encodeURIComponent(deposit.id)});
+ }catch(error){next(error)}
+}
+
+export async function viewDepositProof(req,res,next){
+ try{
+  const [[deposit]]=await getPool().query("SELECT proof FROM deposits WHERE id=? LIMIT 1",[req.params.id]);
+  if(!deposit)return res.status(404).send("Deposit not found.");
+  const stored=String(deposit.proof||"");
+  let root,filePath;
+  if(stored.startsWith("deposit-proofs/")){
+   root=path.resolve("storage/private/deposit-proofs");
+   filePath=path.resolve(root,path.basename(stored));
+  }else if(stored.startsWith("uploads/")){
+   root=path.resolve("public/uploads");
+   filePath=path.resolve("public",stored);
+  }else return res.status(404).send("Deposit proof not found.");
+  if(!filePath.startsWith(root+path.sep)||!fs.existsSync(filePath))return res.status(404).send("Deposit proof not found.");
+  return res.sendFile(filePath,function(error){if(error)next(error)});
  }catch(error){next(error)}
 }
