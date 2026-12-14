@@ -69,7 +69,7 @@ router.get("/cron", async function (req, res) {
     return res.status(500).json({ error: "Automatic task scheduler failed" });
   }
 });
-\nrouter.get("/cron/roi", async function (req, res, next) {
+router.get("/cron/roi", async function (req, res, next) {
   if (!authorizeCron(req, res)) return;
   return processAutomaticRoi(req, res, next);
 });
@@ -86,7 +86,7 @@ router.get("/cron/trading", async function (req, res) {
     return res.status(500).json({ error: "Automatic trading failed" });
   }
 });
-\nrouter.get("/cron/copy-trading", async function (req, res) {
+router.get("/cron/copy-trading", async function (req, res) {
   if (!authorizeCron(req, res)) return;
   try {
     const result = await runAutomaticCopyTrading();
