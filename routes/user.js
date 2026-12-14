@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { requireUser } from "../middleware/auth.js";
+import { uploadModernPlanProof } from "../middleware/modernPlanUpload.js";
 import { dashboard, profilePage, depositsPage, tradingHistoryPage, accountHistoryPage, page } from "../controllers/userController.js";
 import { updateProfile, updateAccount, updatePassword, updateEmailPreferences, addUsername } from "../controllers/profileController.js";
 import { getPool } from "../database/pool.js";
@@ -86,7 +87,7 @@ router.get("/dashboard/new-plans/mine/:id", modernPlanDetails);
 router.get("/dashboard/new-plans/:id", showModernPlan);
 router.post("/dashboard/new-plans/:id/purchase", purchaseModernPlan);
 router.get("/dashboard/new-plans/payment/:id", modernPlanPayment);
-router.post("/dashboard/new-plans/payment/:id", submitModernPlanPayment);
+router.post("/dashboard/new-plans/payment/:id", uploadModernPlanProof, submitModernPlanPayment);
 router.post("/dashboard/new-plans/:id/cancel", cancelModernPlan);
 router.post("/dashboard/new-plans/:id/compounding", toggleModernPlanCompounding);
 router.post("/dashboard/joinplan", joinTrade);
