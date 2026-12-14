@@ -14,10 +14,9 @@
                     <div class="mt-3">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close
                         </button>
-                        <a href="/admin/delete-master-account/<%= item.id %>" type="button"
-                            class="btn btn-danger">
-                            Yes Delete
-                        </a>
+                        <form method="post" action="/admin/delete-master-account/<%= item.id %>" class="d-inline" onsubmit="return confirm('Delete this trading master account?')">
+                            <button type="submit" class="btn btn-danger">Yes Delete</button>
+                        </form>
                     </div>
                 </div>
             </div>
