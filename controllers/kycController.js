@@ -23,6 +23,8 @@ export async function submitKyc(req, res, next) {
   const front = req.files?.frontimg?.[0];
   const back = req.files?.backimg?.[0];
   const cleanup = () => [front, back].filter(Boolean).forEach(file => fs.unlink(path.join(uploadDir, file.filename), () => {}));
+  let connection;
+  let transactionStarted = false;
   try {
     const fields = ["first_name", "last_name", "email", "phone_number", "dob", "address", "city", "state", "country", "document_type"];
     for (const field of fields) {
@@ -37,9 +39,10 @@ export async function submitKyc(req, res, next) {
       req.session.flash = { message: "Upload both the front and back of your identity document." };
       return res.redirect("/dashboard/verify-account");
     }
-    const connection = await getPool().getConnection();
+    connection = await getPool().getConnection();
     try {
       await connection.beginTransaction();
+      transactionStarted = true;
       const [[existing]] = await connection.query("SELECT id FROM kycs WHERE email = ? LIMIT 1 FOR UPDATE", [req.body.email.trim()]);
       if (existing) throw new Error("This email address has already been used for a KYC application.");
       const [created] = await connection.query(
@@ -48,15 +51,19 @@ export async function submitKyc(req, res, next) {
       );
       await connection.query("UPDATE users SET kyc_id = ?, account_verify = 'Under review', updated_at = NOW() WHERE id = ?", [created.insertId, req.user.id]);
       await connection.commit();
+      transactionStarted = false;
     } catch (error) {
-      await connection.rollback();
+      if (transactionStarted) {
+        await connection.rollback();
+        transactionStarted = false;
+      }
       cleanup();
       if (error.code === "ER_DUP_ENTRY") {
         req.session.flash = { message: "This email address has already been used for a KYC application." };
         return res.redirect("/dashboard/verify-account");
       }
       throw error;
-    } finally { connection.release(); }
+    }
     try {
       const [[settings]] = await getPool().query("SELECT site_name, contact_email, site_address FROM settings WHERE id = 1 LIMIT 1");
       if (settings?.contact_email && process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
@@ -79,5 +86,12 @@ export async function submitKyc(req, res, next) {
     }
     req.session.flash = { success: "Your identity-verification application was submitted and is under review." };
     return res.redirect("/dashboard/verify-account");
-  } catch (error) { next(error); }
+  } catch (error) {
+    if (connection && transactionStarted) {
+      try { await connection.rollback(); } catch (rollbackError) { error.rollbackError = rollbackError; }
+    }
+    next(error);
+  } finally {
+    if (connection) connection.release();
+  }
 }
