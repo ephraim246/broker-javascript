@@ -1,29 +1,33 @@
 <% layout("layouts/dasht") -%>
-<main class="mx-auto max-w-7xl px-4 py-8">
-  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-    <div><h1 class="text-3xl font-bold text-gray-900 dark:text-white">NFT Marketplace</h1><p class="mt-1 text-gray-500 dark:text-gray-400">Browse available digital collectibles.</p></div>
-    <div class="flex gap-2"><a href="/dashboard/nfts/my" class="rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600">My NFTs</a><a href="/dashboard/nfts/create" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white">Mint NFT</a></div>
+<div class="container-fluid py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div><h1 class="h3">NFT marketplace</h1><p class="text-muted">Browse NFTs currently available on the platform.</p></div>
+    <a href="/dashboard/nfts/my" class="btn btn-outline-primary">My NFTs</a>
   </div>
-  <% if (flash?.success) { %><div class="mb-5 rounded-lg bg-green-100 p-4 text-green-800"><%= flash.success %></div><% } %>
-  <% if (flash?.message || flash?.error) { %><div class="mb-5 rounded-lg bg-red-100 p-4 text-red-800"><%= flash.message || flash.error %></div><% } %>
-  <form method="get" action="/dashboard/nfts" class="mb-6 grid gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-4 dark:border-gray-700 dark:bg-gray-800">
-    <input name="search" value="<%= search || '' %>" placeholder="Search NFTs" class="rounded-lg border border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-900">
-    <select name="category" class="rounded-lg border border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-900"><option value="all">All categories</option><% for (const category of (categories || [])) { %><option value="<%= category %>" <%= selectedCategory === category ? "selected" : "" %>><%= category %></option><% } %></select>
-    <select name="sort" class="rounded-lg border border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-900"><option value="newest">Newest</option><option value="price_asc" <%= sort === "price_asc" ? "selected" : "" %>>Price: low to high</option><option value="price_desc" <%= sort === "price_desc" ? "selected" : "" %>>Price: high to low</option></select>
-    <button class="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white">Filter</button>
+  <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <% if (flash?.message || flash?.error) { %><div class="alert alert-warning"><%= flash.message || flash.error %></div><% } %>
+  <form method="get" action="/dashboard/nfts" class="row g-2 mb-4">
+    <div class="col-md-5"><input class="form-control" name="search" value="<%= search || '' %>" placeholder="Search NFTs"></div>
+    <div class="col-md-4"><select class="form-select" name="category"><option value="all">All categories</option><% for (const category of (categories || [])) { %><option value="<%= category %>" <%= String(selectedCategory || '') === String(category) ? "selected" : "" %>><%= category %></option><% } %></select></div>
+    <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Search</button></div>
   </form>
-  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-    <% for (const nft of (nfts || [])) { %>
-      <article class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
-        <a href="/dashboard/nfts/<%= nft.id %>"><img src="/<%= nft.image %>" alt="<%= nft.name %>" class="h-56 w-full object-cover"></a>
-        <div class="p-4">
-          <div class="mb-2 flex items-center justify-between gap-2"><span class="rounded-full bg-gray-100 px-2 py-1 text-xs dark:bg-gray-700"><%= nft.category || "Collectible" %></span><span class="text-xs text-gray-500"><%= nft.status %></span></div>
-          <h2 class="font-semibold text-gray-900 dark:text-white"><%= nft.name %></h2>
-          <p class="mt-2 line-clamp-2 text-sm text-gray-500 dark:text-gray-400"><%= nft.description || "No description provided." %></p>
-          <div class="mt-4 flex items-center justify-between"><strong class="text-gray-900 dark:text-white"><%= Number(nft.price || 0).toFixed(4) %> ETH</strong><a href="/dashboard/nfts/<%= nft.id %>" class="text-sm font-semibold text-blue-600">View details</a></div>
+  <% if (nfts && nfts.length) { %>
+    <div class="row g-4">
+      <% for (const nft of nfts) { %>
+        <div class="col-sm-6 col-lg-4 col-xl-3">
+          <div class="card h-100">
+            <% if (nft.image) { %><img src="/<%= String(nft.image).replace(/^\/+/, '') %>" class="card-img-top" alt="<%= nft.name %>" style="height:220px;object-fit:cover"><% } %>
+            <div class="card-body d-flex flex-column">
+              <h2 class="h5"><%= nft.name %></h2>
+              <p class="small text-muted"><%= nft.category || "Uncategorized" %></p>
+              <p class="mb-3"><strong><%= Number(nft.price || 0).toFixed(8) %> ETH</strong></p>
+              <a class="btn btn-outline-primary mt-auto" href="/dashboard/nfts/<%= nft.id %>">View NFT</a>
+            </div>
+          </div>
         </div>
-      </article>
-    <% } %>
-  </div>
-  <% if (!nfts || nfts.length === 0) { %><div class="rounded-xl border border-gray-200 p-10 text-center text-gray-500 dark:border-gray-700">No NFTs match your search.</div><% } %>
-</main>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="card"><div class="card-body text-center py-5"><h2 class="h5">No NFTs found</h2><p class="text-muted mb-0">Try another search or category.</p></div></div>
+  <% } %>
+</div>
