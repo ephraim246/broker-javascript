@@ -219,18 +219,18 @@
     </div>
 
     <!-- Trading Pairs -->
-    <% if (bot.trading_pairs && count(bot.trading_pairs) { %> > 0)
+    <% if (Array.isArray(bot.trading_pairs) && bot.trading_pairs.length > 0) { %>
     <div class="mb-4">
         <div class="text-xs text-gray-500 dark:text-gray-400 mb-2">Trading Pairs:</div>
         <div class="flex flex-wrap gap-1">
-            <% for (const pair of (array_slice(bot.trading_pairs, 0, 4) || [])) { %>
+            <% for (const pair of (bot.trading_pairs.slice(0, 4) || [])) { %>
                 <span class="px-2 py-1 text-xs bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400 rounded">
                     <%= pair %>
                 </span>
             <% } %>
-            <% if (count(bot.trading_pairs) { %> > 4)
+            <% if (bot.trading_pairs.length > 4) { %>
                 <span class="px-2 py-1 text-xs bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400 rounded">
-                    +<%= count(bot.trading_pairs) - 4 %> more
+                    +<%= bot.trading_pairs.length - 4 %> more
                 </span>
             <% } %>
         </div>
@@ -250,7 +250,7 @@
     </div>
 
     <!-- Action Button -->
-    <a href="<%= "/dashboard/bot-trading/" + bot %>"
+    <a href="<%= "/dashboard/bot-trading/" + bot.id %>"
        class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 
               bg-gradient-to-r from-emerald-600 to-emerald-600 
               hover:from-emerald-700 hover:to-emerald-700 
