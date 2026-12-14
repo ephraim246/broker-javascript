@@ -17,6 +17,7 @@ import { apiRegister } from "../controllers/apiAuthController.js";
 import { requireSanctum } from "../middleware/sanctum.js";
 import { changeLanguage, switchLanguage, getCurrentLanguage } from "../controllers/languageController.js";
 import { socialRedirect, socialCallback } from "../controllers/socialAuthController.js";
+import { showUserTwoFactorChallenge, verifyUserTwoFactorChallenge } from "../controllers/userTwoFactorController.js";
 
 const router = Router();
 
@@ -43,6 +44,9 @@ router.get("/forgot-password", showForgotPassword);
 router.post("/forgot-password", requestPasswordReset);
 router.get("/reset-password", showResetPassword);
 router.post("/reset-password", resetPassword);
+
+router.get("/two-factor-challenge", showUserTwoFactorChallenge);
+router.post("/two-factor-challenge", verifyUserTwoFactorChallenge);
 
 router.get("/login", showLogin);
 router.post("/login", login);
