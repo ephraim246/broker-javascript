@@ -1,12 +1,3 @@
-<?php
-if (Auth('admin')->User()->dashboard_style == 'light') {
-    $text = 'dark';
-    $bg = 'light';
-} else {
-    $text = 'light';
-    $bg = 'dark';
-}
-?>
 <% layout("layouts/app") -%>
 <%- include("admin/topmenu") %>
     <%- include("admin/sidebar") %>
@@ -28,7 +19,7 @@ if (Auth('admin')->User()->dashboard_style == 'light') {
                 <div class="mb-5 row">
                     <div class="col-md-8 offset-md-2">
                         <% if (method.name == 'USDT') { %>
-                            <p class="text-<%= text %>">
+                            <p class="">
                                 For your users to be able to withdraw via USDT when you use Binance as your merchant and you
                                 set withdrawal to automatic, you need to whitelist their ip address, else they will not be
                                 able to withdraw. To do that, check users login activities from manage users then collect
@@ -132,8 +123,8 @@ if (Auth('admin')->User()->dashboard_style == 'light') {
                                     <h6 class="">Wallet Address Network Type</h6>
                                     <input type="text" value="<%= method.network %>"
                                         class="form-control   cryptoinput" name="wallettype" id="wallettype">
-                                    <% if (method.name == 'USDT' or method.name == 'BUSD') { %>
-                                        <small class="text-<%= text %>">Ensure your network for USDT payment is
+                                    <% if (method.name == 'USDT' || method.name == 'BUSD') { %>
+                                        <small class="">Ensure your network for USDT payment is
                                             always TRC20 and BUSD payment is ERC20 if you set payment option to automatic
                                             and you are using coinpament option. If you want to use manual payment option,
                                             you can use whatever network you prefer.</small>
