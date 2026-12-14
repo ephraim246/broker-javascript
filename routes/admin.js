@@ -147,6 +147,7 @@ router.post("/admin/renew-master-account", renewMasterAccount);
 router.get("/admin/dashboard/delsub/:id", deleteLocalSubscription);
 router.post("/admin/dashboard/delsub/:id", deleteLocalSubscription);
 router.get("/admin/dashboard/msubtrade", listSubmittedMt4);
+router.post("/admin/dashboard/mt4/:id/confirm", confirmLocalSubscription);
 router.get("/admin/dashboard/confirmsub/:id", confirmLocalSubscription);
 router.get("/admin/trading-accounts", tradingAccounts);
 router.post("/admin/create-sub-account", createSubscriberAccount);
