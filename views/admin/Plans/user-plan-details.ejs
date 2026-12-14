@@ -10,6 +10,10 @@
       <div class="col-md-6">
         <h5>User</h5><p><%= userPlan.user_name || "User #"+userPlan.user_id %><br><%= userPlan.user_email || "" %></p>
         <h5>Plan</h5><p><%= userPlan.plan_name || "Plan #"+userPlan.plan_id %></p>
+        <p><strong>Payment reference:</strong> <%= userPlan.payment_reference || "Not submitted" %></p>
+        <% if (String(userPlan.notes || "").startsWith("Payment proof uploaded: ")) { const proofPath = String(userPlan.notes).slice("Payment proof uploaded: ".length); %>
+          <p><strong>Payment proof:</strong> <a href="/uploads/<%= proofPath %>" target="_blank" rel="noopener noreferrer">View uploaded proof</a></p>
+        <% } %>
       </div>
       <div class="col-md-6">
         <p><strong>Invested:</strong> <%= Number(userPlan.invested_amount || userPlan.amount || 0).toFixed(2) %></p>
