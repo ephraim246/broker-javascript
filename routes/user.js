@@ -42,7 +42,7 @@ router.get("/dashboard/withdrawals", async (req, res, next) => {
   try {
     const [wmethods] = await getPool().query("SELECT * FROM wdmethods WHERE (type = 'withdrawal' OR type = 'both') AND status = 'enabled' ORDER BY id DESC");
     const [withdrawals] = await getPool().query("SELECT * FROM withdrawals WHERE user = ? ORDER BY id DESC", [req.user.id]);
-    res.render("user/withdrawals", { title: "Withdraw Your funds", wmethods, withdrawals });
+    res.render("user/withdrawals", { title: "Withdraw Your funds", wmethods, withdrawals, user: req.user });
   } catch (error) { next(error); }
 });
 router.post("/dashboard/enter-amount", (req, res) => {
