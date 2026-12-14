@@ -7,7 +7,7 @@ import { loginAttemptKey, loginThrottleStatus, recordFailedLogin, clearLoginAtte
 export async function showAdminLogin(req, res, next) {
   try {
     const [rows] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
-    res.render("auth/adminlogin", { title: "Admin Login", settings: rows[0] || {} });
+    res.render("auth/adminlogin", { title: "Admin Login", settings: rows[0] || {}, formData: {}, errors: {} });
   } catch (error) { next(error); }
 }
 
