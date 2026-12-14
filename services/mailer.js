@@ -158,7 +158,7 @@ export async function sendMt4SubscriptionEmail({ to, subject, message }) {
   await deliver({
     to,
     subject: String(subject || "Account notification"),
-    text: "Hello " + (name || "there") + ",\\n\\n" + String(message || "")
+    text: "Hello " + (name || "there") + ", " + String.fromCharCode(10, 10) + String(message || "")
   });
   return { sent: true };
 }
