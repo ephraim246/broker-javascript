@@ -19,12 +19,13 @@ Important: Laravel uses Eloquent, Blade, Sanctum/Jetstream, Fortify, Livewire an
 
 ## Email verification
 
-The Laravel email-verification workflow is implemented in the JavaScript application. When `settings.enable_verification` is `true`, new web and API registrations receive a signed verification link that expires after 60 minutes. Users cannot open the dashboard until their email is verified. The verification page supports resending the email, with a limit of six requests per minute per account/IP.
+The Laravel email-verification workflow is implemented in the JavaScript application. New links use Laravel's SHA-1 email route hash and signed URL structure; older JavaScript SHA-256 links remain accepted until they expire. When `settings.enable_verification` is `true`, new web and API registrations receive a signed verification link that expires after 60 minutes. Users cannot open the dashboard until their email is verified. The verification page supports resending the email, with a limit of six requests per minute per account/IP.
 
 Configure these values in `.env` before enabling verification:
 
 - `APP_URL`: the exact public base URL of the application.
-- `EMAIL_VERIFICATION_SECRET`: a long, random secret used to sign verification links. Do not use the example placeholder or commit the real value.
+- `APP_KEY`: when present, this Laravel-compatible application key is preferred for verification URL signatures. Otherwise, `EMAIL_VERIFICATION_SECRET` or a strong `SESSION_SECRET` is used.
+- `EMAIL_VERIFICATION_SECRET`: a long, random fallback secret used to sign verification links. Do not use the example placeholder or commit the real value.
 - `SESSION_SECRET`: a separate long, random session secret.
 
 Email delivery uses the administrator's **Settings → App Settings → Email Settings** configuration (Sendmail or SMTP). SMTP requires a host, port, encryption mode, username, password, and sender address. Environment variables `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` are supported as a fallback.
