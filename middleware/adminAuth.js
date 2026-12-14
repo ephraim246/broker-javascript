@@ -11,7 +11,7 @@ export async function requireAdmin(req, res, next) {
     if (admin.enable_2fa === "enabled") {
       const expiry = admin.token_2fa_expiry ? new Date(admin.token_2fa_expiry) : null;
       if (admin.pass_2fa !== "true" || !expiry || Number.isNaN(expiry.getTime()) || expiry <= new Date()) {
-        req.session.adminId = null;
+        req.session.destroy(() => {});
         return res.redirect("/adminlogin/remedy");
       }
     }
