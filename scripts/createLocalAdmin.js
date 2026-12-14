@@ -12,7 +12,7 @@ async function main() {
   const lastName = String(process.env.LOCAL_ADMIN_LAST_NAME || "").trim();
   const email = String(process.env.LOCAL_ADMIN_EMAIL || "").trim().toLowerCase();
   const password = String(process.env.LOCAL_ADMIN_PASSWORD || "");
-  if (!firstName || !lastName || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 12) {
+  if (!firstName || !lastName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 12) {
     throw new Error("Set LOCAL_ADMIN_FIRST_NAME, LOCAL_ADMIN_LAST_NAME, LOCAL_ADMIN_EMAIL and a LOCAL_ADMIN_PASSWORD of at least 12 characters in your local .env file.");
   }
   const pool = getPool();
