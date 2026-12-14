@@ -11,7 +11,7 @@ export function createBotPage(req,res){res.render("admin/bots/create",{title:"Cr
 export async function createBot(req,res,next){try{
  const {name,bot_type,description,min_investment,max_investment,daily_profit_min,daily_profit_max,success_rate,duration_days,status}=req.body;
  const min=Number(min_investment),max=Number(max_investment),pmin=Number(daily_profit_min),pmax=Number(daily_profit_max);
- const pairs=Array.isArray(req.body.trading_pairs)?req.body.trading_pairs:[req.body.trading_pairs].filter(Boolean);
+ const rawPairs=req.body.trading_pairs;const pairs=(Array.isArray(rawPairs)?rawPairs:String(rawPairs||"").split(",")).map(function(pair){return String(pair||"").trim()}).filter(Boolean);
  if(!name||!types.includes(bot_type)||!description||description.length<50||!(min>0&&max>min)||!(pmin>0&&pmax>pmin)||!Number.isInteger(Number(success_rate))||Number(success_rate)<50||Number(success_rate)>99||!Number.isInteger(Number(duration_days))||Number(duration_days)<1||!pairs.length||!["active","inactive","maintenance"].includes(status)){
  req.session.flash={message:"Check the bot details and enter valid values."};return res.redirect("back");}
  await getPool().query("INSERT INTO trading_bots (name,bot_type,description,min_investment,max_investment,daily_profit_min,daily_profit_max,success_rate,duration_days,status,trading_pairs,risk_settings,strategy_details,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,NOW(),NOW())",
@@ -33,7 +33,7 @@ export async function editBotPage(req,res,next){
 export async function updateBot(req,res,next){
   const {name,bot_type,description,min_investment,max_investment,daily_profit_min,daily_profit_max,success_rate,duration_days,status}=req.body;
   const min=Number(min_investment),max=Number(max_investment),pmin=Number(daily_profit_min),pmax=Number(daily_profit_max);
-  const pairs=Array.isArray(req.body.trading_pairs)?req.body.trading_pairs:[req.body.trading_pairs].filter(Boolean);
+  const rawPairs=req.body.trading_pairs;const pairs=(Array.isArray(rawPairs)?rawPairs:String(rawPairs||"").split(",")).map(function(pair){return String(pair||"").trim()}).filter(Boolean);
   if(!name||!types.includes(bot_type)||!description||description.length<50||!(min>0&&max>min)||!(pmin>0&&pmax>pmin)||!Number.isInteger(Number(success_rate))||Number(success_rate)<50||Number(success_rate)>99||!Number.isInteger(Number(duration_days))||Number(duration_days)<1||!pairs.length||!["active","inactive","maintenance"].includes(status)){
     req.session.flash={message:"Check the bot details and enter valid values."};return res.redirect("back");
   }
