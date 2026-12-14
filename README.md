@@ -16,8 +16,9 @@ The JavaScript application includes the main customer and administrator areas, a
 4. Set a private local `SESSION_SECRET` (at least 32 random characters). Keep the original Laravel `APP_KEY` if you need to read existing Laravel-encrypted 2FA values.
 5. Back up the database, then review and apply each required SQL file in `database/migrations/` once, after the original Laravel schema is present. Some files contain `ALTER TABLE` statements and must not be run twice. Check for existing custom columns before applying them.
 6. Run `npm install`.
-7. Run `npm test`.
-8. Run `npm start` and open `http://localhost:3000`.
+7. Run `npm run db:check` and fix any missing tables or columns it reports before starting the app.
+8. Run `npm test`.
+9. Run `npm start` and open `http://localhost:3000`.
 
 Use existing local test accounts from the database backup. Configure SMTP and payment-provider test credentials only when testing those integrations. Never test deposits or withdrawals with real funds during local verification.
 
