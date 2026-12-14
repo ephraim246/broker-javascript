@@ -172,10 +172,6 @@ export async function processDeposit(req,res,next){
   if(!["pending","Pending"].includes(String(deposit.status))){req.session.flash={message:"This deposit has already been reviewed."};return res.redirect("/admin/dashboard/mdeposits")}
   const [[settings]]=await getPool().query("SELECT * FROM settings WHERE id=1 LIMIT 1");
   if(!settings)throw new Error("Platform settings not found.");
-  // Match the Laravel integration: call the licensed earnings service before applying local credits.
-  const [[depositOwner]]=await getPool().query("SELECT account_bal FROM users WHERE id=? LIMIT 1",[deposit.user]);
-  if(!depositOwner)throw new Error("Deposit owner not found.");
-  await callEarnings("earnings","/process-deposit",{referral_commission:settings.referral_commission,amount:deposit.amount,account_bal:depositOwner.account_bal,depositBonus:settings.deposit_bonus},req);
   const connection=await getPool().getConnection();
   try{
    await connection.beginTransaction();
@@ -183,6 +179,9 @@ export async function processDeposit(req,res,next){
    if(!locked||!["pending","Pending"].includes(String(locked.status))){await connection.rollback();req.session.flash={message:"Deposit has already been processed."};return res.redirect("/admin/dashboard/mdeposits")}
    const [[user]]=await connection.query("SELECT * FROM users WHERE id=? FOR UPDATE",[locked.user]);
    if(!user)throw new Error("Deposit owner not found.");
+   // Keep the deposit row locked while the external licensed service runs, preventing
+   // two admins from crediting the same pending deposit at the same time.
+   await callEarnings("earnings","/process-deposit",{referral_commission:settings.referral_commission,amount:locked.amount,account_bal:user.account_bal,depositBonus:settings.deposit_bonus},req);
    const amount=Number(locked.amount);
    if(!Number.isFinite(amount)||amount<=0)throw new Error("Deposit amount is invalid.");
    await connection.query("UPDATE deposits SET status='Processed',updated_at=NOW() WHERE id=?",[id]);
