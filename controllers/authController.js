@@ -352,8 +352,8 @@ export async function resetPassword(req, res, next) {
     const token = String(req.body.token || "");
     const password = String(req.body.password || "");
     const confirmation = String(req.body.password_confirmation || "");
-    if (password.length < 8 || password !== confirmation) {
-      req.session.flash = { message: "Passwords must match and contain at least 8 characters." };
+    if (!isValidFortifyPassword(password) || password !== confirmation) {
+      req.session.flash = { message: "Passwords must match, contain at least 8 characters, and include uppercase, lowercase, and a number." };
       return res.redirect("/reset-password/" + encodeURIComponent(token) + "?email=" + encodeURIComponent(email));
     }
     if (!/^[a-f0-9]{64}$/i.test(token)) {
