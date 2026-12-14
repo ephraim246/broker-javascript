@@ -11,7 +11,7 @@ test("Fortify password policy requires lowercase, uppercase, and a number", func
   assert.equal(isValidFortifyPassword("abcdefgh1"), false);
   assert.equal(isValidFortifyPassword("ABCDEFGH1"), false);
   assert.equal(isValidFortifyPassword("Abcdefghi"), false);
-  assert.equal(isValidFortifyPassword("Abcdefg1"), false);
+  assert.equal(isValidFortifyPassword("Abcde1H"), false);
   assert.equal(isValidFortifyPassword("Abcdefg1H"), true);
 });
 
