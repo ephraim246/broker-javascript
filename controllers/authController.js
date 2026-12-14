@@ -292,7 +292,7 @@ export async function requestPasswordReset(req, res, next) {
       const [[settings]] = await getPool().query("SELECT site_name FROM settings WHERE id = 1 LIMIT 1");
       const baseUrl = String(process.env.APP_URL || "").replace(/\/$/, "");
       if (!baseUrl) throw new Error("APP_URL must be configured to send password reset links.");
-      const resetUrl = baseUrl + "/reset-password?email=" + encodeURIComponent(user.email) + "&token=" + encodeURIComponent(token);
+      const resetUrl = baseUrl + "/reset-password/" + encodeURIComponent(token) + "?email=" + encodeURIComponent(user.email);
       try {
         await sendPasswordResetEmail(user, settings?.site_name || "Broker", resetUrl);
       } catch (mailError) {
@@ -309,7 +309,7 @@ export async function requestPasswordReset(req, res, next) {
 export async function showResetPassword(req, res, next) {
   try {
     const email = String(req.query.email || "").trim().toLowerCase();
-    const token = String(req.query.token || "");
+    const token = String(req.params.token || req.query.token || "");
     if (!email || !/^[a-f0-9]{64}$/i.test(token)) {
       req.session.flash = { message: "This password reset link is invalid or has expired." };
       return res.redirect("/forgot-password");
@@ -346,7 +346,7 @@ export async function resetPassword(req, res, next) {
     const confirmation = String(req.body.password_confirmation || "");
     if (password.length < 8 || password !== confirmation) {
       req.session.flash = { message: "Passwords must match and contain at least 8 characters." };
-      return res.redirect("/reset-password?email=" + encodeURIComponent(email) + "&token=" + encodeURIComponent(token));
+      return res.redirect("/reset-password/" + encodeURIComponent(token) + "?email=" + encodeURIComponent(email));
     }
     if (!/^[a-f0-9]{64}$/i.test(token)) {
       req.session.flash = { message: "This password reset link is invalid or has expired." };
