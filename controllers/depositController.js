@@ -86,7 +86,8 @@ export async function showPayment(req, res, next) {
       payment_mode: rows[0],
       intent: "",
       mem_plan_id: deposit.memPlanId,
-      asset: deposit.asset
+      asset: deposit.asset,
+      user: req.user
     });
   } catch (error) { next(error); }
 }
