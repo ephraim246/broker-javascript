@@ -1,16 +1,28 @@
 import { getPool } from "../database/pool.js";
 
-const fallbackUsd = { btc:45000, eth:3000, usdt:1, bnb:300, ada:0.5, xrp:0.6, ltc:100, bch:250, link:15, xlm:0.1, aave:100 };
+const fallbackUsd = { btc:45000, eth:3000, usdt:1, bnb:300, ada:0.5, bat:0.25, xrp:0.6, ltc:100, bch:250, link:15, xlm:0.1, aave:100 };
 const allowed = new Set(Object.keys(fallbackUsd));
 
 async function setting(pool) {
   const [[row]] = await pool.query("SELECT * FROM settings_conts WHERE id = 1 LIMIT 1");
   return row || {};
 }
-async function ensureAccount(connection, userId) {
+export async function ensureCryptoAccount(connection, userId) {
   let [[account]] = await connection.query("SELECT * FROM crypto_accounts WHERE user_id = ? FOR UPDATE", [userId]);
   if (!account) {
-    await connection.query("INSERT INTO crypto_accounts (user_id, btc, eth, ltc, xrp, link, bnb, aave, usdt, xlm, bch, ada, created_at, updated_at) VALUES (?,0,0,0,0,0,0,0,0,0,0,NOW(),NOW())", [userId]);
+    // Match the columns actually installed by the Laravel migration. Some deployments
+    // have extra coins, so include only known wallet columns present in that database.
+    const [schemaColumns] = await connection.query("SHOW COLUMNS FROM crypto_accounts");
+    const available = new Set(schemaColumns.map(function (column) { return column.Field; }));
+    if (!available.has("user_id")) throw new Error("crypto_accounts is missing its user_id column.");
+    const walletColumns = ["btc", "eth", "ltc", "xrp", "link", "bat", "aave", "usdt", "xlm", "bch", "bnb", "ada"]
+      .filter(function (column) { return available.has(column); });
+    const columns = ["user_id", ...walletColumns, "created_at", "updated_at"];
+    const values = ["?", ...walletColumns.map(function () { return "0"; }), "NOW()", "NOW()"];
+    await connection.query(
+      "INSERT INTO crypto_accounts (" + columns.join(", ") + ") VALUES (" + values.join(", ") + ")",
+      [userId]
+    );
     [[account]] = await connection.query("SELECT * FROM crypto_accounts WHERE user_id = ? FOR UPDATE", [userId]);
   }
   return account;
@@ -46,12 +58,12 @@ export async function assetBalancePage(req, res, next) {
   try {
     const pool = getPool();
     const settings = await setting(pool);
-    if (settings.use_crypto_feature === 0 || settings.use_crypto_feature === false || settings.use_crypto_feature === "0") {
+    if (["0", "false", "off", "disabled"].includes(String(settings.use_crypto_feature ?? "").trim().toLowerCase())) {
       return res.status(404).render("errors/404", { title: "Not found" });
     }
     const connection = await pool.getConnection();
     let cbalance;
-    try { cbalance = await ensureAccount(connection, req.user.id); }
+    try { cbalance = await ensureCryptoAccount(connection, req.user.id); }
     finally { connection.release(); }
     return res.render("user.asset", { title: "Exchange currency", cbalance });
   } catch (error) { next(error); }
@@ -59,7 +71,7 @@ export async function assetBalancePage(req, res, next) {
 
 export async function swapHistory(req, res, next) {
   try {
-    const [transactions] = await getPool().query("SELECT * FROM crypto_records ORDER BY id DESC LIMIT 100", [req.user.id]);
+    const [transactions] = await getPool().query("SELECT * FROM crypto_records ORDER BY id DESC LIMIT 100");
     return res.render("user.crypto-transaction", { title: "Swapping History", transactions });
   } catch (error) { next(error); }
 }
@@ -93,7 +105,7 @@ export async function exchangeCurrencies(req, res, next) {
   try {
     await connection.beginTransaction();
     const [[user]] = await connection.query("SELECT id, account_bal FROM users WHERE id = ? FOR UPDATE", [req.user.id]);
-    const account = await ensureAccount(connection, req.user.id);
+    const account = await ensureCryptoAccount(connection, req.user.id);
     const columns = new Set(Object.keys(account));
     if (source !== "usd" && !columns.has(source) || destination !== "usd" && !columns.has(destination)) {
       await connection.rollback();
@@ -141,7 +153,7 @@ export async function cryptoBalance(req, res, next) {
     const pool = getPool();
     const connection = await pool.getConnection();
     let account;
-    try { account = await ensureAccount(connection, req.user.id); }
+    try { account = await ensureCryptoAccount(connection, req.user.id); }
     finally { connection.release(); }
     const balance = Number(account[coin] || 0);
     const rate = await usdRate(pool, coin);
