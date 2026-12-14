@@ -23,6 +23,10 @@ Use existing local test accounts from the database backup. Configure SMTP and pa
 
 The repository's GitHub Actions workflow checks JavaScript syntax, route/controller imports, EJS templates, and automated tests. These checks do not replace testing against a real local MySQL database and test-mode payment accounts.
 
+## Membership plan table for clean installs
+
+The original database dump includes `mem_plans`, but the checked-in Laravel migrations do not create it. The JavaScript user dashboard reads this table, so clean installs that use Laravel migrations must apply `database/migrations/20261214_create_membership_plans.sql`. It uses `CREATE TABLE IF NOT EXISTS`, so it is safe to apply when the table already exists.
+
 ## Email verification
 
 The Laravel email-verification workflow is implemented in the JavaScript application. New links use Laravel's SHA-1 email route hash and signed URL structure; older JavaScript SHA-256 links remain accepted until they expire. When `settings.enable_verification` is `true`, new web and API registrations receive a signed verification link that expires after 60 minutes. Users cannot open the dashboard until their email is verified. The verification page supports resending the email, with a limit of six requests per minute per account/IP.
