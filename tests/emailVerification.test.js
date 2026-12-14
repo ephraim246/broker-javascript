@@ -43,3 +43,22 @@ test("verification setting recognizes Laravel true values", function () {
   assert.equal(emailVerificationEnabled({ enable_verification: 1 }), true);
   assert.equal(emailVerificationEnabled({ enable_verification: "false" }), false);
 });
+
+test("a link cannot be used after the account email changes", function () {
+  const originalUser = { id: 42, email: "trader@example.com" };
+  const url = new URL(createEmailVerificationUrl(originalUser));
+  const parts = url.pathname.split("/");
+  const params = { id: parts[3], hash: parts[4] };
+  const changedUser = { id: 42, email: "changed@example.com" };
+  assert.equal(isValidEmailVerificationLink(changedUser, params, Object.fromEntries(url.searchParams)), false);
+});
+
+test("a link is rejected when the configured application origin changes", function () {
+  const user = { id: 42, email: "trader@example.com" };
+  const url = new URL(createEmailVerificationUrl(user));
+  const parts = url.pathname.split("/");
+  const params = { id: parts[3], hash: parts[4] };
+  process.env.APP_URL = "https://attacker.example";
+  assert.equal(isValidEmailVerificationLink(user, params, Object.fromEntries(url.searchParams)), false);
+  process.env.APP_URL = "https://broker.example";
+});
