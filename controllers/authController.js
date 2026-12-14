@@ -41,40 +41,68 @@ export async function showRegister(req, res, next) {
 }
 
 export async function register(req, res, next) {
-  const connection = await getPool().getConnection();
+  let connection;
+  let transactionStarted = false;
+
   try {
     const { name, username, email, phone, country, password, password_confirmation } = req.body;
+    const normalizedName = String(name || "").trim();
+    const normalizedUsername = String(username || "").trim();
     const normalizedEmail = String(email || "").trim().toLowerCase();
-    if (!name || !username || !normalizedEmail || !phone || !password || password.length < 8 || password !== password_confirmation || !req.body.agree) {
+    const normalizedPhone = String(phone || "").trim();
+
+    if (!normalizedName || !normalizedUsername || !normalizedEmail || !normalizedPhone ||
+        !password || password.length < 8 || password !== password_confirmation || !req.body.agree) {
       req.session.flash = { message: "Complete all required fields, accept the terms, and enter matching passwords of at least 8 characters." };
       return res.redirect("/register");
     }
+
+    connection = await getPool().getConnection();
+
     const [[settings]] = await connection.query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
     if (settings?.captcha === "true") {
       req.session.flash = { message: "Registration requires CAPTCHA verification, which has not yet been connected in this JavaScript version." };
       return res.redirect("/register");
     }
+
     await connection.beginTransaction();
-    const [existing] = await connection.query("SELECT id FROM users WHERE email = ? OR username = ? LIMIT 1", [normalizedEmail, username]);
+    transactionStarted = true;
+
+    const [existing] = await connection.query(
+      "SELECT id FROM users WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?) LIMIT 1",
+      [normalizedEmail, normalizedUsername]
+    );
     if (existing.length) {
       await connection.rollback();
+      transactionStarted = false;
       req.session.flash = { message: "That email address or username is already registered." };
       return res.redirect("/register");
     }
+
     let referrerId = null;
     const refName = req.session.refBy || req.body.ref_by;
     if (refName) {
-      const [sponsors] = await connection.query("SELECT id FROM users WHERE username = ? LIMIT 1", [refName]);
+      const [sponsors] = await connection.query(
+        "SELECT id FROM users WHERE LOWER(username) = LOWER(?) LIMIT 1",
+        [String(refName).trim()]
+      );
       referrerId = sponsors[0]?.id || null;
     }
+
     const passwordHash = await bcrypt.hash(password, 12);
     const currency = req.body.currency || req.body.s_currency || "$";
     const [created] = await connection.query(
       "INSERT INTO users (name, email, phone, username, country, ref_by, status, currency, password, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, NOW(), NOW())",
-      [name, normalizedEmail, phone, username, country || null, referrerId, currency, passwordHash]
+      [normalizedName, normalizedEmail, normalizedPhone, normalizedUsername, country || null, referrerId, currency, passwordHash]
     );
-    await connection.query("INSERT INTO crypto_accounts (user_id, created_at, updated_at) VALUES (?, NOW(), NOW())", [created.insertId]);
+    await connection.query(
+      "INSERT INTO crypto_accounts (user_id, created_at, updated_at) VALUES (?, NOW(), NOW())",
+      [created.insertId]
+    );
+
     await connection.commit();
+    transactionStarted = false;
+
     const userId = created.insertId;
     delete req.session.refBy;
     req.session.regenerate(error => {
@@ -83,9 +111,17 @@ export async function register(req, res, next) {
       res.redirect("/dashboard");
     });
   } catch (error) {
-    await connection.rollback();
+    if (connection && transactionStarted) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        error.rollbackError = rollbackError;
+      }
+    }
     next(error);
-  } finally { connection.release(); }
+  } finally {
+    if (connection) connection.release();
+  }
 }
 
 export function logout(req, res, next) {
