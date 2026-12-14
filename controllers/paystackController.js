@@ -24,13 +24,14 @@ export async function startPaystackPayment(req,res,next){
 
 export async function handlePaystackCallback(req,res,next){
  const reference=String(req.query.reference||"").trim();
- if(!reference)return paymentError(req,res,"Paystack payment reference is missing.");
+ if(!/^brk_[a-f0-9]{32}$/i.test(reference))return paymentError(req,res,"Paystack payment reference is invalid.");
  try{
   if(!process.env.PAYSTACK_SECRET_KEY)throw new Error("Paystack is not configured.");
   const response=await fetch(PAYSTACK_API+"/transaction/verify/"+encodeURIComponent(reference),{headers:{authorization:"Bearer "+process.env.PAYSTACK_SECRET_KEY,accept:"application/json"},signal:AbortSignal.timeout(15000)});
   const body=await response.json().catch(()=>({}));
   if(!response.ok||!body.status||body.data?.status!=="success")return paymentError(req,res,"Paystack could not confirm a successful payment.");
   const payment=body.data;
+  if (String(payment.reference || "") !== reference) throw new Error("Paystack returned a different payment reference.");
   const userId=Number(payment.metadata?.user_id||req.user?.id);
   const amount=Number(payment.amount)/100;
   if(!Number.isSafeInteger(userId)||!Number.isFinite(amount)||amount<=0)throw new Error("Verified payment details are invalid.");
