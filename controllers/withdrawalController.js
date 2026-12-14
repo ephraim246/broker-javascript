@@ -222,11 +222,11 @@ export async function completeWithdrawal(req, res, next) {
       : "Your withdrawal request of " + (settings.currency || "") + amount + " has been received and is awaiting processing.";
     await connection.query(
       "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, NULL, 'Withdrawal Request Received', ?, 'withdrawal', 0, ?, ?, NOW(), NOW())",
-      [user.id, userNotification, withdrawalId, "App\\\\Models\\\\Withdrawal"]
+      [user.id, userNotification, withdrawalId, "App\\Models\\Withdrawal"]
     );
     await connection.query(
       "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) SELECT NULL, id, 'New Withdrawal Request', ?, 'withdrawal', 0, ?, ?, NOW(), NOW() FROM admins",
-      ["A withdrawal request of " + (settings.currency || "") + amount + " was submitted by " + user.name + ".", withdrawalId, "App\\\\Models\\\\Withdrawal"]
+      ["A withdrawal request of " + (settings.currency || "") + amount + " was submitted by " + user.name + ".", withdrawalId, "App\\Models\\Withdrawal"]
     );
 
     await connection.commit();
