@@ -95,7 +95,7 @@ router.post("/dashboard/notifications/mark-all-read", markAllUserNotificationsRe
 router.post("/dashboard/notifications/delete", deleteUserNotification);
 router.delete("/dashboard/notifications/delete", deleteUserNotification);
 router.get("/dashboard/subtrade", async (req, res, next) => { try { const [accounts] = await getPool().query("SELECT * FROM mt4_details WHERE client_id = ? ORDER BY id DESC", [req.user.id]); res.render("user.subtrade", { title: "MT4 Trading Subscription", accounts }); } catch (error) { next(error); } });
-router.post("/dashboard/savemt4details", saveTradingAccount);
+router.post("/dashboard/savemt4details", (req, res) => { req.session.flash = { message: "New managed-account submissions are disabled until secure credential handling is implemented. No account password was stored." }; return res.redirect("/dashboard/subtrade"); });
 router.get("/dashboard/delsubtrade/:id", deleteTradingAccount);
 router.get("/dashboard/renew/subscription/:id", renewTradingAccount);
 router.get("/dashboard/bot-trading", listBots);
