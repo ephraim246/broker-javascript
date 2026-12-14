@@ -128,7 +128,13 @@ jobs:
             exit 1
           fi
           grep -qi "Location: /admin/dashboard" login-headers
-          curl -fsS -b cookies.txt http://127.0.0.1:3000/admin/dashboard -o admin-dashboard.html
+          DASHBOARD_STATUS="$(curl -sS -o admin-dashboard.html -w "%{http_code}" -b cookies.txt http://127.0.0.1:3000/admin/dashboard)"
+          if [ "$DASHBOARD_STATUS" != "200" ]; then
+            echo "Admin dashboard returned HTTP $DASHBOARD_STATUS"
+            cat server.log
+            cat admin-dashboard.html || true
+            exit 1
+          fi
           test -s admin-dashboard.html
           echo "MySQL schema, local seed, administrator login, session cookie, and dashboard smoke test passed."
           cat server.log
