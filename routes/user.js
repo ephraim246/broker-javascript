@@ -91,7 +91,7 @@ router.post("/dashboard/new-plans/:id/purchase", requireKycComplete, purchaseMod
 router.get("/dashboard/new-plans/:id/invest", requireKycComplete, showModernPlan);
 router.post("/dashboard/new-plans/:id/invest", requireKycComplete, purchaseModernPlan);
 router.get("/dashboard/new-plans/payment/:id", requireKycComplete, modernPlanPayment);
-router.post("/dashboard/new-plans/payment/:id", requireKycComplete, uploadModernPlanProof, requireKycComplete, submitModernPlanPayment);
+router.post("/dashboard/new-plans/payment/:id", requireKycComplete, uploadModernPlanProof, submitModernPlanPayment);
 router.post("/dashboard/new-plans/:id/cancel", requireKycComplete, cancelModernPlan);
 router.post("/dashboard/new-plans/:id/compounding", requireKycComplete, toggleModernPlanCompounding);
 router.post("/dashboard/joinplan", joinTrade);
