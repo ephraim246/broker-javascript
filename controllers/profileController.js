@@ -1,6 +1,14 @@
 import bcrypt from "bcryptjs";
 import { getPool } from "../database/pool.js";
 
+export function isValidFortifyPassword(password) {
+  return typeof password === "string" &&
+    password.length >= 8 &&
+    /[a-z]/.test(password) &&
+    /[A-Z]/.test(password) &&
+    /[0-9]/.test(password);
+}
+
 export async function updateProfile(req, res, next) {
   try {
     const { name, dob, phone, country } = req.body;
@@ -28,8 +36,8 @@ export async function updateAccount(req, res, next) {
 export async function updatePassword(req, res, next) {
   try {
     const { current_password, password, password_confirmation } = req.body;
-    if (!current_password || !password || password.length < 6 || password !== password_confirmation) {
-      req.session.flash = { message: "Enter your current password and a matching new password of at least 6 characters." };
+    if (!current_password || !isValidFortifyPassword(password) || password !== password_confirmation) {
+      req.session.flash = { message: "Your new password must be at least 8 characters and include uppercase, lowercase, and a number. Confirm it exactly." };
       return res.redirect("back");
     }
     const [rows] = await getPool().query("SELECT password FROM users WHERE id = ? LIMIT 1", [req.user.id]);
@@ -39,7 +47,7 @@ export async function updatePassword(req, res, next) {
       return res.redirect("back");
     }
     const hash = await bcrypt.hash(password, 12);
-    await getPool().query("UPDATE users SET password = ? WHERE id = ?", [hash, req.user.id]);
+    await getPool().query("UPDATE users SET password = ?, updated_at = NOW() WHERE id = ?", [hash, req.user.id]);
     req.session.flash = { success: "Password updated successfully" };
     return res.redirect("back");
   } catch (error) { next(error); }
