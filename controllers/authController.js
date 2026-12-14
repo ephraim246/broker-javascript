@@ -5,6 +5,7 @@ import { createEmailVerificationUrl, emailVerificationEnabled, isValidEmailVerif
 import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail } from "../services/mailer.js";
 import { isValidFortifyPassword } from "./profileController.js";
 import { getSessionMaxAge } from "../services/sessionLifetime.js";
+import { loginAttemptKey, loginThrottleStatus, recordFailedLogin, clearLoginAttempts } from "../services/loginRateLimiter.js";
 import { verifyRecaptchaToken } from "../services/recaptcha.js";
 
 const verificationResendAttempts = new Map();
@@ -37,15 +38,23 @@ export async function login(req, res, next) {
     const loginIdentifier = String(req.body.email || "").trim();
     const password = String(req.body.password || "");
     const remember = ["on", "true", "1"].includes(String(req.body.remember || "").toLowerCase());
+    const attemptKey = loginAttemptKey(loginIdentifier, req.ip);
+    const throttle = loginThrottleStatus(attemptKey);
+    if (!throttle.allowed) {
+      req.session.flash = { message: "Too many sign-in attempts. Please try again in " + throttle.retryAfterSeconds + " seconds." };
+      return res.redirect("/login");
+    }
     const [rows] = await getPool().query(
       "SELECT * FROM users WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?) LIMIT 1",
       [loginIdentifier, loginIdentifier]
     );
     const user = rows[0];
     if (!user || !(await bcrypt.compare(password, user.password))) {
+      recordFailedLogin(attemptKey);
       req.session.flash = { message: "The provided credentials do not match our records." };
       return res.redirect("/login");
     }
+    clearLoginAttempts(attemptKey);
     if (user.status !== "active") {
       req.session.flash = { message: "Your account is not active. Please contact support." };
       return res.redirect("/login");
