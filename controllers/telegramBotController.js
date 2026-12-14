@@ -234,9 +234,12 @@ export async function telegramWebhook(req, res) {
     const update = req.body || {};
     const callback = update.callback_query;
     const message = update.message || update.edited_message;
-    const chatId = callback?.message?.chat?.id || message?.chat?.id;
+    const chat = callback?.message?.chat || message?.chat;
+    const chatId = chat?.id;
     const telegramUserId = callback?.from?.id || message?.from?.id;
     if (!chatId || !telegramUserId) return res.sendStatus(200);
+    // Keep conversations private so two operators cannot overwrite each other's state in a group chat.
+    if (chat.type && chat.type !== "private") return res.sendStatus(200);
 
     const allowed = allowedTelegramUsers();
     if (!allowed.has(String(telegramUserId))) return res.sendStatus(200);
