@@ -115,7 +115,7 @@
             }
         }, 5000);
 
-        let uurl = "<%= url('/dashboard/asset-price/') %>" + '/' + sourceasset.value  + '/' + destinationasset.value+ '/' + amount.value;
+        let uurl = "/dashboard/asset-price" + '/' + sourceasset.value  + '/' + destinationasset.value+ '/' + amount.value;
         $.ajax({
             url: uurl,
             type: 'GET',
@@ -258,7 +258,7 @@
         submitBtn.innerHTML = 'Processing...';
 
         $.ajax({
-            url: "<%= route('exchangenow') %>",
+            url: "/dashboard/exchange",
             type: 'POST',
             data: $('#exchnageform').serialize(),
             success: function(response) {
@@ -321,10 +321,10 @@
         usdelement.forEach(element => {
             let coin = element.id;
             $.ajax({
-                url: "<%= url('dashboard/balances/') %>" + '/' + coin,
+                url: "/dashboard/balances" + '/' + coin,
                 type: 'GET',
                 success: function(response) {
-                    element.textContent  = "<%= Auth::user().currency %>" + response.data;
+                    element.textContent  = "$" + response.data;
                 },
                 error: function(error) {
                     console.log(error);
