@@ -31,7 +31,7 @@
   <div class="card shadow p-4 mb-3">
     <h5>Account controls</h5>
     <div class="d-flex flex-wrap">
-      <% if (user.status === "blocked") { %><a class="btn btn-success btn-sm mr-2 mb-2" href="/admin/dashboard/uunblock/<%= user.id %>">Unblock user</a><% } else { %><a class="btn btn-danger btn-sm mr-2 mb-2" href="/admin/dashboard/uublock/<%= user.id %>">Block user</a><% } %>
+      <% if (user.status === "blocked") { %><form method="post" action="/admin/dashboard/uunblock/<%= user.id %>" class="d-inline"><button class="btn btn-success btn-sm mr-2 mb-2" type="submit">Unblock user</button></form><% } else { %><form method="post" action="/admin/dashboard/uublock/<%= user.id %>" class="d-inline"><button class="btn btn-danger btn-sm mr-2 mb-2" type="submit">Block user</button></form><% } %>
       <form method="POST" action="/admin/dashboard/clearacct/<%= user.id %>" class="mr-2 mb-2" onsubmit="return confirm('Clear this user account balances and deposit/withdrawal records?')"><button class="btn btn-outline-warning btn-sm" type="submit">Clear account</button></form>
       <a class="btn btn-outline-secondary btn-sm mb-2" href="/admin/dashboard/loginactivity/<%= user.id %>">View login activity</a>
     </div>
