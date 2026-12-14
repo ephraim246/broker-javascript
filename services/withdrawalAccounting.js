@@ -7,3 +7,8 @@ export function withdrawalRefundBalanceColumn(deductionOption) {
 export function shouldConsumeWithdrawalOtp(sendOtpEmail) {
   return sendOtpEmail === "Yes";
 }
+
+export function isWithdrawalOtpValid({ expected, supplied, expiresAt, now = Date.now() }) {
+  return Boolean(expected && supplied && String(expected) === String(supplied) &&
+    Number.isFinite(Number(expiresAt)) && Number(expiresAt) > now);
+}
