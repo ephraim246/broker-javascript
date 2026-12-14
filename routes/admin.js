@@ -30,6 +30,7 @@ import { createSignal, updateSignal, deleteSignal } from "../controllers/adminSi
 import { providerSignals, providerSignalSettings, providerSignalSubscribers, providerAddSignal, providerPublishSignal, providerUpdateSignalResult, providerDeleteSignal, providerSaveSignalSettings, providerGetChatId, providerDeleteChatId } from "../controllers/adminSignalProviderController.js";
 import { tradingSettings, createMasterAccount, updateMasterStrategy, deleteMasterAccount, renewMasterAccount, deleteLocalSubscription, tradingAccounts, renewTradingAccount, createSubscriberAccount, createSubscriberAccountFromSavedMt4, listSubmittedMt4, deleteSubscriberAccount, startCopyTrade, setAccountDeployment, confirmLocalSubscription } from "../controllers/adminTradingAccountController.js";
 import { membershipSettings, membershipPlanIndex, membershipPlanCreatePage, membershipPlanStore, membershipPlanEditPage, membershipPlanUpdate, membershipPlanDelete, uploadMembershipCard } from "../controllers/adminLocalMembershipController.js";
+import { newLegacyPlanPage, editLegacyPlanPage, createLegacyPlan, updateLegacyPlan, deleteLegacyPlan, newLegacySignalPage, editLegacySignalPage } from "../controllers/adminLegacyCatalogController.js";
 
 const router = Router();
 router.get("/admin/forgot-password", showAdminForgotPassword);
@@ -52,13 +53,14 @@ router.use("/admin", requireAdmin);
 router.get("/admin/dashboard", dashboard);
 router.post("/admin/dashboard/notifyuser", notifyManagedUser);
 router.post("/admin/dashboard/AddSignalHistory", addUserSignalHistory);
+router.post("/admin/dashboard/addsignalhistory", addUserSignalHistory);
 router.post("/admin/dashboard/withdrawalcode", updateUserFields);
 router.post("/admin/dashboard/usertax", updateUserFields);
 router.post("/admin/dashboard/numberoftrades", updateUserFields);
 router.post("/admin/dashboard/upgradesignalstatus", (req, res, next) => { req.params.kind = "signal"; return updateManagedUpgradeStatus(req, res, next); });
 router.post("/admin/dashboard/upgradeplanstatus", (req, res, next) => { req.params.kind = "plan"; return updateManagedUpgradeStatus(req, res, next); });
 router.get("/admin/dashboard/deleteplan/:id", (req, res, next) => { req.params.kind = "plan"; return deleteManagedRecord(req, res, next); });
-router.post("/admin/dashboard/trashplan/:id", (req, res, next) => { req.params.kind = "plan"; return deleteManagedRecord(req, res, next); });
+router.post("/admin/dashboard/trashplan/:id", deleteLegacyPlan);
 router.post("/admin/dashboard/deleteplan/:id", (req, res, next) => { req.params.kind = "plan"; return deleteManagedRecord(req, res, next); });
 router.get("/admin/dashboard/deletesignal/:id", (req, res, next) => { req.params.kind = "signal"; return deleteManagedRecord(req, res, next); });
 router.post("/admin/dashboard/deletesignal/:id", (req, res, next) => { req.params.kind = "signal"; return deleteManagedRecord(req, res, next); });
@@ -67,8 +69,14 @@ router.post("/admin/dashboard/deleteloan/:id", (req, res, next) => { req.params.
 router.get("/admin/download-doc", downloadUsersImportTemplate);
 router.post("/admin/dashboard/fileImport", uploadUsersImport, importUsers);
 router.get("/admin/dashboard/plans", plans);
+router.get("/admin/dashboard/new-plan", newLegacyPlanPage);
+router.get("/admin/dashboard/edit-plan/:id", editLegacyPlanPage);
+router.post("/admin/dashboard/addplan", createLegacyPlan);
+router.post("/admin/dashboard/updateplan", updateLegacyPlan);
 router.get("/admin/dashboard/active-investments", activeInvestments);
 router.get("/admin/dashboard/signals", signals);
+router.get("/admin/dashboard/new-signal", newLegacySignalPage);
+router.get("/admin/dashboard/edit-signal/:id", editLegacySignalPage);
 router.get("/admin/dashboard/activesignals", activeSignals);
 router.get("/admin/dashboard/active-loans", listLoanApplications);
 router.post("/admin/dashboard/loanas/:status/:id", updateLoanStatus);
