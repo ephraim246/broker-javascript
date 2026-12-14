@@ -1,8 +1,45 @@
 <% layout("layouts/dasht") -%>
+<style>
+.contract-sheet{max-width:900px;margin:24px auto;background:#fff;color:#222;padding:40px;border:1px solid #ddd;border-radius:10px}
+.contract-sheet h1,.contract-sheet h2{text-align:center}
+.contract-sheet h2{font-size:1.1rem;margin-top:28px;text-align:left}
+.contract-sheet p{line-height:1.65}
+.contract-sheet table{width:100%;border-collapse:collapse;margin:16px 0}
+.contract-sheet td{border:1px solid #ddd;padding:10px}
+@media print{body{background:#fff!important}.no-print{display:none!important}.contract-sheet{border:0;box-shadow:none;margin:0;max-width:none;padding:0}}
+</style>
 <div class="container py-4">
-  <div class="alert alert-warning">
-    <h1 class="h4">Investment agreement unavailable</h1>
-    <p>The previous agreement has not been verified for this application. This page is disabled until the approved legal text and current investment database structure are confirmed.</p>
-    <a href="/dashboard/buy-plan" class="btn btn-warning">Return to investment plans</a>
+  <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <a class="btn btn-outline-secondary" href="/dashboard/new-plans/mine/<%= userPlan.id %>">Back to investment</a>
+    <button class="btn btn-primary" type="button" onclick="window.print()">Print contract</button>
   </div>
+  <article class="contract-sheet">
+    <h1>INVESTMENT AGREEMENT</h1>
+    <p class="text-center">Contract reference: <strong><%= contractId %></strong></p>
+    <p>This agreement records the investment details held by the platform. It is an informational summary of the selected plan and the investment recorded for the account below.</p>
+    <h2>1. PARTIES</h2>
+    <p><strong>Investor:</strong> <%= userPlan.investor_name %><br><strong>Email:</strong> <%= userPlan.investor_email %><br><strong>Address:</strong> <%= userPlan.investor_address || "Address on file" %></p>
+    <p><strong>Platform:</strong> Platform operator</p>
+    <h2>2. INVESTMENT DETAILS</h2>
+    <table>
+      <tr><td>Plan</td><td><%= userPlan.plan_name %></td></tr>
+      <tr><td>Investment amount</td><td><%= userPlan.currency || "" %><%= Number(userPlan.invested_amount).toFixed(2) %></td></tr>
+      <tr><td>Expected return recorded</td><td><%= userPlan.currency || "" %><%= Number(userPlan.expected_return || 0).toFixed(2) %></td></tr>
+      <tr><td>Return range</td><td><%= userPlan.min_return %>% – <%= userPlan.max_return %>% (<%= userPlan.return_type %>)</td></tr>
+      <tr><td>Term</td><td><%= userPlan.duration %> <%= userPlan.duration_type %></td></tr>
+      <tr><td>Payout interval</td><td><%= userPlan.payout_interval %></td></tr>
+      <tr><td>Payment method</td><td><%= userPlan.payment_method || "Not recorded" %></td></tr>
+      <tr><td>Status</td><td><%= userPlan.status %></td></tr>
+      <tr><td>Created</td><td><%= userPlan.created_at ? new Date(userPlan.created_at).toLocaleString() : "Not recorded" %></td></tr>
+      <tr><td>Activated</td><td><%= userPlan.activated_at ? new Date(userPlan.activated_at).toLocaleString() : "Pending activation" %></td></tr>
+      <tr><td>Maturity</td><td><%= userPlan.expires_at ? new Date(userPlan.expires_at).toLocaleString() : "Set upon activation" %></td></tr>
+    </table>
+    <h2>3. RETURNS AND RISK</h2>
+    <p>The expected return shown is the estimate recorded by the platform. Actual payouts depend on the plan rules and verified payout records. Investment values can fluctuate; projected returns are not a guarantee of profit.</p>
+    <h2>4. RECORD AND ACKNOWLEDGEMENT</h2>
+    <p>This document is an informational record generated from account investment data. It does not replace the platform's published legal terms or guarantee investment performance. Contact platform support if any recorded detail is incorrect.</p>
+    <hr>
+    <p><strong>Investor:</strong> <%= userPlan.investor_name %></p>
+    <p><strong>Platform record:</strong> Electronically generated on <%= new Date().toLocaleString() %>.</p>
+  </article>
 </div>
