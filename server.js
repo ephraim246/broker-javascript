@@ -11,6 +11,7 @@ import authRoutes from "./routes/auth.js";
 import userRoutes from "./routes/user.js";
 import adminRoutes from "./routes/admin.js";
 import cronRoutes from "./routes/cron.js";
+import apiRoutes from "./routes/api.js";
 import { flashLocals } from "./middleware/flash.js";
 import { attachSettings } from "./middleware/settings.js";
 import { getPool } from "./database/pool.js";
@@ -64,6 +65,7 @@ app.use(async (req, res, next) => {
   };
   next();
 });
+app.use("/api", apiRoutes);
 app.use("/", authRoutes);
 app.use("/", publicRoutes);
 app.use("/", userRoutes);
