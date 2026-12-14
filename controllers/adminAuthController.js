@@ -135,7 +135,7 @@ export async function showAdminForgotPassword(req, res, next) {
 export async function requestAdminPasswordReset(req, res, next) {
   try {
     const email = String(req.body.email || "").trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       req.session.flash = { message: "Enter a valid admin email address." };
       return res.redirect("/admin/forgot-password");
     }
@@ -214,7 +214,7 @@ export async function resetAdminPassword(req, res, next) {
       req.session.flash = { message: "Passwords must match and contain at least 8 characters." };
       return res.redirect("/admin/reset-password/" + encodeURIComponent(email));
     }
-    if (!/^\\d{6}$/.test(code)) {
+    if (!/^\d{6}$/.test(code)) {
       req.session.flash = { message: "Enter the six-digit recovery code from your email." };
       return res.redirect("/admin/reset-password/" + encodeURIComponent(email));
     }
