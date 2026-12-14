@@ -59,6 +59,17 @@ Automatic CoinPayments withdrawals require either `COINPAYMENTS_PUBLIC_KEY` and 
 
 Do not test automatic withdrawals with real funds until the CoinPayments account, supported currencies, wallet addresses, database schema, and withdrawal fees have been verified. Keep all secrets out of Git and use environment variables in deployment.
 
+## Telegram signal bot
+
+The Laravel BotMan conversation at `/get-started` is now handled by the JavaScript Telegram webhook. It supports posting a trading signal, looking up a signal by reference, and submitting its result. Conversation state is stored in MySQL and expires after 40 minutes.
+
+1. Configure the Telegram bot token in the admin signal-provider settings (the `settings_conts.telegram_bot_api` field).
+2. Set `TELEGRAM_ALLOWED_USER_IDS` to a comma-separated list of Telegram numeric user IDs allowed to operate the bot. Requests from all other users are ignored.
+3. Optionally set `TELEGRAM_WEBHOOK_SECRET` to a long random value, then register the webhook with Telegram using the same value as `secret_token`. The webhook URL is `https://YOUR-DOMAIN/get-started`.
+4. The bot calls the signal provider using the merchant key stored in `settings.merchant_key`.
+
+Do not expose the bot token or webhook secret in source control. The `/get-started` GET endpoint only reports that the webhook endpoint is available; Telegram sends updates using POST.
+
 ## MT4 managed-account credentials
 
 MT4 account submissions now charge the server-configured monthly, quarterly, or yearly fee inside a database transaction. Investor passwords are encrypted with AES-256-GCM before storage and are never sent to the browser after submission. Admin processing decrypts the password only on the server when forwarding the pending account to the configured trading provider. Customer account deletion and renewal are scoped to the signed-in owner.
