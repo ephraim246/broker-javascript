@@ -37,6 +37,35 @@ test("blocks cross-site fetch requests even without an Origin header", function 
   assert.equal(result.status, 403);
 });
 
+test("blocks cross-site navigation to legacy admin GET action routes", function () {
+  const result = invoke({
+    method: "GET",
+    path: "/admin/dashboard/pdeposit/42",
+    headers: { host: "broker.example", "sec-fetch-site": "cross-site" }
+  });
+  assert.equal(result.next, false);
+  assert.equal(result.status, 403);
+});
+
+test("blocks foreign referrers on legacy admin GET action routes", function () {
+  const result = invoke({
+    method: "GET",
+    path: "/admin/dashboard/deleteplan/42",
+    headers: { host: "broker.example", referer: "https://attacker.example/page" }
+  });
+  assert.equal(result.next, false);
+  assert.equal(result.status, 403);
+});
+
+test("allows same-origin legacy admin GET actions during the transition", function () {
+  const result = invoke({
+    method: "GET",
+    path: "/admin/dashboard/pdeposit/42",
+    headers: { host: "broker.example", origin: "https://broker.example", "sec-fetch-site": "same-origin" }
+  });
+  assert.equal(result.next, true);
+});
+
 test("leaves safe requests and signed webhook/API endpoints alone", function () {
   assert.equal(invoke({ method: "GET" }).next, true);
   assert.equal(invoke({ path: "/api/user" }).next, true);

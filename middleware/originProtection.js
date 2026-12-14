@@ -1,5 +1,12 @@
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const EXEMPT_PREFIXES = ["/api/", "/cron", "/run-crypto-update", "/run-market-update", "/fetchMarket", "/market/prices", "/stripe/webhook", "/get-started"];
+const STATE_CHANGING_GET_PATHS = [
+  /^\/admin\/dashboard\/(?:deleteplan|deletesignal|deleteloan|loanas|deldeposit|pdeposit|clear-activity|clearacct|uublock|uunblock|off_mem_plan_status|on_mem_plan_status|markas|signalmarkas|trashsignal)\/[^/]+$/,
+  /^\/admin\/dashboard\/loan\/[^/]+$/,
+  /^\/admin\/(?:delete-master-account|delete-sub-account|delete-signal|delete-course|delete-lesson|delete-cat|delete-id|publish-signals)\/[^/]+$/,
+  /^\/admin\/dashboard\/(?:delsub|delfaq|deltestimony)\/[^/]+$/,
+  /^\/admin\/dashboard\/clearcache$/,
+];
 
 function requestHost(req) {
   return String(req.get ? req.get("host") || "" : req.headers?.host || "").toLowerCase();
@@ -16,8 +23,10 @@ function hostFromUrl(value) {
 }
 
 export function protectCrossOriginRequests(req, res, next) {
-  if (SAFE_METHODS.has(String(req.method || "GET").toUpperCase())) return next();
+  const method = String(req.method || "GET").toUpperCase();
   const path = String(req.originalUrl || req.path || "").split("?")[0];
+  const stateChangingGet = method === "GET" && STATE_CHANGING_GET_PATHS.some(function (pattern) { return pattern.test(path); });
+  if (SAFE_METHODS.has(method) && !stateChangingGet) return next();
   if (EXEMPT_PREFIXES.some(function (prefix) { return path === prefix || path.startsWith(prefix + "/"); })) return next();
 
   const fetchSite = String(req.get ? req.get("sec-fetch-site") || "" : req.headers?.["sec-fetch-site"] || "").toLowerCase();
