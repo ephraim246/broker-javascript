@@ -62,9 +62,34 @@ app.use(async (req, res, next) => {
       "user.bots.dashboard": "/dashboard/bot-trading/dashboard",
       withdrawalsdeposits: "/withdrawalsdeposits",
       deposits: "/deposits",
-      support: "/support"
+      support: "/support",
+      plans: "/admin/dashboard/plans",
+      newplan: "/admin/dashboard/new-plan",
+      addplan: "/admin/dashboard/addplan",
+      updateplan: "/admin/dashboard/updateplan",
+      signals: "/admin/dashboard/signals",
+      newsignal: "/admin/dashboard/new-signal",
+      addsignal: "/admin/dashboard/addsignal",
+      updatesignal: "/admin/dashboard/updatesignal",
+      addhistory: "/admin/dashboard/addhistory",
+      addsignalhistory: "/admin/dashboard/addsignalhistory",
+      addplanhistory: "/admin/dashboard/addplanhistory",
+      manageusers: "/admin/dashboard/manageusers",
+      edituser: "/admin/dashboard/edituser",
+      numberoftrades: "/admin/dashboard/numberoftrades",
+      usertax: "/admin/dashboard/usertax",
+      withdrawalcode: "/admin/dashboard/withdrawalcode",
+      notifyuser: "/admin/dashboard/notifyuser",
+      upgradeplanstatus: "/admin/dashboard/upgradeplanstatus",
+      upgradesignalstatus: "/admin/dashboard/upgradesignalstatus",
+      topup: "/admin/topup"
     };
-    if (name === "user.bots.history" && params && params.id) return "/dashboard/bot-trading/investments/" + params.id + "/history";
+    const id = params && typeof params === "object" ? params.id : params;
+    if (name === "editplan" && id != null) return "/admin/dashboard/edit-plan/" + encodeURIComponent(id);
+    if (name === "editsignal" && id != null) return "/admin/dashboard/edit-signal/" + encodeURIComponent(id);
+    if (name === "user.bots.history" && id != null) return "/dashboard/bot-trading/investments/" + encodeURIComponent(id) + "/history";
+    return routes[name] || "/";
+  };    if (name === "user.bots.history" && params && params.id) return "/dashboard/bot-trading/investments/" + params.id + "/history";
     return routes[name] || "/";
   };
   next();
