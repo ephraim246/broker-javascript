@@ -1,9 +1,11 @@
 name: JavaScript validation
+
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+
 jobs:
   syntax:
     runs-on: ubuntu-latest
@@ -43,3 +45,77 @@ jobs:
           '
       - name: Run automated tests
         run: npm test
+
+  database-smoke:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: broker
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: broker
+      DB_USER: root
+      DB_PASSWORD: root
+      APP_URL: http://127.0.0.1:3000
+      SITE_NAME: Broker Local
+      SESSION_SECRET: local-ci-session-secret-32-characters-long
+      LOCAL_ADMIN_FIRST_NAME: Local
+      LOCAL_ADMIN_LAST_NAME: Admin
+      LOCAL_ADMIN_EMAIL: admin@localhost.test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Import schema-only MySQL database
+        run: mysql --host 127.0.0.1 --port 3306 --user root --password=root broker < database/schema/laravel-base-schema.sql
+      - name: Apply modern investment schema
+        run: mysql --host 127.0.0.1 --port 3306 --user root --password=root broker < database/migrations/20261214_add_modern_investment_plan_schema.sql
+      - name: Ensure membership plan table exists
+        run: mysql --host 127.0.0.1 --port 3306 --user root --password=root broker < database/migrations/20261214_create_membership_plans.sql
+      - name: Check local database schema
+        run: npm run db:check
+      - name: Seed local settings and test payment methods
+        run: npm run seed:local
+      - name: Create local administrator
+        run: |
+          PASSWORD="$(openssl rand -hex 16)"
+          echo "LOCAL_ADMIN_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+          LOCAL_ADMIN_PASSWORD="$PASSWORD" npm run admin:create
+      - name: Start application and verify admin login
+        run: |
+          npm start > server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/adminlogin/remedy -o admin-login.html; then
+              break
+            fi
+            sleep 1
+          done
+          test -s admin-login.html
+          curl -sS -D login-headers -o /dev/null -c cookies.txt -b cookies.txt \
+            -H "Origin: http://127.0.0.1:3000" \
+            -H "Content-Type: application/x-www-form-urlencoded" \
+            --data-urlencode "email=admin@localhost.test" \
+            --data-urlencode "password=$LOCAL_ADMIN_PASSWORD" \
+            http://127.0.0.1:3000/adminlogin/remedy
+          grep -qi "Location: /admin/dashboard" login-headers
+          curl -fsS -b cookies.txt http://127.0.0.1:3000/admin/dashboard -o admin-dashboard.html
+          test -s admin-dashboard.html
+          echo "MySQL schema, local seed, administrator login, session cookie, and dashboard smoke test passed."
+          cat server.log
