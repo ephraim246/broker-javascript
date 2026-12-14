@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { hashSanctumToken, requireApiUser } from "../middleware/apiAuth.js";
+import { hasValidApiRegistrationPassword } from "../controllers/apiAuthController.js";
 
 test("Sanctum token hashes use SHA-256", function () {
   assert.equal(
@@ -36,4 +37,14 @@ test("API authentication rejects malformed Sanctum bearer tokens", async functio
 
   await requireApiUser(req, res, function () {});
   assert.equal(statusCode, 401);
+});
+
+
+test("API registration enforces Laravel password complexity and confirmation", function () {
+  assert.equal(hasValidApiRegistrationPassword("StrongPass123", "StrongPass123"), true);
+  assert.equal(hasValidApiRegistrationPassword("weakpass123", "weakpass123"), false);
+  assert.equal(hasValidApiRegistrationPassword("WEAKPASS123", "WEAKPASS123"), false);
+  assert.equal(hasValidApiRegistrationPassword("StrongPassword", "StrongPassword"), false);
+  assert.equal(hasValidApiRegistrationPassword("StrongPass123", "DifferentPass123"), false);
+  assert.equal(hasValidApiRegistrationPassword("StrongPass123", ""), false);
 });
