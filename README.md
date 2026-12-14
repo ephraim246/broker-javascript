@@ -28,3 +28,17 @@ Withdrawal email delivery uses the SMTP settings in `.env`: `SMTP_HOST`, `SMTP_P
 Automatic CoinPayments withdrawals require either `COINPAYMENTS_PUBLIC_KEY` and `COINPAYMENTS_PRIVATE_KEY`, or the existing Laravel-compatible credentials row in `cp_transactions` (id 1, columns `cp_p_key` and `cp_pv_key`). The integration sends `auto_confirm=0`, matching the original Laravel trait and leaving CoinPayments email confirmation enabled. Gateway credentials must be valid and the merchant account must be funded.
 
 Do not test automatic withdrawals with real funds until the CoinPayments account, supported currencies, wallet addresses, database schema, and withdrawal fees have been verified. Keep all secrets out of Git and use environment variables in deployment.
+
+## Automatic bot trading
+
+The Laravel bot-trading profit engine is ported to `services/botTradingEngine.js`. It checks active bot investments, records simulated profit/loss trades, credits simulated profits to account balances, and returns remaining investment balances when an investment expires. It also writes the corresponding transaction and in-app notification records.
+
+Set a long random `CRON_KEY` in `.env`, then configure your hosting scheduler to request:
+
+```text
+GET https://YOUR-DOMAIN/cron/bot-trading?key=YOUR_CRON_KEY
+```
+
+Run the endpoint only on a trusted scheduler and keep the key secret. The engine runs only when `settings.trade_mode` is `on`.
+
+**Important:** this is a port of the original Laravel simulation. It generates synthetic trade outcomes and uses fixed example prices; it does not connect to a live exchange or execute real market orders. Do not treat its generated returns as real trading performance.
