@@ -3,6 +3,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { getPool } from "../database/pool.js";
 import { createEmailVerificationUrl, emailVerificationEnabled, isValidEmailVerificationLink } from "../services/emailVerification.js";
 import { sendVerificationEmail, sendPasswordResetEmail } from "../services/mailer.js";
+import { verifyRecaptchaToken } from "../services/recaptcha.js";
 
 const verificationResendAttempts = new Map();
 
@@ -49,7 +50,7 @@ export async function login(req, res, next) {
 export async function showRegister(req, res, next) {
   try {
     const [rows] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
-    res.render("auth/register", { title: "Create Account", settings: rows[0] || {}, formData: {} });
+    res.render("auth/register", { title: "Create Account", settings: rows[0] || {}, formData: {}, captchaSiteKey: process.env.NOCAPTCHA_SITEKEY || "" });
   } catch (error) { next(error); }
 }
 
@@ -75,8 +76,15 @@ export async function register(req, res, next) {
 
     const [[settings]] = await connection.query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
     if (settings?.captcha === "true") {
-      req.session.flash = { message: "Registration requires CAPTCHA verification, which has not yet been connected in this JavaScript version." };
-      return res.redirect("/register");
+      const captchaValid = await verifyRecaptchaToken({
+        token: req.body["g-recaptcha-response"],
+        secret: process.env.NOCAPTCHA_SECRET,
+        remoteIp: req.ip
+      });
+      if (!captchaValid) {
+        req.session.flash = { message: "Complete the CAPTCHA challenge before creating your account." };
+        return res.redirect("/register");
+      }
     }
 
     await connection.beginTransaction();
