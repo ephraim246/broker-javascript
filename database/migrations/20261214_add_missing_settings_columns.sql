@@ -23,7 +23,10 @@ ALTER TABLE settings_conts
   ADD COLUMN flw_secret_hash TEXT NULL,
   ADD COLUMN bnc_api_key TEXT NULL,
   ADD COLUMN bnc_secret_key TEXT NULL,
-  ADD COLUMN purchase_code VARCHAR(255) NULL;
+  ADD COLUMN purchase_code VARCHAR(255) NULL,
+  ADD COLUMN use_transfer VARCHAR(10) NULL,
+  ADD COLUMN min_transfer DECIMAL(18,8) NULL,
+  ADD COLUMN transfer_charges DECIMAL(18,8) NULL;
 
 CREATE TABLE IF NOT EXISTS paystacks (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
