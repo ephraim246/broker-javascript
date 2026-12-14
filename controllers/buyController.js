@@ -46,7 +46,7 @@ export async function buyNft(req, res, next) {
     await connection.query("INSERT INTO tp_transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'Buy NFT', NOW(), NOW())", [buyer.id, `${nft.name} NFT Buy`, totalCost]);
     await connection.commit();
     req.session.flash = { success: "NFT purchased successfully." };
-    return res.redirect("/nfts/my");
+    return res.redirect("/dashboard/nfts/my");
   } catch (error) {
     await connection.rollback().catch(() => {});
     return next(error);
