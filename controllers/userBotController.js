@@ -1,4 +1,5 @@
 import { getPool } from "../database/pool.js";
+import { sendUserNotificationEmail } from "../services/mailer.js";
 
 function flash(req, type, message) {
   req.session.flash = { [type]: message };
@@ -104,6 +105,14 @@ export async function investInBot(req, res, next) {
       ["New Trading Bot Purchase", "User " + user.name + " (" + user.email + ") purchased the " + bot.name + " bot for " + (user.currency || "") + amount + ".", created.insertId]
     );
     await connection.commit();
+    try {
+      await sendUserNotificationEmail({
+        to: user.email,
+        name: user.name,
+        subject: "Bot Investment Confirmed - " + bot.name,
+        message: "You have successfully invested " + amount + " in the " + bot.name + " trading bot. Your investment will be active for " + bot.duration_days + " days."
+      });
+    } catch (mailError) { console.error("Bot investment email failed:", mailError.message); }
     flash(req, "success", "Successfully invested in " + bot.name + ".");
     return res.redirect("/dashboard/bot-trading/dashboard");
   } catch (error) {
@@ -137,6 +146,14 @@ export async function cancelBotInvestment(req, res, next) {
       [req.user.id, "Bot Investment Cancelled", "Your investment in " + investment.bot_name + " was cancelled. " + refund + " has been refunded to your account.", investment.id]
     );
     await connection.commit();
+    try {
+      await sendUserNotificationEmail({
+        to: req.user.email,
+        name: req.user.name,
+        subject: "Bot Investment Cancelled",
+        message: "Your investment in " + investment.bot_name + " has been cancelled and " + refund + " has been refunded to your account."
+      });
+    } catch (mailError) { console.error("Bot cancellation email failed:", mailError.message); }
     flash(req, "success", "Investment cancelled and the current investment balance was refunded.");
     return res.redirect("/dashboard/bot-trading/dashboard");
   } catch (error) {
