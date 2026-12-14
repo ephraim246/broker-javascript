@@ -179,8 +179,23 @@ export async function completeWithdrawal(req, res, next) {
       "INSERT INTO withdrawals (txn_id, user, amount, to_deduct, status, payment_mode, paydetails, created_at, updated_at) VALUES (?, ?, ?, ?, 'Pending', ?, ?, NOW(), NOW())",
       [randomBytes(12).toString("hex"), user.id, String(amount), String(totalDebit), methodName, payDetails]
     );
+
+    const withdrawalId = created.insertId;
+    const userNotification = "Your withdrawal request of " + (settings.currency || "") + amount + " has been received and is awaiting processing.";
+    await connection.query(
+      "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, NULL, 'Withdrawal Request Received', ?, 'info', 0, NOW(), NOW())",
+      [user.id, userNotification]
+    );
+    const [[admin]] = await connection.query("SELECT id FROM admins ORDER BY id ASC LIMIT 1");
+    if (admin) {
+      await connection.query(
+        "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (NULL, ?, 'New Withdrawal Request', ?, 'info', 0, NOW(), NOW())",
+        [admin.id, "A withdrawal request of " + (settings.currency || "") + amount + " was submitted by " + user.name + "."]
+      );
+    }
+
     await connection.commit();
-    message(req, "success", "Your withdrawal request #" + created.insertId + " has been submitted and is pending processing.");
+    message(req, "success", "Your withdrawal request #" + withdrawalId + " has been submitted and is pending processing.");
     return res.redirect("/dashboard/withdrawals");
   } catch (error) {
     try { await connection.rollback(); } catch {}
