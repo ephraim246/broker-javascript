@@ -44,6 +44,10 @@ Production deployments must set a unique `SESSION_SECRET` with at least 32 chara
 
 Web sessions are stored persistently in MySQL instead of Express's temporary in-memory store. The application creates a separate `javascript_sessions` table automatically; it does not overwrite the Laravel `sessions` table or its serialized payloads. Session lifetime defaults to the Laravel value of 120 minutes and can be changed with `SESSION_LIFETIME` (minutes). The login form's **Remember me** option keeps the session for 30 days by default; configure `REMEMBER_ME_DAYS` to change that period. Account settings show recent signed-in browsers/devices, and users can revoke every other session after confirming their password. Account deletion also removes that user's stored sessions.
 
+## Sign-in rate limits and remembered sessions
+
+Sign-in attempts are limited to five failed attempts per minute for each email/username and IP combination, matching Fortify's configured login limiter. Authenticator challenges also allow at most five attempts per minute. The login form's **Remember me** option extends the persistent session lifetime using `REMEMBER_ME_DAYS`.
+
 ## Password confirmation
 
 The Laravel-compatible `/user/confirm-password` screen and POST endpoint are implemented. A successful confirmation records the confirmation time in the user's server-side session; incorrect passwords do not set the confirmation state.
