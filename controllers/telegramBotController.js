@@ -189,7 +189,7 @@ async function handleConversation(token, chatId, userId, text, state, data) {
       if (!signal) return sendMessage(token, chatId, "No signal was found with that reference. Enter another reference ID.");
       data.ref = value;
       await saveConversation(chatId, userId, "update_result", data);
-      return sendMessage(token, chatId, "Signal found:\n" + String(signal).slice(0, 2500) + "\n\nEnter the result for this signal.");
+      return sendMessage(token, chatId, "Signal found:\n" + (typeof signal === "string" ? signal : JSON.stringify(signal, null, 2)).slice(0, 2500) + "\n\nEnter the result for this signal.");
     } catch (error) {
       await saveConversation(chatId, userId, "choose_action", {});
       return sendMessage(token, chatId, error.message, menuKeyboard());
