@@ -50,7 +50,7 @@ Sign-in attempts are limited to five failed attempts per minute for each email/u
 
 ## Transaction notifications
 
-Manual deposit-proof submissions create in-app notifications for the user and all admins, and send pending-review emails. Successful gateway deposits and admin-approved deposits send confirmation emails. Investment-plan and legacy trade purchases create user/admin notifications and send the admin purchase email. Copy-trading start/stop and bot investment/cancellation actions send account emails; automated copy-trading and investment ROI notifications are handled by their trading engines. Successful account transfers email the recipient.
+Manual deposit-proof submissions and withdrawal requests create in-app notifications for the user and all admins; deposit proofs also send pending-review emails. Successful gateway deposits and admin-approved deposits send confirmation emails. Investment-plan and legacy trade purchases create user/admin notifications and send the admin purchase email. Copy-trading start/stop and bot investment/cancellation actions send account emails; automated copy-trading and investment ROI notifications are handled by their trading engines. Successful account transfers email the recipient.
 
 ## Password confirmation
 
