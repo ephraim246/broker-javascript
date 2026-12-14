@@ -98,7 +98,7 @@ export async function completeWithdrawal(req, res, next) {
     await connection.beginTransaction();
     const [[user]] = await connection.query("SELECT * FROM users WHERE id = ? FOR UPDATE", [req.user.id]);
     const [[settings]] = await connection.query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
-    const [[method]] = await connection.query("SELECT * FROM wdmethods WHERE name = ? LIMIT 1", [methodName]);
+    const [[method]] = await connection.query("SELECT * FROM wdmethods WHERE name = ? AND (type = 'withdrawal' OR type = 'both') AND status = 'enabled' LIMIT 1", [methodName]);
 
     if (!user || !method || !settings) {
       await connection.rollback();
