@@ -304,23 +304,29 @@ export async function requestPasswordReset(req, res, next) {
 
     // Keep the response identical whether or not the account exists.
     if (user) {
-      const token = randomBytes(32).toString("hex");
-      const tokenHash = await bcrypt.hash(token, 12);
-      await getPool().query("DELETE FROM password_resets WHERE LOWER(email) = LOWER(?)", [user.email]);
-      await getPool().query(
-        "INSERT INTO password_resets (email, token, created_at) VALUES (?, ?, NOW())",
-        [user.email, tokenHash]
+      const [[recentRequest]] = await getPool().query(
+        "SELECT email FROM password_resets WHERE LOWER(email) = LOWER(?) AND created_at >= DATE_SUB(NOW(), INTERVAL 60 SECOND) LIMIT 1",
+        [user.email]
       );
-
-      const [[settings]] = await getPool().query("SELECT site_name FROM settings WHERE id = 1 LIMIT 1");
-      const baseUrl = String(process.env.APP_URL || "").replace(/\/$/, "");
-      if (!baseUrl) throw new Error("APP_URL must be configured to send password reset links.");
-      const resetUrl = baseUrl + "/reset-password/" + encodeURIComponent(token) + "?email=" + encodeURIComponent(user.email);
-      try {
-        await sendPasswordResetEmail(user, settings?.site_name || "Broker", resetUrl);
-      } catch (mailError) {
+      if (!recentRequest) {
+        const token = randomBytes(32).toString("hex");
+        const tokenHash = await bcrypt.hash(token, 12);
         await getPool().query("DELETE FROM password_resets WHERE LOWER(email) = LOWER(?)", [user.email]);
-        throw mailError;
+        await getPool().query(
+          "INSERT INTO password_resets (email, token, created_at) VALUES (?, ?, NOW())",
+          [user.email, tokenHash]
+        );
+
+        const [[settings]] = await getPool().query("SELECT site_name FROM settings WHERE id = 1 LIMIT 1");
+        const baseUrl = String(process.env.APP_URL || "").replace(/\\/$/, "");
+        if (!baseUrl) throw new Error("APP_URL must be configured to send password reset links.");
+        const resetUrl = baseUrl + "/reset-password/" + encodeURIComponent(token) + "?email=" + encodeURIComponent(user.email);
+        try {
+          await sendPasswordResetEmail(user, settings?.site_name || "Broker", resetUrl);
+        } catch (mailError) {
+          await getPool().query("DELETE FROM password_resets WHERE LOWER(email) = LOWER(?)", [user.email]);
+          throw mailError;
+        }
       }
     }
 
