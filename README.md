@@ -171,3 +171,9 @@ Before using cryptocurrency exchanges on an existing database, run
 rather than exposed to every account. New exchanges are saved with the authenticated
 user ID, and the history page displays only that user's records. Back up the database
 before applying the SQL migration.
+
+## Migration verification status (14 December 2026)
+
+A source-to-target repository audit found that the migration is **not yet complete**. The Laravel source currently contains 292 Blade view files, 61 Laravel migration files, and 57 Eloquent model files. The JavaScript target currently contains 230 EJS views and 5 SQL migration files. These are repository inventory counts, not a claim that each file maps one-to-one; some Laravel components are framework-generated or consolidated into JavaScript modules.
+
+The remaining work must be verified against actual Laravel routes and behavior, not by copying files based only on names. In particular, review the unported Jetstream/Livewire profile and notification components, API token-management UI, email templates, error pages, and database schema/migration coverage. The JavaScript implementation should not be considered production-ready until route parity, database compatibility, payment callbacks, authentication/authorization, and automated tests have been checked against the Laravel source.
