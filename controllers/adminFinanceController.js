@@ -112,7 +112,7 @@ export async function listWithdrawals(req, res, next) {
     const [withdrawals] = await getPool().query(
       "SELECT w.*, u.name AS user_name, u.email AS user_email, u.currency FROM withdrawals w LEFT JOIN users u ON u.id = w.user ORDER BY w.id DESC"
     );
-    return res.render("admin/Withdrawals/withdrawals", { title: "Manage Withdrawals", withdrawals });
+    return res.render("admin/Withdrawals/mwithdrawals", { title: "Manage Withdrawals", withdrawals });
   } catch (error) { next(error); }
 }
 
