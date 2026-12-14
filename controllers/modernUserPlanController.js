@@ -191,3 +191,27 @@ export async function modernPlanDetails(req, res, next) {
     return res.render("user/plan/plan-details", { title: userPlan.plan_name, userPlan, payouts });
   } catch (error) { return next(error); }
 }
+
+
+export async function modernPlanContract(req, res, next) {
+  try {
+    const [[userPlan]] = await getPool().query(
+      `SELECT up.*, p.name AS plan_name, p.description AS plan_description,
+              p.duration, p.duration_type, p.payout_interval, p.return_type,
+              p.min_return, p.max_return, p.profit_calculation,
+              u.name AS investor_name, u.email AS investor_email,
+              u.address AS investor_address, u.currency AS currency
+       FROM user_plans up
+       JOIN plans p ON p.id = up.plan_id
+       JOIN users u ON u.id = up.user_id
+       WHERE up.id = ? AND up.user_id = ? LIMIT 1`,
+      [req.params.id, req.user.id]
+    );
+    if (!userPlan) return res.status(404).send("Investment contract not found.");
+    return res.render("user/plan/contract", {
+      title: "Investment agreement",
+      userPlan,
+      contractId: String(userPlan.id).padStart(8, "0")
+    });
+  } catch (error) { return next(error); }
+}
