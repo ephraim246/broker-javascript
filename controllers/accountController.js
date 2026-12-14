@@ -45,6 +45,14 @@ export async function deleteOwnAccount(req, res, next) {
       await connection.query("DELETE FROM agents WHERE agent = ?", [req.user.id]);
     }
 
+    if (await tableExists(connection, "javascript_sessions")) {
+      await connection.query("DELETE FROM javascript_sessions WHERE user_id = ?", [req.user.id]);
+    }
+
+    if (await tableExists(connection, "sessions")) {
+      await connection.query("DELETE FROM sessions WHERE user_id = ?", [req.user.id]);
+    }
+
     if (await tableExists(connection, "personal_access_tokens")) {
       await connection.query(
         "DELETE FROM personal_access_tokens WHERE tokenable_id = ? AND tokenable_type IN ('App\\\\Models\\\\User', 'User')",
