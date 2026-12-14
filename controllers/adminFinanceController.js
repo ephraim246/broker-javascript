@@ -1,4 +1,16 @@
 import { getPool } from "../database/pool.js";
+async function sendWithdrawalEmail({ to, subject, text }) {
+  if (!to || !process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) return;
+  const nodemailer = (await import("nodemailer")).default;
+  const mailer = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: String(process.env.SMTP_SECURE || "false") === "true",
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+  });
+  await mailer.sendMail({ from: process.env.SMTP_FROM || process.env.SMTP_USER, to, subject, text });
+}
+
 
 function flash(req, key, value) { req.session.flash = { [key]: value }; }
 
@@ -24,6 +36,7 @@ export async function decideWithdrawal(req, res, next) {
   const id = Number(req.body.id);
   const action = String(req.body.action || "");
   const connection = await getPool().getConnection();
+  let emailNotice = null;
   try {
     await connection.beginTransaction();
     const [[withdrawal]] = await connection.query("SELECT * FROM withdrawals WHERE id = ? FOR UPDATE", [id]);
@@ -55,6 +68,11 @@ export async function decideWithdrawal(req, res, next) {
         "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (NULL, ?, 'Withdrawal Processed', ?, 'success', 0, NOW(), NOW())",
         [req.session.adminId || null, "Withdrawal request of " + (user.currency || "") + withdrawal.amount + " for " + user.name + " has been processed."]
       );
+      emailNotice = {
+        to: user.email,
+        subject: "Successful Withdrawal",
+        text: "Your withdrawal request of " + (user.currency || "") + withdrawal.amount + " has been approved and funds have been sent to your selected account."
+      };
       flash(req, "success", "Withdrawal marked as processed. Confirm that the funds were sent outside this system.");
     } else if (action === "Reject") {
       if (settings.deduction_option === "userRequest") {
@@ -70,6 +88,13 @@ export async function decideWithdrawal(req, res, next) {
         "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (NULL, ?, 'Withdrawal Rejected', ?, 'warning', 0, NOW(), NOW())",
         [req.session.adminId || null, "Withdrawal request of " + (user.currency || "") + withdrawal.amount + " for " + user.name + " has been rejected."]
       );
+      if (String(req.body.emailsend || "") === "true") {
+        emailNotice = {
+          to: user.email,
+          subject: String(req.body.subject || "Withdrawal Request Rejected"),
+          text: rejectionMessage
+        };
+      }
       flash(req, "success", "Withdrawal rejected and the original configured balance adjustment was applied.");
     } else {
       await connection.rollback();
@@ -77,6 +102,10 @@ export async function decideWithdrawal(req, res, next) {
       return res.redirect("/admin/dashboard/mwithdrawals");
     }
     await connection.commit();
+    if (emailNotice?.to) {
+      try { await sendWithdrawalEmail(emailNotice); }
+      catch (mailError) { console.error("Withdrawal decision email failed:", mailError.message); }
+    }
     return res.redirect("/admin/dashboard/mwithdrawals");
   } catch (error) {
     try { await connection.rollback(); } catch {}
