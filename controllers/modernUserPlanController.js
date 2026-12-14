@@ -1,3 +1,4 @@
+import { calculateExpectedPlanReturn } from "../services/investmentAccounting.js";
 import { getPool } from "../database/pool.js";
 import { notifyPlanPurchase } from "../services/notificationService.js";
 import { sendUserNotificationEmail } from "../services/mailer.js";
@@ -9,13 +10,6 @@ function durationDays(plan) {
   const multiplier = unit === "weeks" ? 7 : unit === "months" ? 30 : unit === "years" ? 365 : 1;
   return Math.max(1, Math.round(n * multiplier));
 }
-function expectedReturn(plan, amount) {
-  const rate = (Number(plan.min_return || 0) + Number(plan.max_return || 0)) / 2;
-  return String(plan.return_type || "percentage") === "percentage"
-    ? amount + amount * rate / 100
-    : amount + Number(plan.price || 0);
-}
-
 export async function browseModernPlans(req, res, next) {
   try {
     const categoryId = req.query.category ? Number(req.query.category) : null;
@@ -48,7 +42,7 @@ export async function showModernPlan(req, res, next) {
     const minAmount = Number(plan.min_price);
     const maxAmount = Number(plan.max_price);
     const examples = [minAmount, (minAmount + maxAmount) / 2, maxAmount].map(function (investment) {
-      const totalReturn = expectedReturn(plan, investment);
+      const totalReturn = calculateExpectedPlanReturn(plan, investment);
       return { investment, totalReturn, profit: totalReturn - investment };
     });
     return res.render("user/plan/show", { title: plan.name, plan, features, examples });
@@ -83,7 +77,7 @@ export async function purchaseModernPlan(req, res, next) {
     }
     const expiry = new Date(Date.now() + durationDays(plan) * 86400000);
     const roi = (Number(plan.min_return || 0) + Number(plan.max_return || 0)) / 2;
-    const total = expectedReturn(plan, amount);
+    const total = calculateExpectedPlanReturn(plan, amount);
     const compoundingEnabled = Boolean(plan.allow_compounding) &&
       ["1", "true", "on"].includes(String(req.body.compounding || "").toLowerCase());
     const compoundingPercentage = compoundingEnabled ? Number(req.body.compounding_percentage) : null;
