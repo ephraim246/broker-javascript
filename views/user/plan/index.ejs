@@ -1,7 +1,6 @@
 <% layout("layouts/dasht") -%>
 <div class="container py-4">
-  <h1 class="h3">Investment plans</h1>
-  <p>This legacy page is disabled until its required database fields are confirmed.</p>
-  <p><a href="/dashboard/buy-plan">Browse available plans</a></p>
-  <p><a href="/dashboard/myplans">View my investments</a></p>
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4"><div><h1 class="h3 mb-1">Investment plans</h1><p class="text-muted mb-0">Choose an available plan and review its terms.</p></div><a class="btn btn-outline-primary" href="/dashboard/new-plans/mine">My investments</a></div>
+  <% if (categories && categories.length) { %><div class="d-flex flex-wrap gap-2 mb-4"><a class="btn btn-sm <%= !categoryId ? 'btn-primary' : 'btn-outline-secondary' %>" href="/dashboard/new-plans">All plans</a><% categories.forEach(function(category) { %><a class="btn btn-sm <%= Number(categoryId) === Number(category.id) ? 'btn-primary' : 'btn-outline-secondary' %>" href="/dashboard/new-plans?category=<%= category.id %>"><%= category.name %></a><% }) %></div><% } %>
+  <div class="row g-3"><% if (!plans.length) { %><div class="col-12"><div class="alert alert-info">There are no active investment plans available right now.</div></div><% } %><% plans.forEach(function(plan) { %><div class="col-md-6 col-xl-4"><div class="card h-100 shadow-sm"><div class="card-body"><% if (plan.featured) { %><span class="badge bg-warning text-dark mb-2"><%= plan.badge_text || 'Featured' %></span><% } %><h2 class="h5"><%= plan.name %></h2><p class="text-muted"><%= plan.description || 'Investment plan' %></p><div class="mb-2"><strong>Minimum:</strong> <%= plan.min_price %> &nbsp; <strong>Maximum:</strong> <%= plan.max_price %></div><div class="mb-3"><strong>Return:</strong> <%= plan.min_return %>% – <%= plan.max_return %>%</div><div class="text-muted small mb-3">Duration: <%= plan.duration %> <%= plan.duration_type %> · Payout: <%= plan.payout_interval || 'At maturity' %></div><a class="btn btn-primary" href="/dashboard/new-plans/<%= plan.id %>">View plan</a></div></div></div><% }) %></div>
 </div>
