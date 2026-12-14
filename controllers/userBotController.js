@@ -91,7 +91,7 @@ export async function investInBot(req, res, next) {
     await connection.query("UPDATE users SET account_bal=account_bal-?,updated_at=NOW() WHERE id=?", [amount, user.id]);
     await connection.query("UPDATE trading_bots SET total_users=COALESCE(total_users,0)+1,updated_at=NOW() WHERE id=?", [bot.id]);
     await connection.query(
-      "INSERT INTO tp__transactions (user,plan,amount,type,status,created_at,updated_at) VALUES (?,?,?,'Bot Investment','Processed',NOW(),NOW())",
+      "INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,'Bot Investment',NOW(),NOW())",
       [user.id, "Bot Investment - " + bot.name, amount]
     );
     await connection.commit();
@@ -118,7 +118,7 @@ export async function cancelBotInvestment(req, res, next) {
     await connection.query("UPDATE user_bot_investments SET status='cancelled',updated_at=NOW() WHERE id=?", [investment.id]);
     await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,updated_at=NOW() WHERE id=?", [refund, req.user.id]);
     await connection.query(
-      "INSERT INTO tp__transactions (user,plan,amount,type,status,created_at,updated_at) VALUES (?,?,?,'Bot Investment Refund','Processed',NOW(),NOW())",
+      "INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,'Bot Investment Refund',NOW(),NOW())",
       [req.user.id, "Bot Investment Cancelled - " + investment.bot_name, refund]
     );
     await connection.commit();
