@@ -1,3 +1,4 @@
+import { calculateLegacyPlanPurchaseBalance } from "../services/investmentAccounting.js";
 import { getPool } from "../database/pool.js";
 import { notifyUserAndAdmins, notifyPlanPurchase } from "../services/notificationService.js";
 import { sendUserNotificationEmail } from "../services/mailer.js";
@@ -107,7 +108,7 @@ export async function joinInvestmentPlan(req, res, next) {
       return res.redirect("/dashboard/deposits");
     }
     if (gift > 0) {
-      await connection.query("UPDATE users SET bonus = COALESCE(bonus,0) + ?, account_bal = COALESCE(account_bal,0) + ? WHERE id = ?", [gift, gift, user.id]);
+      await connection.query("UPDATE users SET bonus = COALESCE(bonus,0) + ? WHERE id = ?", [gift, user.id]);
       await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'Gift Bonus', NOW(), NOW())", [user.id, plan.name, gift]);
     }
     const planStatus = user.user_plan_upgade === plan.name ? "off" : "on";
@@ -115,7 +116,8 @@ export async function joinInvestmentPlan(req, res, next) {
       "INSERT INTO investments (plan, user, amount, active, inv_duration, expire_date, activated_at, last_growth, created_at, updated_at) VALUES (?, ?, ?, 'yes', ?, ?, NOW(), NOW(), NOW(), NOW())",
       [plan.id, user.id, amount, duration, expiry]
     );
-    await connection.query("UPDATE users SET account_bal = COALESCE(account_bal,0) + ? - ?, plan_status = ?, plan = ?, user_plan = ?, entered_at = NOW(), updated_at = NOW() WHERE id = ?", [gift, amount, planStatus, plan.id, created.insertId, user.id]);
+    const finalBalance = calculateLegacyPlanPurchaseBalance(user.account_bal, gift, amount);
+    await connection.query("UPDATE users SET account_bal = ?, plan_status = ?, plan = ?, user_plan = ?, entered_at = NOW(), updated_at = NOW() WHERE id = ?", [finalBalance, planStatus, plan.id, created.insertId, user.id]);
     await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'Plan purchase', NOW(), NOW())", [user.id, plan.name, amount]);
     await connection.commit();
     try {
