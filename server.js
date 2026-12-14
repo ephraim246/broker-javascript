@@ -89,8 +89,6 @@ app.use(async (req, res, next) => {
     if (name === "editsignal" && id != null) return "/admin/dashboard/edit-signal/" + encodeURIComponent(id);
     if (name === "user.bots.history" && id != null) return "/dashboard/bot-trading/investments/" + encodeURIComponent(id) + "/history";
     return routes[name] || "/";
-  };    if (name === "user.bots.history" && params && params.id) return "/dashboard/bot-trading/investments/" + params.id + "/history";
-    return routes[name] || "/";
   };
   next();
 });
