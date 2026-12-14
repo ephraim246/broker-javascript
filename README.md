@@ -113,3 +113,8 @@ The user sign-in flow includes **Forgot Password**. Reset requests use the Larav
 ## Admin password recovery
 
 The admin sign-in page includes a recovery flow. It sends a six-digit code to the active admin email address; the code expires after 15 minutes and is stored only as a SHA-256 hash. Requests are rate-limited, incorrect code attempts are limited, and a successful reset deletes the code. Admin recovery records use an `admin:` email prefix in the existing Laravel-compatible `password_resets` table so they do not collide with user password-reset records. Configure the Admin Email Settings or SMTP environment variables before testing delivery.
+
+
+## Social sign-in
+
+Google and Facebook OAuth sign-in are supported through the authorization-code flow with session-bound, short-lived state validation. Configure each provider's client ID, client secret, and exact callback URL in `.env`; callback URLs must also be registered in the provider developer console. Google sign-in requires a verified email address. Facebook sign-in additionally requires a supported `FACEBOOK_GRAPH_VERSION`. Other Laravel Socialite provider routes are not enabled because the checked-in Laravel services configuration only defines Google and Facebook credentials.
