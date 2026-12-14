@@ -148,7 +148,7 @@ export async function botTradingDashboard(req, res, next) {
 export async function botInvestmentHistory(req, res, next) {
   try {
     const [[investment]] = await getPool().query(
-      "SELECT i.*,b.name AS bot_name,b.image AS bot_image,b.bot_type,b.description AS bot_description FROM user_bot_investments i JOIN trading_bots b ON b.id=i.bot_id WHERE i.id=? AND i.user_id=? LIMIT 1",
+      "SELECT i.*,b.name AS bot_name,b.image AS bot_image,b.bot_type,b.description AS bot_description,(SELECT COUNT(*) FROM bot_trading_history h WHERE h.user_bot_investment_id=i.id AND h.result='profit') AS successful_trades,(SELECT COUNT(*) FROM bot_trading_history h WHERE h.user_bot_investment_id=i.id AND h.result<>'profit') AS failed_trades FROM user_bot_investments i JOIN trading_bots b ON b.id=i.bot_id WHERE i.id=? AND i.user_id=? LIMIT 1",
       [req.params.investment, req.user.id]
     );
     if (!investment) return res.status(404).render("errors/404", { title: "Investment not found" });
