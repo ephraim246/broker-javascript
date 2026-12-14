@@ -271,3 +271,15 @@ export async function showReferralPage(req, res, next) {
     res.render("admin/Users/referral", { title: "Add referral", user, ref });
   } catch (error) { next(error); }
 }
+
+export async function showUserInvestments(req,res,next){
+  try{
+    const [[user]]=await getPool().query("SELECT id,name,email,currency FROM users WHERE id=? LIMIT 1",[req.params.id]);
+    if(!user)return res.status(404).render("errors/404",{title:"User not found"});
+    const [plans]=await getPool().query(
+      "SELECT i.*, p.name AS plan_name FROM investments i LEFT JOIN plans p ON p.id=i.plan WHERE i.user=? ORDER BY i.id DESC",
+      [user.id]
+    );
+    return res.render("admin/Users/user_investments",{title:user.name+" investment plans",user,plans});
+  }catch(error){next(error)}
+}
