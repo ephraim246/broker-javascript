@@ -27,7 +27,7 @@
       <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="allow_compounding" value="1" id="allow_compounding" <%= plan.allow_compounding ? 'checked' : '' %>><label class="form-check-label" for="allow_compounding">Allow compounding</label></div>
       <div class="form-group"><label>Compounding percentage</label><input class="form-control" type="number" min="1" max="100" step="0.01" name="compounding_percentage" value="<%= plan.compounding_percentage || '' %>"></div>
       <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="featured" value="1" id="featured" <%= plan.featured ? 'checked' : '' %>><label class="form-check-label" for="featured">Featured plan</label></div>
-      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="active" value="1" id="active" <%= plan.active ? 'checked' : 'checked' %>><label class="form-check-label" for="active">Active</label></div>
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="active" value="1" id="active" <%= plan.active ? 'checked' : '' %>><label class="form-check-label" for="active">Active</label></div>
       <h5>Plan features</h5>
       <% for (const [index, feature] of (features || []).entries()) { %>
         <div class="row mb-2"><div class="col-md-8"><input class="form-control" name="features[<%= index %>][text]" value="<%= feature.feature %>" placeholder="Feature"></div><div class="col-md-4 form-check"><input type="checkbox" name="features[<%= index %>][included]" value="1" <%= feature.included ? 'checked' : '' %>> Included</div></div>
