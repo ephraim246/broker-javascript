@@ -7,8 +7,17 @@ function flash(req, type, message) {
 export async function listBots(req, res, next) {
   try {
     const [bots] = await getPool().query(
-      "SELECT b.*, (SELECT COUNT(*) FROM user_bot_investments i WHERE i.bot_id=b.id AND i.status='active') AS active_investments FROM trading_bots b WHERE b.status='active' ORDER BY b.id DESC"
+      "SELECT b.*, (SELECT COUNT(*) FROM user_bot_investments i WHERE i.bot_id=b.id AND i.status='active') AS active_investments_count, (SELECT COALESCE(SUM(total_profit),0) FROM user_bot_investments i WHERE i.bot_id=b.id) AS total_earned FROM trading_bots b WHERE b.status='active' ORDER BY b.id DESC"
     );
+    for (const bot of bots) {
+      if (typeof bot.trading_pairs === "string") {
+        try { bot.trading_pairs = JSON.parse(bot.trading_pairs); } catch { bot.trading_pairs = []; }
+      }
+      if (!Array.isArray(bot.trading_pairs)) bot.trading_pairs = [];
+      if (!bot.daily_profit_range) {
+        bot.daily_profit_range = [bot.daily_profit_min, bot.daily_profit_max].filter(value => value !== null && value !== undefined).join("% - ") + (bot.daily_profit_min != null || bot.daily_profit_max != null ? "%" : "N/A");
+      }
+    }
     const [userInvestments] = await getPool().query(
       "SELECT i.*, b.name AS bot_name, b.image AS bot_image, b.bot_type, b.description AS bot_description FROM user_bot_investments i LEFT JOIN trading_bots b ON b.id=i.bot_id WHERE i.user_id=? AND i.status='active' ORDER BY i.id DESC",
       [req.user.id]
