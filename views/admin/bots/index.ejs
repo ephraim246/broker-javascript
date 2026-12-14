@@ -23,7 +23,7 @@
             <tbody>
               <% for (const bot of (bots || [])) { %>
                 <tr>
-                  <td><strong><%= bot.name %></strong><div class="small text-muted"><%= bot.description || "" %></div></td>
+                  <td><strong><a href="/admin/bots/<%= bot.id %>"><%= bot.name %></a></strong><div class="small text-muted"><%= bot.description || "" %></div></td>
                   <td><%= bot.bot_type %></td>
                   <td><%= number_format(bot.min_investment, 2) %> – <%= number_format(bot.max_investment, 2) %></td>
                   <td><%= bot.daily_profit_min %>% – <%= bot.daily_profit_max %>%</td>
