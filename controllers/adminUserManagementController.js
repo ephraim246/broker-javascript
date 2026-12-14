@@ -153,10 +153,10 @@ export async function sendManagedUserPasswordReset(req, res, next) {
     const [[user]] = await getPool().query("SELECT id, name, email FROM users WHERE id = ? LIMIT 1", [userId]);
     if (!user) return res.status(404).send("User not found.");
     const email = String(user.email || "").trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return back(req, res, "error", "This user does not have a valid email address.");
     }
-    const baseUrl = String(process.env.APP_URL || "").replace(/\\/$/, "");
+    const baseUrl = String(process.env.APP_URL || "").replace(/\/$/, "");
     if (!baseUrl) throw new Error("APP_URL must be configured to send password reset links.");
     const token = randomBytes(32).toString("hex");
     const tokenHash = createHash("sha256").update(token).digest("hex");
