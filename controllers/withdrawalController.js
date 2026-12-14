@@ -2,6 +2,19 @@ import { randomBytes, randomInt } from "node:crypto";
 import { getPool } from "../database/pool.js";
 import { createCoinPaymentsWithdrawal } from "../services/coinpayments.js";
 
+
+async function sendWithdrawalEmail({ to, subject, text }) {
+  if (!to || !process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) return;
+  const nodemailer = (await import("nodemailer")).default;
+  const mailer = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: String(process.env.SMTP_SECURE || "false") === "true",
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+  });
+  await mailer.sendMail({ from: process.env.SMTP_FROM || process.env.SMTP_USER, to, subject, text });
+}
+
 function message(req, key, value) {
   req.session.flash = { [key]: value };
 }
@@ -198,7 +211,9 @@ export async function completeWithdrawal(req, res, next) {
     }
 
     const withdrawalId = created.insertId;
-    const userNotification = "Your withdrawal request of " + (settings.currency || "") + amount + " has been received and is awaiting processing.";
+    const userNotification = automaticCrypto
+      ? "Your automatic crypto withdrawal of " + (settings.currency || "") + amount + " was submitted to CoinPayments. Gateway transaction: " + gatewayResult.transactionId
+      : "Your withdrawal request of " + (settings.currency || "") + amount + " has been received and is awaiting processing.";
     await connection.query(
       "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, NULL, 'Withdrawal Request Received', ?, 'info', 0, NOW(), NOW())",
       [user.id, userNotification]
@@ -212,7 +227,20 @@ export async function completeWithdrawal(req, res, next) {
     }
 
     await connection.commit();
-    message(req, "success", "Your withdrawal request #" + withdrawalId + " has been submitted and is pending processing.");
+    const emailText = automaticCrypto
+      ? "Your withdrawal request was submitted to CoinPayments. Transaction ID: " + gatewayResult.transactionId
+      : "Your withdrawal request of " + (settings.currency || "") + amount + " has been received and is awaiting processing.";
+    try {
+      await Promise.all([
+        sendWithdrawalEmail({ to: settings.contact_email, subject: "Withdrawal Request", text: user.name + " submitted a withdrawal request for " + (settings.currency || "") + amount + "." }),
+        sendWithdrawalEmail({ to: user.email, subject: "Successful Withdrawal Request", text: emailText })
+      ]);
+    } catch (mailError) {
+      console.error("Withdrawal request email failed:", mailError.message);
+    }
+    message(req, "success", automaticCrypto
+      ? "Your automatic crypto withdrawal was submitted to CoinPayments. Transaction ID: " + gatewayResult.transactionId
+      : "Your withdrawal request #" + withdrawalId + " has been submitted and is pending processing.");
     return res.redirect("/dashboard/withdrawals");
   } catch (error) {
     try { await connection.rollback(); } catch {}
