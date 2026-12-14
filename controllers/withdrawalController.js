@@ -1,4 +1,5 @@
-import { shouldConsumeWithdrawalOtp } from "../services/withdrawalAccounting.js";
+import { shouldConsumeWithdrawalOtp, isWithdrawalOtpValid } from "../services/withdrawalAccounting.js";
+import { loginAttemptKey, loginThrottleStatus, recordFailedLogin } from "../services/loginRateLimiter.js";
 import { randomBytes, randomInt } from "node:crypto";
 import { getPool } from "../database/pool.js";
 import { createCoinPaymentsWithdrawal } from "../services/coinpayments.js";
@@ -20,6 +21,14 @@ export async function requestWithdrawalOtp(req, res, next) {
       message(req, "message", "Your account could not be found.");
       return res.redirect("/dashboard/withdraw-funds");
     }
+    const otpAttemptKey = loginAttemptKey("withdrawal-otp:" + req.user.id, req.ip);
+    const otpThrottle = loginThrottleStatus(otpAttemptKey);
+    if (!otpThrottle.allowed) {
+      message(req, "message", "Too many OTP requests. Please try again in " + otpThrottle.retryAfterSeconds + " seconds.");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
+    recordFailedLogin(otpAttemptKey);
+
     if (user.sendotpemail !== "Yes") {
       message(req, "message", "Email OTP verification is not enabled for your account.");
       return res.redirect("/dashboard/withdraw-funds");
@@ -33,6 +42,7 @@ export async function requestWithdrawalOtp(req, res, next) {
       "UPDATE users SET withdrawotp = ?, updated_at = NOW() WHERE id = ?",
       [code, user.id]
     );
+    req.session.withdrawalOtpExpiresAt = Date.now() + 10 * 60 * 1000;
 
     await sendUserNotificationEmail({
       to: user.email,
@@ -94,7 +104,11 @@ export async function completeWithdrawal(req, res, next) {
       message(req, "message", "Your account must be verified before you can make a withdrawal.");
       return res.redirect("/dashboard/withdraw-funds");
     }
-    if (user.sendotpemail === "Yes" && (!req.body.otpcode || req.body.otpcode !== user.withdrawotp)) {
+    if (user.sendotpemail === "Yes" && !isWithdrawalOtpValid({
+      expected: user.withdrawotp,
+      supplied: req.body.otpcode,
+      expiresAt: req.session.withdrawalOtpExpiresAt
+    })) {
       await connection.rollback();
       message(req, "message", "OTP is incorrect. Please recheck the code.");
       return res.redirect("/dashboard/withdraw-funds");
@@ -209,6 +223,7 @@ export async function completeWithdrawal(req, res, next) {
     );
 
     await connection.commit();
+    delete req.session.withdrawalOtpExpiresAt;
     const emailText = automaticCrypto
       ? "Your withdrawal request was submitted to CoinPayments. Transaction ID: " + gatewayResult.transactionId
       : "Your withdrawal request of " + (settings.currency || "") + amount + " has been received and is awaiting processing.";
