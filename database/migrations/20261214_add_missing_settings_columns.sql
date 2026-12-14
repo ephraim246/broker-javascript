@@ -14,6 +14,8 @@ ALTER TABLE settings
   ADD COLUMN should_cancel_plan VARCHAR(10) NULL,
   ADD COLUMN return_capital TINYINT(1) NOT NULL DEFAULT 0;
 
+INSERT IGNORE INTO settings_conts (id, use_crypto_feature) VALUES (1, 1);
+
 ALTER TABLE settings_conts
   ADD COLUMN minamt DECIMAL(18,8) NULL,
   ADD COLUMN flw_public_key TEXT NULL,
