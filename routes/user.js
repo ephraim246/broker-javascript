@@ -112,7 +112,7 @@ router.post("/dashboard/notifications/mark-read", markUserNotificationRead);
 router.post("/dashboard/notifications/mark-all-read", markAllUserNotificationsRead);
 router.post("/dashboard/notifications/delete", deleteUserNotification);
 router.delete("/dashboard/notifications/delete", deleteUserNotification);
-router.get("/dashboard/subtrade", async (req, res, next) => { try { const [[settings]] = await getPool().query("SELECT site_name, contact_email, monthlyfee, quarterlyfee, yearlyfee FROM settings WHERE id = 1 LIMIT 1"); const [accounts] = await getPool().query("SELECT * FROM mt4_details WHERE client_id = ? ORDER BY id DESC", [req.user.id]); res.render("user/subtrade", { title: "MT4 Trading Subscription", accounts, settings: settings || {} }); } catch (error) { next(error); } });
+router.get("/dashboard/subtrade", async (req, res, next) => { try { const [[settings]] = await getPool().query("SELECT site_name, contact_email, monthlyfee, quarterlyfee, yearlyfee FROM settings WHERE id = 1 LIMIT 1"); const [accounts] = await getPool().query("SELECT id, client_id, mt4_id, account_type, account_name, currency, leverage, server, duration, status, start_date, end_date, created_at FROM mt4_details WHERE client_id = ? ORDER BY id DESC", [req.user.id]); res.render("user/subtrade", { title: "MT4 Trading Subscription", accounts, settings: settings || {} }); } catch (error) { next(error); } });
 router.post("/dashboard/savemt4details", saveTradingAccount);
 router.post("/dashboard/delsubtrade/:id", deleteTradingAccount);
 router.post("/dashboard/renew/subscription/:id", renewTradingAccount);
