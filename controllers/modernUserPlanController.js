@@ -200,7 +200,7 @@ export async function modernPlanContract(req, res, next) {
               p.duration, p.duration_type, p.payout_interval, p.return_type,
               p.min_return, p.max_return, p.profit_calculation,
               u.name AS investor_name, u.email AS investor_email,
-              u.address AS investor_address, u.currency AS currency
+              u.address AS investor_address
        FROM user_plans up
        JOIN plans p ON p.id = up.plan_id
        JOIN users u ON u.id = up.user_id
