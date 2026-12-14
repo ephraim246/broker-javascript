@@ -227,7 +227,7 @@ async function handleConversation(token, chatId, userId, text, state, data) {
 export async function telegramWebhook(req, res) {
   if (req.method === "GET") return res.status(200).send("Telegram signal bot endpoint is ready.");
   const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
-  if (webhookSecret && !sameSecret(req.headers["x-telegram-bot-api-secret-token"], webhookSecret)) {
+  if (!webhookSecret || !sameSecret(req.headers["x-telegram-bot-api-secret-token"], webhookSecret)) {
     return res.status(403).send("Forbidden");
   }
   try {
