@@ -30,4 +30,7 @@ router.get("/nfts", staticPage("nfts", "NFTs"));
 router.get("/trade", staticPage("trade", "Trade"));
 router.get("/automate", staticPage("automate", "Automate"));
 router.get("/copy", staticPage("copy", "Copy Trading"));
+router.get("/tradings", staticPage("about", "About"));
+router.get("/trading", staticPage("about", "About"));
+router.get("/index", staticPage("index", "Home"));
 export default router;
