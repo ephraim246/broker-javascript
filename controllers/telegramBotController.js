@@ -226,6 +226,7 @@ async function handleConversation(token, chatId, userId, text, state, data) {
 
 export async function telegramWebhook(req, res) {
   if (req.method === "GET") return res.status(200).send("Telegram signal bot endpoint is ready.");
+  let claimedUpdateId = null;
   const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
   if (!webhookSecret || !sameSecret(req.headers["x-telegram-bot-api-secret-token"], webhookSecret)) {
     return res.status(403).send("Forbidden");
@@ -239,6 +240,7 @@ export async function telegramWebhook(req, res) {
       [updateId]
     );
     if (!claim.affectedRows) return res.sendStatus(200);
+    claimedUpdateId = updateId;
     const callback = update.callback_query;
     const message = update.message || update.edited_message;
     const chat = callback?.message?.chat || message?.chat;
@@ -264,6 +266,13 @@ export async function telegramWebhook(req, res) {
     return res.sendStatus(200);
   } catch (error) {
     console.error("Telegram webhook error:", error.message);
-    return res.sendStatus(200);
+    if (claimedUpdateId) {
+      try {
+        await getPool().query("DELETE FROM telegram_bot_updates WHERE update_id = ?", [claimedUpdateId]);
+      } catch (cleanupError) {
+        console.error("Telegram webhook retry cleanup failed:", cleanupError.message);
+      }
+    }
+    return res.sendStatus(500);
   }
 }
