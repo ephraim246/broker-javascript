@@ -233,7 +233,7 @@ export async function telegramWebhook(req, res) {
   try {
     const update = req.body || {};
     const updateId = String(update.update_id || "");
-    if (!/^\\d+$/.test(updateId)) return res.sendStatus(200);
+    if (!/^\d+$/.test(updateId)) return res.sendStatus(200);
     const [claim] = await getPool().query(
       "INSERT IGNORE INTO telegram_bot_updates (update_id, received_at) VALUES (?, NOW())",
       [updateId]
