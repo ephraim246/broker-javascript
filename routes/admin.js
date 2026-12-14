@@ -261,6 +261,7 @@ router.put("/admin/plans/:id/features/:feature", updatePlanFeatureAdmin);
 router.post("/admin/plans/:id/features/:feature", updatePlanFeatureAdmin);
 router.delete("/admin/plans/:id/features/:feature", deletePlanFeatureAdmin);
 router.post("/admin/plans/:id/features/:feature/delete", deletePlanFeatureAdmin);
+router.delete("/admin/plans/:id", deletePlanAdmin);
 router.post("/admin/plans/:id/delete", deletePlanAdmin);
 router.get("/admin/user-plans", listUserPlansAdmin);
 router.get("/admin/user-plans/:id", showUserPlanDetailsAdmin);
