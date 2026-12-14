@@ -71,7 +71,7 @@ export async function decideWithdrawal(req, res, next) {
       flash(req, "success", "Withdrawal marked as processed. Confirm that the funds were sent outside this system.");
     } else if (action === "Reject") {
       if (settings.deduction_option === "userRequest") {
-        await connection.query("UPDATE users SET roi = COALESCE(roi,0) + ?, updated_at = NOW() WHERE id = ?", [Number(withdrawal.to_deduct || withdrawal.amount), user.id]);
+        await connection.query("UPDATE users SET account_bal = COALESCE(account_bal,0) + ?, updated_at = NOW() WHERE id = ?", [Number(withdrawal.to_deduct || withdrawal.amount), user.id]);
       }
       await connection.query("UPDATE withdrawals SET status = 'Rejected', updated_at = NOW() WHERE id = ?", [id]);
       const rejectionMessage = String(req.body.reason || "").trim() || "Your withdrawal request of " + (user.currency || "") + withdrawal.amount + " has been rejected.";
