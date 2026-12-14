@@ -2,6 +2,7 @@ import { Router } from "express";
 import { timingSafeEqual } from "node:crypto";
 import { runAutomaticBotTrading } from "../services/botTradingEngine.js";
 import { processAutomaticRoi } from "../controllers/autoRoiController.js";
+import { runAutomaticCopyTrading } from "../services/copyTradingEngine.js";
 
 const router = Router();
 
@@ -19,6 +20,18 @@ function authorizeCron(req, res) {
 router.get("/cron/roi", async function (req, res, next) {
   if (!authorizeCron(req, res)) return;
   return processAutomaticRoi(req, res, next);
+});
+
+
+router.get("/cron/copy-trading", async function (req, res) {
+  if (!authorizeCron(req, res)) return;
+  try {
+    const result = await runAutomaticCopyTrading();
+    return res.json(result);
+  } catch (error) {
+    console.error("Automatic copy trading failed:", error);
+    return res.status(500).json({ error: "Automatic copy trading failed" });
+  }
 });
 
 router.get("/cron/bot-trading", async function (req, res) {
