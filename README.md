@@ -69,3 +69,8 @@ The Laravel-compatible `GET /api/user` endpoint accepts a Sanctum personal acces
 ### Flutterwave deposits
 
 Set `FLW_SECRET_KEY` in the server environment. The deposit form can POST to `/payviaflutterwave`; Flutterwave returns to `/rave/callback`. The callback verifies the transaction directly with Flutterwave, checks the user, amount, and currency, and credits the deposit once inside a database transaction. Configure the Flutterwave dashboard redirect URL to your deployed `/rave/callback` URL. Test with Flutterwave test credentials before enabling live payments.
+
+
+### Investment plan categories
+
+Admin plan categories are available at `/admin/plans/categories`. Administrators can create, edit, and delete categories. Deleting a category removes its plan-category links first; it does not delete the plans themselves.
