@@ -1,5 +1,6 @@
 import { getPool } from "../database/pool.js";
 import { ensureCryptoAccount } from "./exchangeController.js";
+import { listBrowserSessions } from "./browserSessionController.js";
 
 async function getRows(sql, params = []) {
   const [rows] = await getPool().query(sql, params);
@@ -81,7 +82,8 @@ export async function profilePage(req, res, next) {
     const [methods] = await getPool().query(
       "SELECT status, name FROM wdmethods WHERE (type = 'withdrawal' OR type = 'both') AND name IN ('Bitcoin','Ethereum','Litecoin','Bank Transfer','USDT')"
     );
-    res.render("user/profile", { title: "Profile", userinfo: req.user, methods, currencies: [] });
+    const browserSessions = await listBrowserSessions(req.user.id, req.sessionID);
+    res.render("user/profile", { title: "Profile", userinfo: req.user, methods, currencies: [], browserSessions });
   } catch (error) { next(error); }
 }
 
