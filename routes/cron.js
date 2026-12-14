@@ -8,6 +8,7 @@ import { runAutomaticInvestmentRoi } from "../services/automaticInvestmentRoi.js
 import { updateCryptoPrices } from "../services/cryptoPriceUpdater.js";
 import { updateMarketInstruments } from "../services/marketInstrumentUpdater.js";
 import { cleanupOldNotifications } from "../services/notificationCleanup.js";
+import { collectMarketPriceHistory } from "../services/marketPriceHistory.js";
 
 const router = Router();
 
@@ -57,6 +58,17 @@ router.get("/fetchMarket", async function (req, res) {
   }
 });
 
+
+
+router.get("/market/prices", async function (req, res) {
+  if (!authorizeCron(req, res)) return;
+  try {
+    return res.json(await collectMarketPriceHistory());
+  } catch (error) {
+    console.error("Market price history collection failed:", error);
+    return res.status(500).json({ error: "Market price history collection failed" });
+  }
+});
 
 router.get("/cron/notifications-cleanup", async function (req, res) {
   if (!authorizeCron(req, res)) return;
