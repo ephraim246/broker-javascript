@@ -71,8 +71,16 @@ export async function assetBalancePage(req, res, next) {
 
 export async function swapHistory(req, res, next) {
   try {
-    const [transactions] = await getPool().query("SELECT id, source, dest, amount, quantity, created_at FROM crypto_records WHERE user_id = ? ORDER BY id DESC LIMIT 100", [req.user.id]);
-    return res.render("user.crypto-transaction", { title: "Swapping History", transactions });
+    const pool = getPool();
+    const [columns] = await pool.query("SHOW COLUMNS FROM crypto_records LIKE 'user_id'");
+    if (!columns.length) {
+      return res.render("user/crypto-transaction", { title: "Swapping History", transactions: [], migrationRequired: true });
+    }
+    const [transactions] = await pool.query(
+      "SELECT * FROM crypto_records WHERE user_id = ? ORDER BY id DESC LIMIT 100",
+      [req.user.id]
+    );
+    return res.render("user/crypto-transaction", { title: "Swapping History", transactions, migrationRequired: false });
   } catch (error) { next(error); }
 }
 
@@ -104,6 +112,11 @@ export async function exchangeCurrencies(req, res, next) {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
+    const [historyOwnerColumn] = await connection.query("SHOW COLUMNS FROM crypto_records LIKE 'user_id'");
+    if (!historyOwnerColumn.length) {
+      await connection.rollback();
+      return res.status(503).json({ status: 503, message: "Exchange history needs the database update first. Ask the administrator to apply database/sql/add_crypto_records_user_id.sql." });
+    }
     const [[user]] = await connection.query("SELECT id, account_bal FROM users WHERE id = ? FOR UPDATE", [req.user.id]);
     const account = await ensureCryptoAccount(connection, req.user.id);
     const columns = new Set(Object.keys(account));
