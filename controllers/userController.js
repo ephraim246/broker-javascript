@@ -1,4 +1,5 @@
 import { getPool } from "../database/pool.js";
+import { ensureCryptoAccount } from "./exchangeController.js";
 
 async function getRows(sql, params = []) {
   const [rows] = await getPool().query(sql, params);
@@ -35,7 +36,7 @@ export async function dashboard(req, res, next) {
       user.signup_bonus = "received";
     }
 
-    await connection.query("INSERT INTO crypto_accounts (user_id, created_at, updated_at) SELECT ?, NOW(), NOW() WHERE NOT EXISTS (SELECT 1 FROM crypto_accounts WHERE user_id = ?)", [userId, userId]);
+    await ensureCryptoAccount(connection, userId);
     const [[deposit]] = await connection.query("SELECT COALESCE(SUM(amount),0) AS total FROM deposits WHERE user = ? AND status = 'Processed'", [userId]);
     const [[withdrawal]] = await connection.query("SELECT COALESCE(SUM(amount),0) AS total FROM withdrawals WHERE user = ? AND status = 'Processed'", [userId]);
     const [[membership]] = user.mem_plan_id ? await connection.query("SELECT * FROM mem_plans WHERE id = ? LIMIT 1", [user.mem_plan_id]) : [[null]];
