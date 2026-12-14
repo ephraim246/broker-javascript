@@ -95,7 +95,7 @@ export async function deleteManagedUser(req, res, next) {
   const connection = await getPool().getConnection();
   try {
     await connection.beginTransaction();
-    const [[user]] = await connection.query("SELECT id FROM users WHERE id = ? FOR UPDATE", [userId]);
+    const [[user]] = await connection.query("SELECT id, email FROM users WHERE id = ? FOR UPDATE", [userId]);
     if (!user) {
       await connection.rollback();
       return res.status(404).send("User not found.");
@@ -128,6 +128,10 @@ export async function deleteManagedUser(req, res, next) {
       ["kycs", "user_id"], ["crypto_accounts", "user_id"], ["crypto_records", "user_id"],
       ["activities", "user"], ["notifications", "user_id"], ["agents", "agent"]
     ]) await removeRows(table, column);
+
+    if (await exists("password_resets") && user.email) {
+      await connection.query("DELETE FROM password_resets WHERE LOWER(email) = LOWER(?)", [user.email]);
+    }
 
     if (await exists("personal_access_tokens")) {
       await connection.query(
