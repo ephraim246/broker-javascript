@@ -42,3 +42,18 @@ GET https://YOUR-DOMAIN/cron/bot-trading?key=YOUR_CRON_KEY
 Run the endpoint only on a trusted scheduler and keep the key secret. The engine runs only when `settings.trade_mode` is `on`.
 
 **Important:** this is a port of the original Laravel simulation. It generates synthetic trade outcomes and uses fixed example prices; it does not connect to a live exchange or execute real market orders. Do not treat its generated returns as real trading performance.
+
+
+## Market data and scheduled tasks
+
+Configure `FINNHUB_API_KEY` in `.env` for stock, forex, index, and commodity quotes. The crypto updater uses CoinGecko's public markets endpoint.
+
+Protected cron endpoints use the same `CRON_KEY`:
+- `GET /run-crypto-update?key=...` refreshes the top 50 CoinGecko crypto instruments.
+- `GET /run-market-update?key=...` refreshes instruments from Finnhub.
+- `GET /fetchMarket?key=...` runs both market-data updates.
+- `GET /cron?key=...` runs investment ROI, trading, copy-trading, and bot-trading tasks.
+
+The legacy Laravel scheduler runs the crypto and market updates every ten minutes. Configure your hosting scheduler to call `/fetchMarket` at that cadence. Configure `/cron` at the cadence appropriate for your trading and investment processing. Finnhub usage is rate-limited; large instrument lists can take several minutes. Verify API quotas and database schema before enabling frequent scheduled calls.
+
+The market-data port currently updates instrument quote fields. Historical `market_prices` collection and the Laravel weekly notification-cleanup command remain to be ported.
