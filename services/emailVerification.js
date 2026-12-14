@@ -22,9 +22,9 @@ export function createEmailVerificationUrl(user) {
   const expires = Math.floor(Date.now() / 1000) + (60 * 60);
   const emailHash = crypto.createHash("sha256").update(String(user.email).trim().toLowerCase()).digest("hex");
   const pathname = "/email/verify/" + encodeURIComponent(String(user.id)) + "/" + emailHash;
-  const signedPayload = pathname + "?expires=" + expires;
+  const signedPayload = new URL(baseUrl).origin + pathname + "?expires=" + expires;
   const signature = crypto.createHmac("sha256", verificationSecret()).update(signedPayload).digest("hex");
-  const url = new URL(signedPayload + "&signature=" + signature, baseUrl);
+  const url = new URL(pathname + "?expires=" + expires + "&signature=" + signature, baseUrl);
   return url.toString();
 }
 
@@ -38,7 +38,8 @@ export function isValidEmailVerificationLink(user, params, query) {
   if (!safeEqual(emailHash, params.hash)) return false;
 
   const pathname = "/email/verify/" + encodeURIComponent(String(user.id)) + "/" + emailHash;
-  const signedPayload = pathname + "?expires=" + expires;
+  const appOrigin = new URL(process.env.APP_URL).origin;
+  const signedPayload = appOrigin + pathname + "?expires=" + expires;
   const expected = crypto.createHmac("sha256", verificationSecret()).update(signedPayload).digest("hex");
   return safeEqual(expected, query.signature);
 }
