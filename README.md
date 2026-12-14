@@ -65,7 +65,7 @@ The Laravel BotMan conversation at `/get-started` is now handled by the JavaScri
 
 1. Configure the Telegram bot token in the admin signal-provider settings (the `settings_conts.telegram_bot_api` field).
 2. Set `TELEGRAM_ALLOWED_USER_IDS` to a comma-separated list of Telegram numeric user IDs allowed to operate the bot. Requests from all other users are ignored.
-3. Optionally set `TELEGRAM_WEBHOOK_SECRET` to a long random value, then register the webhook with Telegram using the same value as `secret_token`. The webhook URL is `https://YOUR-DOMAIN/get-started`.
+3. Set `TELEGRAM_WEBHOOK_SECRET` to a long random value (required), then register the webhook with Telegram using the same value as `secret_token`. The webhook URL is `https://YOUR-DOMAIN/get-started`.
 4. The bot calls the signal provider using the merchant key stored in `settings.merchant_key`.
 
 Do not expose the bot token or webhook secret in source control. The `/get-started` GET endpoint only reports that the webhook endpoint is available; Telegram sends updates using POST.
