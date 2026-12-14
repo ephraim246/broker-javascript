@@ -35,7 +35,7 @@ export async function showBot(req, res, next) {
     }
     bot.expected_return = Number(bot.expected_return ?? ((Number(bot.daily_profit_min || 0) + Number(bot.daily_profit_max || 0)) / 2));
     const [[userInvestment]] = await getPool().query(
-      "SELECT *, (COALESCE(current_balance,investment_amount)-investment_amount) AS current_profit FROM user_bot_investments WHERE user_id=? AND bot_id=? AND status='active' LIMIT 1",
+      "SELECT *, (COALESCE(total_profit,0)-COALESCE(total_loss,0)) AS current_profit FROM user_bot_investments WHERE user_id=? AND bot_id=? AND status='active' LIMIT 1",
       [req.user.id, bot.id]
     );
     let recentTrades = [];
