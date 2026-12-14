@@ -31,6 +31,14 @@ Email delivery uses the administrator's **Settings → App Settings → Email Se
 
 The original Laravel users table already contains the nullable `email_verified_at` column, so this workflow does not require a new user-table migration. Run `npm test` to execute the signed-link tests.
 
+## User authenticator two-factor authentication
+
+User accounts support authenticator-app TOTP codes and one-time recovery codes. Setup requires confirmation before 2FA is enabled; disabling it requires the current account password. Login challenges expire and limit verification attempts. Recovery codes are displayed once after setup, so users should store them securely.
+
+To preserve authenticator secrets and recovery codes encrypted by the original Laravel application, set `APP_KEY` in the JavaScript environment to the exact original Laravel `APP_KEY` value. Do not generate a replacement key for an existing installation. Keep the key private and out of source control. If there are no existing Laravel-encrypted 2FA values, the JavaScript app can encrypt newly created values using its configured application/session secret.
+
+Production deployments must set a unique `SESSION_SECRET` with at least 32 characters. The server now refuses to start in production with a missing, short, or known placeholder session secret.
+
 ## Registration CAPTCHA
 
 The web registration form supports the original Google reCAPTCHA v2 checkbox flow. When the platform setting `captcha` is `true`, configure `NOCAPTCHA_SITEKEY` and `NOCAPTCHA_SECRET` in `.env`. The browser widget is displayed and the server verifies `g-recaptcha-response` with Google's siteverify endpoint before creating the account. Missing keys, invalid tokens, and verification-service failures are rejected. The Laravel API registration endpoint remains unchanged because the original API registration action did not require CAPTCHA.
