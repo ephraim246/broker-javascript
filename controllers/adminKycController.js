@@ -17,6 +17,40 @@ export async function showKycApplication(req, res, next) {
   } catch (error) { next(error); }
 }
 
+export async function viewKycDocument(req, res, next) {
+  try {
+    const side = String(req.params.side || "");
+    if (!["front", "back"].includes(side)) return res.status(404).send("KYC document not found.");
+    const [[application]] = await getPool().query(
+      "SELECT frontimg, backimg FROM kycs WHERE id = ? LIMIT 1",
+      [req.params.id]
+    );
+    if (!application) return res.status(404).send("KYC application not found.");
+    const stored = String(application[side === "front" ? "frontimg" : "backimg"] || "");
+    if (!stored) return res.status(404).send("KYC document not found.");
+
+    let filePath;
+    let allowedRoot;
+    if (stored.startsWith("kyc/")) {
+      allowedRoot = path.resolve("storage/private/kyc");
+      filePath = path.resolve(allowedRoot, path.basename(stored));
+    } else if (stored.startsWith("uploads/")) {
+      allowedRoot = path.resolve("public/uploads");
+      filePath = path.resolve("public", stored);
+    } else {
+      return res.status(404).send("KYC document not found.");
+    }
+    if (!filePath.startsWith(allowedRoot + path.sep) || !fs.existsSync(filePath)) {
+      return res.status(404).send("KYC document not found.");
+    }
+    return res.sendFile(filePath, function (error) {
+      if (error) next(error);
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function processKyc(req, res, next) {
   const id = Number(req.body.kyc_id);
   const action = String(req.body.action || "");
@@ -44,11 +78,18 @@ export async function processKyc(req, res, next) {
     }
     await connection.commit();
     if (action === "Reject") {
-      for (const stored of [application.frontimg, application.backimg]) {
-        if (stored) {
-          const filePath = path.resolve("public", stored.replace(/^\/+/, ""));
-          if (filePath.startsWith(path.resolve("public") + path.sep)) fs.unlink(filePath, () => {});
+      for (const storedValue of [application.frontimg, application.backimg]) {
+        const stored = String(storedValue || "");
+        let filePath;
+        let allowedRoot;
+        if (stored.startsWith("kyc/")) {
+          allowedRoot = path.resolve("storage/private/kyc");
+          filePath = path.resolve(allowedRoot, path.basename(stored));
+        } else if (stored.startsWith("uploads/")) {
+          allowedRoot = path.resolve("public/uploads");
+          filePath = path.resolve("public", stored);
         }
+        if (filePath && filePath.startsWith(allowedRoot + path.sep)) fs.unlink(filePath, () => {});
       }
     }
     req.session.flash = { success: action === "Accept" ? "KYC application approved." : "KYC application rejected. The user may submit a new application." };
