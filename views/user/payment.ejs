@@ -4,7 +4,7 @@
   <a href="/dashboard/deposits" class="mb-5 inline-block text-sm font-semibold text-blue-600">← Back to deposits</a>
   <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
     <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Secure card payment</h1>
-    <p class="mt-2 text-gray-600 dark:text-gray-300">Deposit amount: <strong><%= user?.currency || "" %><%= number_format(amount, 2) %></strong></p>
+    <p class="mt-2 text-gray-600 dark:text-gray-300">Deposit amount: <strong><%= stripeCurrency ? stripeCurrency.toUpperCase() : (user?.currency || "") %> <%= number_format(amount, 2) %></strong></p>
     <% if (!intent || !stripePublishableKey) { %>
       <div class="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-800">Stripe payment setup is incomplete. No payment has been taken. Return to deposits or contact support.</div>
     <% } else { %>
