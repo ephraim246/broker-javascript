@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { getPool } from "../database/pool.js";
-import { sendWelcomeEmail } from "../services/mailer.js";
+import { sendWelcomeEmail, sendVerificationEmail } from "../services/mailer.js";
+import { createEmailVerificationUrl, emailVerificationEnabled } from "../services/emailVerification.js";
 
 export async function apiRegister(req, res, next) {
   let connection;
@@ -33,6 +34,7 @@ export async function apiRegister(req, res, next) {
     await connection.beginTransaction();
     transactionStarted = true;
 
+    const [[settings]] = await connection.query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
     const [existing] = await connection.query(
       "SELECT id FROM users WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?) LIMIT 1",
       [normalizedEmail, normalizedUsername]
@@ -61,16 +63,40 @@ export async function apiRegister(req, res, next) {
     await connection.commit();
     transactionStarted = false;
 
+    const user = { id: created.insertId, name: normalizedName, email: normalizedEmail };
+    const siteName = settings?.site_name || "Broker";
+
+    if (emailVerificationEnabled(settings)) {
+      try {
+        const verificationUrl = createEmailVerificationUrl(user);
+        await sendVerificationEmail(user, siteName, verificationUrl);
+        return res.status(201).json({
+          message: "Registration is successful. Check your email to verify your account before signing in.",
+          status_code: 201,
+          verification_required: true,
+          verification_email_sent: true
+        });
+      } catch (mailError) {
+        console.error("API registration verification email failed:", mailError.message);
+        return res.status(201).json({
+          message: "Your account was created, but the verification email could not be sent. Please contact support.",
+          status_code: 201,
+          verification_required: true,
+          verification_email_sent: false
+        });
+      }
+    }
+
     try {
-      const [[settings]] = await getPool().query("SELECT site_name FROM settings WHERE id = 1 LIMIT 1");
-      await sendWelcomeEmail({ name: normalizedName, email: normalizedEmail }, settings?.site_name || "Broker");
+      await sendWelcomeEmail(user, siteName);
     } catch (mailError) {
       console.error("API registration welcome email failed:", mailError.message);
     }
 
-    return res.status(200).json({
+    return res.status(201).json({
       message: "Registration is successful.",
-      status_code: 200
+      status_code: 201,
+      verification_required: false
     });
   } catch (error) {
     if (connection && transactionStarted) {
