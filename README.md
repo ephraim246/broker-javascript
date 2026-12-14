@@ -119,6 +119,19 @@ rather than exposed to every account. New exchanges are saved with the authentic
 user ID, and the history page displays only that user's records. Back up the database
 before applying the SQL migration.
 
+## Scheduled tasks and external cron
+
+Laravel's checked-in scheduler runs the crypto-price update and market-instrument update every 10 minutes, and notification cleanup weekly. The market-price-history task and the newer plan-ROI schedule are commented out in the Laravel scheduler, so they are not treated as required automatic Laravel jobs.
+
+The JavaScript app exposes authenticated cron endpoints; configure your hosting provider's scheduler (or system cron) to call them with the CRON_KEY query parameter. Match the source scheduler cadence for the migrated tasks:
+
+- Every 10 minutes: `/run-crypto-update` and `/run-market-update` (or the combined `/fetchMarket` endpoint, but do not call both combined and individual endpoints in the same interval).
+- Weekly: `/cron/notifications-cleanup`.
+- The combined `/cron` endpoint runs investment ROI, automatic trading, copy trading, and bot trading. These are JavaScript automation workflows beyond the active Laravel scheduler entries; enable them only after choosing and documenting an operational cadence appropriate to the trading strategy and verifying that duplicate concurrent runs are prevented.
+- `/market/prices` collects market-price history. The corresponding Laravel scheduler entry is commented out; do not schedule it unless this feature is intentionally enabled.
+
+All endpoints reject requests unless `CRON_KEY` is configured and matches. Keep the key private, use HTTPS, and configure the scheduler to avoid overlapping executions. The application does not start a background scheduler automatically.
+
 ## Migration verification status (14 December 2026)
 
 A source-to-target repository audit found that the migration is **not yet complete**. The Laravel source currently contains 292 Blade view files, 61 Laravel migration files, and 57 Eloquent model files. The JavaScript target currently contains 230 EJS views and 5 SQL migration files. These are repository inventory counts, not a claim that each file maps one-to-one; some Laravel components are framework-generated or consolidated into JavaScript modules.

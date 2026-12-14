@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import adminRouter from "../routes/admin.js";
+
+function routeMethods(path) {
+  const route = adminRouter.stack.find(function (layer) {
+    return layer.route && layer.route.path === path;
+  });
+  return route ? route.route.methods : {};
+}
+
+const mutationRoutes = [
+  "/admin/dashboard/loanas/:status/:id",
+  "/admin/dashboard/loan/:id",
+  "/admin/dashboard/deldeposit/:id",
+  "/admin/dashboard/pdeposit/:id",
+  "/admin/dashboard/email-verify/:id",
+  "/admin/dashboard/uublock/:id",
+  "/admin/dashboard/uunblock/:id",
+  "/admin/dashboard/off_mem_plan_status/:id",
+  "/admin/dashboard/on_mem_plan_status/:id",
+  "/admin/dashboard/markas/:status/:id",
+  "/admin/dashboard/signalmarkas/:status/:id",
+  "/admin/delete-master-account/:id",
+  "/admin/delete-sub-account/:id",
+  "/admin/deployment/:id/:deployment",
+  "/admin/publish-signals/:id",
+  "/admin/delete-signal/:id",
+  "/admin/delete-id",
+  "/admin/dashboard/clearcache",
+  "/admin/dashboard/delfaq/:id",
+  "/admin/dashboard/deltestimony/:id"
+];
+
+test("legacy admin mutation endpoints also expose POST handlers", function () {
+  for (const path of mutationRoutes) {
+    assert.equal(routeMethods(path).post, true, path + " must support POST");
+  }
+});
