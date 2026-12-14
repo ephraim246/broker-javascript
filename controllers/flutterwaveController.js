@@ -79,12 +79,13 @@ export async function handleFlutterwaveCallback(req, res, next) {
 
     const userId = Number(payment.meta?.user_id);
     const amount = Number(payment.amount);
+    const requestedAmount = Number(payment.meta?.requested_amount);
     const reference = String(payment.tx_ref || "");
     const [[settings]] = await getPool().query(
       "SELECT currency, s_currency, deposit_bonus, referral_commission, referral_commission1, referral_commission2, referral_commission3, referral_commission4, referral_commission5 FROM settings WHERE id = 1 LIMIT 1"
     );
     if (!settings || !Number.isSafeInteger(userId) || userId <= 0 ||
-        !Number.isFinite(amount) || amount <= 0 || !reference.startsWith("flw_") ||
+        !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(requestedAmount) || Math.abs(amount - requestedAmount) > 0.01 || !reference.startsWith("flw_") ||
         String(payment.currency || "").toUpperCase() !== String(settings.s_currency || "NGN").toUpperCase() ||
         String(payment.customer?.email || "").trim() === "") {
       throw new Error("Verified Flutterwave payment details are invalid.");
