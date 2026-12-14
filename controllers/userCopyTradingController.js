@@ -1,4 +1,5 @@
 import { getPool } from "../database/pool.js";
+import { sendUserNotificationEmail } from "../services/mailer.js";
 
 export async function copyExpertsPage(req,res,next){
  try{
@@ -33,6 +34,14 @@ export async function joinCopyTrade(req,res,next){
   await c.query("INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,'Copy Trading Investment',NOW(),NOW())",[user.id,"Copy Trading - "+expert.name,amount]);
   await c.query("UPDATE copytradings SET followers=COALESCE(followers,0)+1 WHERE id=?",[expert.id]);
   await c.commit();
+  try {
+   await sendUserNotificationEmail({
+    to: req.user.email,
+    name: req.user.name,
+    subject: "Copy Trading Started - " + expert.name,
+    message: "You have successfully started copying " + expert.name + " with an investment of " + amount + ". You will receive profits based on the expert's trading performance."
+   });
+  } catch (mailError) { console.error("Copy trading start email failed:", mailError.message); }
   req.session.flash={success:"Copy trading started. Your investment has been recorded."};
   return res.redirect("/dashboard/copy-trading-dashboard");
  }catch(e){await c.rollback().catch(()=>{});next(e)}finally{c.release()}
@@ -50,6 +59,15 @@ export async function stopCopyTrade(req,res,next){
   await c.query("INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,'Copy Trading Return',NOW(),NOW())",[user.id,"Copy Trading Stopped - "+trade.name,returned]);
   await c.query("UPDATE copytradings SET followers=GREATEST(COALESCE(followers,0)-1,0) WHERE id=?",[trade.cptrading]);
   await c.commit();
+  try {
+   const profit = Number(trade.total_profit || 0);
+   await sendUserNotificationEmail({
+    to: req.user.email,
+    name: req.user.name,
+    subject: "Copy Trading Stopped - " + trade.name,
+    message: "You have stopped copying " + trade.name + ". Your total return of " + returned + " (including " + profit + " profit) has been credited to your account."
+   });
+  } catch (mailError) { console.error("Copy trading stop email failed:", mailError.message); }
   req.session.flash={success:"Copy trading stopped. The remaining recorded balance has been returned."};
   return res.redirect("/dashboard/copy-trading-dashboard");
  }catch(e){await c.rollback().catch(()=>{});next(e)}finally{c.release()}
