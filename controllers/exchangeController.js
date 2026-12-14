@@ -115,7 +115,7 @@ export async function exchangeCurrencies(req, res, next) {
     const [historyOwnerColumn] = await connection.query("SHOW COLUMNS FROM crypto_records LIKE 'user_id'");
     if (!historyOwnerColumn.length) {
       await connection.rollback();
-      return res.status(503).json({ status: 503, message: "Exchange history needs the database update first. Ask the administrator to apply database/sql/add_crypto_records_user_id.sql." });
+      return res.status(503).json({ status: 503, message: "Exchange history needs the database update first. Ask the administrator to apply database/migrations/20261214_add_user_id_to_crypto_records.sql." });
     }
     const [[user]] = await connection.query("SELECT id, account_bal FROM users WHERE id = ? FOR UPDATE", [req.user.id]);
     const account = await ensureCryptoAccount(connection, req.user.id);
