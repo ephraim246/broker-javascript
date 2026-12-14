@@ -14,7 +14,12 @@ const requiredSchema = {
   notifications: ["id", "user_id", "admin_id", "title", "message", "type", "is_read", "source_id", "source_type"],
   crypto_accounts: ["id", "user_id"],
   mem_plans: ["id", "name", "price", "duration", "status"],
-  user_plans: ["id", "user", "plan", "amount", "active", "created_at"],
+  plans: ["id", "name", "price", "min_price", "max_price", "description", "slug", "min_return", "max_return", "duration", "duration_type", "payout_interval", "return_type", "profit_calculation", "allow_compounding", "compounding_percentage", "featured", "badge_text", "color_scheme", "sort_order", "active", "deleted_at"],
+  user_plans: ["id", "user", "plan", "amount", "active", "created_at", "user_id", "plan_id", "invested_amount", "current_value", "roi_percentage", "expected_return", "total_profit", "status", "expires_at", "compounding_enabled", "compounding_percentage", "payment_method", "payment_reference", "notes", "deleted_at"],
+  plan_categories: ["id", "name", "description", "active", "sort_order"],
+  plan_plan_category: ["plan_id", "plan_category_id"],
+  plan_features: ["id", "plan_id", "feature", "included", "icon", "sort_order"],
+  plan_payouts: ["id", "user_plan_id", "user_id", "amount", "roi_percentage", "type", "status", "processed_at"],
   mt4_details: ["id", "client_id", "mt4_id", "account_type", "account_name", "currency", "leverage", "server", "duration", "status", "start_date", "end_date"]
 };
 
