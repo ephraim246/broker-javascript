@@ -92,7 +92,14 @@ export async function handleFlutterwaveCallback(req, res, next) {
     }
 
     const connection = await getPool().getConnection();
+    const lockName = "flutterwave:" + reference;
+    let lockAcquired = false;
     try {
+      const [[lockResult]] = await connection.query("SELECT GET_LOCK(?, 15) AS acquired", [lockName]);
+      lockAcquired = Number(lockResult?.acquired) === 1;
+      if (!lockAcquired) {
+        throw new Error("This Flutterwave payment is being processed. Please retry shortly.");
+      }
       await connection.beginTransaction();
       const [[already]] = await connection.query(
         "SELECT id FROM deposits WHERE txn_id = ? LIMIT 1 FOR UPDATE",
@@ -169,6 +176,13 @@ export async function handleFlutterwaveCallback(req, res, next) {
       await connection.rollback();
       throw error;
     } finally {
+      if (lockAcquired) {
+        try {
+          await connection.query("SELECT RELEASE_LOCK(?)", [lockName]);
+        } catch (lockError) {
+          // The connection is released below; MySQL also releases named locks on disconnect.
+        }
+      }
       connection.release();
     }
 
