@@ -21,6 +21,7 @@ const mutationRoutes = [
   "/admin/dashboard/on_mem_plan_status/:id",
   "/admin/dashboard/clear-activity/:id",
   "/admin/dashboard/trashplan/:id",
+  "/admin/dashboard/delsystemuser/:id",
   "/admin/dashboard/off_upgrade_fee_lock/:id",
   "/admin/dashboard/on_upgrade_fee_lock/:id",
   "/admin/dashboard/off_withdrawal_fee_lock/:id",
