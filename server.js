@@ -29,7 +29,31 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use(session({ secret: process.env.SESSION_SECRET || "replace-before-deployment", resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" } }));
 app.use(attachSettings);
 app.use(flashLocals);
-app.use((req, res, next) => { res.locals.user = req.user || null; next(); });
+app.use((req, res, next) => {
+  res.locals.user = req.user || null;
+  res.locals.asset = function (filePath) { return "/" + String(filePath || "").replace(/^\\/+/, ""); };
+  res.locals.number_format = function (value, decimals) {
+    const digits = Number.isInteger(Number(decimals)) ? Number(decimals) : 0;
+    return Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  };
+  res.locals.ucfirst = function (value) {
+    const text = String(value || "");
+    return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
+  };
+  res.locals.route = function (name, params) {
+    const routes = {
+      dashboard: "/dashboard",
+      "user.bots.index": "/dashboard/bot-trading",
+      "user.bots.dashboard": "/dashboard/bot-trading/dashboard",
+      withdrawalsdeposits: "/withdrawalsdeposits",
+      deposits: "/deposits",
+      support: "/support"
+    };
+    if (name === "user.bots.history" && params && params.id) return "/dashboard/bot-trading/investments/" + params.id + "/history";
+    return routes[name] || "/";
+  };
+  next();
+});
 app.use("/", authRoutes);
 app.use("/", publicRoutes);
 app.use("/", userRoutes);
