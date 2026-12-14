@@ -193,9 +193,11 @@ export async function completeWithdrawal(req, res, next) {
     }
 
     if (settings.deduction_option === "userRequest") {
-      updates.push("account_bal = ?", "withdrawotp = NULL");
+      updates.push("account_bal = ?");
       values.push(balance - totalDebit);
     }
+    // A successfully submitted withdrawal consumes its email OTP in either deduction mode.
+    if (user.sendotpemail === "Yes") updates.push("withdrawotp = NULL");
     if (updates.length) {
       values.push(user.id);
       await connection.query("UPDATE users SET " + updates.join(", ") + ", updated_at = NOW() WHERE id = ?", values);
