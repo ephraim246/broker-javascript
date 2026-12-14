@@ -62,3 +62,12 @@ test("a link is rejected when the configured application origin changes", functi
   assert.equal(isValidEmailVerificationLink(user, params, Object.fromEntries(url.searchParams)), false);
   process.env.APP_URL = "https://broker.example";
 });
+
+test("example placeholder signing secrets are rejected", function () {
+  const previousSecret = process.env.EMAIL_VERIFICATION_SECRET;
+  process.env.EMAIL_VERIFICATION_SECRET = "replace-with-a-different-long-random-secret";
+  assert.throws(function () {
+    createEmailVerificationUrl({ id: 42, email: "trader@example.com" });
+  }, /at least 32 characters/);
+  process.env.EMAIL_VERIFICATION_SECRET = previousSecret;
+});
