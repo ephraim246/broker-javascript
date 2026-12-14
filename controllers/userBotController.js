@@ -94,6 +94,15 @@ export async function investInBot(req, res, next) {
       "INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,'Bot Investment',NOW(),NOW())",
       [user.id, "Bot Investment - " + bot.name, amount]
     );
+    const purchaseMessage = "Your investment in " + bot.name + " bot for " + (user.currency || "") + amount + " has been activated.";
+    await connection.query(
+      "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,'bot_purchase',0,?,'UserBotInvestment',NOW(),NOW())",
+      [user.id, "Trading Bot Activated", purchaseMessage, created.insertId]
+    );
+    await connection.query(
+      "INSERT INTO notifications (admin_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) SELECT id,?,?, 'bot_purchase',0,?,'UserBotInvestment',NOW(),NOW() FROM admins",
+      ["New Trading Bot Purchase", "User " + user.name + " (" + user.email + ") purchased the " + bot.name + " bot for " + (user.currency || "") + amount + ".", created.insertId]
+    );
     await connection.commit();
     flash(req, "success", "Successfully invested in " + bot.name + ".");
     return res.redirect("/dashboard/bot-trading/dashboard");
@@ -120,6 +129,10 @@ export async function cancelBotInvestment(req, res, next) {
     await connection.query(
       "INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,'Bot Investment Refund',NOW(),NOW())",
       [req.user.id, "Bot Investment Cancelled - " + investment.bot_name, refund]
+    );
+    await connection.query(
+      "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,'info',0,?,'UserBotInvestment',NOW(),NOW())",
+      [req.user.id, "Bot Investment Cancelled", "Your investment in " + investment.bot_name + " was cancelled. " + refund + " has been refunded to your account.", investment.id]
     );
     await connection.commit();
     flash(req, "success", "Investment cancelled and the current investment balance was refunded.");
