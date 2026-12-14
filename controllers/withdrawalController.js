@@ -21,6 +21,10 @@ export async function requestWithdrawalOtp(req, res, next) {
       message(req, "message", "Your account could not be found.");
       return res.redirect("/dashboard/withdraw-funds");
     }
+    if (user.sendotpemail !== "Yes") {
+      message(req, "message", "Email OTP verification is not enabled for your account.");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
     const otpAttemptKey = loginAttemptKey("withdrawal-otp:" + req.user.id, req.ip);
     const otpThrottle = loginThrottleStatus(otpAttemptKey);
     if (!otpThrottle.allowed) {
@@ -29,10 +33,6 @@ export async function requestWithdrawalOtp(req, res, next) {
     }
     recordFailedLogin(otpAttemptKey);
 
-    if (user.sendotpemail !== "Yes") {
-      message(req, "message", "Email OTP verification is not enabled for your account.");
-      return res.redirect("/dashboard/withdraw-funds");
-    }
     const code = Array.from({ length: 5 }, () => {
       const alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
       return alphabet[randomInt(alphabet.length)];
