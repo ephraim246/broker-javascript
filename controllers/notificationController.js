@@ -2,8 +2,21 @@ import { getPool } from "../database/pool.js";
 
 export async function userNotifications(req, res, next) {
   try {
-    const [notifications] = await getPool().query("SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 20", [req.user.id]);
-    return res.render("user/notifications/index", { title: "Notifications", notifications });
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const [[countRow]] = await getPool().query(
+      "SELECT COUNT(*) AS total FROM notifications WHERE user_id = ?",
+      [req.user.id]
+    );
+    const total = Number(countRow.total || 0);
+    const pageCount = Math.max(1, Math.ceil(total / 15));
+    const currentPage = Math.min(page, pageCount);
+    const [notifications] = await getPool().query(
+      "SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 15 OFFSET ?",
+      [req.user.id, (currentPage - 1) * 15]
+    );
+    return res.render("user/notifications/index", {
+      title: "Notifications", notifications, page: currentPage, pageCount, total
+    });
   } catch (error) { next(error); }
 }
 
