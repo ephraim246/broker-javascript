@@ -59,6 +59,14 @@ Automatic CoinPayments withdrawals require either `COINPAYMENTS_PUBLIC_KEY` and 
 
 Do not test automatic withdrawals with real funds until the CoinPayments account, supported currencies, wallet addresses, database schema, and withdrawal fees have been verified. Keep all secrets out of Git and use environment variables in deployment.
 
+## MT4 managed-account credentials
+
+MT4 account submissions now charge the server-configured monthly, quarterly, or yearly fee inside a database transaction. Investor passwords are encrypted with AES-256-GCM before storage and are never sent to the browser after submission. Admin processing decrypts the password only on the server when forwarding the pending account to the configured trading provider. Customer account deletion and renewal are scoped to the signed-in owner.
+
+Set `MT4_CREDENTIALS_ENCRYPTION_KEY` in `.env` to a unique 32-byte key encoded as 64 hexadecimal characters. Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Back it up securely: losing or changing this key makes previously encrypted investor passwords unrecoverable. Do not commit the real key.
+
+After backing up the database and checking for existing custom columns, run `database/migrations/20261214_add_mt4_management_fields.sql` once. It adds the MT4 account-name and reminder fields and expands the password column to hold authenticated ciphertext. Existing legacy plaintext records remain readable by the admin processing code until they are replaced; new submissions require the encryption key.
+
 ## Automatic bot trading
 
 The Laravel bot-trading profit engine is ported to `services/botTradingEngine.js`. It checks active bot investments, records simulated profit/loss trades, credits simulated profits to account balances, and returns remaining investment balances when an investment expires. It also writes the corresponding transaction and in-app notification records.
