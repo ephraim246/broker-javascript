@@ -32,7 +32,7 @@ app.use(attachSettings);
 app.use(flashLocals);
 app.use((req, res, next) => {
   res.locals.user = req.user || null;
-  res.locals.asset = function (filePath) { return "/" + String(filePath || "").replace(/^\\/+/, ""); };
+  res.locals.asset = function (filePath) { return "/" + String(filePath || "").replace(/^\/+/, ""); };
   res.locals.number_format = function (value, decimals) {
     const digits = Number.isInteger(Number(decimals)) ? Number(decimals) : 0;
     return Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
