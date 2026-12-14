@@ -74,6 +74,7 @@ async function processInvestment(pool, investmentId, now) {
     const intervalHours = randomBetween(4, 8);
 
     if (new Date(investment.expires_at) <= now) {
+      const netProfit = Number(investment.total_profit || 0) - Number(investment.total_loss || 0);
       if (balance > 0) {
         await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,updated_at=NOW() WHERE id=?", [balance, user.id]);
         await connection.query(
@@ -82,6 +83,10 @@ async function processInvestment(pool, investmentId, now) {
         );
       }
       await connection.query("UPDATE user_bot_investments SET status='completed',updated_at=NOW() WHERE id=?", [investment.id]);
+      await connection.query(
+        "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,?,0,?,'UserBotInvestment',NOW(),NOW())",
+        [user.id, "Bot Investment Completed", "Your " + bot.name + " bot investment has completed. Final balance returned: " + (user.currency || "") + balance + ". Net profit: " + (user.currency || "") + netProfit + ".", netProfit > 0 ? "success" : "info", investment.id]
+      );
       await connection.commit();
       return "expired";
     }
@@ -107,11 +112,21 @@ async function processInvestment(pool, investmentId, now) {
         "INSERT INTO tp__transactions (user,plan,amount,type,leverage,created_at,updated_at) VALUES (?,?,?,'Bot Trading Profit',?,NOW(),NOW())",
         [user.id, "Bot Trading Profit - " + bot.name, profit, result.percentage]
       );
+      await connection.query(
+        "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,'success',0,?,'UserBotInvestment',NOW(),NOW())",
+        [user.id, "Bot Trading Profit", "Your " + bot.name + " trading bot generated " + (user.currency || "") + profit + " using " + result.strategy + " on " + result.trading_pair + ".", investment.id]
+      );
     } else {
       await connection.query(
         "UPDATE user_bot_investments SET current_balance=?,total_loss=COALESCE(total_loss,0)+?,failed_trades=COALESCE(failed_trades,0)+1,last_profit_at=NOW(),updated_at=NOW() WHERE id=?",
         [nextBalance, loss, investment.id]
       );
+      if (result.percentage > 1) {
+        await connection.query(
+          "INSERT INTO notifications (user_id,title,message,type,is_read,source_id,source_type,created_at,updated_at) VALUES (?,?,?,'warning',0,?,'UserBotInvestment',NOW(),NOW())",
+          [user.id, "Bot Trading Alert", "Your " + bot.name + " bot recorded a " + result.percentage + "% loss on " + result.trading_pair + ".", investment.id]
+        );
+      }
     }
 
     await connection.query(
