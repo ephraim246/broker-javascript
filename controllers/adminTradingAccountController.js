@@ -255,3 +255,11 @@ export async function setAccountDeployment(req, res, next) {
     return back(req, res, "success", providerMessage(body));
   } catch (error) { next(error); }
 }
+
+
+export async function confirmLocalSubscription(req, res, next) {
+  try {
+    await confirmSubscriber(req, req.params.id);
+    return back(req, res, "success", "Subscription account activated and the user was notified.");
+  } catch (error) { next(error); }
+}
