@@ -18,6 +18,9 @@
         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">Full name
           <input name="name" required maxlength="255" value="<%= userinfo?.name || '' %>" class="mt-2 w-full rounded-lg border border-gray-300 p-3 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
         </label>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">Email address
+          <input name="email" type="email" required maxlength="255" value="<%= userinfo?.email || '' %>" class="mt-2 w-full rounded-lg border border-gray-300 p-3 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
+        </label>
         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">Date of birth
           <input name="dob" type="date" value="<%= userinfo?.dob ? String(userinfo.dob).slice(0,10) : '' %>" class="mt-2 w-full rounded-lg border border-gray-300 p-3 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
         </label>
