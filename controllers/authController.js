@@ -1,6 +1,16 @@
 import bcrypt from "bcryptjs";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { getPool } from "../database/pool.js";
+
+const REGISTRATION_CURRENCIES = {
+  USD:"$", EUR:"€", GBP:"£", JPY:"¥", CHF:"CHF", CAD:"$", AUD:"$", NZD:"$",
+  CNY:"¥", HKD:"$", SGD:"$", KRW:"₩", INR:"₹", THB:"฿", MYR:"RM", PHP:"₱",
+  IDR:"Rp", VND:"₫", ZAR:"R", NGN:"₦", EGP:"£", KES:"KSh", GHS:"₵",
+  AED:"د.إ", SAR:"﷼", QAR:"﷼", KWD:"د.ك", BHD:"د.ب", ILS:"₪", TRY:"₺",
+  NOK:"kr", SEK:"kr", DKK:"kr", PLN:"zł", CZK:"Kč", HUF:"Ft", RUB:"₽",
+  UAH:"₴", BRL:"R$", MXN:"$", ARS:"$", CLP:"$", COP:"$", PEN:"S/.",
+  BTC:"BTC", ETH:"ETH"
+};
 import { createEmailVerificationUrl, emailVerificationEnabled, isValidEmailVerificationLink } from "../services/emailVerification.js";
 import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail } from "../services/mailer.js";
 import { isValidFortifyPassword } from "./profileController.js";
@@ -93,7 +103,7 @@ export async function login(req, res, next) {
 export async function showRegister(req, res, next) {
   try {
     const [rows] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
-    res.render("auth/register", { title: "Create Account", settings: rows[0] || {}, formData: {}, errors: {}, captchaSiteKey: process.env.NOCAPTCHA_SITEKEY || "" });
+    res.render("auth/register", { title: "Create Account", settings: rows[0] || {}, currencies: REGISTRATION_CURRENCIES, formData: {}, errors: {}, captchaSiteKey: process.env.NOCAPTCHA_SITEKEY || "" });
   } catch (error) { next(error); }
 }
 

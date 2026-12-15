@@ -245,10 +245,10 @@
                                 <select name="currency" id="select_c" onchange="changecurr()" required
                                         class="block w-full rounded-xl border border-gray-600 bg-gray-900 pl-12 pr-8 py-4 text-white focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 focus:bg-gray-800 transition-all duration-200 text-sm font-bold appearance-none">
                                     <option selected disabled class="text-gray-400">Select trading currency</option>
-                                    @foreach ($currencies as $key => $currency)
-                                        <option id="{{ $key }}" value="<?php echo html_entity_decode($currency); ?>" class="text-white bg-gray-900">
-                                            {{ $key . ' (' . html_entity_decode($currency) . ')' }}</option>
-                                    @endforeach
+                                    <% for (const [key, currency] of Object.entries(currencies || {})) { %>
+                                        <option id="<%= key %>" value="<%= currency %>" class="text-white bg-gray-900" <%= settings?.s_currency === currency ? "selected" : "" %>>
+                                            <%= key + " (" + currency + ")" %></option>
+                                    <% } %>
                                 </select>
                                 <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
                                     <i data-lucide="chevron-down" class="h-4 w-4 text-gray-400"></i>
