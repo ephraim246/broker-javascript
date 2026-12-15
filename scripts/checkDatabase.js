@@ -4,6 +4,8 @@ dotenv.config();
 import { getPool } from "../database/pool.js";
 
 const requiredSchema = {
+  upgrades: ["id", "user", "times", "created_at", "updated_at"],
+  userlogs: ["id", "user", "ip", "type", "created_at", "updated_at"],
   users: ["id", "name", "email", "username", "password", "status", "email_verified_at", "account_bal", "roi", "bonus", "ref_by", "currency", "mem_plan_id", "withdrawotp", "sendotpemail", "withdrawal_code", "user_withdrawalcode"],
   admins: ["id", "firstName", "lastName", "email", "password", "status", "enable_2fa", "token_2fa", "token_2fa_expiry", "pass_2fa"],
   settings: ["id", "site_name", "contact_email", "currency", "s_currency", "enable_verification", "enable_kyc", "deduction_option", "withdrawal_option", "deposit_bonus", "referral_commission", "s_s_k", "s_p_k", "credit_card_provider", "mail_server", "emailfrom", "emailfromname", "smtp_host", "smtp_port", "smtp_encrypt", "smtp_user", "smtp_password"],
