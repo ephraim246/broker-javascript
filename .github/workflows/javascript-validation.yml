@@ -102,6 +102,8 @@ jobs:
         run: mysql --host 127.0.0.1 --port 3306 --user root --password=root broker < database/schema/laravel-base-schema.sql
       - name: Apply all schema migrations safely
         run: npm run db:migrate
+      - name: Verify migrations can be safely repeated
+        run: npm run db:migrate
       - name: Check local database schema
         run: npm run db:check
       - name: Seed local settings and test payment methods
