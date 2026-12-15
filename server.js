@@ -70,6 +70,7 @@ app.use(flashLocals);
 app.use(protectCrossOriginRequests);
 app.use(async (req, res, next) => {
   res.locals.user = req.user || null;
+  res.locals.session = req.session || {};
   res.locals.currentPath = req.path;
   res.locals.currentLocale = req.session?.locale || "en";
   res.locals.admin = null;
