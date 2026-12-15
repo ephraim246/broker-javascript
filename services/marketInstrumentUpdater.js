@@ -58,7 +58,25 @@ export async function updateMarketInstruments(options) {
         await wait(60000);
         response = await fetch(url, { signal: AbortSignal.timeout(12000) });
       }
-      if (!response.ok) throw new Error("Finnhub HTTP " + response.status);
+      if (response.status === 404 && item.type === "index") {
+        const alternateSymbol = apiSymbol.replace(/I:|\\^/g, "");
+        if (alternateSymbol && alternateSymbol !== apiSymbol) {
+          const alternateUrl = new URL("https://finnhub.io/api/v1/quote");
+          alternateUrl.searchParams.set("symbol", alternateSymbol);
+          alternateUrl.searchParams.set("token", apiKey);
+          response = await fetch(alternateUrl, { signal: AbortSignal.timeout(12000) });
+        }
+      }
+      if (response.status === 401) throw new Error("Finnhub rejected the API key (HTTP 401)");
+      if (!response.ok) {
+        const [existing] = await pool.query("SELECT id, price FROM instruments WHERE symbol = ? LIMIT 1", [item.symbol]);
+        if (existing.length && Number(existing[0].price) > 0) {
+          await pool.query("UPDATE instruments SET updated_at = NOW() WHERE id = ?", [existing[0].id]);
+          updated++;
+          continue;
+        }
+        throw new Error("Finnhub HTTP " + response.status);
+      }
       const quote = await response.json();
       if (!quote || quote.c == null) throw new Error("Finnhub quote missing current price");
 
@@ -78,6 +96,19 @@ export async function updateMarketInstruments(options) {
           name = profile.name || name;
           logo = profile.logo || null;
           marketCap = profile.marketCapitalization || null;
+        }
+
+        await wait(1200);
+        const candleUrl = new URL("https://finnhub.io/api/v1/stock/candle");
+        candleUrl.searchParams.set("symbol", apiSymbol);
+        candleUrl.searchParams.set("resolution", "D");
+        candleUrl.searchParams.set("from", String(Math.floor(Date.now() / 1000) - 86400));
+        candleUrl.searchParams.set("to", String(Math.floor(Date.now() / 1000)));
+        candleUrl.searchParams.set("token", apiKey);
+        const candleResponse = await fetch(candleUrl, { signal: AbortSignal.timeout(12000) });
+        if (candleResponse.ok) {
+          const candle = await candleResponse.json();
+          if (Array.isArray(candle.v) && candle.v.length) volume = Number(candle.v[candle.v.length - 1]);
         }
       }
 
