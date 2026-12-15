@@ -53,6 +53,7 @@ async function getBitcoinUsdPrice() {
 }
 
 export async function dashboard(req, res, next) {
+  const btcUsdPrice = await getBitcoinUsdPrice();
   const connection = await getPool().getConnection();
   try {
     await connection.beginTransaction();
@@ -83,7 +84,6 @@ export async function dashboard(req, res, next) {
     }
 
     await ensureCryptoAccount(connection, userId);
-    const btcUsdPrice = await getBitcoinUsdPrice();
     const btcBalance = btcUsdPrice ? Number(user.account_bal || 0) / btcUsdPrice : null;
     const [[deposit]] = await connection.query("SELECT COALESCE(SUM(amount),0) AS total FROM deposits WHERE user = ? AND status = 'Processed'", [userId]);
     const [[withdrawal]] = await connection.query("SELECT COALESCE(SUM(amount),0) AS total FROM withdrawals WHERE user = ? AND status = 'Processed'", [userId]);
