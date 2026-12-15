@@ -4,10 +4,54 @@
 <div class="main-panel">
   <div class="content">
     <div class="page-inner">
-      <div class="card shadow p-4">
-        <h1 class="h3 mb-3">Legacy trade details</h1>
-        <p class="text-muted">The original Laravel screen expects trade fields such as assets, leverage and trade type that are not defined by the checked-in investments migration. This legacy screen is not exposed until the deployed database schema is verified.</p>
-        <a href="/admin/dashboard/manageusers" class="btn btn-primary">Back to users</a>
+      <div class="mt-2 mb-4 d-flex align-items-center justify-content-between">
+        <h1 class="h3"><%= user.name %> Clients Trades</h1>
+        <a class="btn btn-primary btn-sm" href="/admin/dashboard/manageusers">Back to users</a>
+      </div>
+      <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+      <% if (flash?.error || flash?.message) { %><div class="alert alert-danger"><%= flash.error || flash.message %></div><% } %>
+      <div class="card shadow p-3">
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead><tr><th>Assets</th><th>Amount</th><th>Status</th><th>Leverage</th><th>Trade Type</th><th>Duration</th><th>Created on</th><th>Expire at</th><th>Profit/Loss</th><th>Options</th></tr></thead>
+            <tbody>
+              <% for (const plan of (plans || [])) { %>
+                <tr>
+                  <td><%= plan.assets || "N/A" %></td>
+                  <td><%= user.currency || "" %><%= Number(plan.amount || 0).toLocaleString(undefined, { maximumFractionDigits: 2 }) %></td>
+                  <td><span class="badge <%= plan.active === "yes" ? "badge-success" : "badge-secondary" %>"><%= plan.active || "N/A" %></span></td>
+                  <td>1:<%= plan.leverage || 0 %></td>
+                  <td><span class="badge <%= plan.type === "Buy" ? "badge-success" : "badge-danger" %>"><%= plan.type || "N/A" %></span></td>
+                  <td><%= plan.inv_duration || "N/A" %></td>
+                  <td><%= plan.created_at ? new Date(plan.created_at).toLocaleString() : "N/A" %></td>
+                  <td><%= plan.expire_date ? new Date(plan.expire_date).toLocaleString() : "N/A" %></td>
+                  <td><%= Number(plan.profit_earned || 0).toLocaleString(undefined, { maximumFractionDigits: 2 }) %></td>
+                  <td>
+                    <% if (plan.active === "yes" && Number(plan.profit_earned || 0) === 0) { %>
+                      <form method="post" action="/admin/dashboard/markprofit/<%= plan.id %>" class="d-inline">
+                        <button type="submit" class="btn btn-success btn-sm mb-1">Mark profit</button>
+                      </form>
+                      <form method="post" action="/admin/dashboard/markloss/<%= plan.id %>" class="d-inline">
+                        <button type="submit" class="btn btn-danger btn-sm mb-1">Mark loss</button>
+                      </form>
+                      <form method="post" action="/admin/dashboard/markas/expired/<%= plan.id %>" class="d-inline">
+                        <button type="submit" class="btn btn-warning btn-sm mb-1">Expire</button>
+                      </form>
+                    <% } else { %>
+                      <form method="post" action="/admin/dashboard/markas/yes/<%= plan.id %>" class="d-inline">
+                        <button type="submit" class="btn btn-outline-success btn-sm mb-1">Mark active</button>
+                      </form>
+                    <% } %>
+                    <form method="post" action="/admin/dashboard/deleteplan/<%= plan.id %>" class="d-inline" onsubmit="return confirm('Delete this trade record?')">
+                      <button type="submit" class="btn btn-outline-danger btn-sm mb-1">Delete trade</button>
+                    </form>
+                  </td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (!plans || plans.length === 0) { %><p class="text-muted mb-0">This user has no trade records.</p><% } %>
       </div>
     </div>
   </div>
