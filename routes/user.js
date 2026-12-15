@@ -10,7 +10,7 @@ import { logoutOtherBrowserSessions } from "../controllers/browserSessionControl
 import { beginUserTwoFactorSetup, confirmUserTwoFactorSetup, disableUserTwoFactor, showUserTwoFactorRecoveryCodes, regenerateUserTwoFactorRecoveryCodes } from "../controllers/userTwoFactorController.js";
 import { getPool } from "../database/pool.js";
 import { requestWithdrawalOtp, verifyWithdrawalCode, completeWithdrawal } from "../controllers/withdrawalController.js";
-import { getDepositMethod, startDeposit, showPayment, saveDeposit, uploadDepositProof, completeStripeDeposit, stripeWebhook, legacyCoinPaymentsStart } from "../controllers/depositController.js";
+import { getDepositMethod, startDeposit, showPayment, saveDeposit, uploadDepositProof, completeStripeDeposit, stripeWebhook, legacyCoinPaymentsStart, createPaypalDepositOrder, capturePaypalDeposit } from "../controllers/depositController.js";
 import { startPaystackPayment, handlePaystackCallback } from "../controllers/paystackController.js";
 import { startFlutterwavePayment, handleFlutterwaveCallback } from "../controllers/flutterwaveController.js";
 import { joinTrade, joinInvestmentPlan, cancelInvestment } from "../controllers/investmentController.js";
@@ -91,6 +91,8 @@ router.post("/payviaflutterwave", requireUser, startFlutterwavePayment);
 router.get("/rave/callback", handleFlutterwaveCallback);
 router.post("/dashboard/savedeposit", uploadDepositProof, saveDeposit);
 router.post("/dashboard/submit-stripe-payment", completeStripeDeposit);
+router.post("/dashboard/paypal/create-order", createPaypalDepositOrder);
+router.post("/dashboard/paypal/capture-order", capturePaypalDeposit);
 router.get("/dashboard/stripe/return", completeStripeDeposit);
 router.post("/stripe/webhook", stripeWebhook);
 
