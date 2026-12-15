@@ -128,7 +128,7 @@ export async function startDeposit(req, res, next) {
         asset: req.body.asset || "",
         memPlanId: req.body.mem_plan_id || null,
         paypalReference: randomBytes(12).toString("hex"),
-        paypalCurrency: settings.s_currency || settings.currency || "USD"
+        paypalCurrency: String(settings.s_currency || settings.currency || "USD").toUpperCase()
       };
       return res.redirect("/dashboard/payment");
     }
@@ -201,7 +201,7 @@ export async function showPayment(req, res, next) {
       stripePublishableKey: settings?.s_p_k || "",
       stripeCurrency: deposit.stripeCurrency || settings?.scurrency || settings?.currency || "",
       paypalClientId: settings?.pp_ci || "",
-      paypalCurrency: deposit.paypalCurrency || settings?.s_currency || settings?.currency || "USD",
+      paypalCurrency: String(deposit.paypalCurrency || settings?.s_currency || settings?.currency || "USD").toUpperCase(),
       mem_plan_id: deposit.memPlanId,
       asset: deposit.asset,
       user: req.user
