@@ -170,6 +170,8 @@ router.get("/dashboard/copy-trading-dashboard", copyTradingDashboard);
 router.post("/dashboard/joincopytrade", joinCopyTrade);
 router.post("/dashboard/stop-copy-trade/:id", stopCopyTrade);
 router.post("/dashboard/copy-trading/stop/:id", stopCopyTrade);
+router.get("/dashboard/copy-trading/dashboard", copyTradingDashboard);
+router.get("/dashboard/copy-trading/analytics/:copyTradeId", copyTradeAnalytics);
 router.post("/dashboard/cancelcopytrade", cancelLatestCopyTrade);
 router.get("/dashboard/referuser", referralPage);
 router.get("/dashboard/buy-plan", mainPlansPage);
