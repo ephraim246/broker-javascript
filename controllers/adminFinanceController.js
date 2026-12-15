@@ -113,7 +113,7 @@ export async function listDeposits(req, res, next) {
     const [deposits] = await getPool().query(
       "SELECT d.*, u.name AS user_name, u.email AS user_email, u.currency FROM deposits d LEFT JOIN users u ON u.id = d.user ORDER BY d.id DESC"
     );
-    return res.render("admin/Deposits/deposits", { title: "Manage Deposits", deposits });
+    return res.render("admin/Deposits/mdeposits", { title: "Manage Deposits", deposits });
   } catch (error) { next(error); }
 }
 
