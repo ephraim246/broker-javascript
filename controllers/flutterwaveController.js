@@ -4,6 +4,12 @@ import { sendDepositStatusEmail } from "../services/mailer.js";
 
 const API = "https://api.flutterwave.com/v3";
 
+async function flutterwaveSecretKey() {
+  if (process.env.FLW_SECRET_KEY) return process.env.FLW_SECRET_KEY;
+  const [[settings]] = await getPool().query("SELECT flw_secret_key FROM settings_conts WHERE id = 1 LIMIT 1");
+  return settings?.flw_secret_key || "";
+}
+
 function baseUrl(req) {
   return String(process.env.APP_URL || req.protocol + "://" + req.get("host")).replace(/\/$/, "");
 }
@@ -19,7 +25,8 @@ export async function startFlutterwavePayment(req, res, next) {
     if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
       return fail(req, res, "Enter a valid deposit amount.");
     }
-    if (!process.env.FLW_SECRET_KEY) throw new Error("Flutterwave is not configured. Add FLW_SECRET_KEY to the server environment.");
+    const secretKey = await flutterwaveSecretKey();
+    if (!secretKey) throw new Error("Flutterwave is not configured. Save the secret key in Admin > Payment Settings or set FLW_SECRET_KEY.");
 
     const [[user]] = await getPool().query(
       "SELECT id, name, email, phone FROM users WHERE id = ? LIMIT 1",
@@ -35,7 +42,7 @@ export async function startFlutterwavePayment(req, res, next) {
     const response = await fetch(API + "/payments", {
       method: "POST",
       headers: {
-        Authorization: "Bearer " + process.env.FLW_SECRET_KEY,
+        Authorization: "Bearer " + secretKey,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
@@ -67,9 +74,10 @@ export async function handleFlutterwaveCallback(req, res, next) {
     return fail(req, res, "Flutterwave payment was not completed.");
   }
   try {
-    if (!process.env.FLW_SECRET_KEY) throw new Error("Flutterwave is not configured.");
+    const secretKey = await flutterwaveSecretKey();
+    if (!secretKey) throw new Error("Flutterwave is not configured.");
     const response = await fetch(API + "/transactions/" + encodeURIComponent(transactionId) + "/verify", {
-      headers: { Authorization: "Bearer " + process.env.FLW_SECRET_KEY, Accept: "application/json" },
+      headers: { Authorization: "Bearer " + secretKey, Accept: "application/json" },
       signal: AbortSignal.timeout(15000)
     });
     const body = await response.json().catch(function () { return {}; });
