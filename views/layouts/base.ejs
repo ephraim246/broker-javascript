@@ -343,7 +343,11 @@
 
                     <!-- Language Selector (Desktop) -->
                     <div class="hidden md:block mr-4">
-                        <x-lang position="bottom" />
+                        <select aria-label="Choose language" class="text-xs rounded-lg border border-gray-600 bg-gray-800 text-gray-200 px-2 py-1" onchange="window.location.href='/language/'+this.value">
+                        <% for (const [code, label] of Object.entries({en:'English',es:'Español',fr:'Français',de:'Deutsch',it:'Italiano',pt:'Português',ru:'Русский',zh:'中文',ja:'日本語',ar:'العربية',hi:'हिन्दी',yo:'Yorùbá'})) { %>
+                          <option value="<%= code %>" <%= currentLocale === code ? "selected" : "" %>><%= label %></option>
+                        <% } %>
+                    </select>
                     </div>
 
                     <!-- Dark/Light Mode Toggle -->
@@ -455,7 +459,11 @@ transition-colors duration-200">
                 <!-- Language Selector (Mobile) -->
                 <div class="px-4 py-2">
                     <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Language</div>
-                    <x-lang position="top" />
+                    <select aria-label="Choose language" class="text-xs rounded-lg border border-gray-600 bg-gray-800 text-gray-200 px-2 py-1" onchange="window.location.href='/language/'+this.value">
+                        <% for (const [code, label] of Object.entries({en:'English',es:'Español',fr:'Français',de:'Deutsch',it:'Italiano',pt:'Português',ru:'Русский',zh:'中文',ja:'日本語',ar:'العربية',hi:'हिन्दी',yo:'Yorùbá'})) { %>
+                          <option value="<%= code %>" <%= currentLocale === code ? "selected" : "" %>><%= label %></option>
+                        <% } %>
+                    </select>
                 </div>
 
                 <div class="pt-4 pb-3 border-t border-gray-700">
