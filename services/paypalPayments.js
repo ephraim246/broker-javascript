@@ -31,7 +31,7 @@ async function accessToken(config) {
   return body.access_token;
 }
 
-function amountValue(amount) {
+export function paypalAmountValue(amount) {
   const value = Number(amount);
   if (!Number.isFinite(value) || value <= 0 || value > 100000000) {
     throw new Error("PayPal deposit amount is invalid.");
@@ -42,7 +42,7 @@ function amountValue(amount) {
 export async function createPayPalOrder({ amount, currency, userId, depositReference }) {
   const config = await credentials();
   const token = await accessToken(config);
-  const value = amountValue(amount);
+  const value = paypalAmountValue(amount);
   const currencyCode = String(currency || "USD").toUpperCase();
   if (!/^[A-Z]{3}$/.test(currencyCode)) throw new Error("PayPal requires a valid three-letter currency code.");
   const response = await fetch(apiBase() + "/v2/checkout/orders", {
