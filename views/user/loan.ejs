@@ -29,9 +29,9 @@
 
         <!-- Alert Messages -->
         <div class="mb-6">
-            <x-danger-alert/>
-            <x-success-alert/>
-            <x-error-alert/>
+            <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+            <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+            <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
         </div>
 
         <!-- Loan Benefits Section -->

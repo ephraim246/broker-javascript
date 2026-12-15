@@ -24,9 +24,9 @@
     <!--    </div>-->
     <!--</div>-->
 
-    <x-danger-alert />
-    <x-success-alert />
-    <x-notify-alert />
+    <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+    <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+    <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
 
     <!-- Page Header -->
     <div class="mb-8">

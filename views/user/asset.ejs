@@ -1,7 +1,7 @@
 <% layout("layouts/dasht") -%>
 <div class="min-h-screen bg-gray-900 p-4 md:p-6">
-    <x-danger-alert />
-    <x-success-alert />
+    <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+    <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
 
     <!-- Header Section -->
     <div class="mb-8">
