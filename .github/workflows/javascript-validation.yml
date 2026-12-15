@@ -195,14 +195,24 @@ jobs:
             cat server.log
             exit 1
           fi
-          TOKEN_PAGE_STATUS="$(curl -sS -o api-tokens.html -w "%{http_code}" -b cookies.txt http://127.0.0.1:3000/dashboard/api-tokens)"
+          USER_PASSWORD="LocalUserPassword!2026"
+          USER_HASH="$(USER_PASSWORD="$USER_PASSWORD" node --input-type=module -e 'import bcrypt from "bcryptjs"; console.log(await bcrypt.hash(process.env.USER_PASSWORD, 12))')"
+          mysql --host 127.0.0.1 --port 3306 --user root --password=root broker -e "INSERT INTO users (name,email,username,password,email_verified_at,status,created_at,updated_at) VALUES ('Local Test User','user@localhost.test','localtest','$USER_HASH',NOW(),'active',NOW(),NOW())"
+          USER_LOGIN_STATUS="$(curl -sS -D user-login-headers -o user-login.html -w "%{http_code}" -c user-cookies.txt -b user-cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Content-Type: application/x-www-form-urlencoded" --data-urlencode "email=user@localhost.test" --data-urlencode "password=$USER_PASSWORD" http://127.0.0.1:3000/login)"
+          if [ "$USER_LOGIN_STATUS" != "302" ]; then
+            echo "Local user login returned HTTP $USER_LOGIN_STATUS"
+            cat server.log
+            cat user-login.html || true
+            exit 1
+          fi
+          TOKEN_PAGE_STATUS="$(curl -sS -o api-tokens.html -w "%{http_code}" -b user-cookies.txt http://127.0.0.1:3000/dashboard/api-tokens)"
           if [ "$TOKEN_PAGE_STATUS" != "200" ]; then
             echo "API token page returned HTTP $TOKEN_PAGE_STATUS"
             cat server.log
             cat api-tokens.html || true
             exit 1
           fi
-          TOKEN_CREATE_STATUS="$(curl -sS -o api-token-create.html -w "%{http_code}" -b cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Content-Type: application/x-www-form-urlencoded" --data-urlencode "name=CI API token" http://127.0.0.1:3000/dashboard/api-tokens)"
+          TOKEN_CREATE_STATUS="$(curl -sS -o api-token-create.html -w "%{http_code}" -b user-cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Content-Type: application/x-www-form-urlencoded" --data-urlencode "name=CI API token" http://127.0.0.1:3000/dashboard/api-tokens)"
           if [ "$TOKEN_CREATE_STATUS" != "200" ]; then
             echo "Creating an API token returned HTTP $TOKEN_CREATE_STATUS"
             cat server.log
@@ -226,7 +236,7 @@ jobs:
             cat api-user.json || true
             exit 1
           fi
-          TOKEN_REVOKE_STATUS="$(curl -sS -o api-token-revoke.html -w "%{http_code}" -b cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Content-Type: application/x-www-form-urlencoded" --data-urlencode "_method=POST" -X POST "http://127.0.0.1:3000/dashboard/api-tokens/$TOKEN_ID/revoke")"
+          TOKEN_REVOKE_STATUS="$(curl -sS -o api-token-revoke.html -w "%{http_code}" -b user-cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Content-Type: application/x-www-form-urlencoded" --data-urlencode "_method=POST" -X POST "http://127.0.0.1:3000/dashboard/api-tokens/$TOKEN_ID/revoke")"
           if [ "$TOKEN_REVOKE_STATUS" != "302" ]; then
             echo "Revoking an API token returned HTTP $TOKEN_REVOKE_STATUS"
             cat server.log
