@@ -214,6 +214,18 @@ jobs:
             echo "API token was not saved."
             exit 1
           fi
+          TOKEN_VALUE="$(grep -oE '[0-9]+\\|[a-f0-9]{64}' api-token-create.html | head -n 1)"
+          if [ -z "$TOKEN_VALUE" ]; then
+            echo "The one-time API token was not displayed."
+            exit 1
+          fi
+          API_AUTH_STATUS="$(curl -sS -o api-user.json -w "%{http_code}" -H "Authorization: Bearer $TOKEN_VALUE" http://127.0.0.1:3000/api/user)"
+          if [ "$API_AUTH_STATUS" != "200" ]; then
+            echo "Authenticating with the API token returned HTTP $API_AUTH_STATUS"
+            cat server.log
+            cat api-user.json || true
+            exit 1
+          fi
           TOKEN_REVOKE_STATUS="$(curl -sS -o api-token-revoke.html -w "%{http_code}" -b cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Content-Type: application/x-www-form-urlencoded" --data-urlencode "_method=POST" -X POST "http://127.0.0.1:3000/dashboard/api-tokens/$TOKEN_ID/revoke")"
           if [ "$TOKEN_REVOKE_STATUS" != "302" ]; then
             echo "Revoking an API token returned HTTP $TOKEN_REVOKE_STATUS"
