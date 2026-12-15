@@ -7,9 +7,12 @@ function apiBase() {
 }
 
 async function credentials() {
+  const envClientId = process.env.PAYPAL_CLIENT_ID;
+  const envClientSecret = process.env.PAYPAL_CLIENT_SECRET;
+  if (envClientId && envClientSecret) return { clientId: envClientId, clientSecret: envClientSecret };
   const [[settings]] = await getPool().query("SELECT pp_ci, pp_cs FROM settings WHERE id = 1 LIMIT 1");
-  const clientId = process.env.PAYPAL_CLIENT_ID || settings?.pp_ci;
-  const clientSecret = process.env.PAYPAL_CLIENT_SECRET || settings?.pp_cs;
+  const clientId = envClientId || settings?.pp_ci;
+  const clientSecret = envClientSecret || settings?.pp_cs;
   if (!clientId || !clientSecret) {
     throw new Error("PayPal is not configured. Save the PayPal client ID and secret in Admin > Payment Settings.");
   }
