@@ -107,3 +107,21 @@ export async function capturePayPalOrder(orderId) {
   }
   return body;
 }
+
+
+export async function getPayPalOrder(orderId) {
+  if (!/^[A-Z0-9-]{10,64}$/i.test(String(orderId || ""))) {
+    throw new Error("PayPal order reference is invalid.");
+  }
+  const config = await credentials();
+  const token = await accessToken(config);
+  const response = await fetch(apiBase() + "/v2/checkout/orders/" + encodeURIComponent(orderId), {
+    headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+    signal: AbortSignal.timeout(15000)
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok || !body.id) {
+    throw new Error(body.message || "PayPal order status could not be retrieved.");
+  }
+  return body;
+}
