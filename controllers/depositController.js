@@ -677,3 +677,10 @@ export async function capturePaypalDeposit(req, res, next) {
     connection.release();
   }
 }
+
+
+export function rejectLegacyPayPalVerification(req, res) {
+  return res.status(410).json({
+    error: "The legacy PayPal callback is disabled because it did not verify the provider transaction. Use the server-side PayPal order and capture flow."
+  });
+}
