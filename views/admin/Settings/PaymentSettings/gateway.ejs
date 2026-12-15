@@ -6,7 +6,7 @@
             <h4 class="text-primary"> <i class="fa fab-stripe"></i> Stripe:</h4>
             <div class="form-group">
                 <h5 class="">Stripe secret key</h5>
-                <input type="text" name="s_s_k" class="form-control  " value="<%= settings.s_s_k %>">
+                <input type="text" name="s_s_k" class="form-control  " type="password" value="" placeholder="Leave blank to keep the saved Stripe secret key">
             </div>
             <div class="form-group">
                 <h5 class="">Stripe publishable key</h5>
@@ -20,7 +20,7 @@
             </div>
             <div class="form-group">
                 <h4 class="">Paypal client secret</h4>
-                <input type="text" name="pp_cs" class="form-control  " value="<%= settings.pp_cs %>">
+                <input type="text" name="pp_cs" class="form-control  " type="password" value="" placeholder="Leave blank to keep the saved PayPal client secret">
             </div>
             <hr>
             <h4 class="text-primary"><i class="fa fab-paypal"></i> Paystack:</h4>
@@ -34,7 +34,7 @@
             <div class="form-group">
                 <h4 class="">Paystack Secret Key</h4>
                 <input type="text" name="paystack_secret_key" class="form-control  "
-                    value="<%= paystack.paystack_secret_key %>">
+                    type="password" value="" placeholder="Leave blank to keep the saved Paystack secret key">
             </div>
             <div class="form-group">
                 <h4 class="">Paystack URL</h4>
@@ -58,7 +58,7 @@
             <div class="form-group">
                 <h4 class="">Flutterwave Secret Key</h4>
                 <input type="text" name="flw_secret_key" class="form-control  "
-                    value="<%= moresettings.flw_secret_key %>">
+                    type="password" value="" placeholder="Leave blank to keep the saved Flutterwave secret key">
             </div>
             <div class="form-group">
                 <h4 class="">Flutterwave Secret Hash</h4>
@@ -77,7 +77,7 @@
             <div class="form-group">
                 <h4 class="">Binance Secret Key</h4>
                 <input type="text" name="bnc_secret_key" class="form-control  "
-                    value="<%= moresettings.bnc_secret_key %>">
+                    type="password" value="" placeholder="Leave blank to keep the saved Binance secret key">
                 <small class=""> from <a href="https://merchant.binance.com/en"
                         target="_blank">https://merchant.binance.com/en</a> </small>
             </div>
