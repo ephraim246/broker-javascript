@@ -1,6 +1,6 @@
 <% layout("layouts/app") -%>
-<%- include("admin/topmenu") %>
-    <%- include("admin/sidebar") %>
+<%- include("../../topmenu") %>
+    <%- include("../../sidebar") %>
     <div class="main-panel ">
         <div class="content ">
             <div class="page-inner">
@@ -53,16 +53,16 @@
                                     <p class="text-muted">Software module controls are not available in this JavaScript version.</p>
                                 </div>
                                 <div class="tab-pane fade show active" id="info">
-                                    <%- include("admin/Settings/AppSettings/webinfo") %>
+                                    <%- include("webinfo") %>
                                 </div>
                                 <div class="tab-pane fade" id="pref">
-                                    <%- include("admin/Settings/AppSettings/webpreference") %>
+                                    <%- include("webpreference") %>
                                 </div>
                                 <div class="tab-pane fade" id="email">
-                                    <%- include("admin/Settings/AppSettings/email") %>
+                                    <%- include("email") %>
                                 </div>
                                 <div class="tab-pane fade" id='display'>
-                                     <%- include("admin/Settings/AppSettings/theme") %>
+                                     <%- include("theme") %>
                                 </div>
                             </div>
                         </div>
