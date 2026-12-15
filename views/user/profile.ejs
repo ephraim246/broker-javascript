@@ -6,7 +6,7 @@
         <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Account Settings</h1>
         <p class="mt-2 text-gray-600 dark:text-gray-400">Manage your personal information, withdrawal details and password.</p>
       </div>
-      <a href="/dashboard" class="rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white">Back to Dashboard</a>
+      <div class="flex flex-wrap gap-2"><a href="/dashboard/api-tokens" class="rounded-lg border border-gray-300 px-5 py-3 font-semibold text-gray-800 dark:border-gray-600 dark:text-white">Manage API Tokens</a><a href="/dashboard" class="rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white">Back to Dashboard</a></div>
     </div>
 
     <% if (flash?.success) { %><div class="mb-5 rounded-lg bg-green-100 p-4 text-green-800"><%= flash.success %></div><% } %>
