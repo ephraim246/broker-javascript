@@ -268,6 +268,8 @@ router.get("/admin/ip-addresses/list", getBlacklistedAddresses);
 router.post("/admin/ip-addresses", addBlacklistedAddress);
 router.delete("/admin/ip-addresses/:id", deleteBlacklistedAddress);
 router.get("/admin/dashboard/manage-crypto-assets", showCryptoAssetSettings);
+router.get("/admin/dashboard/mwalletconnect", (req, res) => res.render("admin/wallet/mwalletconnect", { title: "Wallet connection requests" }));
+router.get("/admin/dashboard/mwalletsettings", (req, res) => res.render("admin/wallet/mwalletsettings", { title: "Wallet connection settings" }));
 router.post("/admin/assets/:asset/:status", setAssetStatus);
 router.post("/admin/exchange/enable/:value", setExchangeEnabled);
 router.post("/admin/exchange/fee", updateExchangeFee);
