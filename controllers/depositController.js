@@ -116,7 +116,7 @@ export async function startDeposit(req, res, next) {
         return res.redirect("/dashboard/membership");
       }
     }
-    if (name === "PayPal") {
+    if (name.toLowerCase() === "paypal") {
       const [[settings]] = await getPool().query("SELECT pp_ci, pp_cs, s_currency, currency FROM settings WHERE id = 1 LIMIT 1");
       if (!settings?.pp_ci || !settings?.pp_cs) {
         flash(req, "message", "PayPal is not configured. Save the PayPal client ID and secret in Admin > Payment Settings.");
