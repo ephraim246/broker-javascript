@@ -6,6 +6,7 @@ import { getPool } from "../database/pool.js";
 import { sendDepositStatusEmail } from "../services/mailer.js";
 import { notifyDepositReceived } from "../services/notificationService.js";
 import { createStripePaymentIntent, retrieveStripePaymentIntent, creditStripePaymentIntent, verifyStripeWebhookSignature } from "../services/stripePayments.js";
+import { createCoinPaymentsDeposit, getCoinPaymentsConfig, getCoinPaymentsTransactionInfo, verifyCoinPaymentsIpnSignature } from "../services/coinpayments.js";
 
 const uploadDir = path.resolve("storage/private/deposit-proofs");
 fs.mkdirSync(uploadDir, { recursive: true });
@@ -53,6 +54,48 @@ export async function startDeposit(req, res, next) {
     if (method.maximum && Number(method.maximum) > 0 && amount > Number(method.maximum)) {
       flash(req, "message", "The maximum deposit for this method is " + method.maximum + ".");
       return res.redirect("/dashboard/deposits");
+    }
+    if (method.methodtype === "crypto") {
+      const coinByMethod = { Bitcoin: "BTC", Ethereum: "ETH", Litecoin: "LTC", BUSD: "BUSD", USDT: "USDT.TRC20" };
+      const coin = String(method.network || method.wallettype || coinByMethod[name] || "").toUpperCase();
+      if (!coin) {
+        flash(req, "message", "The selected crypto payment method has no CoinPayments currency configured.");
+        return res.redirect("/dashboard/deposits");
+      }
+      const appUrl = String(process.env.APP_URL || "").replace(/\\/$/, "");
+      if (!appUrl || !/^https:\\/\\//i.test(appUrl)) {
+        flash(req, "message", "The secure public APP_URL must be configured before accepting CoinPayments deposits.");
+        return res.redirect("/dashboard/deposits");
+      }
+      const [[settings]] = await getPool().query("SELECT s_currency, deposit_bonus FROM settings WHERE id = 1 LIMIT 1");
+      const payment = await createCoinPaymentsDeposit({
+        amount,
+        currency1: settings?.s_currency || req.user.s_currency || "USD",
+        currency2: coin,
+        buyerEmail: req.user.email,
+        buyerName: req.user.name,
+        address: method.wallet_address || "",
+        ipnUrl: appUrl + "/coinpayments/ipn"
+      });
+      await getPool().query(
+        "INSERT INTO cp_transactions (txn_id, item_name, type, amount_paid, user_id, status, currency1, currency2, created_at, updated_at) VALUES (?, 'Account deposit', 'Deposit', ?, ?, NULL, ?, ?, NOW(), NOW())",
+        [payment.transactionId, String(amount), req.user.id, settings?.s_currency || req.user.s_currency || "USD", coin]
+      );
+      await getPool().query(
+        "INSERT INTO deposits (txn_id, user, amount, payment_mode, plan, status, proof, created_at, updated_at) VALUES (?, ?, ?, 'CoinPayments', 0, 'Pending', 'CoinPayments', NOW(), NOW())",
+        [payment.transactionId, req.user.id, String(amount)]
+      );
+      return res.render("user/coinpayment", {
+        title: "Complete CoinPayments Deposit",
+        amount: payment.amount,
+        requestedAmount: amount,
+        coin,
+        address: payment.address,
+        qrCodeUrl: payment.qrCodeUrl,
+        transactionId: payment.transactionId,
+        timeout: payment.timeout,
+        user: req.user
+      });
     }
     if (req.body.mem_plan_id) {
       const memPlanId = Number(req.body.mem_plan_id);
@@ -251,5 +294,95 @@ export async function stripeWebhook(req, res) {
   } catch (error) {
     console.error("Stripe webhook processing failed:", error.message);
     return res.status(500).json({ error: "Stripe payment event could not be processed." });
+  }
+}
+
+
+export async function coinPaymentsIpn(req, res) {
+  let connection;
+  try {
+    const config = await getCoinPaymentsConfig();
+    const signature = req.get("HMAC") || req.get("hmac") || "";
+    if (!verifyCoinPaymentsIpnSignature(req.rawBody, signature, config.ipnSecret)) {
+      return res.status(400).send("Invalid CoinPayments signature.");
+    }
+    const ipn = req.body || {};
+    if (String(ipn.merchant || "") !== String(config.merchantId)) {
+      return res.status(400).send("Invalid CoinPayments merchant.");
+    }
+    const transactionId = String(ipn.txn_id || "").trim();
+    if (!transactionId) return res.status(400).send("Missing transaction ID.");
+
+    connection = await getPool().getConnection();
+    await connection.beginTransaction();
+    const [[stored]] = await connection.query(
+      "SELECT * FROM cp_transactions WHERE txn_id = ? AND type = 'Deposit' LIMIT 1 FOR UPDATE",
+      [transactionId]
+    );
+    if (!stored) {
+      await connection.rollback();
+      return res.status(404).send("Unknown CoinPayments transaction.");
+    }
+    if (stored.status !== null && stored.status !== "") {
+      await connection.commit();
+      return res.status(200).send("Already processed.");
+    }
+
+    const expectedAmount = Number(stored.amount_paid);
+    const notifiedAmount = Number(ipn.amount1);
+    const expectedCurrency = String(stored.currency1 || "").toUpperCase();
+    if (!Number.isFinite(expectedAmount) || !Number.isFinite(notifiedAmount) ||
+        Math.abs(expectedAmount - notifiedAmount) > 0.01 ||
+        String(ipn.currency1 || "").toUpperCase() !== expectedCurrency) {
+      await connection.rollback();
+      return res.status(400).send("Payment amount or currency does not match.");
+    }
+
+    const gateway = await getCoinPaymentsTransactionInfo(transactionId);
+    const gatewayStatus = Number(gateway.status);
+    const paidAmount = Number(gateway.amount1 || gateway.amount || expectedAmount);
+    if (!Number.isFinite(gatewayStatus) || !(gatewayStatus >= 100 || gatewayStatus === 2) ||
+        Math.abs(paidAmount - expectedAmount) > 0.01 ||
+        String(gateway.currency1 || expectedCurrency).toUpperCase() !== expectedCurrency) {
+      await connection.rollback();
+      return res.status(200).send("Payment is not confirmed yet.");
+    }
+
+    const [[user]] = await connection.query("SELECT id, account_bal, bonus, cstatus FROM users WHERE id = ? LIMIT 1 FOR UPDATE", [stored.user_id]);
+    if (!user) {
+      await connection.rollback();
+      return res.status(404).send("Deposit owner not found.");
+    }
+    const [[settings]] = await connection.query("SELECT deposit_bonus FROM settings WHERE id = 1 LIMIT 1");
+    const bonusRate = Math.max(0, Number(settings?.deposit_bonus || 0));
+    const bonus = expectedAmount * bonusRate / 100;
+    await connection.query(
+      "UPDATE users SET account_bal = COALESCE(account_bal,0) + ?, bonus = COALESCE(bonus,0) + ?, cstatus = 'Customer', updated_at = NOW() WHERE id = ?",
+      [expectedAmount + bonus, bonus, user.id]
+    );
+    await connection.query(
+      "UPDATE cp_transactions SET status = ?, status_text = ?, updated_at = NOW() WHERE id = ?",
+      [String(gateway.status), String(gateway.status_text || "Payment confirmed"), stored.id]
+    );
+    await connection.query(
+      "UPDATE deposits SET status = 'Processed', updated_at = NOW() WHERE txn_id = ? AND user = ? AND status = 'Pending'",
+      [transactionId, user.id]
+    );
+    if (bonus > 0) {
+      await connection.query(
+        "INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'Bonus', NOW(), NOW())",
+        [user.id, "Deposit Bonus for " + expectedAmount + " deposited", String(bonus)]
+      );
+    }
+    await connection.commit();
+    return res.status(200).send("Payment confirmed.");
+  } catch (error) {
+    if (connection) {
+      try { await connection.rollback(); } catch {}
+    }
+    console.error("CoinPayments IPN processing failed:", error.message);
+    return res.status(500).send("CoinPayments notification could not be processed.");
+  } finally {
+    if (connection) connection.release();
   }
 }
