@@ -20,7 +20,7 @@ export async function updateProfile(req, res, next) {
     const name = String(req.body.name || "").trim();
     const email = String(req.body.email || "").trim().toLowerCase();
     const { dob, phone, country } = req.body;
-    if (!name || name.length > 255 || email.length > 255 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (!name || name.length > 255 || !isValidProfileEmail(email)) {
       req.session.flash = { message: "Enter your name and a valid email address (maximum 255 characters)." };
       return res.redirect("/dashboard/account-settings");
     }
