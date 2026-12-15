@@ -73,8 +73,12 @@ test("PayPal capture and recovery lookup use authenticated provider endpoints", 
     const fetched = await getPayPalOrder("ORDER-1234567890");
     assert.equal(captured.status, "COMPLETED");
     assert.equal(fetched.id, "ORDER-1234567890");
-    assert.equal(calls[1].options.method, "POST");
-    assert.equal(calls[3].options.method, undefined);
+    const captureCall = calls.find(function (call) { return call.url.endsWith("/v2/checkout/orders/ORDER-1234567890/capture"); });
+    const lookupCall = calls.find(function (call) { return call.url.endsWith("/v2/checkout/orders/ORDER-1234567890"); });
+    assert.ok(captureCall);
+    assert.equal(captureCall.options.method, "POST");
+    assert.ok(lookupCall);
+    assert.equal(lookupCall.options.method || "GET", "GET");
   } finally {
     global.fetch = previousFetch;
     if (previousId === undefined) delete process.env.PAYPAL_CLIENT_ID; else process.env.PAYPAL_CLIENT_ID = previousId;
