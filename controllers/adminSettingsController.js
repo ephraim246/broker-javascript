@@ -20,5 +20,22 @@ export async function updateOtherBonus(req,res,next){try{const deposit=Number(re
 export async function showSubscriptionSettings(req,res,next){try{const [[settings]]=await getPool().query("SELECT * FROM settings WHERE id=1");res.render("admin/Settings/SubscriptionSettings/show",{title:"Subscription settings",settings})}catch(e){next(e)}}
 export async function updateSubscriptionSettings(req,res,next){try{const vals=[Number(req.body.monthlyfee),Number(req.body.quaterlyfee),Number(req.body.yearlyfee),req.body.subscription_service];if(vals.slice(0,3).some(v=>!Number.isFinite(v)||v<0))return res.status(400).json({status:400,message:"Subscription fees must be valid non-negative numbers."});await getPool().query("UPDATE settings SET monthlyfee=?,quarterlyfee=?,yearlyfee=?,subscription_service=?,updated_at=NOW() WHERE id=?",[...vals,Number(req.body.id)||1]);res.json({status:200,success:"Subscription settings saved."})}catch(e){next(e)}}
 export async function updatePaymentPreferences(req,res,next){try{await getPool().query("UPDATE settings SET withdrawal_option=?,deposit_option=?,auto_merchant_option=?,deduction_option=?,credit_card_provider=?,updated_at=NOW() WHERE id=1",[req.body.withdrawal_option,req.body.deposit_option,req.body.merchat,req.body.deduction_option,req.body.credit_card_provider]);await getPool().query("UPDATE settings_conts SET minamt=? WHERE id=1",[Number(req.body.minamt)||0]);res.json({status:200,success:"Payment options saved."})}catch(e){next(e)}}
-export async function updateGatewaySettings(req,res,next){try{await getPool().query("UPDATE settings SET s_s_k=?,s_p_k=?,pp_ci=?,pp_cs=?,updated_at=NOW() WHERE id=1",[req.body.s_s_k,req.body.s_p_k,req.body.pp_ci,req.body.pp_cs]);await getPool().query("UPDATE paystacks SET paystack_public_key=?,paystack_secret_key=?,paystack_url=?,paystack_email=? WHERE id=1",[req.body.paystack_public_key,req.body.paystack_secret_key,req.body.paystack_url,req.body.paystack_email]);await getPool().query("UPDATE settings_conts SET flw_public_key=?,flw_secret_key=?,flw_secret_hash=?,bnc_api_key=?,bnc_secret_key=? WHERE id=1",[req.body.flw_public_key,req.body.flw_secret_key,req.body.flw_secret_hash,req.body.bnc_api_key,req.body.bnc_secret_key]);res.json({status:200,success:"Gateway settings updated."})}catch(e){next(e)}}
+export async function updateGatewaySettings(req, res, next) {
+  try {
+    await getPool().query(
+      "UPDATE settings SET s_s_k=COALESCE(NULLIF(?,''),s_s_k),s_p_k=COALESCE(NULLIF(?,''),s_p_k),pp_ci=COALESCE(NULLIF(?,''),pp_ci),pp_cs=COALESCE(NULLIF(?,''),pp_cs),updated_at=NOW() WHERE id=1",
+      [req.body.s_s_k, req.body.s_p_k, req.body.pp_ci, req.body.pp_cs]
+    );
+    await getPool().query(
+      "UPDATE paystacks SET paystack_public_key=COALESCE(NULLIF(?,''),paystack_public_key),paystack_secret_key=COALESCE(NULLIF(?,''),paystack_secret_key),paystack_url=COALESCE(NULLIF(?,''),paystack_url),paystack_email=COALESCE(NULLIF(?,''),paystack_email) WHERE id=1",
+      [req.body.paystack_public_key, req.body.paystack_secret_key, req.body.paystack_url, req.body.paystack_email]
+    );
+    await getPool().query(
+      "UPDATE settings_conts SET flw_public_key=COALESCE(NULLIF(?,''),flw_public_key),flw_secret_key=COALESCE(NULLIF(?,''),flw_secret_key),flw_secret_hash=COALESCE(NULLIF(?,''),flw_secret_hash),bnc_api_key=COALESCE(NULLIF(?,''),bnc_api_key),bnc_secret_key=COALESCE(NULLIF(?,''),bnc_secret_key) WHERE id=1",
+      [req.body.flw_public_key, req.body.flw_secret_key, req.body.flw_secret_hash, req.body.bnc_api_key, req.body.bnc_secret_key]
+    );
+    res.json({ status: 200, success: "Gateway settings updated." });
+  } catch (error) { next(error); }
+}
+
 export async function updateTransferSettings(req,res,next){try{const min=Number(req.body.min_transfer),fee=Number(req.body.charges);if(!Number.isFinite(min)||min<0||!Number.isFinite(fee)||fee<0)return res.status(400).json({status:400,message:"Transfer minimum and charges must be valid."});await getPool().query("UPDATE settings_conts SET use_transfer=?,min_transfer=?,transfer_charges=? WHERE id=1",[req.body.usertransfer,min,fee]);res.json({status:200,success:"Transfer settings updated."})}catch(e){next(e)}}

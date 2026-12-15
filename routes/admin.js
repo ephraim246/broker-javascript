@@ -22,6 +22,7 @@ import { ipAddressPage, getBlacklistedAddresses, addBlacklistedAddress, deleteBl
 import { adminNftIndex, adminNftCreatePage, adminNftStore, adminNftEditPage, adminNftUpdate, adminNftDelete, adminSoldNfts, uploadAdminNftImage } from "../controllers/adminNftController.js";
 import { adminTopup } from "../controllers/adminTopupController.js";
 import { showAppSettings, updateWebInfo, uploadAppAssets, updatePreferences, updateEmailSettings, showReferralSettings, updateReferralSettings, updateOtherBonus, showSubscriptionSettings, updateSubscriptionSettings, updatePaymentPreferences, updateGatewaySettings, updateTransferSettings } from "../controllers/adminSettingsController.js";
+import { showPaymentSettings, addPaymentMethod, editPaymentMethodPage, updatePaymentMethod, deletePaymentMethod, togglePaymentMethod, updateCoinPaymentsSettings, uploadPaymentBarcode } from "../controllers/adminPaymentSettingsController.js";
 import { blockAdmin, unblockAdmin, deleteAdmin, editAdmin, saveAdmin, updateAdminPassword, updateAdminProfile, changeAdminStyle, listManagers } from "../controllers/adminManagementController.js";
 import { propertyIndex, propertyCreate, propertyStore, propertyEdit, propertyUpdate, propertyDelete, uploadPropertyImage } from "../controllers/adminPropertyController.js";
 import { clearApplicationCache } from "../controllers/adminCacheController.js";
@@ -350,6 +351,22 @@ router.post("/admin/dashboard/updatecontents", updateContent);
 
 // Laravel-compatible application and platform settings routes.
 router.get("/admin/dashboard/settings/app-settings", showAppSettings);
+router.get("/admin/dashboard/settings/payment-settings", showPaymentSettings);
+router.post("/admin/dashboard/addwdmethod", uploadPaymentBarcode, addPaymentMethod);
+router.post("/admin/dashboard/updatewdmethod", uploadPaymentBarcode, updatePaymentMethod);
+router.put("/admin/dashboard/updatewdmethod", uploadPaymentBarcode, updatePaymentMethod);
+router.get("/admin/dashboard/edit-method/:id", editPaymentMethodPage);
+router.post("/admin/dashboard/delete-method/:id", deletePaymentMethod);
+router.post("/admin/dashboard/toggle-method-status/:id", togglePaymentMethod);
+router.post("/admin/dashboard/update-method", uploadPaymentBarcode, updatePaymentMethod);
+router.post("/admin/dashboard/paypreference", updatePaymentPreferences);
+router.put("/admin/dashboard/paypreference", updatePaymentPreferences);
+router.post("/admin/dashboard/updatecpd", updateCoinPaymentsSettings);
+router.put("/admin/dashboard/updatecpd", updateCoinPaymentsSettings);
+router.post("/admin/dashboard/updategateway", updateGatewaySettings);
+router.put("/admin/dashboard/updategateway", updateGatewaySettings);
+router.post("/admin/dashboard/update-transfer-settings", updateTransferSettings);
+router.put("/admin/dashboard/update-transfer-settings", updateTransferSettings);
 router.put("/admin/dashboard/updatewebinfo", uploadAppAssets, updateWebInfo);
 router.post("/admin/dashboard/updatewebinfo", uploadAppAssets, updateWebInfo);
 router.put("/admin/dashboard/updatepreference", updatePreferences);

@@ -1,248 +1,82 @@
-<?php
-if (Auth('admin')->User()->dashboard_style == 'light') {
-    $text = 'dark';
-    $bg = 'light';
-} else {
-    $text = 'light';
-    $bg = 'dark';
-}
-?>
 <% layout("layouts/app") -%>
-<%- include("admin/topmenu") %>
-    <%- include("admin/sidebar") %>
-    <div class="main-panel ">
-        <div class="content ">
-            <div class="page-inner">
-                <div class="mt-2 mb-4">
-                    <h1 class="title1 ">Payment Settings</h1>
-                </div>
-                <x-danger-alert />
-                <x-success-alert />
-
-                <div class="mb-5 row">
-                    <div class="col-12">
-                        <div class="card p-md-5 p-2 shadow-lg ">
-                            <ul class="nav nav-pills">
-                                <li class="nav-item">
-                                    <a href="#dep" class="nav-link active" data-toggle="tab">Payment Methods</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#with" class="nav-link" data-toggle="tab">Payment Preference</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#coin" class="nav-link" data-toggle="tab">Coinpayment</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#gate" class="nav-link" data-toggle="tab">Gateways</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#trans" class="nav-link" data-toggle="tab">Transfer</a>
-                                </li>
-                            </ul>
-                            <div class="tab-content">
-                                <div class="tab-pane fade show active" id="dep">
-                                    <%- include("admin/Settings/PaymentSettings/deposit") %>
-                                </div>
-                                <div class="tab-pane fade" id="with">
-                                    <%- include("admin/Settings/PaymentSettings/withdrawal") %>
-                                </div>
-                                <div class="tab-pane fade" id="coin">
-                                    <%- include("admin/Settings/PaymentSettings/coinpayment") %>
-                                </div>
-                                <div class="tab-pane fade" id="gate">
-                                    <%- include("admin/Settings/PaymentSettings/gateway") %>
-                                </div>
-                                <div class="tab-pane fade" id="trans">
-                                    <%- include("admin/Settings/PaymentSettings/transfers") %>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <script>
-            // Submit payment option/ preference form
-            $('#paypreform').on('submit', function() {
-                //alert('love');
-                $.ajax({
-                    url: "<%= route('paypreference') %>",
-                    type: 'POST',
-                    data: $('#paypreform').serialize(),
-                    success: function(response) {
-                        if (response.status === 200) {
-                            $.notify({
-                                // options
-                                icon: 'flaticon-alarm-1',
-                                title: 'Success',
-                                message: response.success,
-                            }, {
-                                // settings
-                                type: 'success',
-                                allow_dismiss: true,
-                                newest_on_top: false,
-                                placement: {
-                                    from: "top",
-                                    align: "right"
-                                },
-                                offset: 20,
-                                spacing: 10,
-                                z_index: 1031,
-                                delay: 5000,
-                                timer: 1000,
-                                animate: {
-                                    enter: 'animated fadeInDown',
-                                    exit: 'animated fadeOutUp'
-                                },
-
-                            });
-                        } else {
-
-                        }
-                    },
-                    error: function(error) {
-                        console.log(error);
-                    },
-                });
-            });
-
-
-
-
-            // Submit coinpayment form
-            $('#coinpayform').on('submit', function() {
-                //alert('love');
-                $.ajax({
-                    url: "<%= route('updatecpd') %>",
-                    type: 'POST',
-                    data: $('#coinpayform').serialize(),
-                    success: function(response) {
-                        if (response.status === 200) {
-                            $.notify({
-                                // options
-                                icon: 'flaticon-alarm-1',
-                                title: 'Success',
-                                message: response.success,
-                            }, {
-                                // settings
-                                type: 'success',
-                                allow_dismiss: true,
-                                newest_on_top: false,
-                                placement: {
-                                    from: "top",
-                                    align: "right"
-                                },
-                                offset: 20,
-                                spacing: 10,
-                                z_index: 1031,
-                                delay: 5000,
-                                timer: 1000,
-                                animate: {
-                                    enter: 'animated fadeInDown',
-                                    exit: 'animated fadeOutUp'
-                                },
-
-                            });
-                        } else {
-
-                        }
-                    },
-                    error: function(error) {
-                        console.log(error);
-                    },
-                });
-            });
-
-
-
-            // Submit Gatway form
-            $('#gatewayform').on('submit', function() {
-                //alert('love');
-                $.ajax({
-                    url: "<%= route('updategateway') %>",
-                    type: 'POST',
-                    data: $('#gatewayform').serialize(),
-                    success: function(response) {
-                        if (response.status === 200) {
-                            $.notify({
-                                // options
-                                icon: 'flaticon-alarm-1',
-                                title: 'Success',
-                                message: response.success,
-                            }, {
-                                // settings
-                                type: 'success',
-                                allow_dismiss: true,
-                                newest_on_top: false,
-                                placement: {
-                                    from: "top",
-                                    align: "right"
-                                },
-                                offset: 20,
-                                spacing: 10,
-                                z_index: 1031,
-                                delay: 5000,
-                                timer: 1000,
-                                animate: {
-                                    enter: 'animated fadeInDown',
-                                    exit: 'animated fadeOutUp'
-                                },
-
-                            });
-                        } else {
-
-                        }
-                    },
-                    error: function(error) {
-                        console.log(error);
-                    },
-                });
-            });
-
-
-            // Submit Tranfer settings form
-            $('#trasfer').on('submit', function() {
-                //alert('love');
-                $.ajax({
-                    url: "<%= route('updatetransfer') %>",
-                    type: 'POST',
-                    data: $('#trasfer').serialize(),
-                    success: function(response) {
-                        if (response.status === 200) {
-                            $.notify({
-                                // options
-                                icon: 'flaticon-alarm-1',
-                                title: 'Success',
-                                message: response.success,
-                            }, {
-                                // settings
-                                type: 'success',
-                                allow_dismiss: true,
-                                newest_on_top: false,
-                                placement: {
-                                    from: "top",
-                                    align: "right"
-                                },
-                                offset: 20,
-                                spacing: 10,
-                                z_index: 1031,
-                                delay: 5000,
-                                timer: 1000,
-                                animate: {
-                                    enter: 'animated fadeInDown',
-                                    exit: 'animated fadeOutUp'
-                                },
-
-                            });
-                        } else {
-
-                        }
-                    },
-                    error: function(error) {
-                        console.log(error);
-                    },
-                });
-            });
-        </script>
-    
+<%- include("../../topmenu") %>
+<%- include("../../sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <h1 class="title1">Payment settings</h1>
+  <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
+  <div class="card p-3 mb-4">
+    <h4>Payment methods</h4>
+    <form method="post" action="/admin/dashboard/addwdmethod" enctype="multipart/form-data" class="row">
+      <div class="form-group col-md-4"><label>Name</label><input class="form-control" name="name" required></div>
+      <div class="form-group col-md-2"><label>Minimum</label><input class="form-control" type="number" min="0" step="0.01" name="minimum" value="0" required></div>
+      <div class="form-group col-md-2"><label>Maximum</label><input class="form-control" type="number" min="0" step="0.01" name="maximum" value="1000000" required></div>
+      <div class="form-group col-md-2"><label>Charge</label><input class="form-control" type="number" min="0" step="0.01" name="charges" value="0" required></div>
+      <div class="form-group col-md-2"><label>Charge type</label><select class="form-control" name="chargetype"><option value="fixed">Fixed</option><option value="percentage">Percentage</option></select></div>
+      <div class="form-group col-md-3"><label>Method type</label><select class="form-control" name="methodtype"><option value="currency">Currency</option><option value="crypto">Crypto</option></select></div>
+      <div class="form-group col-md-3"><label>Used for</label><select class="form-control" name="typefor"><option value="deposit">Deposit</option><option value="withdrawal">Withdrawal</option><option value="both">Both</option></select></div>
+      <div class="form-group col-md-3"><label>Status</label><select class="form-control" name="status"><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div>
+      <div class="form-group col-md-3"><label>Note / duration</label><input class="form-control" name="note"></div>
+      <div class="form-group col-md-4"><label>Bank name</label><input class="form-control" name="bank"></div>
+      <div class="form-group col-md-4"><label>Account name</label><input class="form-control" name="account_name"></div>
+      <div class="form-group col-md-4"><label>Account number</label><input class="form-control" name="account_number"></div>
+      <div class="form-group col-md-4"><label>Swift code</label><input class="form-control" name="swift"></div>
+      <div class="form-group col-md-4"><label>Wallet address</label><input class="form-control" name="walletaddress"></div>
+      <div class="form-group col-md-4"><label>Network</label><input class="form-control" name="wallettype"></div>
+      <div class="form-group col-md-6"><label>Logo URL</label><input class="form-control" name="url"></div>
+      <div class="form-group col-md-6"><label>Barcode image (JPG/PNG, max 500 KB)</label><input class="form-control" type="file" name="barcode" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></div>
+      <div class="col-12"><button class="btn btn-primary">Add payment method</button></div>
+    </form>
+    <hr>
+    <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Limits</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    <% for (const method of methods || []) { %><tr><td><%= method.name %></td><td><%= method.methodtype %></td><td><%= method.type %></td><td><%= method.minimum %> – <%= method.maximum %></td><td><%= method.status %></td><td><a class="btn btn-sm btn-info" href="/admin/dashboard/edit-method/<%= method.id %>">Edit</a> <form method="post" action="/admin/dashboard/toggle-method-status/<%= method.id %>" class="d-inline"><button class="btn btn-sm btn-warning">Toggle</button></form> <form method="post" action="/admin/dashboard/delete-method/<%= method.id %>" class="d-inline" onsubmit="return confirm('Delete this payment method?')"><button class="btn btn-sm btn-danger">Delete</button></form></td></tr><% } %>
+    </tbody></table></div>
+  </div>
+  <div class="card p-3 mb-4"><h4>Payment preferences</h4>
+    <form method="post" action="/admin/dashboard/paypreference">
+      <div class="form-group"><label>Withdrawal option</label><select class="form-control" name="withdrawal_option"><option value="manual" <%= settings.withdrawal_option === 'manual' ? 'selected' : '' %>>Manual</option><option value="auto" <%= settings.withdrawal_option === 'auto' ? 'selected' : '' %>>Automatic</option></select></div>
+      <div class="form-group"><label>Deposit option</label><select class="form-control" name="deposit_option"><option value="manual" <%= settings.deposit_option === 'manual' ? 'selected' : '' %>>Manual</option><option value="auto" <%= settings.deposit_option === 'auto' ? 'selected' : '' %>>Automatic</option></select></div>
+      <div class="form-group"><label>Automatic merchant</label><select class="form-control" name="merchat"><option value="Coinpayment">CoinPayments</option><option value="Paystack">Paystack</option></select></div>
+      <div class="form-group"><label>Deduction option</label><select class="form-control" name="deduction_option"><option value="userRequest">User request</option><option value="admin">Admin</option></select></div>
+      <div class="form-group"><label>Card provider</label><select class="form-control" name="credit_card_provider"><option value="Stripe">Stripe</option><option value="Paystack">Paystack</option></select></div>
+      <div class="form-group"><label>Minimum transaction amount</label><input class="form-control" type="number" min="0" name="minamt" value="<%= moreSettings.minamt ?? 0 %>"></div>
+      <button class="btn btn-primary">Save preferences</button>
+    </form>
+  </div>
+  <div class="card p-3 mb-4"><h4>CoinPayments credentials</h4><p class="text-muted">Credentials are not displayed. Leave a field blank to keep its current value.</p>
+    <form method="post" action="/admin/dashboard/updatecpd">
+      <div class="form-group"><label>Public key</label><input class="form-control" name="cp_p_key" autocomplete="off"></div>
+      <div class="form-group"><label>Private key</label><input class="form-control" type="password" name="cp_pv_key" autocomplete="new-password"></div>
+      <div class="form-group"><label>Merchant ID</label><input class="form-control" name="cp_m_id"></div>
+      <div class="form-group"><label>IPN secret</label><input class="form-control" type="password" name="cp_ipn_secret" autocomplete="new-password"></div>
+      <div class="form-group"><label>Debug email</label><input class="form-control" type="email" name="cp_debug_email"></div>
+      <button class="btn btn-primary">Save CoinPayments settings</button>
+    </form>
+  </div>
+  <div class="card p-3 mb-4"><h4>Payment gateway credentials</h4><p class="text-muted">Secret keys are not displayed. Leave a field blank to keep its current value.</p>
+    <form method="post" action="/admin/dashboard/updategateway">
+      <div class="form-group"><label>Stripe secret key</label><input class="form-control" type="password" name="s_s_k" autocomplete="new-password"></div>
+      <div class="form-group"><label>Stripe publishable key</label><input class="form-control" name="s_p_k"></div>
+      <div class="form-group"><label>PayPal client ID</label><input class="form-control" name="pp_ci"></div>
+      <div class="form-group"><label>PayPal client secret</label><input class="form-control" type="password" name="pp_cs" autocomplete="new-password"></div>
+      <div class="form-group"><label>Paystack public key</label><input class="form-control" name="paystack_public_key"></div>
+      <div class="form-group"><label>Paystack secret key</label><input class="form-control" type="password" name="paystack_secret_key" autocomplete="new-password"></div>
+      <div class="form-group"><label>Paystack callback URL</label><input class="form-control" name="paystack_url" value="<%= paystack.paystack_url || '' %>"></div>
+      <div class="form-group"><label>Paystack email</label><input class="form-control" type="email" name="paystack_email" value="<%= paystack.paystack_email || '' %>"></div>
+      <div class="form-group"><label>Flutterwave public key</label><input class="form-control" name="flw_public_key"></div>
+      <div class="form-group"><label>Flutterwave secret key</label><input class="form-control" type="password" name="flw_secret_key"></div>
+      <div class="form-group"><label>Flutterwave secret hash</label><input class="form-control" type="password" name="flw_secret_hash"></div>
+      <div class="form-group"><label>Binance API key</label><input class="form-control" name="bnc_api_key"></div>
+      <div class="form-group"><label>Binance secret key</label><input class="form-control" type="password" name="bnc_secret_key"></div>
+      <button class="btn btn-primary">Save gateway credentials</button>
+    </form>
+  </div>
+  <div class="card p-3"><h4>User transfers</h4>
+    <form method="post" action="/admin/dashboard/update-transfer-settings">
+      <div class="form-group"><label>Allow transfers</label><select class="form-control" name="usertransfer"><option value="1" <%= moreSettings.use_transfer ? 'selected' : '' %>>Enabled</option><option value="0" <%= !moreSettings.use_transfer ? 'selected' : '' %>>Disabled</option></select></div>
+      <div class="form-group"><label>Minimum transfer</label><input class="form-control" type="number" min="0" name="min_transfer" value="<%= moreSettings.min_transfer ?? 0 %>"></div>
+      <div class="form-group"><label>Transfer charge</label><input class="form-control" type="number" min="0" name="charges" value="<%= moreSettings.transfer_charges ?? 0 %>"></div>
+      <button class="btn btn-primary">Save transfer settings</button>
+    </form>
+  </div>
+</div></div></div>
