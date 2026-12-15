@@ -72,6 +72,8 @@ app.use(async (req, res, next) => {
   res.locals.user = req.user || null;
   res.locals.session = req.session || {};
   res.locals.currentPath = req.path;
+  // Legacy EJS forms may include an optional token field; originProtection enforces same-origin writes.
+  res.locals.csrfToken = "";
   res.locals.currentLocale = req.session?.locale || "en";
   res.locals.admin = null;
   if (req.session.adminId) {
