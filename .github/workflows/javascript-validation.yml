@@ -156,5 +156,44 @@ jobs:
               exit 1
             fi
           done
-          echo "MySQL schema, local seed, administrator login, session cookie, dashboard, and admin feature-page smoke tests passed."
+          METHOD_ADD_STATUS="$(curl -sS -D method-add-headers -o method-add-response.html -w "%{http_code}" -b cookies.txt -c cookies.txt \
+            -H "Origin: http://127.0.0.1:3000" \
+            -H "Referer: http://127.0.0.1:3000/admin/dashboard/settings/payment-settings" \
+            -H "Content-Type: application/x-www-form-urlencoded" \
+            --data-urlencode "name=CI Test Method" \
+            --data-urlencode "minimum=1" \
+            --data-urlencode "maximum=100" \
+            --data-urlencode "charges=0" \
+            --data-urlencode "chargetype=fixed" \
+            --data-urlencode "methodtype=currency" \
+            --data-urlencode "typefor=deposit" \
+            --data-urlencode "status=enabled" \
+            http://127.0.0.1:3000/admin/dashboard/addwdmethod)"
+          if [ "$METHOD_ADD_STATUS" != "302" ]; then
+            echo "Adding a payment method returned HTTP $METHOD_ADD_STATUS"
+            cat server.log
+            cat method-add-response.html || true
+            exit 1
+          fi
+          METHOD_ID="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT id FROM wdmethods WHERE name='CI Test Method' ORDER BY id DESC LIMIT 1")"
+          EDIT_METHOD_STATUS="$(curl -sS -o edit-method.html -w "%{http_code}" -b cookies.txt "http://127.0.0.1:3000/admin/dashboard/edit-method/$METHOD_ID")"
+          if [ "$EDIT_METHOD_STATUS" != "200" ]; then
+            echo "Editing payment method returned HTTP $EDIT_METHOD_STATUS"
+            cat server.log
+            cat edit-method.html || true
+            exit 1
+          fi
+          TOGGLE_METHOD_STATUS="$(curl -sS -o toggle-method-response.html -w "%{http_code}" -b cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Referer: http://127.0.0.1:3000/admin/dashboard/settings/payment-settings" -X POST "http://127.0.0.1:3000/admin/dashboard/toggle-method-status/$METHOD_ID")"
+          if [ "$TOGGLE_METHOD_STATUS" != "302" ]; then
+            echo "Toggling payment method returned HTTP $TOGGLE_METHOD_STATUS"
+            cat server.log
+            exit 1
+          fi
+          DELETE_METHOD_STATUS="$(curl -sS -o delete-method-response.html -w "%{http_code}" -b cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Referer: http://127.0.0.1:3000/admin/dashboard/settings/payment-settings" -X POST "http://127.0.0.1:3000/admin/dashboard/delete-method/$METHOD_ID")"
+          if [ "$DELETE_METHOD_STATUS" != "302" ]; then
+            echo "Deleting payment method returned HTTP $DELETE_METHOD_STATUS"
+            cat server.log
+            exit 1
+          fi
+          echo "MySQL schema, local seed, administrator login, session cookie, dashboard, admin pages, and payment-method CRUD smoke tests passed."
           cat server.log
