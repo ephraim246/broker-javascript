@@ -87,6 +87,8 @@ jobs:
         run: mysql --host 127.0.0.1 --port 3306 --user root --password=root broker < database/migrations/20261214_add_modern_investment_plan_schema.sql
       - name: Ensure membership plan table exists
         run: mysql --host 127.0.0.1 --port 3306 --user root --password=root broker < database/migrations/20261214_create_membership_plans.sql
+      - name: Create runtime support tables
+        run: mysql --host 127.0.0.1 --port 3306 --user root --password=root broker < database/migrations/20261215_create_runtime_support_tables.sql
       - name: Check local database schema
         run: npm run db:check
       - name: Seed local settings and test payment methods
