@@ -8,7 +8,8 @@ const requiredSchema = {
   userlogs: ["id", "user", "ip", "type", "created_at", "updated_at"],
   users: ["id", "name", "email", "username", "password", "status", "email_verified_at", "account_bal", "roi", "bonus", "ref_by", "currency", "mem_plan_id", "withdrawotp", "sendotpemail", "withdrawal_code", "user_withdrawalcode"],
   admins: ["id", "firstName", "lastName", "email", "password", "status", "enable_2fa", "token_2fa", "token_2fa_expiry", "pass_2fa"],
-  settings: ["id", "site_name", "contact_email", "currency", "s_currency", "enable_verification", "enable_kyc", "deduction_option", "withdrawal_option", "deposit_bonus", "referral_commission", "s_s_k", "s_p_k", "credit_card_provider", "mail_server", "emailfrom", "emailfromname", "smtp_host", "smtp_port", "smtp_encrypt", "smtp_user", "smtp_password"],
+  settings: ["id", "site_name", "contact_email", "currency", "s_currency", "enable_verification", "enable_kyc", "deduction_option", "withdrawal_option", "deposit_bonus", "referral_commission", "s_s_k", "s_p_k", "credit_card_provider", "mail_server", "emailfrom", "emailfromname", "smtp_host", "smtp_port", "smtp_encrypt", "smtp_user", "smtp_password", "monthlyfee", "quarterlyfee", "yearlyfee", "merchant_key", "modules", "timezone", "redirect_url", "welcome_message", "return_capital", "should_cancel_plan"],
+  settings_conts: ["id", "use_crypto_feature", "minamt", "use_transfer", "min_transfer", "transfer_charges", "purchase_code", "telegram_bot_api", "flw_public_key", "flw_secret_key", "flw_secret_hash", "bnc_api_key", "bnc_secret_key"],
   deposits: ["id", "txn_id", "user", "amount", "payment_mode", "plan", "status", "proof", "mem_plan_id", "signals"],
   withdrawals: ["id", "txn_id", "user", "amount", "to_deduct", "status", "payment_mode", "paydetails"],
   wdmethods: ["id", "name", "minimum", "maximum", "charges_amount", "charges_type", "methodtype", "type", "status", "defaultpay"],
@@ -22,7 +23,7 @@ const requiredSchema = {
   plan_plan_category: ["plan_id", "plan_category_id"],
   plan_features: ["id", "plan_id", "feature", "included", "icon", "sort_order"],
   plan_payouts: ["id", "user_plan_id", "user_id", "amount", "roi_percentage", "type", "status", "processed_at"],
-  mt4_details: ["id", "client_id", "mt4_id", "account_type", "account_name", "currency", "leverage", "server", "duration", "status", "start_date", "end_date"],
+  mt4_details: ["id", "client_id", "mt4_id", "mt4_password", "account_type", "account_name", "currency", "leverage", "server", "duration", "status", "start_date", "end_date", "reminded_at"],
   paystacks: ["id", "paystack_public_key", "paystack_secret_key", "paystack_url", "paystack_email"],
   telegram_bot_sessions: ["chat_id", "telegram_user_id", "state", "data", "updated_at"],
   telegram_bot_updates: ["update_id", "received_at"]
