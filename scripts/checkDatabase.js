@@ -22,7 +22,10 @@ const requiredSchema = {
   plan_plan_category: ["plan_id", "plan_category_id"],
   plan_features: ["id", "plan_id", "feature", "included", "icon", "sort_order"],
   plan_payouts: ["id", "user_plan_id", "user_id", "amount", "roi_percentage", "type", "status", "processed_at"],
-  mt4_details: ["id", "client_id", "mt4_id", "account_type", "account_name", "currency", "leverage", "server", "duration", "status", "start_date", "end_date"]
+  mt4_details: ["id", "client_id", "mt4_id", "account_type", "account_name", "currency", "leverage", "server", "duration", "status", "start_date", "end_date"],
+  paystacks: ["id", "paystack_public_key", "paystack_secret_key", "paystack_url", "paystack_email"],
+  telegram_bot_sessions: ["chat_id", "telegram_user_id", "state", "data", "updated_at"],
+  telegram_bot_updates: ["update_id", "received_at"]
 };
 
 function findMissingSchema(rows) {
