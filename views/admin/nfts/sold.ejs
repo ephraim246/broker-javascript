@@ -36,7 +36,7 @@
                                        <tbody>
 <% for (const nft of (soldNFTs || [])) { %>
     <tr>
-      <td><% if (nft.image) { %><img src="<%= asset('uploads/' + nft.image.replace(/^photos\\//, 'photos/')) %>" width="50" alt="NFT"><% } %></td>
+      <td><% if (nft.image) { %><img src="<%= asset('uploads/' + nft.image) %>" width="50" alt="NFT"><% } %></td>
       <td><%= nft.name %></td>
       <td><%= nft.category %></td>
       <td><%= nft.price %></td>
