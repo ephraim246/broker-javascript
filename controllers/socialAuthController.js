@@ -43,6 +43,29 @@ function getRedirectUri(provider) {
   return baseUrl + "/auth/" + provider + "/callback";
 }
 
+function describeClient(userAgent) {
+  const ua = String(userAgent || "");
+  let browser = "Unknown";
+  if (/Edg\\//i.test(ua)) browser = "Edge";
+  else if (/OPR\\//i.test(ua)) browser = "Opera";
+  else if (/Chrome\\//i.test(ua)) browser = "Chrome";
+  else if (/Firefox\\//i.test(ua)) browser = "Firefox";
+  else if (/Safari\\//i.test(ua)) browser = "Safari";
+
+  let os = "Unknown";
+  if (/Windows/i.test(ua)) os = "Windows";
+  else if (/Android/i.test(ua)) os = "Android";
+  else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS";
+  else if (/Mac OS X|Macintosh/i.test(ua)) os = "macOS";
+  else if (/Linux/i.test(ua)) os = "Linux";
+
+  let device = "Desktop";
+  if (/iPad|Tablet/i.test(ua)) device = "Tablet";
+  else if (/Mobile|Android|iPhone|iPod/i.test(ua)) device = "Mobile";
+
+  return { browser, os, device };
+}
+
 function safeStateEqual(expected, received) {
   const a = Buffer.from(String(expected || ""));
   const b = Buffer.from(String(received || ""));
@@ -169,6 +192,11 @@ export async function socialCallback(req, res, next) {
         return res.redirect("/login");
       }
       userId = existing.id;
+      const client = describeClient(req.get("user-agent"));
+      await connection.query(
+        "INSERT INTO activities (user, ip_address, device, browser, os, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW())",
+        [userId, req.ip || null, client.device, client.browser, client.os]
+      );
     } else {
       let referrerId = null;
       if (req.session.refBy) {
