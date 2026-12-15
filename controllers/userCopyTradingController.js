@@ -73,6 +73,28 @@ export async function stopCopyTrade(req,res,next){
  }catch(e){await c.rollback().catch(()=>{});next(e)}finally{c.release()}
 }
 
+export async function copyTradeAnalytics(req, res, next) {
+  try {
+    const [[copyTrade]] = await getPool().query(
+      "SELECT * FROM user_copytradings WHERE id = ? AND user = ? LIMIT 1",
+      [req.params.id, req.user.id]
+    );
+    if (!copyTrade) return res.status(404).json({ success: false, message: "Copy trade not found." });
+    const startedAt = copyTrade.started_at ? new Date(copyTrade.started_at).getTime() : Date.now();
+    const daysActive = Math.max(0, Math.floor((Date.now() - startedAt) / 86400000));
+    const roi = Number(copyTrade.profit_percentage || 0);
+    return res.json({
+      success: true,
+      copyTrade,
+      trades: [],
+      daysActive,
+      roi: Number.isFinite(roi) ? roi.toFixed(2) : "0.00"
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function cancelLatestCopyTrade(req,res,next){
  try{
   const [rows]=await getPool().query("SELECT id FROM user_copytradings WHERE user=? AND active='yes' ORDER BY id DESC LIMIT 1",[req.user.id]);
