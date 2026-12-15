@@ -40,6 +40,7 @@ router.get("/admin/reset-password/:email", showAdminResetPassword);
 router.post("/admin/reset-password", resetAdminPassword);
 router.post("/reset-password-admin", resetAdminPassword);
 router.get("/adminlogin/remedy", showAdminLogin);
+router.get("/adminlogin/validate_admin", showAdminLogin);
 router.post("/adminlogin/login", adminLogin);
 router.get("/admin/login", showAdminLogin);
 router.post("/admin/login", adminLogin);
