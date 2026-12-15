@@ -92,6 +92,8 @@ app.use(async (req, res, next) => {
     const digits = Number.isInteger(Number(decimals)) ? Number(decimals) : 0;
     return Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   };
+  res.locals.strtoupper = function (value) { return String(value ?? "").toUpperCase(); };
+  res.locals.strtolower = function (value) { return String(value ?? "").toLowerCase(); };
   res.locals.ucfirst = function (value) {
     const text = String(value || "");
     return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
