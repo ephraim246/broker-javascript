@@ -1,53 +1,23 @@
 import multer from "multer";
 import bcrypt from "bcryptjs";
-import ExcelJS from "exceljs";
+import * as XLSX from "xlsx";
 import path from "node:path";
-import { Readable } from "node:stream";
 import { getPool } from "../database/pool.js";
 
 export const uploadUsersImport = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: function (_req, file, callback) {
-    const extension = path.extname(file.originalname).toLowerCase();
-    const allowed = extension === ".csv" || extension === ".xlsx";
-    callback(allowed ? null : new Error("Upload a CSV or XLSX file. Legacy XLS files are not supported."), allowed);
+    const allowed = /\.(csv|xlsx|xls)$/i.test(file.originalname);
+    callback(allowed ? null : new Error("Upload a CSV, XLSX or XLS file."), allowed);
   }
 }).single("file");
-
-async function readUserRows(file) {
-  const extension = path.extname(file.originalname).toLowerCase();
-  const workbook = new ExcelJS.Workbook();
-  if (extension === ".csv") {
-    await workbook.csv.read(Readable.from([file.buffer]));
-  } else if (extension === ".xlsx") {
-    await workbook.xlsx.load(file.buffer);
-  } else {
-    throw new Error("Upload a CSV or XLSX file.");
-  }
-
-  const worksheet = workbook.worksheets[0];
-  if (!worksheet || worksheet.rowCount < 2) return [];
-  const headers = worksheet.getRow(1).values.slice(1).map(function (value) {
-    return String(value ?? "").trim().toLowerCase();
-  });
-  const records = [];
-  worksheet.eachRow({ includeEmpty: false }, function (row, rowNumber) {
-    if (rowNumber === 1) return;
-    const record = {};
-    headers.forEach(function (header, index) {
-      if (header) record[header] = String(row.getCell(index + 1).text ?? "").trim();
-    });
-    records.push(record);
-  });
-  return records;
-}
 
 export async function importUsers(req, res, next) {
   let connection;
   try {
     if (!req.file) {
-      req.session.flash = { message: "Choose a CSV or XLSX file first." };
+      req.session.flash = { message: "Choose a CSV or Excel file first." };
       return res.redirect("back");
     }
     const defaultPassword = process.env.IMPORT_DEFAULT_PASSWORD;
@@ -56,8 +26,11 @@ export async function importUsers(req, res, next) {
       return res.status(503).redirect("back");
     }
 
-    const records = await readUserRows(req.file);
+    const workbook = XLSX.read(req.file.buffer, { type: "buffer" });
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    const records = XLSX.utils.sheet_to_json(sheet, { defval: "", raw: false });
     if (!records.length) return res.status(400).send("The spreadsheet contains no user rows.");
+
     const passwordHash = await bcrypt.hash(defaultPassword, 12);
     connection = await getPool().getConnection();
     let imported = 0;
@@ -110,16 +83,16 @@ export async function importUsers(req, res, next) {
 
 export async function downloadUsersImportTemplate(req, res, next) {
   try {
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet("Leads");
-    worksheet.addRows([
+    const workbook = XLSX.utils.book_new();
+    const sheet = XLSX.utils.aoa_to_sheet([
       ["name", "email", "username", "country", "phone_number"],
       ["Jane Doe", "jane@example.com", "janedoe", "Nigeria", "+2348000000000"]
     ]);
-    const buffer = await workbook.xlsx.writeBuffer();
+    XLSX.utils.book_append_sheet(workbook, sheet, "Leads");
+    const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     res.setHeader("Content-Disposition", 'attachment; filename="leads.xlsx"');
-    return res.send(Buffer.from(buffer));
+    return res.send(buffer);
   } catch (error) {
     return next(error);
   }
