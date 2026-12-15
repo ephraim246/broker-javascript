@@ -59,7 +59,7 @@ export async function updateMarketInstruments(options) {
         response = await fetch(url, { signal: AbortSignal.timeout(12000) });
       }
       if (response.status === 404 && item.type === "index") {
-        const alternateSymbol = apiSymbol.replace(/I:|\\^/g, "");
+        const alternateSymbol = apiSymbol.replace(/I:|\^/g, "");
         if (alternateSymbol && alternateSymbol !== apiSymbol) {
           const alternateUrl = new URL("https://finnhub.io/api/v1/quote");
           alternateUrl.searchParams.set("symbol", alternateSymbol);
