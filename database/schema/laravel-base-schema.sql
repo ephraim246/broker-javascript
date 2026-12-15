@@ -1058,3 +1058,25 @@ CREATE TABLE `withdrawals` (
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS=1;
+
+
+-- Tables present in the original Laravel migrations but missing from the
+-- earlier schema-only bootstrap.
+CREATE TABLE `upgrades` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user` INT NULL,
+  `times` VARCHAR(255) NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `userlogs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user` INT NULL,
+  `ip` VARCHAR(255) NULL,
+  `type` VARCHAR(255) NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
