@@ -5,6 +5,7 @@ import { randomBytes } from "node:crypto";
 import { getPool } from "../database/pool.js";
 import { sendDepositStatusEmail } from "../services/mailer.js";
 import { notifyDepositReceived } from "../services/notificationService.js";
+import { sendDepositStatusEmail } from "../services/mailer.js";
 import { createStripePaymentIntent, retrieveStripePaymentIntent, creditStripePaymentIntent, verifyStripeWebhookSignature } from "../services/stripePayments.js";
 import { createCoinPaymentsDeposit, getCoinPaymentsConfig, getCoinPaymentsTransactionInfo, verifyCoinPaymentsIpnSignature } from "../services/coinpayments.js";
 
@@ -351,25 +352,38 @@ export async function coinPaymentsIpn(req, res) {
       return res.status(200).send("Payment is not confirmed yet.");
     }
 
-    const [[user]] = await connection.query("SELECT id, account_bal, bonus, cstatus FROM users WHERE id = ? LIMIT 1 FOR UPDATE", [stored.user_id]);
-    if (!user) {
+    if (gateway.txn_id && String(gateway.txn_id) !== transactionId) {
       await connection.rollback();
-      return res.status(404).send("Deposit owner not found.");
+      return res.status(400).send("CoinPayments transaction reference mismatch.");
     }
-    const [[settings]] = await connection.query("SELECT deposit_bonus FROM settings WHERE id = 1 LIMIT 1");
-    const bonusRate = Math.max(0, Number(settings?.deposit_bonus || 0));
+    const [[deposit]] = await connection.query(
+      "SELECT * FROM deposits WHERE txn_id = ? AND user = ? LIMIT 1 FOR UPDATE",
+      [transactionId, stored.user_id]
+    );
+    if (!deposit) {
+      await connection.rollback();
+      return res.status(404).send("Matching deposit record not found.");
+    }
+    if (String(deposit.status).toLowerCase() === "processed") {
+      await connection.query(
+        "UPDATE cp_transactions SET status = ?, status_text = ?, updated_at = NOW() WHERE id = ?",
+        [String(gateway.status), String(gateway.status_text || "Payment confirmed"), stored.id]
+      );
+      await connection.commit();
+      return res.status(200).send("Already credited.");
+    }
+    const [[user]] = await connection.query("SELECT * FROM users WHERE id = ? LIMIT 1 FOR UPDATE", [stored.user_id]);
+    const [[settings]] = await connection.query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
+    if (!user || !settings) {
+      await connection.rollback();
+      return res.status(404).send("Deposit owner or platform settings not found.");
+    }
+    const bonusRateValue = Number(settings.deposit_bonus || 0);
+    const bonusRate = Number.isFinite(bonusRateValue) ? Math.max(0, bonusRateValue) : 0;
     const bonus = expectedAmount * bonusRate / 100;
     await connection.query(
       "UPDATE users SET account_bal = COALESCE(account_bal,0) + ?, bonus = COALESCE(bonus,0) + ?, cstatus = 'Customer', updated_at = NOW() WHERE id = ?",
       [expectedAmount + bonus, bonus, user.id]
-    );
-    await connection.query(
-      "UPDATE cp_transactions SET status = ?, status_text = ?, updated_at = NOW() WHERE id = ?",
-      [String(gateway.status), String(gateway.status_text || "Payment confirmed"), stored.id]
-    );
-    await connection.query(
-      "UPDATE deposits SET status = 'Processed', updated_at = NOW() WHERE txn_id = ? AND user = ? AND status = 'Pending'",
-      [transactionId, user.id]
     );
     if (bonus > 0) {
       await connection.query(
@@ -377,7 +391,68 @@ export async function coinPaymentsIpn(req, res) {
         [user.id, "Deposit Bonus for " + expectedAmount + " deposited", String(bonus)]
       );
     }
+    let parentId = Number(user.ref_by || 0);
+    const visited = new Set([Number(user.id)]);
+    for (let level = 0; level <= 5 && parentId > 0; level += 1) {
+      if (visited.has(parentId)) break;
+      visited.add(parentId);
+      const [[parent]] = await connection.query(
+        "SELECT id, ref_by FROM users WHERE id = ? LIMIT 1 FOR UPDATE",
+        [parentId]
+      );
+      if (!parent) break;
+      const rateKey = level === 0 ? "referral_commission" : "referral_commission" + level;
+      const rateValue = Number(settings[rateKey] || 0);
+      const rate = Number.isFinite(rateValue) ? Math.max(0, rateValue) : 0;
+      const commission = expectedAmount * rate / 100;
+      if (commission > 0) {
+        await connection.query(
+          "UPDATE users SET account_bal = COALESCE(account_bal,0) + ?, ref_bonus = COALESCE(ref_bonus,0) + ?, updated_at = NOW() WHERE id = ?",
+          [commission, commission, parentId]
+        );
+        await connection.query(
+          "INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, 'Credit', ?, 'Ref_bonus', NOW(), NOW())",
+          [parentId, String(commission)]
+        );
+      }
+      parentId = Number(parent.ref_by || 0);
+    }
+    await connection.query(
+      "UPDATE cp_transactions SET status = ?, status_text = ?, updated_at = NOW() WHERE id = ?",
+      [String(gateway.status), String(gateway.status_text || "Payment confirmed"), stored.id]
+    );
+    await connection.query(
+      "UPDATE deposits SET status = 'Processed', updated_at = NOW() WHERE id = ? AND status = 'Pending'",
+      [deposit.id]
+    );
+    await connection.query(
+      "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, NULL, 'Deposit successful', ?, 'success', 0, NOW(), NOW())",
+      [user.id, "Your CoinPayments deposit of " + expectedAmount + " " + expectedCurrency + " has been confirmed and credited."]
+    );
     await connection.commit();
+    try {
+      await sendDepositStatusEmail({
+        to: user.email,
+        name: user.name,
+        amount: expectedAmount,
+        currency: user.currency || settings.currency || "",
+        reference: transactionId,
+        siteName: settings.site_name || "Broker"
+      });
+      if (settings.contact_email) {
+        await sendDepositStatusEmail({
+          to: settings.contact_email,
+          name: user.name,
+          amount: expectedAmount,
+          currency: user.currency || settings.currency || "",
+          reference: transactionId,
+          siteName: settings.site_name || "Broker",
+          forAdmin: true
+        });
+      }
+    } catch (mailError) {
+      console.error("CoinPayments deposit confirmation email failed:", mailError.message);
+    }
     return res.status(200).send("Payment confirmed.");
   } catch (error) {
     if (connection) {
