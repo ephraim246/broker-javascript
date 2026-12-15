@@ -6,7 +6,7 @@
     <p class="mt-2 text-gray-600 dark:text-gray-300">Send the requested cryptocurrency using the exact payment details below. Your account will only be credited after CoinPayments confirms the transaction.</p>
     <div class="mt-6 rounded-lg bg-gray-50 p-4 dark:bg-gray-900">
       <p class="text-sm text-gray-500 dark:text-gray-400">Amount requested</p>
-      <p class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"><%= Number(requestedAmount).toFixed(2) %> <%= coin %></p>
+      <p class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"><%= Number(requestedAmount).toFixed(2) %> <%= fiatCurrency %></p>
       <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">CoinPayments amount to send</p>
       <p class="mt-1 break-all font-mono text-xl font-semibold text-gray-900 dark:text-white"><%= amount %> <%= coin %></p>
     </div>
