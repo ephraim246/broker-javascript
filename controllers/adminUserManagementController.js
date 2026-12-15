@@ -305,7 +305,7 @@ export async function addManualTradeHistory(req, res, next) {
       throw new Error("The user's available balance is insufficient for this loss.");
     }
     const [planResult] = await connection.query(
-      "INSERT INTO user_plans (plan, user, amount, active, assets, leverage, inv_duration, type, expire_date, activated_at, last_growth, created_at, updated_at) VALUES (1, ?, ?, 'expired', ?, ?, ?, ?, NOW(), NOW(), NOW(), NOW())",
+      "INSERT INTO user_plans (plan, user, amount, active, assets, leverage, inv_duration, type, expire_date, activated_at, last_growth, created_at, updated_at) VALUES (1, ?, ?, 'expired', ?, ?, ?, ?, ?, NOW(), NOW(), NOW(), NOW())",
       [user.id, String(amount), asset, leverage, duration, tradeSide, expiresAt]
     );
     await connection.query(
