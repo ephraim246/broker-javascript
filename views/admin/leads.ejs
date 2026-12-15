@@ -8,7 +8,7 @@
   <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
   <div class="card p-3 mb-3">
     <h5>Assign a lead to a manager</h5>
-    <form method="post" action="/admin/dashboard/assign" class="row">
+    <form method="post" action="/admin/users/assign" class="row">
       <div class="col-md-5"><select class="form-control" name="user_name" required><option value="">Select lead</option><% for (const user of users || []) { %><option value="<%= user.id %>"><%= user.name %> — <%= user.email %></option><% } %></select></div>
       <div class="col-md-5"><select class="form-control" name="admin" required><option value="">Select manager</option><% for (const manager of admin || []) { %><option value="<%= manager.id %>"><%= manager.firstName %> <%= manager.lastName %></option><% } %></select></div>
       <div class="col-md-2"><button class="btn btn-primary" type="submit">Assign</button></div>
