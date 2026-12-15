@@ -124,7 +124,7 @@ export async function startDeposit(req, res, next) {
       }
       req.session.deposit = {
         amount,
-        paymentMode: "PayPal",
+        paymentMode: method.name,
         asset: req.body.asset || "",
         memPlanId: req.body.mem_plan_id || null,
         paypalReference: randomBytes(12).toString("hex"),
@@ -509,7 +509,7 @@ export async function coinPaymentsIpn(req, res) {
 export async function createPaypalDepositOrder(req, res, next) {
   try {
     const deposit = req.session.deposit;
-    if (!deposit || deposit.paymentMode !== "PayPal" || !deposit.paypalReference) {
+    if (!deposit || String(deposit.paymentMode || "").toLowerCase() !== "paypal" || !deposit.paypalReference) {
       return res.status(400).json({ error: "Your PayPal deposit session has expired. Start a new deposit." });
     }
     if (deposit.paypalOrderId) return res.json({ id: deposit.paypalOrderId });
