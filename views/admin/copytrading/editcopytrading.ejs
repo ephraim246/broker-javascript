@@ -1,13 +1,5 @@
-<?php
-if (Auth('admin')->User()->dashboard_style == "light") {
-    $text = "dark";
-	$bg = 'light';
-} else {
-    $text = "light";
-	$bg = 'dark';
-}
-?>
 <% layout("layouts/app") -%>
+<% const text = (admin?.dashboard_style === "light") ? "dark" : "light"; const bg = (admin?.dashboard_style === "light") ? "light" : "dark"; %>
 <%- include("../topmenu") %>
         <%- include("../sidebar") %>
 		<div class="main-panel">
@@ -16,8 +8,8 @@ if (Auth('admin')->User()->dashboard_style == "light") {
 					<div class="mt-2 mb-4">
 						<h1 class="title1 text-<%= text %>">Update Copy Trading Plan</h1>
 					</div>
-					<x-danger-alert/>
-                    <x-success-alert/>
+					<% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+                    <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
 					<div class="mb-5 row">
 						<div class="col-lg-10 d-flex justify-content-center ">
                             <div class="p-3 card bg-<%= bg %>">
