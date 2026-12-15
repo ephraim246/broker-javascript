@@ -8,8 +8,8 @@
                     <h1 class="title1 text-<%= text %> d-inline mr-4">App Settings</h1>
                 </div>
 
-                <x-danger-alert />
-                <x-success-alert />
+                <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+                <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
                 <% if (errors && errors.length > 0) { %>
                     <div class="row">
                         <div class="col-lg-12">
