@@ -92,7 +92,7 @@ async function processInvestment(pool, id, now, settings) {
     const weekday = now.getDay() !== 0 && now.getDay() !== 6;
     if (!weekday && settings.weekend_trade !== "on") {
       await connection.query(
-        "UPDATE investments SET last_growth = ?, updated_at = NOW() WHERE id = ?",
+        "UPDATE investments SET last_growth = ?, profit_earned = COALESCE(profit_earned, 0) + ?, updated_at = NOW() WHERE id = ?",
         [nextDrop, investment.id]
       );
       await connection.commit();
@@ -120,7 +120,7 @@ async function processInvestment(pool, id, now, settings) {
     );
     await connection.query(
       "UPDATE investments SET last_growth = ?, updated_at = NOW() WHERE id = ?",
-      [nextDrop, investment.id]
+      [nextDrop, increment, investment.id]
     );
     await connection.query(
       "INSERT INTO notifications (user_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, 'success', 0, ?, 'Tp_Transaction', NOW(), NOW())",
