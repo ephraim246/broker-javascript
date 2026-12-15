@@ -1,151 +1,26 @@
-<?php
-if (Auth('admin')->User()->dashboard_style == 'light') {
-    $text = 'dark';
-    $bg = 'light';
-} else {
-    $bg = 'dark';
-    $text = 'light';
-}
-?>
 <% layout("layouts/app") -%>
 <%- include("topmenu") %>
-    <%- include("sidebar") %>
-    <div class="main-panel ">
-        <div class="content ">
-            <div class="page-inner">
-                <p>
-                    <a href="<%= route('kyc') %>">
-                        <i class="p-2 rounded-lg fa fa-arrow-circle-left fa-2x bg-light"></i>
-                    </a>
-                </p>
-
-                <div class="mt-2 mb-4 d-flex justify-content-between align-items-center">
-                    <div>
-                        <h1 class="title1 text-<%= text %>"><%= kyc.user.name %> KYC Application</h1>
-                        <% if (kyc.status == 'Verified') { %>
-                            <span class="badge badge-success">Verified</span>
-                        <% } else { %>
-                            <span class="badge badge-danger"><%= kyc.status %></span>
-                        <% } %>
-                    </div>
-                    <a href="#" data-toggle="modal" data-target="#action" class="btn btn-primary btn-sm">Action</a>
-                </div>
-                <div id="action" class="modal fade" role="dialog">
-                    <div class="modal-dialog">
-                        <!-- Modal content-->
-                        <div class="modal-content">
-                            <div class="modal-header ">
-                                <h3 class="mb-2 d-inline text-<%= text %>">Process KYC</h3>
-                                <button type="button" class="close text-<%= text %>" data-dismiss="modal"
-                                    aria-h6="Close">
-                                    <span aria-hidden="true">&times;</span>
-                                </button>
-                            </div>
-                            <div class="modal-body ">
-                                <form action="<%= route('processkyc') %>" method="post">
-                                    
-                                    <div class="form-group">
-                                        <select name="action" id="" class="form-control  text-<%= text %>"
-                                            required>
-                                            <option value="Accept">Accept and verify user</option>
-                                            <option value="Reject">Reject and remain unverified</option>
-                                        </select>
-                                    </div>
-                                    <div class="form-group">
-                                        <textarea name="message" placeholder="Enter Message " class="form-control  text-<%= text %>" required>This is to inform you that following the documents you submited, your account have been verified. You can now enjoy all our services without restrictions. Cheers!!</textarea>
-                                    </div>
-                                    <div class="form-group">
-                                        <h5 class="text-<%= text %>">Email subject</h5>
-                                        <input type="text" name="subject" id=""
-                                            class="form-control  text-<%= text %>"
-                                            placeholder="Account is verified successfully" required>
-                                    </div>
-                                    <input type="hidden" name="kyc_id" value="<%= kyc.id %>">
-                                    <div class="form-group">
-                                        <button type="submit" class="px-4 btn btn-primary"> Confirm </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- /view KYC ID Modal -->
-                <x-danger-alert />
-                <x-success-alert />
-                <div class="mb-5 row">
-                    <div class="col-md-12">
-                        <div class="card p-md-4 p-2 ">
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="mb-3 col-md-12 border-bottom">
-                                        <small class="text-primary">Personal Information</small>
-                                    </div>
-                                    <div class="mb-3 col-md-6">
-                                        <h2 class="text-<%= text %>"><%= kyc.first_name %></h2>
-                                        <small class="text-muted">First name</small>
-                                    </div>
-                                    <div class="mb-3 col-md-6">
-                                        <h2 class="text-<%= text %>"><%= kyc.last_name %></h2>
-                                        <small class="text-muted">Last name</small>
-                                    </div>
-                                    <div class="mb-3 col-md-6">
-                                        <h2 class="text-<%= text %>"><%= kyc.email %></h2>
-                                        <small class="text-muted">Email</small>
-                                    </div>
-                                    <div class="mb-3 col-md-6">
-                                        <h2 class="text-<%= text %>"><%= kyc.phone_number %></h2>
-                                        <small class="text-muted">Phone Number</small>
-                                    </div>
-                                    <div class="mb-3 col-md-6">
-                                        <h2 class="text-<%= text %>"><%= kyc.dob %></h2>
-                                        <small class="text-muted">Date of Birth</small>
-                                    </div>
-                                    <div class="mb-3 col-md-6">
-                                        <h2 class="text-<%= text %>"><%= kyc.social_media %></h2>
-                                        <small class="text-muted">Social Media username</small>
-                                    </div>
-                                    <div class="my-3 border-bottom col-md-12">
-                                        <small class="text-primary">Address Information</small>
-                                    </div>
-
-                                    <div class="mb-3 col-md-6">
-                                        <h2 class="text-<%= text %>"><%= kyc.address %></h2>
-                                        <small class="text-muted">Address Line</small>
-                                    </div>
-                                    <div class="mb-3 col-md-6">
-                                        <h2 class="text-<%= text %>"><%= kyc.city %></h2>
-                                        <small class="text-muted">City</small>
-                                    </div>
-                                    <div class="mb-3 col-md-6">
-                                        <h2 class="text-<%= text %>"><%= kyc.state %></h2>
-                                        <small class="text-muted">State</small>
-                                    </div>
-                                    <div class="mb-3 col-md-6">
-                                        <h2 class="text-<%= text %>"><%= kyc.country %></h2>
-                                        <small class="text-muted">Nationality</small>
-                                    </div>
-                                    <div class="my-3 border-bottom col-md-12">
-                                        <small class="text-primary">Document Information</small>
-                                    </div>
-                                    <div class="mb-5 col-md-12">
-                                        <h2 class="text-<%= text %>"><%= kyc.document_type %></h2>
-                                        <small class="text-muted">Document type</small>
-                                    </div>
-                                    <div class="mb-3 col-md-6">
-                                        <img src="/admin/dashboard/kyc-document/<%= kyc.id %>/front" alt=""
-                                            class="w-50 img-fluid d-block">
-                                        <small class="text-muted">Front View of Document</small>
-                                    </div>
-                                    <div class="mb-3 col-md-6">
-                                        <img src="/admin/dashboard/kyc-document/<%= kyc.id %>/back" alt=""
-                                            class="w-50 img-fluid d-block">
-                                        <small class="text-muted">Back View of Document</small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    
+<%- include("sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <h1 class="title1">Review KYC application</h1>
+  <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+  <div class="card p-4 mb-3">
+    <h4><%= kyc.user_name || "Unknown applicant" %></h4>
+    <p><strong>Email:</strong> <%= kyc.user_email || "—" %></p>
+    <p><strong>Status:</strong> <%= kyc.status || "Pending" %></p>
+    <p><strong>Phone:</strong> <%= kyc.phone_number || "—" %></p>
+    <p><strong>Date of birth:</strong> <%= kyc.dob || "—" %></p>
+    <p><strong>Address:</strong> <%= [kyc.address, kyc.city, kyc.state, kyc.country].filter(Boolean).join(", ") || "—" %></p>
+    <p><strong>Document type:</strong> <%= kyc.document_type || "—" %></p>
+    <div class="row">
+      <div class="col-md-6"><h5>Front of document</h5><% if (kyc.frontimg) { %><a href="/admin/dashboard/kyc-document/<%= kyc.id %>/front" target="_blank" rel="noopener">View protected document</a><% } else { %><p>Not supplied</p><% } %></div>
+      <div class="col-md-6"><h5>Back of document</h5><% if (kyc.backimg) { %><a href="/admin/dashboard/kyc-document/<%= kyc.id %>/back" target="_blank" rel="noopener">View protected document</a><% } else { %><p>Not supplied</p><% } %></div>
+    </div>
+  </div>
+  <form method="post" action="/admin/dashboard/processkyc" class="card p-4">
+    <input type="hidden" name="kyc_id" value="<%= kyc.id %>">
+    <p>Choose whether to approve or reject this application.</p>
+    <button class="btn btn-success" name="action" value="Accept" onclick="return confirm('Approve this KYC application?')">Approve</button>
+    <button class="btn btn-danger mt-2" name="action" value="Reject" onclick="return confirm('Reject this KYC application?')">Reject</button>
+  </form>
+</div></div></div>
