@@ -1,4 +1,5 @@
 import { getPool } from "../database/pool.js";
+import { sendUserNotificationEmail } from "../services/mailer.js";
 
 function nextPayoutDate(lastPayout, interval) {
   const date = new Date(lastPayout);
@@ -23,7 +24,7 @@ export async function processAutomaticRoi(req, res, next) {
       return res.json({ success: true, message: "Trading mode is off. Automatic ROI was skipped.", processed, completed });
     }
     const [plans] = await connection.query(
-      "SELECT up.*, p.name AS plan_name, p.payout_interval, p.min_return, p.max_return, p.profit_calculation, u.email, u.name AS user_name, u.roi AS user_roi, u.account_bal, u.sendroiemail FROM user_plans up JOIN plans p ON p.id = up.plan_id JOIN users u ON u.id = up.user_id WHERE up.status = 'active' AND (up.deleted_at IS NULL)"
+      "SELECT up.*, p.name AS plan_name, p.payout_interval, p.min_return, p.max_return, p.profit_calculation, u.email, u.name AS user_name, u.roi AS user_roi, u.account_bal, u.sendroiemail, u.sendinvplanemail FROM user_plans up JOIN plans p ON p.id = up.plan_id JOIN users u ON u.id = up.user_id WHERE up.status = 'active' AND (up.deleted_at IS NULL)"
     );
     const now = new Date();
     for (const item of plans) {
@@ -64,6 +65,20 @@ export async function processAutomaticRoi(req, res, next) {
         await connection.query("INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'ROI', NOW(), NOW())", [locked.user_id, item.plan_name, roiAmount]);
         await connection.commit();
         processed++;
+        if (item.sendroiemail === "Yes" && item.email) {
+          try {
+            const currency = String(settings.currency || "");
+            await sendUserNotificationEmail({
+              to: item.email,
+              name: item.user_name,
+              subject: "New Return on Investment (ROI)",
+              message: "A return on investment payment of " + currency + roiAmount.toFixed(8) +
+                " (" + roiPercentage.toFixed(2) + "%) has been processed for your " + item.plan_name + " investment."
+            });
+          } catch (emailError) {
+            console.error("ROI email failed for user plan " + item.id + ":", emailError.message);
+          }
+        }
       } catch (error) {
         await connection.rollback();
         console.error("Automatic ROI plan " + item.id + " failed:", error.message);
