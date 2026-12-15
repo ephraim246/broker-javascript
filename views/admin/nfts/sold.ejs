@@ -1,10 +1,4 @@
-<?php
-if (Auth('admin')->User()->dashboard_style == 'light') {
-    $text = 'dark';
-} else {
-    $text = 'light';
-}
-?>
+<% const text = admin?.dashboard_style === "light" ? "dark" : "light"; %>
 <% layout("layouts/app") -%>
 <%- include("../topmenu") %>
     <%- include("../sidebar") %>
@@ -14,8 +8,8 @@ if (Auth('admin')->User()->dashboard_style == 'light') {
                 <div class="mt-2 mb-4">
                     <h1 class="title1 ">All Bids</h1>
                 </div>
-                <x-danger-alert />
-                <x-success-alert />
+                <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+                <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
 
                 <div class="mb-5 row">
                     <div class="col card p-3 shadow ">
@@ -34,30 +28,21 @@ if (Auth('admin')->User()->dashboard_style == 'light') {
                                                 <th>Name</th>
                                                 <th>Category</th>
                                                 <th>Price (USD)</th>
-                                                <th>Buyer</th>
-                                                <th>Seller</th>
-                                                <th>Sold On</th>
+                                                <th>Recorded owner</th>
+                                                <th>Last updated</th>
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
                                        <tbody>
 <% for (const nft of (soldNFTs || [])) { %>
     <tr>
-        <td><img src="<%= asset('storage/' . nft.image) %>" width="50"></td>
-        <td><%= nft.name %></td>
-        <td><%= nft.category %></td>
-        <td><%= nft.price %> ETH</td>
-        <td><%= nft.user.name ?? 'Unknown Buyer' %></td>
-        <td>
-            @php
-                $seller = \App\Models\User::find($nft->previous_owner_id);
-            @endphp
-            <%= seller ? seller.name : 'Unknown' %>
-        </td>
-        <td><%= nft.updated_at.format('Y-m-d') %></td>
-        <td>
-            <a href="<%= route('admin.nfts.edit', nft.id) %>" class="btn btn-warning btn-sm">Edit</a>
-        </td>
+      <td><% if (nft.image) { %><img src="<%= asset('uploads/' + nft.image.replace(/^photos\\//, 'photos/')) %>" width="50" alt="NFT"><% } %></td>
+      <td><%= nft.name %></td>
+      <td><%= nft.category %></td>
+      <td><%= nft.price %></td>
+      <td><%= nft.owner_name || "Unknown" %></td>
+      <td><%= nft.updated_at ? new Date(nft.updated_at).toLocaleDateString() : "—" %></td>
+      <td><a href="<%= route('admin.nfts.edit', nft.id) %>" class="btn btn-warning btn-sm">Edit</a></td>
     </tr>
 <% } %>
 </tbody>
