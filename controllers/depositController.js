@@ -7,6 +7,7 @@ import { sendDepositStatusEmail } from "../services/mailer.js";
 import { notifyDepositReceived } from "../services/notificationService.js";
 import { createStripePaymentIntent, retrieveStripePaymentIntent, creditStripePaymentIntent, verifyStripeWebhookSignature } from "../services/stripePayments.js";
 import { createCoinPaymentsDeposit, getCoinPaymentsConfig, getCoinPaymentsTransactionInfo, verifyCoinPaymentsIpnSignature } from "../services/coinpayments.js";
+import { createPayPalOrder, capturePayPalOrder } from "../services/paypalPayments.js";
 
 const uploadDir = path.resolve("storage/private/deposit-proofs");
 fs.mkdirSync(uploadDir, { recursive: true });
@@ -115,6 +116,22 @@ export async function startDeposit(req, res, next) {
         return res.redirect("/dashboard/membership");
       }
     }
+    if (name === "PayPal") {
+      const [[settings]] = await getPool().query("SELECT pp_ci, pp_cs, s_currency, currency FROM settings WHERE id = 1 LIMIT 1");
+      if (!settings?.pp_ci || !settings?.pp_cs) {
+        flash(req, "message", "PayPal is not configured. Save the PayPal client ID and secret in Admin > Payment Settings.");
+        return res.redirect("/dashboard/deposits");
+      }
+      req.session.deposit = {
+        amount,
+        paymentMode: "PayPal",
+        asset: req.body.asset || "",
+        memPlanId: req.body.mem_plan_id || null,
+        paypalReference: randomBytes(12).toString("hex"),
+        paypalCurrency: settings.s_currency || settings.currency || "USD"
+      };
+      return res.redirect("/dashboard/payment");
+    }
     if (name === "Credit Card") {
       const [[settings]] = await getPool().query(
         "SELECT * FROM settings WHERE id = 1 LIMIT 1"
@@ -175,7 +192,7 @@ export async function showPayment(req, res, next) {
     if (!deposit) return res.redirect("/dashboard/deposits");
     const [rows] = await getPool().query("SELECT * FROM wdmethods WHERE name = ? LIMIT 1", [deposit.paymentMode]);
     if (!rows[0]) return res.redirect("/dashboard/deposits");
-    const [[settings]] = await getPool().query("SELECT s_p_k FROM settings WHERE id = 1 LIMIT 1");
+    const [[settings]] = await getPool().query("SELECT s_p_k, pp_ci, s_currency, currency FROM settings WHERE id = 1 LIMIT 1");
     res.render("user/payment", {
       title: "Make Payment",
       amount: deposit.amount,
@@ -183,6 +200,8 @@ export async function showPayment(req, res, next) {
       intent: deposit.stripeClientSecret || "",
       stripePublishableKey: settings?.s_p_k || "",
       stripeCurrency: deposit.stripeCurrency || settings?.scurrency || settings?.currency || "",
+      paypalClientId: settings?.pp_ci || "",
+      paypalCurrency: deposit.paypalCurrency || settings?.s_currency || settings?.currency || "USD",
       mem_plan_id: deposit.memPlanId,
       asset: deposit.asset,
       user: req.user
@@ -483,5 +502,179 @@ export async function coinPaymentsIpn(req, res) {
     return res.status(500).send("CoinPayments notification could not be processed.");
   } finally {
     if (connection) connection.release();
+  }
+}
+
+
+export async function createPaypalDepositOrder(req, res, next) {
+  try {
+    const deposit = req.session.deposit;
+    if (!deposit || deposit.paymentMode !== "PayPal" || !deposit.paypalReference) {
+      return res.status(400).json({ error: "Your PayPal deposit session has expired. Start a new deposit." });
+    }
+    if (deposit.paypalOrderId) return res.json({ id: deposit.paypalOrderId });
+    const order = await createPayPalOrder({
+      amount: deposit.amount,
+      currency: deposit.paypalCurrency,
+      userId: req.user.id,
+      depositReference: deposit.paypalReference
+    });
+    const connection = await getPool().getConnection();
+    try {
+      await connection.beginTransaction();
+      await connection.query(
+        "INSERT INTO deposits (txn_id, user, amount, payment_mode, plan, status, proof, mem_plan_id, created_at, updated_at) VALUES (?, ?, ?, 'PayPal', 0, 'Pending', 'PayPal', ?, NOW(), NOW())",
+        [order.id, req.user.id, String(deposit.amount), deposit.memPlanId || null]
+      );
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+    deposit.paypalOrderId = order.id;
+    req.session.deposit = deposit;
+    return res.json({ id: order.id });
+  } catch (error) {
+    return res.status(400).json({ error: error.message || "PayPal could not start this payment." });
+  }
+}
+
+export async function capturePaypalDeposit(req, res, next) {
+  const orderId = String(req.body?.orderID || "").trim();
+  const deposit = req.session.deposit;
+  if (!deposit || deposit.paymentMode !== "PayPal" || deposit.paypalOrderId !== orderId) {
+    return res.status(403).json({ error: "This PayPal order does not match your current deposit." });
+  }
+  const connection = await getPool().getConnection();
+  const lockName = "paypal-deposit:" + orderId;
+  let lockAcquired = false;
+  try {
+    const [[lock]] = await connection.query("SELECT GET_LOCK(?, 15) AS acquired", [lockName]);
+    lockAcquired = Number(lock?.acquired) === 1;
+    if (!lockAcquired) return res.status(409).json({ error: "This PayPal payment is already being processed. Please retry." });
+
+    const [[existing]] = await connection.query(
+      "SELECT id, status FROM deposits WHERE txn_id = ? AND user = ? LIMIT 1",
+      [orderId, req.user.id]
+    );
+    if (!existing) return res.status(404).json({ error: "The pending PayPal deposit was not found." });
+    if (String(existing.status).toLowerCase() === "processed") {
+      delete req.session.deposit;
+      return res.json({ success: true, already_processed: true });
+    }
+    if (String(existing.status).toLowerCase() !== "pending") {
+      return res.status(409).json({ error: "This PayPal deposit is no longer pending." });
+    }
+
+    const captured = await capturePayPalOrder(orderId);
+    const unit = captured.purchase_units?.[0];
+    const capture = unit?.payments?.captures?.[0];
+    const capturedAmount = Number(capture?.amount?.value);
+    const expectedAmount = Number(deposit.amount);
+    const capturedCurrency = String(capture?.amount?.currency_code || "").toUpperCase();
+    if (String(captured.id || "") === "" ||
+        String(captured.id || "") === "undefined" ||
+        String(captured.status || "").toUpperCase() !== "COMPLETED" ||
+        String(captured.status || "").toUpperCase() !== "COMPLETED" ||
+        String(unit?.custom_id || "") !== String(req.user.id) ||
+        String(unit?.reference_id || "") !== String(deposit.paypalReference) ||
+        !Number.isFinite(capturedAmount) || Math.abs(capturedAmount - expectedAmount) > 0.01 ||
+        capturedCurrency !== String(deposit.paypalCurrency || "").toUpperCase()) {
+      return res.status(400).json({ error: "PayPal did not confirm the expected amount, currency, and account." });
+    }
+
+    await connection.beginTransaction();
+    const [[lockedDeposit]] = await connection.query(
+      "SELECT * FROM deposits WHERE id = ? FOR UPDATE",
+      [existing.id]
+    );
+    if (!lockedDeposit) throw new Error("The PayPal deposit record could not be locked.");
+    if (String(lockedDeposit.status).toLowerCase() === "processed") {
+      await connection.commit();
+      delete req.session.deposit;
+      return res.json({ success: true, already_processed: true });
+    }
+    const [[user]] = await connection.query("SELECT * FROM users WHERE id = ? LIMIT 1 FOR UPDATE", [req.user.id]);
+    const [[settings]] = await connection.query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
+    if (!user || !settings) throw new Error("The deposit owner or platform settings could not be found.");
+
+    const amount = Number(lockedDeposit.amount);
+    const bonusRateValue = Number(settings.deposit_bonus || 0);
+    const bonusRate = Number.isFinite(bonusRateValue) ? Math.max(0, bonusRateValue) : 0;
+    const bonus = amount * bonusRate / 100;
+    if (lockedDeposit.mem_plan_id) {
+      const [[membershipPlan]] = await connection.query(
+        "SELECT id FROM mem_plans WHERE id = ? LIMIT 1 FOR UPDATE",
+        [lockedDeposit.mem_plan_id]
+      );
+      if (!membershipPlan) throw new Error("The selected membership plan is no longer available.");
+      await connection.query("UPDATE users SET mem_plan_id = ?, updated_at = NOW() WHERE id = ?", [lockedDeposit.mem_plan_id, user.id]);
+    }
+    await connection.query(
+      "UPDATE users SET account_bal = COALESCE(account_bal,0) + ?, bonus = COALESCE(bonus,0) + ?, cstatus = 'Customer', updated_at = NOW() WHERE id = ?",
+      [amount + bonus, bonus, user.id]
+    );
+    if (bonus > 0) {
+      await connection.query(
+        "INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, ?, ?, 'Bonus', NOW(), NOW())",
+        [user.id, "Deposit Bonus for " + amount + " deposited", String(bonus)]
+      );
+    }
+    let parentId = Number(user.ref_by || 0);
+    const visited = new Set([Number(user.id)]);
+    for (let level = 0; level <= 5 && parentId > 0; level += 1) {
+      if (visited.has(parentId)) break;
+      visited.add(parentId);
+      const [[parent]] = await connection.query("SELECT id, ref_by FROM users WHERE id = ? LIMIT 1 FOR UPDATE", [parentId]);
+      if (!parent) break;
+      const rateKey = level === 0 ? "referral_commission" : "referral_commission" + level;
+      const rateValue = Number(settings[rateKey] || 0);
+      const rate = Number.isFinite(rateValue) ? Math.max(0, rateValue) : 0;
+      const commission = amount * rate / 100;
+      if (commission > 0) {
+        await connection.query(
+          "UPDATE users SET account_bal = COALESCE(account_bal,0) + ?, ref_bonus = COALESCE(ref_bonus,0) + ?, updated_at = NOW() WHERE id = ?",
+          [commission, commission, parentId]
+        );
+        await connection.query(
+          "INSERT INTO tp__transactions (user, plan, amount, type, created_at, updated_at) VALUES (?, 'Credit', ?, 'Ref_bonus', NOW(), NOW())",
+          [parentId, String(commission)]
+        );
+      }
+      parentId = Number(parent.ref_by || 0);
+    }
+    await connection.query("UPDATE deposits SET status = 'Processed', updated_at = NOW() WHERE id = ? AND status = 'Pending'", [lockedDeposit.id]);
+    await connection.query(
+      "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, NULL, 'Deposit successful', ?, 'success', 0, NOW(), NOW())",
+      [user.id, "Your PayPal deposit of " + amount + " " + capturedCurrency + " has been confirmed and credited."]
+    );
+    await connection.commit();
+
+    try {
+      await sendDepositStatusEmail({
+        to: user.email, name: user.name, amount, currency: user.currency || settings.currency || "",
+        reference: orderId, siteName: settings.site_name || "Broker"
+      });
+      if (settings.contact_email) {
+        await sendDepositStatusEmail({
+          to: settings.contact_email, name: user.name, amount, currency: user.currency || settings.currency || "",
+          reference: orderId, siteName: settings.site_name || "Broker", forAdmin: true
+        });
+      }
+    } catch (mailError) {
+      console.error("PayPal deposit confirmation email failed:", mailError.message);
+    }
+    delete req.session.deposit;
+    return res.json({ success: true, already_processed: false });
+  } catch (error) {
+    try { await connection.rollback(); } catch {}
+    return res.status(400).json({ error: error.message || "PayPal could not verify this payment." });
+  } finally {
+    if (lockAcquired) {
+      try { await connection.query("SELECT RELEASE_LOCK(?)", [lockName]); } catch {}
+    }
+    connection.release();
   }
 }
