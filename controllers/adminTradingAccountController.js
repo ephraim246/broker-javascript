@@ -133,7 +133,17 @@ export async function tradingSettings(req, res, next) {
       tradingAccounts: trading.data?.data || trading.data || [],
       amountPerSlot: settings.data?.amount_per_slot || 0
     });
-  } catch (error) { next(error); }
+  } catch (error) {
+    if (!/Trading provider is not configured|provider request failed|fetch failed|timed out/i.test(String(error.message || ""))) return next(error);
+    req.session.flash = { message: error.message || "Trading provider is temporarily unavailable. Configure the provider and try again." };
+    return res.render("admin/subscription/trading-settings-js", {
+      title: "Trading Settings",
+      myaccount: {},
+      accounts: [],
+      tradingAccounts: [],
+      amountPerSlot: 0
+    });
+  }
 }
 
 export async function createMasterAccount(req, res, next) {
@@ -203,7 +213,16 @@ export async function tradingAccounts(req, res, next) {
       amountPerSlot: settings.data?.amount_per_slot || 0,
       masters: masters.data || []
     });
-  } catch (error) { next(error); }
+  } catch (error) {
+    if (!/Trading provider is not configured|provider request failed|fetch failed|timed out/i.test(String(error.message || ""))) return next(error);
+    req.session.flash = { message: error.message || "Trading provider is temporarily unavailable. Configure the provider and try again." };
+    return res.render("admin/subscription/trading-accounts-js", {
+      title: "Connected Trading Accounts",
+      accounts: [],
+      amountPerSlot: 0,
+      masters: []
+    });
+  }
 }
 
 export async function renewTradingAccount(req, res, next) {
