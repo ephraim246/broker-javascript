@@ -80,7 +80,8 @@ export async function copyTradeAnalytics(req, res, next) {
       [req.params.id, req.user.id]
     );
     if (!copyTrade) return res.status(404).json({ success: false, message: "Copy trade not found." });
-    const startedAt = copyTrade.started_at ? new Date(copyTrade.started_at).getTime() : Date.now();
+    const parsedStartedAt = copyTrade.started_at ? new Date(copyTrade.started_at).getTime() : Date.now();
+    const startedAt = Number.isFinite(parsedStartedAt) ? parsedStartedAt : Date.now();
     const daysActive = Math.max(0, Math.floor((Date.now() - startedAt) / 86400000));
     const roi = Number(copyTrade.profit_percentage || 0);
     return res.json({
