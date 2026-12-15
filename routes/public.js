@@ -40,7 +40,6 @@ router.get("/cryptocurrencies", staticPage("cryptocurrencies", "Cryptocurrencies
 router.get("/trading-conditions", staticPage("trading-conditions", "Trading Conditions"));
 router.get("/indices", staticPage("indices", "Indices"));
 router.get("/shares", staticPage("shares", "Shares"));
-// The Laravel source has no resources/views/home/nfts.blade.php template, so this route is held until its original page is located.
 router.get("/nfts", staticPage("nfts", "NFTs"));
 router.get("/trade", staticPage("trade", "Trade"));
 router.get("/automate", staticPage("automate", "Automate"));
