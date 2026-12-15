@@ -1,14 +1,9 @@
 <% layout("layouts/app") -%>
 <%- include("admin/topmenu") %>
 <%- include("admin/sidebar") %>
-<div class="main-panel">
-  <div class="content">
-    <div class="page-inner">
-      <div class="card shadow p-4">
-        <h1 class="h3 mb-3">Assigned members</h1>
-        <p class="text-muted">The Laravel repository contains this legacy screen, but the JavaScript routes and checked-in migrations do not define a complete member-assignment workflow. It remains disabled until the assignment field and access rules are verified.</p>
-        <a href="/admin/dashboard/manageusers" class="btn btn-primary">Back to users</a>
-      </div>
-    </div>
-  </div>
-</div>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <h1 class="title1">My assigned leads</h1>
+  <div class="card p-3"><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Registered</th></tr></thead><tbody>
+  <% for (const user of users || []) { %><tr><td><%= user.name || "—" %></td><td><%= user.email %></td><td><%= user.phone || "—" %></td><td><%= user.status || "—" %></td><td><%= user.created_at ? new Date(user.created_at).toLocaleString() : "—" %></td></tr><% } %>
+  </tbody></table></div><% if (!(users || []).length) { %><p class="text-muted">No leads are assigned to your manager account.</p><% } %></div>
+</div></div></div>

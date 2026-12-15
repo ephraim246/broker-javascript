@@ -1,0 +1,11 @@
+<% layout("layouts/app") -%>
+<%- include("admin/topmenu") %>
+<%- include("admin/sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <div class="d-flex justify-content-between align-items-center mb-3"><h1 class="title1">Managers</h1><a class="btn btn-primary" href="/admin/managers/create">Add manager</a></div>
+  <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
+  <div class="card p-3"><div class="table-responsive"><table class="table table-hover"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  <% for (const manager of managers || []) { %><tr><td><%= manager.id %></td><td><%= manager.firstName %> <%= manager.lastName %></td><td><%= manager.email %></td><td><%= manager.phone || "—" %></td><td><%= manager.type || "—" %></td><td><%= manager.acnt_type_active || manager.status || "—" %></td><td><% if (manager.acnt_type_active === "blocked") { %><form method="post" action="/admin/managers/<%= manager.id %>/unblock"><button class="btn btn-sm btn-success">Unblock</button></form><% } else { %><form method="post" action="/admin/managers/<%= manager.id %>/block"><button class="btn btn-sm btn-warning">Block</button></form><% } %><% if (Number(manager.id) !== Number(admin?.id)) { %><form method="post" action="/admin/managers/<%= manager.id %>/delete" onsubmit="return confirm('Delete this manager?')"><button class="btn btn-sm btn-danger mt-1">Delete</button></form><% } %></td></tr><% } %>
+  </tbody></table></div><% if (!(managers || []).length) { %><p class="text-muted">No managers found.</p><% } %></div>
+</div></div></div>
