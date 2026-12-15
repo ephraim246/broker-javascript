@@ -1,12 +1,3 @@
-@php
-if (Auth('admin')->User()->dashboard_style == "light") {
-    $text = "dark";
-	$bg = "light";
-} else {
-	$bg = 'dark';
-    $text = "light";
-}
-@endphp
 <% layout("layouts/app") -%>
 <%- include("../topmenu") %>
 <%- include("../sidebar") %>

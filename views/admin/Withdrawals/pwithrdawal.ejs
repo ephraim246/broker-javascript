@@ -14,8 +14,8 @@
                         </div>
                     </div>
                 </div>
-                <x-danger-alert />
-                <x-success-alert />
+                <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+                <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
                 <div class="mb-5 row">
                     <div class="col-lg-8 offset-lg-2 card p-md-4 p-2  shadow">
                         <div class="mb-3">
