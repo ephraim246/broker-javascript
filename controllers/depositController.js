@@ -7,7 +7,7 @@ import { sendDepositStatusEmail } from "../services/mailer.js";
 import { notifyDepositReceived } from "../services/notificationService.js";
 import { createStripePaymentIntent, retrieveStripePaymentIntent, creditStripePaymentIntent, verifyStripeWebhookSignature } from "../services/stripePayments.js";
 import { createCoinPaymentsDeposit, getCoinPaymentsConfig, getCoinPaymentsTransactionInfo, verifyCoinPaymentsIpnSignature } from "../services/coinpayments.js";
-import { createPayPalOrder, capturePayPalOrder } from "../services/paypalPayments.js";
+import { createPayPalOrder, capturePayPalOrder, getPayPalOrder } from "../services/paypalPayments.js";
 
 const uploadDir = path.resolve("storage/private/deposit-proofs");
 fs.mkdirSync(uploadDir, { recursive: true });
@@ -568,7 +568,14 @@ export async function capturePaypalDeposit(req, res, next) {
       return res.status(409).json({ error: "This PayPal deposit is no longer pending." });
     }
 
-    const captured = await capturePayPalOrder(orderId);
+    let captured;
+    try {
+      captured = await capturePayPalOrder(orderId);
+    } catch (captureError) {
+      const existingOrder = await getPayPalOrder(orderId);
+      if (String(existingOrder.status || "").toUpperCase() !== "COMPLETED") throw captureError;
+      captured = existingOrder;
+    }
     const unit = captured.purchase_units?.[0];
     const capture = unit?.payments?.captures?.[0];
     const capturedAmount = Number(capture?.amount?.value);
