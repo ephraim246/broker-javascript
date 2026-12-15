@@ -3,7 +3,7 @@ import { importUsers, downloadUsersImportTemplate, uploadUsersImport } from "../
 import { getPool } from "../database/pool.js";
 import { requireAdmin } from "../middleware/adminAuth.js";
 import { showAdminLogin, adminLogin, adminLogout, showAdminTwoFactor, verifyAdminTwoFactor, showAdminForgotPassword, requestAdminPasswordReset, showAdminResetPassword, resetAdminPassword } from "../controllers/adminAuthController.js";
-import { dashboard, plans, activeInvestments, signals, activeSignals } from "../controllers/adminController.js";
+import { dashboard, plans, investments, activeInvestments, signals, activeSignals } from "../controllers/adminController.js";
 import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal, deleteDeposit, processDeposit, viewDepositImage, viewDepositProof } from "../controllers/adminFinanceController.js";
 import { listLoanApplications, updateLoanStatus, deleteLoanApplication } from "../controllers/adminLoanController.js";
 import { showCourses, addCourse, updateCourse, deleteCourse, showLessons, addLesson, updateLesson, deleteLesson, showCategories, addCategory, deleteCategory, lessonsWithoutCourse, uploadCourseImage } from "../controllers/adminMembershipController.js";
@@ -81,6 +81,7 @@ router.get("/admin/dashboard/new-plan", newLegacyPlanPage);
 router.get("/admin/dashboard/edit-plan/:id", editLegacyPlanPage);
 router.post("/admin/dashboard/addplan", createLegacyPlan);
 router.post("/admin/dashboard/updateplan", updateLegacyPlan);
+router.get("/admin/dashboard/investments", investments);
 router.get("/admin/dashboard/active-investments", activeInvestments);
 router.get("/admin/dashboard/signals", signals);
 router.get("/admin/dashboard/new-signal", newLegacySignalPage);
