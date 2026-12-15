@@ -92,7 +92,7 @@ async function processInvestment(pool, id, now, settings) {
     const weekday = now.getDay() !== 0 && now.getDay() !== 6;
     if (!weekday && settings.weekend_trade !== "on") {
       await connection.query(
-        "UPDATE investments SET last_growth = ?, profit_earned = COALESCE(profit_earned, 0) + ?, updated_at = NOW() WHERE id = ?",
+        "UPDATE investments SET last_growth = ?, updated_at = NOW() WHERE id = ?",
         [nextDrop, investment.id]
       );
       await connection.commit();
@@ -119,7 +119,7 @@ async function processInvestment(pool, id, now, settings) {
       [user.id, plan.name, increment]
     );
     await connection.query(
-      "UPDATE investments SET last_growth = ?, updated_at = NOW() WHERE id = ?",
+      "UPDATE investments SET last_growth = ?, profit_earned = COALESCE(profit_earned, 0) + ?, updated_at = NOW() WHERE id = ?",
       [nextDrop, increment, investment.id]
     );
     await connection.query(
