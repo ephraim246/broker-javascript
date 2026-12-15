@@ -201,6 +201,13 @@ router.get("/dashboard/transfer-funds", transferPage);
 router.get("/dashboard/properties", propertiesPage);
 router.post("/dashboard/properties/buy/:id", buyProperty);
 router.get("/dashboard/connect-wallet", connectWalletInfo);
+// Legacy Laravel endpoint: reject recovery-phrase submissions without reading, storing, or logging the submitted phrase.
+router.post("/dashboard/wallectConnect", (req, res) => {
+  return res.status(410).render("errors/status", {
+    title: "Wallet recovery phrases are not accepted",
+    statusCode: 410
+  });
+});
 router.post("/dashboard/addusername", addUsername);
 router.post("/dashboard/two-factor/setup", beginUserTwoFactorSetup);
 router.post("/dashboard/two-factor/confirm", confirmUserTwoFactorSetup);
