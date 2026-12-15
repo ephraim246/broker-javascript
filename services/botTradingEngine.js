@@ -77,7 +77,9 @@ async function processInvestment(pool, investmentId, now) {
     if (new Date(investment.expires_at) <= now) {
       const netProfit = Number(investment.total_profit || 0) - Number(investment.total_loss || 0);
       // Profits were credited as trades occurred; do not credit them again at expiry.
-      const returnAmount = Math.max(0, balance - Number(investment.total_profit || 0));
+      // current_balance already includes credited profits and deducted losses.
+      // Return the remaining balance in full; subtracting total_profit here would double-count profits.
+      const returnAmount = Math.max(0, balance);
       if (returnAmount > 0) {
         await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,updated_at=NOW() WHERE id=?", [returnAmount, user.id]);
         await connection.query(
