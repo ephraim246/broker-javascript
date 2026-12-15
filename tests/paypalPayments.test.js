@@ -74,7 +74,7 @@ test("PayPal capture and recovery lookup use authenticated provider endpoints", 
     assert.equal(captured.status, "COMPLETED");
     assert.equal(fetched.id, "ORDER-1234567890");
     assert.equal(calls[1].options.method, "POST");
-    assert.equal(calls[2].options.method, undefined);
+    assert.equal(calls[3].options.method, undefined);
   } finally {
     global.fetch = previousFetch;
     if (previousId === undefined) delete process.env.PAYPAL_CLIENT_ID; else process.env.PAYPAL_CLIENT_ID = previousId;
