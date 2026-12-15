@@ -77,6 +77,12 @@ The Laravel-compatible `/user/confirm-password` screen and POST endpoint are imp
 
 The web registration form supports the original Google reCAPTCHA v2 checkbox flow. When the platform setting `captcha` is `true`, configure `NOCAPTCHA_SITEKEY` and `NOCAPTCHA_SECRET` in `.env`. The browser widget is displayed and the server verifies `g-recaptcha-response` with Google's siteverify endpoint before creating the account. Missing keys, invalid tokens, and verification-service failures are rejected. The Laravel API registration endpoint remains unchanged because the original API registration action did not require CAPTCHA.
 
+## PayPal deposits
+
+PayPal deposits now use server-created Orders v2 and a server-side capture. The old Laravel callback credited the requested amount without verifying the PayPal order; the JavaScript version does not trust that callback. It verifies the captured order ID, account reference, amount, currency, and completed capture status before crediting the deposit exactly once. Deposit bonuses and referral commissions are recorded transactionally.
+
+Configure the PayPal client ID and secret in **Admin → Settings → Payment Settings**, or set `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET` in the server environment. `PAYPAL_MODE=sandbox` is the default; set it to `live` only when using live PayPal credentials and after sandbox tests pass. Never put the client secret in browser code. The admin gateway page does not display saved provider secrets; leave a secret field blank to keep its current value.
+
 ## Paystack deposits
 
 To enable Paystack checkout, set `APP_URL` to the public HTTPS URL of this application and configure the Paystack secret key either in **Admin → Settings → Payment Settings** or with `PAYSTACK_SECRET_KEY`. The callback endpoint is `/paystackcallback`. Keep the secret key on the server only; never expose it in browser code. The gateway verifies each transaction with Paystack before crediting the account, and uses the provider reference to prevent duplicate credits.
