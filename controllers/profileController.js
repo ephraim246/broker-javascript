@@ -3,6 +3,10 @@ import { getPool } from "../database/pool.js";
 import { createEmailVerificationUrl, emailVerificationEnabled } from "../services/emailVerification.js";
 import { sendVerificationEmail } from "../services/mailer.js";
 
+export function isValidProfileEmail(email) {
+  return typeof email === "string" && email.length <= 255 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);
+}
+
 export function isValidFortifyPassword(password) {
   return typeof password === "string" &&
     password.length >= 8 &&
