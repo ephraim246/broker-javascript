@@ -39,20 +39,25 @@ export async function adminLogin(req, res, next) {
       await getPool().query("UPDATE admins SET token_2fa=?,pass_2fa='false' WHERE id=?",[code,admin.id]);
       const [[settings]] = await getPool().query("SELECT site_name FROM settings WHERE id = 1 LIMIT 1");
       await sendAdminTwoFactorEmail(admin, settings?.site_name || "Broker", code);
-      req.session.regenerate(error=>{
-        if(error)return next(error);
-        req.session.pendingAdminId=admin.id;
-        req.session.pendingAdminAt=Date.now();
-        req.session.twoFactorAttempts=0;
-        res.redirect("/admin/two-factor");
+      req.session.regenerate(error => {
+        if (error) return next(error);
+        req.session.pendingAdminId = admin.id;
+        req.session.pendingAdminAt = Date.now();
+        req.session.twoFactorAttempts = 0;
+        req.session.save(saveError => {
+          if (saveError) return next(saveError);
+          res.redirect("/admin/two-factor");
+        });
       });
       return;
     }
-    req.session.adminId = admin.id;
     req.session.regenerate(error => {
       if (error) return next(error);
       req.session.adminId = admin.id;
-      res.redirect("/admin/dashboard");
+      req.session.save(saveError => {
+        if (saveError) return next(saveError);
+        res.redirect("/admin/dashboard");
+      });
     });
   } catch (error) { next(error); }
 }
@@ -60,7 +65,8 @@ export async function adminLogin(req, res, next) {
 export function adminLogout(req, res, next) {
   req.session.destroy(error => {
     if (error) return next(error);
-    res.clearCookie("connect.sid");
+    // Match the path used by express-session's default cookie configuration.
+    res.clearCookie("connect.sid", { path: "/" });
     res.redirect("/adminlogin/remedy");
   });
 }
