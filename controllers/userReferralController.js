@@ -4,7 +4,7 @@ export async function referralPage(req,res,next){
  try{
   const [[user]]=await getPool().query("SELECT id,name,username,ref_link,ref_bonus FROM users WHERE id=? LIMIT 1",[req.user.id]);
   const [settingsRows]=await getPool().query("SELECT site_name,site_address FROM settings WHERE id=1 LIMIT 1");
-  const [allUsers]=await getPool().query("SELECT id,name,l_name,username,ref_by,status,created_at FROM users WHERE ref_by IS NOT NULL ORDER BY created_at DESC");
+  const [allUsers]=await getPool().query("SELECT id,name,username,ref_by,status,created_at FROM users WHERE ref_by IS NOT NULL ORDER BY created_at DESC");
   const children=new Map();
   for(const member of allUsers){const key=String(member.ref_by);if(!children.has(key))children.set(key,[]);children.get(key).push(member)}
   const referrals=[];const queue=(children.get(String(req.user.id))||[]).map(member=>({member,level:0,parent:req.user.id}));
