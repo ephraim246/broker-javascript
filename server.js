@@ -83,6 +83,11 @@ app.use(async (req, res, next) => {
     } catch (error) { return next(error); }
   }
   res.locals.asset = function (filePath) { return "/" + String(filePath || "").replace(/^\/+/, ""); };
+  res.locals.round = function (value, decimals) {
+    const precision = Number.isInteger(Number(decimals)) ? Math.min(12, Math.max(0, Number(decimals))) : 0;
+    const amount = Number(value);
+    return Number.isFinite(amount) ? Number(amount.toFixed(precision)) : 0;
+  };
   res.locals.number_format = function (value, decimals) {
     const digits = Number.isInteger(Number(decimals)) ? Number(decimals) : 0;
     return Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
