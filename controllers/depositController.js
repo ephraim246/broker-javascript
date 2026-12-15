@@ -118,7 +118,7 @@ export async function startDeposit(req, res, next) {
     }
     if (name.toLowerCase() === "paypal") {
       const [[settings]] = await getPool().query("SELECT pp_ci, pp_cs, s_currency, currency FROM settings WHERE id = 1 LIMIT 1");
-      if (!settings?.pp_ci || !settings?.pp_cs) {
+      if (!(process.env.PAYPAL_CLIENT_ID || settings?.pp_ci) || !(process.env.PAYPAL_CLIENT_SECRET || settings?.pp_cs)) {
         flash(req, "message", "PayPal is not configured. Save the PayPal client ID and secret in Admin > Payment Settings.");
         return res.redirect("/dashboard/deposits");
       }
@@ -200,7 +200,7 @@ export async function showPayment(req, res, next) {
       intent: deposit.stripeClientSecret || "",
       stripePublishableKey: settings?.s_p_k || "",
       stripeCurrency: deposit.stripeCurrency || settings?.scurrency || settings?.currency || "",
-      paypalClientId: settings?.pp_ci || "",
+      paypalClientId: process.env.PAYPAL_CLIENT_ID || settings?.pp_ci || "",
       paypalCurrency: String(deposit.paypalCurrency || settings?.s_currency || settings?.currency || "USD").toUpperCase(),
       mem_plan_id: deposit.memPlanId,
       asset: deposit.asset,
