@@ -9,7 +9,7 @@ import { listLoanApplications, updateLoanStatus, deleteLoanApplication } from ".
 import { showCourses, addCourse, updateCourse, deleteCourse, showLessons, addLesson, updateLesson, deleteLesson, showCategories, addCategory, deleteCategory, lessonsWithoutCourse, uploadCourseImage } from "../controllers/adminMembershipController.js";
 import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount, markAdminNotificationRead, deleteAdminNotification, adminShowNotification } from "../controllers/notificationController.js";
 import { listKycApplications, showKycApplication, viewKycDocument, processKyc } from "../controllers/adminKycController.js";
-import { sendBulkUserEmail, fetchUsers, listManagedUsers, showManagedUser, showReferralPage, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, addUserSignalHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus, showUserInvestments, deleteManagedUser, sendManagedUserPasswordReset, switchManagedUser, stopManagedUserImpersonation, addManualTradeHistory, sendManagedUserEmail, updateManagedTradingProgress } from "../controllers/adminUserManagementController.js";
+import { sendBulkUserEmail, fetchUsers, listManagedUsers, showManagedUser, showReferralPage, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, addUserSignalHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus, showUserInvestments, showUserPlansForUserAdmin, markUserPlanProfit, markUserPlanLoss, deleteManagedUser, sendManagedUserPasswordReset, switchManagedUser, stopManagedUserImpersonation, addManualTradeHistory, sendManagedUserEmail, updateManagedTradingProgress } from "../controllers/adminUserManagementController.js";
 import { listBots, createBotPage, createBot, toggleBot, deleteBot, editBotPage, updateBot, showBotPage } from "../controllers/adminBotController.js";
 import { createTask, updateTask, deleteTask, completeTask, assignUser, convertLead, newTaskPage, listTasks, myTasks, listLeads, listAssignedLeads, listCustomers, listAgents } from "../controllers/adminCrmController.js";
 import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent, showFrontpageEditor } from "../controllers/adminFrontendController.js";
@@ -114,6 +114,9 @@ router.get("/admin/dashboard/manageusers", listManagedUsers);
 router.get("/admin/dashboard/viewuser/:id", showManagedUser);
 router.get("/admin/dashboard/loginactivity/:id", loginActivity);
 router.get("/admin/dashboard/investments/:id", showUserInvestments);
+router.get("/admin/dashboard/user-plans/:id", showUserPlansForUserAdmin);
+router.post("/admin/dashboard/markprofit/:id", markUserPlanProfit);
+router.post("/admin/dashboard/markloss/:id", markUserPlanLoss);
 router.post("/admin/dashboard/clearactivity/:id", clearActivity);
 router.get("/admin/dashboard/login-activity/:id", loginActivity);
 router.post("/admin/dashboard/clear-activity/:id", clearActivity);
