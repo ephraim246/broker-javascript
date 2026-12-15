@@ -148,6 +148,25 @@ export async function startDeposit(req, res, next) {
   } catch (error) { next(error); }
 }
 
+export async function legacyCoinPaymentsStart(req, res, next) {
+  const requestedUserId = String(req.params.ui || "");
+  if (requestedUserId !== String(req.user?.id || "")) {
+    return res.status(403).send("The CoinPayments account reference does not match your signed-in account.");
+  }
+  if (String(req.params.msg || "") !== "new") {
+    return res.status(410).send("Legacy client-side CoinPayments credit callbacks are disabled. Deposits are credited only after a verified CoinPayments IPN.");
+  }
+  const amount = Number(req.params.amount);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return res.status(400).send("Invalid deposit amount.");
+  }
+  const methods = { BTC: "Bitcoin", ETH: "Ethereum", LTC: "Litecoin", BUSD: "BUSD", USDT: "USDT" };
+  const method = methods[String(req.params.coin || "").toUpperCase()];
+  if (!method) return res.status(400).send("Unsupported CoinPayments currency.");
+  req.body = Object.assign({}, req.body || {}, { amount: String(amount), payment_method: method });
+  return startDeposit(req, res, next);
+}
+
 export async function showPayment(req, res, next) {
   try {
     const deposit = req.session.deposit;
