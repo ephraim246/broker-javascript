@@ -7,6 +7,51 @@ async function getRows(sql, params = []) {
   return rows;
 }
 
+let cachedBtcUsdPrice = null;
+let cachedBtcUsdAt = 0;
+
+async function getBitcoinUsdPrice() {
+  const now = Date.now();
+  if (cachedBtcUsdPrice && now - cachedBtcUsdAt < 5 * 60 * 1000) {
+    return cachedBtcUsdPrice;
+  }
+
+  const providers = [
+    async function () {
+      const response = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd", {
+        signal: AbortSignal.timeout(5000)
+      });
+      if (!response.ok) return null;
+      const data = await response.json();
+      return data?.bitcoin?.usd;
+    },
+    async function () {
+      const response = await fetch("https://min-api.cryptocompare.com/data/price?fsym=BTC&tsyms=USD", {
+        signal: AbortSignal.timeout(5000)
+      });
+      if (!response.ok) return null;
+      const data = await response.json();
+      return data?.USD;
+    }
+  ];
+
+  for (const getQuote of providers) {
+    try {
+      const quote = Number(await getQuote());
+      if (Number.isFinite(quote) && quote > 0) {
+        cachedBtcUsdPrice = quote;
+        cachedBtcUsdAt = now;
+        return quote;
+      }
+    } catch (error) {
+      // Try the next provider; a quote outage must not break the dashboard.
+    }
+  }
+
+  // Keep the last valid quote rather than treating a failed request as zero.
+  return cachedBtcUsdPrice;
+}
+
 export async function dashboard(req, res, next) {
   const connection = await getPool().getConnection();
   try {
@@ -38,6 +83,8 @@ export async function dashboard(req, res, next) {
     }
 
     await ensureCryptoAccount(connection, userId);
+    const btcUsdPrice = await getBitcoinUsdPrice();
+    const btcBalance = btcUsdPrice ? Number(user.account_bal || 0) / btcUsdPrice : null;
     const [[deposit]] = await connection.query("SELECT COALESCE(SUM(amount),0) AS total FROM deposits WHERE user = ? AND status = 'Processed'", [userId]);
     const [[withdrawal]] = await connection.query("SELECT COALESCE(SUM(amount),0) AS total FROM withdrawals WHERE user = ? AND status = 'Processed'", [userId]);
     const [[membership]] = user.mem_plan_id ? await connection.query("SELECT * FROM mem_plans WHERE id = ? LIMIT 1", [user.mem_plan_id]) : [[null]];
@@ -51,7 +98,7 @@ export async function dashboard(req, res, next) {
       settings,
       user,
       deposited: Number(deposit.total || 0),
-      btcBalance: null,
+      btcBalance,
       mem_plan: membership || null,
       total_withdrawal: Number(withdrawal.total || 0),
       trading_accounts: Number(tradingAccounts.total || 0),
