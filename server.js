@@ -37,7 +37,7 @@ app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true, verify: function (req, res, buffer) { if (req.originalUrl.split("?")[0] === "/coinpayments/ipn") req.rawBody = Buffer.from(buffer); } }));
 app.use(express.json({ verify: function (req, res, buffer) { if (req.originalUrl.split("?")[0] === "/stripe/webhook") req.rawBody = Buffer.from(buffer); } }));
 app.use(methodOverride("_method"));
 // Older KYC submissions may still reference files in public/uploads. Block
