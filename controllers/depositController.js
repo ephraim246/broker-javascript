@@ -577,7 +577,6 @@ export async function capturePaypalDeposit(req, res, next) {
     if (String(captured.id || "") === "" ||
         String(captured.id || "") === "undefined" ||
         String(captured.status || "").toUpperCase() !== "COMPLETED" ||
-        String(captured.status || "").toUpperCase() !== "COMPLETED" ||
         String(unit?.custom_id || "") !== String(req.user.id) ||
         String(unit?.reference_id || "") !== String(deposit.paypalReference) ||
         !Number.isFinite(capturedAmount) || Math.abs(capturedAmount - expectedAmount) > 0.01 ||
