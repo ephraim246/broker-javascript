@@ -222,6 +222,15 @@ jobs:
             cat user-login.html || true
             exit 1
           fi
+          for path in /dashboard /dashboard/account-settings /dashboard/deposits /dashboard/tradinghistory /dashboard/accounthistory /dashboard/withdrawals /dashboard/notification /dashboard/loan /dashboard/referuser /dashboard/nfts /dashboard/trade /dashboard/asset-balance /dashboard/swap-history /dashboard/bot-trading /dashboard/properties /dashboard/connect-wallet /dashboard/transfer-funds; do
+            USER_PAGE_STATUS="$(curl -sS -o /tmp/user-page.html -w "%{http_code}" -b user-cookies.txt "http://127.0.0.1:3000$path")"
+            if [ "$USER_PAGE_STATUS" != "200" ]; then
+              echo "User page $path returned HTTP $USER_PAGE_STATUS"
+              cat server.log
+              cat /tmp/user-page.html || true
+              exit 1
+            fi
+          done
           TOKEN_PAGE_STATUS="$(curl -sS -o api-tokens.html -w "%{http_code}" -b user-cookies.txt http://127.0.0.1:3000/dashboard/api-tokens)"
           if [ "$TOKEN_PAGE_STATUS" != "200" ]; then
             echo "API token page returned HTTP $TOKEN_PAGE_STATUS"
