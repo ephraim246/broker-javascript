@@ -68,7 +68,7 @@ async function processCopyTrade(pool, id, now) {
     );
     await connection.query(
       "INSERT INTO notifications (user_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, 'success', 0, ?, ?, NOW(), NOW())",
-      [user.id, "Copy Trading Profit", "Your copy trading with " + trade.name + " generated " + (user.currency || "") + amount + " (" + percentage + "%).", trade.id, "App\\Models\\User_copytradings"]
+      [user.id, "Copy Trading Profit", "Your copy trading with " + trade.name + " generated " + (user.currency || "") + amount + " (" + percentage + "%).", trade.id, "User_copytradings"]
     );
 
     await connection.commit();
