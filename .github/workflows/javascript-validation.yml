@@ -195,5 +195,31 @@ jobs:
             cat server.log
             exit 1
           fi
-          echo "MySQL schema, local seed, administrator login, session cookie, dashboard, admin pages, and payment-method CRUD smoke tests passed."
+          TOKEN_PAGE_STATUS="$(curl -sS -o api-tokens.html -w "%{http_code}" -b cookies.txt http://127.0.0.1:3000/dashboard/api-tokens)"
+          if [ "$TOKEN_PAGE_STATUS" != "200" ]; then
+            echo "API token page returned HTTP $TOKEN_PAGE_STATUS"
+            cat server.log
+            cat api-tokens.html || true
+            exit 1
+          fi
+          TOKEN_CREATE_STATUS="$(curl -sS -o api-token-create.html -w "%{http_code}" -b cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Content-Type: application/x-www-form-urlencoded" --data-urlencode "name=CI API token" http://127.0.0.1:3000/dashboard/api-tokens)"
+          if [ "$TOKEN_CREATE_STATUS" != "200" ]; then
+            echo "Creating an API token returned HTTP $TOKEN_CREATE_STATUS"
+            cat server.log
+            cat api-token-create.html || true
+            exit 1
+          fi
+          TOKEN_ID="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT id FROM personal_access_tokens WHERE name='CI API token' ORDER BY id DESC LIMIT 1")"
+          if [ -z "$TOKEN_ID" ]; then
+            echo "API token was not saved."
+            exit 1
+          fi
+          TOKEN_REVOKE_STATUS="$(curl -sS -o api-token-revoke.html -w "%{http_code}" -b cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Content-Type: application/x-www-form-urlencoded" --data-urlencode "_method=POST" -X POST "http://127.0.0.1:3000/dashboard/api-tokens/$TOKEN_ID/revoke")"
+          if [ "$TOKEN_REVOKE_STATUS" != "302" ]; then
+            echo "Revoking an API token returned HTTP $TOKEN_REVOKE_STATUS"
+            cat server.log
+            cat api-token-revoke.html || true
+            exit 1
+          fi
+          echo "MySQL schema, local seed, administrator login, session cookie, dashboard, admin pages, payment-method CRUD, and API-token CRUD smoke tests passed."
           cat server.log
