@@ -147,7 +147,7 @@ jobs:
             exit 1
           fi
           test -s admin-dashboard.html
-          for path in /admin/dashboard/leads /admin/dashboard/leadsassign /admin/dashboard/customer /admin/dashboard/agents /admin/dashboard/madmin /admin/dashboard/adminprofile /admin/dashboard/email-services /admin/dashboard/manage-crypto-assets; do
+          for path in /admin/dashboard/leads /admin/dashboard/leadsassign /admin/dashboard/customer /admin/dashboard/agents /admin/dashboard/madmin /admin/dashboard/adminprofile /admin/dashboard/email-services /admin/dashboard/manage-crypto-assets /admin/dashboard/settings/payment-settings; do
             PAGE_STATUS="$(curl -sS -o /tmp/admin-page.html -w "%{http_code}" -b cookies.txt "http://127.0.0.1:3000$path")"
             if [ "$PAGE_STATUS" != "200" ]; then
               echo "Admin page $path returned HTTP $PAGE_STATUS"
