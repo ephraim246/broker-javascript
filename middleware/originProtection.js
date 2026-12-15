@@ -1,5 +1,5 @@
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
-const EXEMPT_PREFIXES = ["/api/", "/cron", "/run-crypto-update", "/run-market-update", "/fetchMarket", "/market/prices", "/stripe/webhook", "/get-started"];
+const EXEMPT_PREFIXES = ["/api/", "/cron", "/run-crypto-update", "/run-market-update", "/fetchMarket", "/market/prices", "/stripe/webhook", "/coinpayments/ipn", "/get-started"];
 const STATE_CHANGING_GET_PATHS = [
   /^\/admin\/dashboard\/(?:deleteplan|deletesignal|deleteloan|deldeposit|pdeposit|clear-activity|clearacct|uublock|uunblock|off_mem_plan_status|on_mem_plan_status|trashsignal)\/[^/]+$/,
   /^\/admin\/dashboard\/(?:loanas|markas|signalmarkas)\/[^/]+\/[^/]+$/,
