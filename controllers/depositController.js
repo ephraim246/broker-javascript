@@ -5,7 +5,6 @@ import { randomBytes } from "node:crypto";
 import { getPool } from "../database/pool.js";
 import { sendDepositStatusEmail } from "../services/mailer.js";
 import { notifyDepositReceived } from "../services/notificationService.js";
-import { sendDepositStatusEmail } from "../services/mailer.js";
 import { createStripePaymentIntent, retrieveStripePaymentIntent, creditStripePaymentIntent, verifyStripeWebhookSignature } from "../services/stripePayments.js";
 import { createCoinPaymentsDeposit, getCoinPaymentsConfig, getCoinPaymentsTransactionInfo, verifyCoinPaymentsIpnSignature } from "../services/coinpayments.js";
 
