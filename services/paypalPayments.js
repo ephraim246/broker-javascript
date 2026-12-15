@@ -31,19 +31,29 @@ async function accessToken(config) {
   return body.access_token;
 }
 
-export function paypalAmountValue(amount) {
+const ZERO_DECIMAL_CURRENCIES = new Set(["BIF", "CLP", "DJF", "GNF", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "VND", "VUV", "XAF", "XOF", "XPF"]);
+const THREE_DECIMAL_CURRENCIES = new Set(["BHD", "JOD", "KWD", "OMR", "TND"]);
+
+export function paypalAmountValue(amount, currency = "USD") {
   const value = Number(amount);
   if (!Number.isFinite(value) || value <= 0 || value > 100000000) {
     throw new Error("PayPal deposit amount is invalid.");
   }
-  return value.toFixed(2);
+  const code = String(currency || "USD").toUpperCase();
+  const decimals = ZERO_DECIMAL_CURRENCIES.has(code) ? 0 : THREE_DECIMAL_CURRENCIES.has(code) ? 3 : 2;
+  const factor = 10 ** decimals;
+  const rounded = Math.round(value * factor);
+  if (Math.abs(value * factor - rounded) > 0.000001) {
+    throw new Error("PayPal deposit amount has too many decimal places for " + code + ".");
+  }
+  return (rounded / factor).toFixed(decimals);
 }
 
 export async function createPayPalOrder({ amount, currency, userId, depositReference }) {
   const config = await credentials();
   const token = await accessToken(config);
-  const value = paypalAmountValue(amount);
   const currencyCode = String(currency || "USD").toUpperCase();
+  const value = paypalAmountValue(amount, currencyCode);
   if (!/^[A-Z]{3}$/.test(currencyCode)) throw new Error("PayPal requires a valid three-letter currency code.");
   const response = await fetch(apiBase() + "/v2/checkout/orders", {
     method: "POST",
