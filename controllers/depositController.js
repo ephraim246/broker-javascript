@@ -62,8 +62,8 @@ export async function startDeposit(req, res, next) {
         flash(req, "message", "The selected crypto payment method has no CoinPayments currency configured.");
         return res.redirect("/dashboard/deposits");
       }
-      const appUrl = String(process.env.APP_URL || "").replace(/\\/$/, "");
-      if (!appUrl || !/^https:\\/\\//i.test(appUrl)) {
+      const appUrl = String(process.env.APP_URL || "").replace(/\/$/, "");
+      if (!appUrl || !/^https:\/\//i.test(appUrl)) {
         flash(req, "message", "The secure public APP_URL must be configured before accepting CoinPayments deposits.");
         return res.redirect("/dashboard/deposits");
       }
