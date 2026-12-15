@@ -18,6 +18,7 @@ import { flashLocals } from "./middleware/flash.js";
 import { attachSettings } from "./middleware/settings.js";
 import { getPool } from "./database/pool.js";
 import { protectCrossOriginRequests } from "./middleware/originProtection.js";
+import { blockBlacklistedIp } from "./middleware/blockBlacklistedIp.js";
 import { validateSessionSecret } from "./config/security.js";
 
 dotenv.config();
@@ -56,6 +57,7 @@ app.use("/uploads", async (req, res, next) => {
 });
 app.use(express.static(path.join(__dirname, "public")));
 app.use(session({ store: new MySQLSessionStore(), secret: process.env.SESSION_SECRET || "replace-before-deployment", resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: getSessionMaxAge(false) } }));
+app.use(blockBlacklistedIp);
 app.use((req, res, next) => {
   if (req.session?.userId) {
     req.session._clientIp = req.ip;
