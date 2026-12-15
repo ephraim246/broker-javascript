@@ -1,9 +1,38 @@
 import { getPool } from "../database/pool.js";
+import { sendUserNotificationEmail } from "../services/mailer.js";
 export async function createTask(req,res,next){try{const {tasktitle,note,delegation,start_date,end_date,priority}=req.body;if(!tasktitle||!delegation||!start_date||!end_date){req.session.flash={message:"Complete the required task fields."};return res.redirect("back")}await getPool().query("INSERT INTO tasks (title,note,designation,start_date,end_date,priority,status,created_at,updated_at) VALUES (?,?,?,?,?,?, 'Pending',NOW(),NOW())",[tasktitle,note||"",delegation,start_date,end_date,priority||"Normal"]);req.session.flash={success:"Task created and assigned."};res.redirect("back")}catch(e){next(e)}}
 export async function updateTask(req,res,next){try{const {id,tasktitle,note,delegation,start_date,end_date,priority}=req.body;await getPool().query("UPDATE tasks SET title=?,note=?,designation=?,start_date=?,end_date=?,priority=?,updated_at=NOW() WHERE id=?",[tasktitle,note,delegation,start_date,end_date,priority,id]);req.session.flash={success:"Task updated."};res.redirect("back")}catch(e){next(e)}}
 export async function deleteTask(req,res,next){try{await getPool().query("DELETE FROM tasks WHERE id=?",[req.params.id]);req.session.flash={success:"Task deleted."};res.redirect("back")}catch(e){next(e)}}
 export async function completeTask(req,res,next){try{await getPool().query("UPDATE tasks SET status='Completed',updated_at=NOW() WHERE id=?",[req.params.id]);req.session.flash={success:"Task completed."};res.redirect("back")}catch(e){next(e)}}
-export async function assignUser(req,res,next){try{const {user_name,admin}=req.body;await getPool().query("UPDATE users SET assign_to=? WHERE id=?",[admin,user_name]);req.session.flash={success:"User assigned to admin."};res.redirect("back")}catch(e){next(e)}}
+export async function assignUser(req, res, next) {
+  const userId = Number(req.body.user_name);
+  const adminId = Number(req.body.admin);
+  if (!Number.isSafeInteger(userId) || userId <= 0 || !Number.isSafeInteger(adminId) || adminId <= 0) {
+    req.session.flash = { message: "Choose a valid lead and manager." };
+    return res.redirect("back");
+  }
+  try {
+    const [[manager]] = await getPool().query("SELECT id, firstName, lastName, email FROM admins WHERE id = ? LIMIT 1", [adminId]);
+    const [[user]] = await getPool().query("SELECT id FROM users WHERE id = ? LIMIT 1", [userId]);
+    if (!manager || !user) {
+      req.session.flash = { message: "The selected lead or manager could not be found." };
+      return res.redirect("back");
+    }
+    await getPool().query("UPDATE users SET assign_to = ?, updated_at = NOW() WHERE id = ?", [String(adminId), userId]);
+    if (manager.email) {
+      try {
+        await sendUserNotificationEmail({
+          to: manager.email,
+          name: manager.firstName + " " + manager.lastName,
+          subject: "New lead assigned",
+          message: "A new user has been assigned to you. Sign in to your admin dashboard to review the lead."
+        });
+      } catch (mailError) { console.error("Lead assignment notification failed:", mailError.message); }
+    }
+    req.session.flash = { success: "User assigned to manager." };
+    return res.redirect("back");
+  } catch (error) { return next(error); }
+}
 export async function convertLead(req,res,next){try{await getPool().query("UPDATE users SET cstatus='Customer' WHERE id=?",[req.params.id]);req.session.flash={success:"User converted to customer."};res.redirect("back")}catch(e){next(e)}}
 
 export async function newTaskPage(req, res, next) {

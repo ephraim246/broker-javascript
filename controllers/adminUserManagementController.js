@@ -1,7 +1,6 @@
 import { getPool } from "../database/pool.js";
 import { createHash, randomBytes } from "node:crypto";
-import { sendPasswordResetEmail } from "../services/mailer.js";
-import { sendUserNotificationEmail } from "../services/mailer.js";
+import { sendPasswordResetEmail, sendUserNotificationEmail, sendCustomEmail } from "../services/mailer.js";
 function flash(req, type, message) { req.session.flash = { [type]: message }; }
 function back(req, res, type, message) { flash(req, type, message); return res.redirect("back"); }
 
@@ -544,7 +543,7 @@ export async function sendBulkUserEmail(req, res, next) {
   try {
     let sql = "SELECT u.id, u.name, u.email FROM users u WHERE u.email IS NOT NULL AND u.email <> ''";
     const params = [];
-    if (category === "No active plans") sql += " AND NOT EXISTS (SELECT 1 FROM user_plans up WHERE up.user = u.id AND up.active = 'yes')";
+    if (category === "No active plans") sql += " AND NOT EXISTS (SELECT 1 FROM user_plans up WHERE (up.user = u.id OR up.user_id = u.id) AND (up.active = 'yes' OR up.status = 'active'))";
     else if (category === "No deposit") sql += " AND NOT EXISTS (SELECT 1 FROM deposits d WHERE d.user = u.id)";
     else if (category === "Select Users") {
       const ids = Array.isArray(req.body.users) ? req.body.users : [req.body.users];
@@ -558,7 +557,7 @@ export async function sendBulkUserEmail(req, res, next) {
     let sent = 0, failed = 0;
     for (const recipient of recipients) {
       try {
-        await sendUserNotificationEmail({ to: recipient.email, name: (greeting + " " + (title || recipient.name || "Investor")).trim(), subject, message });
+        await sendCustomEmail({ to: recipient.email, subject, message: greeting + " " + (title || "Investor") + " " + (recipient.name || "there") + ",\n\n" + message });
         sent++;
       } catch (mailError) {
         failed++;
