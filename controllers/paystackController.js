@@ -15,7 +15,7 @@ function paymentError(req,res,message,status=400){req.session.flash={message};re
 export async function startPaystackPayment(req,res,next){
  try{
   const amount=Number(req.body.amount);
-  if(!Number.isFinite(amount)||amount<=0||amount>100000000)return paymentError(req,res,"Enter a valid deposit amount.");
+  if(!Number.isFinite(amount)||amount<1||amount>100000000||Math.abs(amount*100-Math.round(amount*100))>0.000001)return paymentError(req,res,"Enter a valid deposit amount with no more than two decimal places.");
   const [[user]]=await getPool().query("SELECT id,name,email,phone FROM users WHERE id=? LIMIT 1",[req.user.id]);
   const [[settings]]=await getPool().query("SELECT s_currency,currency FROM settings WHERE id=1 LIMIT 1");
   if(!user||!settings)throw new Error("User or platform settings could not be loaded.");
@@ -47,7 +47,12 @@ export async function handlePaystackCallback(req,res,next){
   if(!settings)throw new Error("Platform settings could not be loaded.");
   if(String(payment.currency||"").toUpperCase()!==String(settings.s_currency||"NGN").toUpperCase())throw new Error("The verified payment currency does not match the platform currency.");
   const connection=await getPool().getConnection();
+  const lockName="paystack-deposit:"+reference;
+  let lockAcquired=false;
   try{
+   const [[lock]]=await connection.query("SELECT GET_LOCK(?, 15) AS acquired",[lockName]);
+   lockAcquired=Number(lock?.acquired)===1;
+   if(!lockAcquired)throw new Error("This Paystack payment is already being processed. Please retry.");
    await connection.beginTransaction();
    const [[already]]=await connection.query("SELECT id FROM deposits WHERE txn_id=? LIMIT 1 FOR UPDATE",[reference]);
    if(already){await connection.commit();req.session.flash={success:"This payment has already been credited."};return res.redirect("/dashboard/deposits")}
@@ -74,7 +79,7 @@ export async function handlePaystackCallback(req,res,next){
     }
    }
    await connection.commit();
-  }catch(error){await connection.rollback();throw error}finally{connection.release()}
+  }catch(error){await connection.rollback();throw error}finally{if(lockAcquired){try{await connection.query("SELECT RELEASE_LOCK(?)",[lockName])}catch{}}connection.release()}
   const [[owner]] = await getPool().query("SELECT name,email,currency FROM users WHERE id=? LIMIT 1", [userId]);
   if (owner?.email) {
    try {
