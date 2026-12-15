@@ -89,6 +89,7 @@ export async function startDeposit(req, res, next) {
         title: "Complete CoinPayments Deposit",
         amount: payment.amount,
         requestedAmount: amount,
+        fiatCurrency: settings?.s_currency || req.user.s_currency || "USD",
         coin,
         address: payment.address,
         qrCodeUrl: payment.qrCodeUrl,
@@ -333,17 +334,19 @@ export async function coinPaymentsIpn(req, res) {
     const expectedCurrency = String(stored.currency1 || "").toUpperCase();
     if (!Number.isFinite(expectedAmount) || !Number.isFinite(notifiedAmount) ||
         Math.abs(expectedAmount - notifiedAmount) > 0.01 ||
-        String(ipn.currency1 || "").toUpperCase() !== expectedCurrency) {
+        String(ipn.currency1 || "").toUpperCase() !== expectedCurrency ||
+        String(ipn.currency2 || "").toUpperCase() !== String(stored.currency2 || "").toUpperCase()) {
       await connection.rollback();
       return res.status(400).send("Payment amount or currency does not match.");
     }
 
     const gateway = await getCoinPaymentsTransactionInfo(transactionId);
     const gatewayStatus = Number(gateway.status);
-    const paidAmount = Number(gateway.amount1 || gateway.amount || expectedAmount);
+    const paidAmount = Number(gateway.amount1 || ipn.amount1 || expectedAmount);
     if (!Number.isFinite(gatewayStatus) || !(gatewayStatus >= 100 || gatewayStatus === 2) ||
         Math.abs(paidAmount - expectedAmount) > 0.01 ||
-        String(gateway.currency1 || expectedCurrency).toUpperCase() !== expectedCurrency) {
+        String(gateway.currency1 || expectedCurrency).toUpperCase() !== expectedCurrency ||
+        String(gateway.currency2 || stored.currency2).toUpperCase() !== String(stored.currency2).toUpperCase()) {
       await connection.rollback();
       return res.status(200).send("Payment is not confirmed yet.");
     }
