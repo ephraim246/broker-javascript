@@ -182,7 +182,7 @@ export async function sendUserNotificationEmail({ to, name, subject, message }) 
     to,
     subject: safeSubject,
     text: "Hello " + (name || "there") + ", " + String.fromCharCode(10, 10) + plainMessage,
-    html: "<!doctype html><html><body style=\\"font-family:Arial,sans-serif;background:#f3f4f6;padding:32px\\"><div style=\\"max-width:560px;margin:auto;background:#fff;border-radius:12px;padding:32px;color:#1f2937\\"><h2>" + escapeHtml(safeSubject) + "</h2><p>Hello " + safeName + ",</p><p>" + htmlMessage + "</p><p style=\\"font-size:12px;color:#6b7280\\">This is an account notification. If you believe it is incorrect, contact support.</p></div></body></html>"
+    html: "<!doctype html><html><body style=\"font-family:Arial,sans-serif;background:#f3f4f6;padding:32px\"><div style=\"max-width:560px;margin:auto;background:#fff;border-radius:12px;padding:32px;color:#1f2937\"><h2>" + escapeHtml(safeSubject) + "</h2><p>Hello " + safeName + ",</p><p>" + htmlMessage + "</p><p style=\"font-size:12px;color:#6b7280\">This is an account notification. If you believe it is incorrect, contact support.</p></div></body></html>"
   });
   return { sent: true };
 }
