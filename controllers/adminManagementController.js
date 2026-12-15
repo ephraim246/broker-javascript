@@ -9,3 +9,13 @@ export async function saveAdmin(req,res,next){try{const {fname,l_name,email,phon
 export async function updateAdminPassword(req,res,next){try{const {old_password,password,password_confirmation}=req.body;if(!password||password.length<8||password!==password_confirmation){flash(req,"message","New passwords must match and contain at least 8 characters.");return res.redirect("back")}const [[admin]]=await getPool().query("SELECT password FROM admins WHERE id=?",[req.session.adminId]);if(!admin||!(await bcrypt.compare(old_password||"",admin.password))){flash(req,"message","Incorrect current password.");return res.redirect("back")}const hash=await bcrypt.hash(password,12);await getPool().query("UPDATE admins SET password=?,updated_at=NOW() WHERE id=?",[hash,req.session.adminId]);flash(req,"success","Password changed successfully.");res.redirect("back")}catch(e){next(e)}}
 export async function updateAdminProfile(req,res,next){try{const {name,lname,phone,token}=req.body;await getPool().query("UPDATE admins SET firstName=?,lastName=?,phone=?,enable_2fa=?,updated_at=NOW() WHERE id=?",[name,lname,phone||null,token,req.session.adminId]);flash(req,"success","Admin profile updated.");res.redirect("back")}catch(e){next(e)}}
 export async function changeAdminStyle(req,res,next){try{const style=["true","1","on"].includes(String(req.body.style).toLowerCase())?"dark":"light";await getPool().query("UPDATE admins SET dashboard_style=? WHERE id=?",[style,req.session.adminId]);res.json({success:"Changed",dashboard_style:style})}catch(e){next(e)}}
+
+
+export async function listManagers(req, res, next) {
+  try {
+    const [managers] = await getPool().query(
+      "SELECT id, firstName, lastName, email, phone, type, status, acnt_type_active FROM admins ORDER BY id DESC"
+    );
+    return res.render("admin/managers", { title: "Managers", managers });
+  } catch (error) { return next(error); }
+}

@@ -31,3 +31,42 @@ export async function myTasks(req, res, next) {
     return res.render("admin/vtask", { title: "My Tasks", tasks });
   } catch (error) { return next(error); }
 }
+
+
+export async function listLeads(req, res, next) {
+  try {
+    const [users] = await getPool().query(
+      "SELECT u.*, CONCAT(COALESCE(a.firstName,''), ' ', COALESCE(a.lastName,'')) AS assigned_admin_name FROM users u LEFT JOIN admins a ON CAST(a.id AS CHAR) = u.assign_to WHERE u.cstatus IS NULL ORDER BY u.id DESC"
+    );
+    const [admins] = await getPool().query("SELECT id, firstName, lastName FROM admins ORDER BY firstName, lastName");
+    return res.render("admin/leads", { title: "Manage Leads", users, admin: admins });
+  } catch (error) { return next(error); }
+}
+
+export async function listAssignedLeads(req, res, next) {
+  try {
+    const [users] = await getPool().query(
+      "SELECT u.*, CONCAT(COALESCE(a.firstName,''), ' ', COALESCE(a.lastName,'')) AS assigned_admin_name FROM users u LEFT JOIN admins a ON CAST(a.id AS CHAR) = u.assign_to WHERE u.cstatus IS NULL AND u.assign_to = ? ORDER BY u.id DESC",
+      [String(req.session.adminId)]
+    );
+    return res.render("admin/lead_asgn", { title: "Assigned Leads", users });
+  } catch (error) { return next(error); }
+}
+
+export async function listCustomers(req, res, next) {
+  try {
+    const [users] = await getPool().query(
+      "SELECT id, name, email, phone, status, account_bal, created_at FROM users WHERE cstatus = 'Customer' ORDER BY id DESC"
+    );
+    return res.render("admin/customer", { title: "Customers", users });
+  } catch (error) { return next(error); }
+}
+
+export async function listAgents(req, res, next) {
+  try {
+    const [agents] = await getPool().query(
+      "SELECT a.id, a.agent, a.total_refered, a.total_activated, a.earnings, u.name AS agent_name FROM agents a LEFT JOIN users u ON u.id = CAST(a.agent AS UNSIGNED) ORDER BY a.id DESC"
+    );
+    return res.render("admin/agents", { title: "Agents", agents });
+  } catch (error) { return next(error); }
+}
