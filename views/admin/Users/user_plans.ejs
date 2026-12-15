@@ -37,10 +37,12 @@
                       <form method="post" action="/admin/dashboard/markas/expired/<%= plan.id %>" class="d-inline">
                         <button type="submit" class="btn btn-warning btn-sm mb-1">Expire</button>
                       </form>
-                    <% } else { %>
+                    <% } else if (Number(plan.profit_earned || 0) === 0) { %>
                       <form method="post" action="/admin/dashboard/markas/yes/<%= plan.id %>" class="d-inline">
                         <button type="submit" class="btn btn-outline-success btn-sm mb-1">Mark active</button>
                       </form>
+                    <% } else { %>
+                      <span class="badge badge-secondary">Settled</span>
                     <% } %>
                     <form method="post" action="/admin/dashboard/deleteplan/<%= plan.id %>" class="d-inline" onsubmit="return confirm('Delete this trade record?')">
                       <button type="submit" class="btn btn-outline-danger btn-sm mb-1">Delete trade</button>
