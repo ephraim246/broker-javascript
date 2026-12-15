@@ -1,0 +1,27 @@
+<% layout("layouts/app") -%>
+<%- include("admin/topmenu") %>
+<%- include("admin/sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <h1 class="title1">Admin profile</h1>
+  <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
+  <div class="card p-4 mb-4">
+    <h5>Profile information</h5>
+    <form method="post" action="/admin/profile">
+      <div class="form-group"><label>First name</label><input class="form-control" name="name" value="<%= admin?.firstName || '' %>" required></div>
+      <div class="form-group"><label>Last name</label><input class="form-control" name="lname" value="<%= admin?.lastName || '' %>" required></div>
+      <div class="form-group"><label>Phone</label><input class="form-control" name="phone" value="<%= admin?.phone || '' %>"></div>
+      <div class="form-group"><label>Two-factor authentication</label><select class="form-control" name="token"><option value="disabled" <%= admin?.enable_2fa === 'disabled' ? 'selected' : '' %>>Disabled</option><option value="enabled" <%= admin?.enable_2fa === 'enabled' ? 'selected' : '' %>>Enabled</option></select></div>
+      <button class="btn btn-primary">Save profile</button>
+    </form>
+  </div>
+  <div class="card p-4">
+    <h5>Change password</h5>
+    <form method="post" action="/admin/profile/password">
+      <div class="form-group"><label>Current password</label><input class="form-control" type="password" name="old_password" autocomplete="current-password" required></div>
+      <div class="form-group"><label>New password</label><input class="form-control" type="password" name="password" minlength="8" autocomplete="new-password" required></div>
+      <div class="form-group"><label>Confirm new password</label><input class="form-control" type="password" name="password_confirmation" minlength="8" autocomplete="new-password" required></div>
+      <button class="btn btn-primary">Change password</button>
+    </form>
+  </div>
+</div></div></div>
