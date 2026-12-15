@@ -301,6 +301,10 @@ router.post("/admin/user-plans/:id/status", updateUserPlanStatusAdmin);
 router.post("/admin/user-plans/:id/approve", approveUserPlanAdmin);
 router.post("/admin/user-plans/:id/cancel", cancelUserPlanAdmin);
 router.post("/admin/user-plans/:id/payout", addUserPlanPayoutAdmin);
+router.get("/admin/dashboard/copytrading", function (req, res) { return res.redirect("/admin/copy"); });
+router.get("/admin/dashboard/new-copytrading", function (req, res) { return res.redirect("/admin/copy/create"); });
+router.get("/admin/dashboard/edit-copytrading/:id", function (req, res) { return res.redirect("/admin/copy/" + encodeURIComponent(req.params.id) + "/edit"); });
+router.get("/admin/dashboard/active-copytrading", function (req, res) { return res.redirect("/admin/copy/active-trades"); });
 router.get("/admin/copy", listCopyExperts);
 router.get("/admin/copy/create", createCopyExpertPage);
 router.get("/admin/copy/:id/edit", editCopyExpertPage);
@@ -354,6 +358,7 @@ router.post("/admin/dashboard/savecontents", saveContent);
 router.post("/admin/dashboard/updatecontents", updateContent);
 
 // Laravel-compatible application and platform settings routes.
+router.get("/admin/dashboard/settings", function (req, res) { return res.redirect("/admin/dashboard/settings/payment-settings"); });
 router.get("/admin/dashboard/settings/app-settings", showAppSettings);
 router.get("/admin/dashboard/settings/payment-settings", showPaymentSettings);
 router.post("/admin/dashboard/addwdmethod", uploadPaymentBarcode, addPaymentMethod);
