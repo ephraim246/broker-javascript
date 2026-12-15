@@ -48,6 +48,23 @@ export async function processAutomaticRoi(req, res, next) {
           await connection.query("UPDATE user_plans SET status = 'completed', last_payout_at = ?, updated_at = NOW() WHERE id = ?", [now, item.id]);
           await connection.commit();
           completed++;
+          if (item.sendinvplanemail === "Yes" && item.email) {
+            try {
+              const currency = String(settings.currency || "");
+              const invested = Number(locked.invested_amount || 0);
+              const profit = Number(locked.total_profit || 0);
+              await sendUserNotificationEmail({
+                to: item.email,
+                name: item.user_name,
+                subject: "Investment Plan Completed: " + item.plan_name,
+                message: "Your investment plan " + item.plan_name + " has completed. Invested amount: " +
+                  currency + invested.toFixed(2) + ". Recorded profit: " + currency + profit.toFixed(2) +
+                  ". Capital return: " + (settings.return_capital ? "Your invested capital was returned to your account." : "Capital return is not enabled by the platform.")
+              });
+            } catch (emailError) {
+              console.error("Plan completion email failed for user plan " + item.id + ":", emailError.message);
+            }
+          }
           continue;
         }
         const min = Number(item.min_return || 0);
