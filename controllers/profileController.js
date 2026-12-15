@@ -4,7 +4,7 @@ import { createEmailVerificationUrl, emailVerificationEnabled } from "../service
 import { sendVerificationEmail } from "../services/mailer.js";
 
 export function isValidProfileEmail(email) {
-  return typeof email === "string" && email.length <= 255 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);
+  return typeof email === "string" && email.length <= 255 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 export function isValidFortifyPassword(password) {
