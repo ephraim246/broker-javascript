@@ -58,7 +58,10 @@ export async function startDeposit(req, res, next) {
     }
     if (method.methodtype === "crypto") {
       const coinByMethod = { Bitcoin: "BTC", Ethereum: "ETH", Litecoin: "LTC", BUSD: "BUSD", USDT: "USDT.TRC20" };
-      const coin = String(method.network || method.wallettype || coinByMethod[name] || "").toUpperCase();
+      const configuredCoin = String(method.network || method.wallettype || "").trim().toUpperCase();
+      const coin = configuredCoin === "TRC20" || configuredCoin === "ERC20" || configuredCoin === "BEP20"
+        ? "USDT." + configuredCoin
+        : configuredCoin || coinByMethod[name] || "";
       if (!coin) {
         flash(req, "message", "The selected crypto payment method has no CoinPayments currency configured.");
         return res.redirect("/dashboard/deposits");
