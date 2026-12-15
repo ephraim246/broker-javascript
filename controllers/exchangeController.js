@@ -67,7 +67,7 @@ export async function assetBalancePage(req, res, next) {
     finally { connection.release(); }
     const [[user]] = await pool.query("SELECT * FROM users WHERE id = ? LIMIT 1", [req.user.id]);
     const cryptoRates = { btc: 45000, eth: 3000, usdt: 1, ltc: 100, xrp: 0.6, bnb: 300, ada: 0.5, link: 15, aave: 100, bch: 250, xlm: 0.1 };
-    return res.render("user.asset", { title: "Exchange currency", cbalance, user: user || req.user, moresettings: settings, cryptoRates });
+    return res.render("user/asset", { title: "Exchange currency", cbalance, user: user || req.user, moresettings: settings, cryptoRates });
   } catch (error) { next(error); }
 }
 
