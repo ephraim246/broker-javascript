@@ -1,14 +1,3 @@
-<?php
-if (Auth('admin')->User()->dashboard_style == 'light') {
-    $bgmenu = 'blue';
-    $bg = 'light';
-    $text = 'dark';
-} else {
-    $bgmenu = 'dark';
-    $bg = 'dark';
-    $text = 'light';
-}
-?>
 <% layout("layouts/app") -%>
 <%- include("../topmenu") %>
     <%- include("../sidebar") %>
@@ -18,8 +7,8 @@ if (Auth('admin')->User()->dashboard_style == 'light') {
                 <div class="mt-2 mb-4">
                     <h1 class="title1 ">Account Profile Information</h1>
                 </div>
-                <x-danger-alert />
-                <x-success-alert />
+                <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+                <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
                 <div class="row profile">
 
                     <div class="p-2 col-md-8 offset-md-2">
