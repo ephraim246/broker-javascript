@@ -61,6 +61,61 @@
 })();
 </script>
 <% } %>
+<% } else if (payment_mode.name === "PayPal") { %>
+<main class="mx-auto max-w-3xl px-4 py-8">
+  <a href="/dashboard/deposits" class="mb-5 inline-block text-sm font-semibold text-blue-600">← Back to deposits</a>
+  <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Pay securely with PayPal</h1>
+    <p class="mt-2 text-gray-600 dark:text-gray-300">Deposit amount: <strong><%= paypalCurrency.toUpperCase() %> <%= number_format(amount, 2) %></strong></p>
+    <% if (!paypalClientId) { %>
+      <div class="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-800">PayPal is not configured. No payment has been taken. Return to deposits or contact support.</div>
+    <% } else { %>
+      <div id="paypal-button-container" class="mt-6"></div>
+      <p id="paypal-payment-error" class="mt-4 text-sm text-red-600" role="alert"></p>
+      <p class="mt-4 text-xs text-gray-500">PayPal processes your payment. Your account is credited only after the server captures and verifies the completed order.</p>
+    <% } %>
+  </section>
+</main>
+<% if (paypalClientId) { %>
+<script src="https://www.paypal.com/sdk/js?client-id=<%= encodeURIComponent(paypalClientId) %>&currency=<%= encodeURIComponent(paypalCurrency) %>&intent=capture"></script>
+<script>
+(function () {
+  var errorBox = document.getElementById("paypal-payment-error");
+  paypal.Buttons({
+    createOrder: function () {
+      return fetch("/dashboard/paypal/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}"
+      }).then(function (response) {
+        return response.json().then(function (data) {
+          if (!response.ok) throw new Error(data.error || "PayPal could not start the payment.");
+          return data.id;
+        });
+      });
+    },
+    onApprove: function (data) {
+      return fetch("/dashboard/paypal/capture-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderID: data.orderID })
+      }).then(function (response) {
+        return response.json().then(function (result) {
+          if (!response.ok || !result.success) throw new Error(result.error || "PayPal could not verify the payment.");
+          window.location.assign("/dashboard/deposits");
+        });
+      });
+    },
+    onError: function (error) {
+      errorBox.textContent = error.message || "PayPal payment failed. Please try again.";
+    },
+    onCancel: function () {
+      errorBox.textContent = "Payment was cancelled. You have not been charged.";
+    }
+  }).render("#paypal-button-container");
+})();
+</script>
+<% } %>
 <% } else { %>
 <main class="mx-auto max-w-3xl px-4 py-8">
   <a href="/dashboard/deposits" class="mb-5 inline-block text-sm font-semibold text-blue-600">← Back to deposits</a>
