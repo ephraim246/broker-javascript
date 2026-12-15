@@ -10,7 +10,8 @@
     "test": "node --test",
     "db:check": "node scripts/checkDatabase.js",
     "admin:create": "node scripts/createLocalAdmin.js",
-    "seed:local": "node scripts/seedLocalDefaults.js"
+    "seed:local": "node scripts/seedLocalDefaults.js",
+    "db:migrate": "node scripts/migrateDatabase.js"
   },
   "engines": {
     "node": ">=20"
