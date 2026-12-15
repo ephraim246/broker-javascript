@@ -125,7 +125,9 @@ async function applyStatement(connection, statement) {
     return;
   }
   if (/^CREATE\s+TABLE\b/i.test(statement)) {
-    const safeCreate = statement.replace(/^CREATE\s+TABLE\s+/i, "CREATE TABLE IF NOT EXISTS ");
+    const safeCreate = /^CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\b/i.test(statement)
+      ? statement
+      : statement.replace(/^CREATE\s+TABLE\s+/i, "CREATE TABLE IF NOT EXISTS ");
     await connection.query(safeCreate);
     return;
   }
