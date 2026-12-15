@@ -1,6 +1,6 @@
 <% layout("layouts/app") -%>
-<%- include("admin/topmenu") %>
-<%- include("admin/sidebar") %>
+<%- include("../../topmenu") %>
+<%- include("../../sidebar") %>
 <div class="main-panel"><div class="content"><div class="page-inner">
   <h1 class="title1">Crypto assets and exchange settings</h1>
   <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
@@ -23,7 +23,7 @@
     <h5>Supported crypto assets</h5>
     <p class="text-muted">Disable an asset only after checking that users do not hold a balance in it.</p>
     <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Asset</th><th>Symbol</th><th>Status</th><th>Action</th></tr></thead><tbody>
-      <%- include("admin/Settings/Crypto/assets") %>
+      <%- include("assets") %>
     </tbody></table></div>
   </div>
 </div></div></div>
