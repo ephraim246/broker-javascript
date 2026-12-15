@@ -1,6 +1,6 @@
 <% layout("layouts/app") -%>
-<%- include("admin/topmenu") %>
-<%- include("admin/sidebar") %>
+<%- include("topmenu") %>
+<%- include("sidebar") %>
 <div class="main-panel"><div class="content"><div class="page-inner">
   <div class="mt-2 mb-4"><h1 class="title1">Add New User to <%= settings?.site_name || "the community" %></h1><p>Create a user account from the admin dashboard.</p></div>
   <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
