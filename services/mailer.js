@@ -174,10 +174,15 @@ export async function sendAdminTwoFactorEmail(admin, siteName = "Broker", code) 
 
 export async function sendUserNotificationEmail({ to, name, subject, message }) {
   if (!to) return { sent: false };
+  const safeName = escapeHtml(name || "there");
+  const safeSubject = String(subject || "Account notification").replace(/[\\r\\n]+/g, " ").slice(0, 200);
+  const plainMessage = String(message || "");
+  const htmlMessage = escapeHtml(plainMessage).replace(/\\r?\\n/g, "<br>");
   await deliver({
     to,
-    subject: String(subject || "Account notification"),
-    text: "Hello " + (name || "there") + ", " + String.fromCharCode(10, 10) + String(message || "")
+    subject: safeSubject,
+    text: "Hello " + (name || "there") + ", " + String.fromCharCode(10, 10) + plainMessage,
+    html: "<!doctype html><html><body style=\\"font-family:Arial,sans-serif;background:#f3f4f6;padding:32px\\"><div style=\\"max-width:560px;margin:auto;background:#fff;border-radius:12px;padding:32px;color:#1f2937\\"><h2>" + escapeHtml(safeSubject) + "</h2><p>Hello " + safeName + ",</p><p>" + htmlMessage + "</p><p style=\\"font-size:12px;color:#6b7280\\">This is an account notification. If you believe it is incorrect, contact support.</p></div></body></html>"
   });
   return { sent: true };
 }
