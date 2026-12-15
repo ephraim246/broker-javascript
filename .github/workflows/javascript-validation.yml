@@ -228,7 +228,7 @@ jobs:
             echo "API token was not saved."
             exit 1
           fi
-          TOKEN_VALUE="$(grep -oE '[0-9]+\\|[a-f0-9]{64}' api-token-create.html | head -n 1)"
+          TOKEN_VALUE="$(grep -oE '[0-9]+\|[a-f0-9]{64}' api-token-create.html | head -n 1)"
           if [ -z "$TOKEN_VALUE" ]; then
             echo "The one-time API token was not displayed."
             exit 1
