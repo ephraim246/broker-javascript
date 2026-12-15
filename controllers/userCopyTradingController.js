@@ -77,7 +77,7 @@ export async function copyTradeAnalytics(req, res, next) {
   try {
     const [[copyTrade]] = await getPool().query(
       "SELECT * FROM user_copytradings WHERE id = ? AND user = ? LIMIT 1",
-      [req.params.id, req.user.id]
+      [req.params.id || req.params.copyTradeId, req.user.id]
     );
     if (!copyTrade) return res.status(404).json({ success: false, message: "Copy trade not found." });
     const parsedStartedAt = copyTrade.started_at ? new Date(copyTrade.started_at).getTime() : Date.now();
