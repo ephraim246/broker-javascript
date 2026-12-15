@@ -10,7 +10,7 @@ import { logoutOtherBrowserSessions } from "../controllers/browserSessionControl
 import { beginUserTwoFactorSetup, confirmUserTwoFactorSetup, disableUserTwoFactor, showUserTwoFactorRecoveryCodes, regenerateUserTwoFactorRecoveryCodes } from "../controllers/userTwoFactorController.js";
 import { getPool } from "../database/pool.js";
 import { requestWithdrawalOtp, verifyWithdrawalCode, completeWithdrawal } from "../controllers/withdrawalController.js";
-import { getDepositMethod, startDeposit, showPayment, saveDeposit, uploadDepositProof, completeStripeDeposit, stripeWebhook } from "../controllers/depositController.js";
+import { getDepositMethod, startDeposit, showPayment, saveDeposit, uploadDepositProof, completeStripeDeposit, stripeWebhook, legacyCoinPaymentsStart } from "../controllers/depositController.js";
 import { startPaystackPayment, handlePaystackCallback } from "../controllers/paystackController.js";
 import { startFlutterwavePayment, handleFlutterwaveCallback } from "../controllers/flutterwaveController.js";
 import { joinTrade, joinInvestmentPlan, cancelInvestment } from "../controllers/investmentController.js";
@@ -71,6 +71,7 @@ router.get("/dashboard/withdraw-funds", async (req, res, next) => {
 router.post("/dashboard/getotp", requestWithdrawalOtp);
 router.post("/dashboard/userwithdrawal", verifyWithdrawalCode);
 router.post("/dashboard/completewithdrawal", completeWithdrawal);
+router.get("/dashboard/cpay/:amount/:coin/:ui/:msg", legacyCoinPaymentsStart);
 router.get("/dashboard/get-method/:id", getDepositMethod);
 router.post("/dashboard/newdeposit", startDeposit);
 router.get("/dashboard/payment", showPayment);
