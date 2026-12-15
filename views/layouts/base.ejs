@@ -344,7 +344,7 @@
                     <!-- Language Selector (Desktop) -->
                     <div class="hidden md:block mr-4">
                         <select aria-label="Choose language" class="text-xs rounded-lg border border-gray-600 bg-gray-800 text-gray-200 px-2 py-1" onchange="window.location.href='/language/'+this.value">
-                        <% for (const [code, label] of Object.entries({en:'English',es:'Español',fr:'Français',de:'Deutsch',it:'Italiano',pt:'Português',ru:'Русский',zh:'中文',ja:'日本語',ar:'العربية',hi:'हिन्दी',yo:'Yorùbá'})) { %>
+                        <% for (const [code, label] of Object.entries({en:'English',es:'Español',fr:'Français',de:'Deutsch',it:'Italiano',pt:'Português',ru:'Русский',zh:'中文',ja:'日本語',ar:'العربية',hi:'हिन्दी'})) { %>
                           <option value="<%= code %>" <%= currentLocale === code ? "selected" : "" %>><%= label %></option>
                         <% } %>
                     </select>
