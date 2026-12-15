@@ -71,7 +71,7 @@ export async function signals(req, res, next) {
 export async function activeSignals(req, res, next) {
   try {
     const [signals] = await getPool().query(
-      "SELECT us.*, s.name AS signal_name, u.name AS user_name, u.currency AS user_currency FROM user_signals us LEFT JOIN signals s ON s.id = us.signal LEFT JOIN users u ON u.id = us.user ORDER BY us.id DESC"
+      "SELECT us.*, s.name AS signal_name, u.name AS user_name, u.currency AS user_currency FROM user_signals us LEFT JOIN signals s ON s.id = us.signals LEFT JOIN users u ON u.id = us.user ORDER BY us.id DESC"
     );
     res.render("admin/Signals/activesingnals", { title: "Active Trading Signals", signals });
   } catch (error) { next(error); }
