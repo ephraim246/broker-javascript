@@ -180,7 +180,7 @@ All endpoints reject requests unless `CRON_KEY` is configured and matches. Keep 
 
 ## Migration verification status (15 December 2026)
 
-A source-to-target repository inventory found 374 Laravel Blade view files, 61 Laravel migration files, and 57 Eloquent model files. The JavaScript target contains 239 EJS views and 10 SQL migration files. These are inventory counts, not a claim that every source file maps one-to-one; framework-generated and duplicated theme views may be consolidated in JavaScript.
+A source-to-target repository inventory found 374 Laravel Blade view files, 61 Laravel migration files, and 57 Eloquent model files. The JavaScript target contains 240 EJS views and 10 SQL migration files. These are inventory counts, not a claim that every source file maps one-to-one; framework-generated and duplicated theme views may be consolidated in JavaScript.
 
 The JavaScript target now includes account profile settings, two-factor authentication, browser-session management, notification pages, and Sanctum-compatible API token creation and revocation. The admin pages also have local fallback states when optional signal, trading-account, or course-provider credentials are not configured.
 
