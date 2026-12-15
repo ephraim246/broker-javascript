@@ -579,7 +579,7 @@ export async function capturePaypalDeposit(req, res, next) {
         String(captured.status || "").toUpperCase() !== "COMPLETED" ||
         String(unit?.custom_id || "") !== String(req.user.id) ||
         String(unit?.reference_id || "") !== String(deposit.paypalReference) ||
-        !Number.isFinite(capturedAmount) || Math.abs(capturedAmount - expectedAmount) > 0.01 ||
+        !Number.isFinite(capturedAmount) || Math.abs(capturedAmount - expectedAmount) > 0.000001 ||
         capturedCurrency !== String(deposit.paypalCurrency || "").toUpperCase()) {
       return res.status(400).json({ error: "PayPal did not confirm the expected amount, currency, and account." });
     }
