@@ -175,9 +175,9 @@ export async function sendAdminTwoFactorEmail(admin, siteName = "Broker", code) 
 export async function sendUserNotificationEmail({ to, name, subject, message }) {
   if (!to) return { sent: false };
   const safeName = escapeHtml(name || "there");
-  const safeSubject = String(subject || "Account notification").replace(/[\\r\\n]+/g, " ").slice(0, 200);
+  const safeSubject = String(subject || "Account notification").replace(/[\r\n]+/g, " ").slice(0, 200);
   const plainMessage = String(message || "");
-  const htmlMessage = escapeHtml(plainMessage).replace(/\\r?\\n/g, "<br>");
+  const htmlMessage = escapeHtml(plainMessage).replace(/\r?\n/g, "<br>");
   await deliver({
     to,
     subject: safeSubject,
