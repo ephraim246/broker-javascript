@@ -3,6 +3,12 @@ import { getPool } from "../database/pool.js";
 import { sendDepositStatusEmail } from "../services/mailer.js";
 
 const PAYSTACK_API="https://api.paystack.co";
+
+async function paystackSecretKey() {
+  if (process.env.PAYSTACK_SECRET_KEY) return process.env.PAYSTACK_SECRET_KEY;
+  const [[settings]] = await getPool().query("SELECT paystack_secret_key FROM paystacks WHERE id = 1 LIMIT 1");
+  return settings?.paystack_secret_key || "";
+}
 function baseUrl(req){return String(process.env.APP_URL||req.protocol+"://"+req.get("host")).replace(/\/$/,"")}
 function paymentError(req,res,message,status=400){req.session.flash={message};return res.redirect("/dashboard/payment")}
 
@@ -13,9 +19,10 @@ export async function startPaystackPayment(req,res,next){
   const [[user]]=await getPool().query("SELECT id,name,email,phone FROM users WHERE id=? LIMIT 1",[req.user.id]);
   const [[settings]]=await getPool().query("SELECT s_currency,currency FROM settings WHERE id=1 LIMIT 1");
   if(!user||!settings)throw new Error("User or platform settings could not be loaded.");
-  if(!process.env.PAYSTACK_SECRET_KEY)throw new Error("Paystack is not configured. Add PAYSTACK_SECRET_KEY to the server environment.");
+  const secretKey = await paystackSecretKey();
+  if(!secretKey)throw new Error("Paystack is not configured. Save the secret key in Admin > Payment Settings or set PAYSTACK_SECRET_KEY.");
   const reference="brk_"+randomUUID().replace(/-/g,"");
-  const response=await fetch(PAYSTACK_API+"/transaction/initialize",{method:"POST",headers:{authorization:"Bearer "+process.env.PAYSTACK_SECRET_KEY,"content-type":"application/json"},body:JSON.stringify({email:user.email,amount:Math.round(amount*100),currency:settings.s_currency||"NGN",reference,callback_url:baseUrl(req)+"/paystackcallback",metadata:{user_id:user.id,platform:"broker-javascript"}}),signal:AbortSignal.timeout(15000)});
+  const response=await fetch(PAYSTACK_API+"/transaction/initialize",{method:"POST",headers:{authorization:"Bearer "+secretKey,"content-type":"application/json"},body:JSON.stringify({email:user.email,amount:Math.round(amount*100),currency:settings.s_currency||"NGN",reference,callback_url:baseUrl(req)+"/paystackcallback",metadata:{user_id:user.id,platform:"broker-javascript"}}),signal:AbortSignal.timeout(15000)});
   const body=await response.json().catch(()=>({}));
   if(!response.ok||!body.status||!body.data?.authorization_url)throw new Error(body.message||"Paystack could not initialize this payment.");
   return res.redirect(body.data.authorization_url);
@@ -26,8 +33,9 @@ export async function handlePaystackCallback(req,res,next){
  const reference=String(req.query.reference||"").trim();
  if(!/^brk_[a-f0-9]{32}$/i.test(reference))return paymentError(req,res,"Paystack payment reference is invalid.");
  try{
-  if(!process.env.PAYSTACK_SECRET_KEY)throw new Error("Paystack is not configured.");
-  const response=await fetch(PAYSTACK_API+"/transaction/verify/"+encodeURIComponent(reference),{headers:{authorization:"Bearer "+process.env.PAYSTACK_SECRET_KEY,accept:"application/json"},signal:AbortSignal.timeout(15000)});
+  const secretKey = await paystackSecretKey();
+  if(!secretKey)throw new Error("Paystack is not configured.");
+  const response=await fetch(PAYSTACK_API+"/transaction/verify/"+encodeURIComponent(reference),{headers:{authorization:"Bearer "+secretKey,accept:"application/json"},signal:AbortSignal.timeout(15000)});
   const body=await response.json().catch(()=>({}));
   if(!response.ok||!body.status||body.data?.status!=="success")return paymentError(req,res,"Paystack could not confirm a successful payment.");
   const payment=body.data;
