@@ -113,6 +113,7 @@ router.get("/admin/dashboard/fetchusers", fetchUsers);
 router.get("/admin/dashboard/manageusers", listManagedUsers);
 router.get("/admin/dashboard/viewuser/:id", showManagedUser);
 router.get("/admin/dashboard/loginactivity/:id", loginActivity);
+router.get("/admin/dashboard/user-plans/:id", showUserPlanDetailsAdmin);
 router.get("/admin/dashboard/investments/:id", showUserInvestments);
 router.post("/admin/dashboard/clearactivity/:id", clearActivity);
 router.get("/admin/dashboard/login-activity/:id", loginActivity);
