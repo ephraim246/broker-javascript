@@ -44,13 +44,14 @@ export async function addReferral(req, res, next) {
   } catch (error) { next(error); }
 }
 export async function updateUser(req, res, next) {
-  const fields = ["name", "email", "country", "username", "phone", "ref_link", "currency", "s_currency"];
+  const fields = ["name", "email", "country", "username", "phone", "ref_link", "currency", "s_currency", "userupdate"];
   const updates = fields.filter(field => req.body[field] !== undefined);
-  if (!req.body.user_id || !updates.length) return back(req, res, "error", "No user details were provided.");
+  const userId = req.body.user_id || req.body.id;
+  if (!userId || !updates.length) return back(req, res, "error", "No user details were provided.");
   try {
     const values = updates.map(field => req.body[field]);
     const assignments = updates.map(field => "`" + field + "` = ?");
-    values.push(req.body.user_id);
+    values.push(userId);
     const [result] = await getPool().query("UPDATE users SET " + assignments.join(", ") + ", updated_at = NOW() WHERE id = ?", values);
     return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "User details updated successfully." : "User not found or no changes made.");
   } catch (error) { next(error); }
@@ -530,4 +531,40 @@ export async function showUserInvestments(req,res,next){
     );
     return res.render("admin/Users/user_investments",{title:user.name+" investment plans",user,plans});
   }catch(error){next(error)}
+}
+
+
+export async function sendBulkUserEmail(req, res, next) {
+  const category = String(req.body.category || "");
+  const subject = String(req.body.subject || "").trim();
+  const message = String(req.body.message || "").trim();
+  const greeting = String(req.body.greet || "Hello").trim().slice(0, 40);
+  const title = String(req.body.title || "Investor").trim().slice(0, 80);
+  if (!["All", "No active plans", "No deposit", "Select Users"].includes(category) || !subject || subject.length > 255 || !message || message.length > 10000) return back(req, res, "error", "Choose a recipient group and enter a subject and message.");
+  try {
+    let sql = "SELECT u.id, u.name, u.email FROM users u WHERE u.email IS NOT NULL AND u.email <> ''";
+    const params = [];
+    if (category === "No active plans") sql += " AND NOT EXISTS (SELECT 1 FROM user_plans up WHERE up.user = u.id AND up.active = 'yes')";
+    else if (category === "No deposit") sql += " AND NOT EXISTS (SELECT 1 FROM deposits d WHERE d.user = u.id)";
+    else if (category === "Select Users") {
+      const ids = Array.isArray(req.body.users) ? req.body.users : [req.body.users];
+      const validIds = [...new Set(ids.map(Number).filter(function (id) { return Number.isSafeInteger(id) && id > 0; }))];
+      if (!validIds.length) return back(req, res, "error", "Select at least one valid user.");
+      sql += " AND u.id IN (" + validIds.map(function () { return "?"; }).join(",") + ")";
+      params.push(...validIds);
+    }
+    sql += " ORDER BY u.id ASC LIMIT 2000";
+    const [recipients] = await getPool().query(sql, params);
+    let sent = 0, failed = 0;
+    for (const recipient of recipients) {
+      try {
+        await sendUserNotificationEmail({ to: recipient.email, name: (greeting + " " + (title || recipient.name || "Investor")).trim(), subject, message });
+        sent++;
+      } catch (mailError) {
+        failed++;
+        console.error("Bulk email delivery failed for user " + recipient.id + ":", mailError.message);
+      }
+    }
+    return back(req, res, failed ? "message" : "success", "Bulk email complete: " + sent + " sent, " + failed + " failed.");
+  } catch (error) { return next(error); }
 }

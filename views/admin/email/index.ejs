@@ -1,133 +1,41 @@
-@php
-if (Auth('admin')->User()->dashboard_style == 'light') {
-    $text = 'dark';
-    $bg = 'light';
-} else {
-    $text = 'light';
-    $bg = 'dark';
-}
-@endphp
 <% layout("layouts/app") -%>
 <%- include("admin/topmenu") %>
-    <%- include("admin/sidebar") %>
-    <div class="main-panel ">
-        <div class="content">
-            <div class="page-inner">
-                <div class="mt-2 mb-4">
-                    <h1 class="title1 text-<%= text %>">Send Email to users</h1>
-                </div>
-                <x-danger-alert />
-                <x-success-alert />
-
-                <div class="mb-5 row">
-                    <div class="col-md-12">
-                         <di>
-                            <a class='btn btn-primary' href='https://t.me/+VRumJJSKKGdjM2I0'>
-                                For help
-                            </a>
-                        </di>
-                        <div class="card p-2 shadow ">
-                            <div class="card-body">
-                                <form method="post" action="<%= route('sendmailtoall') %>">
-                                    
-                                    <div class=" form-group">
-                                        <h6 class="text-<%= text %>">Category</h6>
-                                        <select class="form-control  text-<%= text %>" id="category"
-                                            name="category">
-                                            <option value="All">All Users</option>
-                                            <option value="No active plans">Users without active investment plan</option>
-                                            <option value="No deposit">Users without any Deposit (likely to be new users)
-                                            </option>
-                                            <option value="Select Users">Choose Users</option>
-                                        </select>
-                                    </div>
-                                    <div class="form-group d-none" id="select-user-view">
-                                        <h6 class="text-<%= text %>">Select Users (<span
-                                                class="text-primary font-bold" id="numofusers">0</span>)
-                                        </h6>
-                                        <select onChange="SelectPage(this)" name="users[]" multiple
-                                            class="form-control select2  text-<%= text %>" style="width: 100%"
-                                            id="showusers"></select>
-                                    </div>
-                                    <div class=" form-group">
-                                        <h6 class="text-<%= text %>">Greeting/Title</h6>
-                                        <div class="input-group">
-                                            <input type="text" aria-label="Hello" value="Hello" name="greet"
-                                                class="form-control">
-                                            <input type="text" aria-label="Investor" value="Investor" name="title"
-                                                class="form-control">
-                                        </div>
-                                    </div>
-                                    <div class=" form-group">
-                                        <h6 class="text-<%= text %>">Subject</h6>
-                                        <input type="text" name="subject" class="form-control  text-<%= text %>"
-                                            placeholder="Subject" required>
-                                    </div>
-                                    <div class=" form-group">
-                                        <textarea placeholder="Type your message here" class="form-control  text-<%= text %> ckeditor" name="message"
-                                            row="8" placeholder="Type your message here" required></textarea>
-                                    </div>
-                                    <div class=" form-group">
-                                        <button type="submit" class="btn btn-secondary">
-                                            <span>Send</span>
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        var category = document.querySelector("#category")
-        if (category.value == "Select Users") {
-            document.querySelector("#select-user-view").classList.remove("d-none")
-        } else {
-            document.querySelector("#select-user-view").classList.add("d-none")
-        }
-
-        $('.select2').select2();
-
-        function SelectPage(elem) {
-            var options = elem.options
-            var count = 0
-            for (var i = 0; i < options.length; i++) {
-                if (options[i].selected) count++;
-            }
-            document.querySelector("#numofusers").textContent = count;
-        }
-
-
-        category.addEventListener('change', function() {
-            if (category.value == "Select Users") {
-                document.querySelector("#select-user-view").classList.remove("d-none")
-
-                var users = document.querySelector('#showusers')
-                fetch("<%= route('fetchusers') %>")
-                    .then(response => response.json())
-                    .then(data => {
-                        data.data.forEach(element => {
-                            var usersopt = document.createElement('option');
-                            usersopt.value = element.id;
-                            usersopt.innerHTML = element.name;
-                            users.appendChild(usersopt);
-                        });
-                    });
-
-            } else {
-                document.querySelector("#select-user-view").classList.add("d-none")
-            }
-        })
-    </script>
-
-@parent
-    <script src="//cdn.ckeditor.com/4.16.2/standard/ckeditor.js"></script>
-    <script type="text/javascript">
-        $(document).ready(function() {
-            $('.ckeditor').ckeditor();
-        });
-    </script>
-
+<%- include("admin/sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <h1 class="title1">Send email to users</h1>
+  <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
+  <div class="card p-4">
+    <form method="post" action="/admin/dashboard/sendmailtoall">
+      <div class="form-group"><label>Recipient group</label><select class="form-control" name="category" id="bulk-email-category" required><option value="All">All users</option><option value="No active plans">Users without active investment plans</option><option value="No deposit">Users without deposits</option><option value="Select Users">Choose specific users</option></select></div>
+      <div class="form-group" id="bulk-email-users" hidden><label>Select users</label><select class="form-control" id="bulk-email-user-list" name="users" multiple size="8"></select><small>Hold Ctrl (Windows) to select multiple users.</small></div>
+      <div class="form-group"><label>Greeting</label><input class="form-control" name="greet" value="Hello"></div>
+      <div class="form-group"><label>Recipient title</label><input class="form-control" name="title" value="Investor"></div>
+      <div class="form-group"><label>Subject</label><input class="form-control" name="subject" maxlength="255" required></div>
+      <div class="form-group"><label>Message</label><textarea class="form-control" name="message" rows="8" maxlength="10000" required></textarea></div>
+      <p class="text-muted">Limited to 2,000 recipients per request. Check the recipient group and message before sending.</p>
+      <button class="btn btn-primary" type="submit" onclick="return confirm('Send this email to the selected recipients?')">Send email</button>
+    </form>
+  </div>
+</div></div></div>
+<script>
+(function () {
+  var category = document.getElementById("bulk-email-category");
+  var wrapper = document.getElementById("bulk-email-users");
+  var list = document.getElementById("bulk-email-user-list");
+  var loaded = false;
+  category.addEventListener("change", function () {
+    wrapper.hidden = category.value !== "Select Users";
+    if (category.value !== "Select Users" || loaded) return;
+    fetch("/admin/dashboard/fetchusers").then(function (response) { return response.json(); }).then(function (result) {
+      (result.data || []).forEach(function (user) {
+        var option = document.createElement("option");
+        option.value = user.id;
+        option.textContent = (user.name || "User") + " — " + user.email;
+        list.appendChild(option);
+      });
+      loaded = true;
+    }).catch(function () { wrapper.insertAdjacentHTML("beforeend", '<p class="text-danger">Could not load users. Refresh and try again.</p>'); });
+  });
+})();
+</script>
