@@ -51,6 +51,17 @@ export async function plans(req, res, next) {
   } catch (error) { next(error); }
 }
 
+export async function investments(req, res, next) {
+  try {
+    const [plans] = await getPool().query(
+      "SELECT i.*, p.name AS plan_name, u.name AS user_name, u.currency AS user_currency FROM investments i LEFT JOIN plans p ON p.id = i.plan LEFT JOIN users u ON u.id = i.user WHERE i.active = 'yes' ORDER BY i.id DESC"
+    );
+    return res.render("admin/Plans/investment", { title: "Active investment plans", plans });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function activeInvestments(req, res, next) {
   try {
     const [plans] = await getPool().query(
