@@ -224,6 +224,42 @@ jobs:
             cat user-login.html || true
             exit 1
           fi
+          USER_ID="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT id FROM users WHERE email='user@localhost.test' LIMIT 1")"
+          mysql --host 127.0.0.1 --port 3306 --user root --password=root broker -e "INSERT INTO user_plans (plan,user,amount,active,assets,leverage,inv_duration,type,expire_date,activated_at,last_growth,created_at,updated_at) VALUES (1,$USER_ID,'100','yes','BTC',50,'1 Day','Buy',DATE_ADD(NOW(), INTERVAL 1 DAY),NOW(),NOW(),NOW(),NOW())"
+          USER_PLAN_ID="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT id FROM user_plans WHERE user=$USER_ID ORDER BY id DESC LIMIT 1")"
+          USER_PLANS_PAGE_STATUS="$(curl -sS -o user-plans.html -w "%{http_code}" -b cookies.txt "http://127.0.0.1:3000/admin/dashboard/user-plans/$USER_ID")"
+          if [ "$USER_PLANS_PAGE_STATUS" != "200" ]; then
+            echo "Admin user trades page returned HTTP $USER_PLANS_PAGE_STATUS"
+            cat server.log
+            cat user-plans.html || true
+            exit 1
+          fi
+          MARK_PROFIT_STATUS="$(curl -sS -o mark-profit.html -w "%{http_code}" -b cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Referer: http://127.0.0.1:3000/admin/dashboard/user-plans/$USER_ID" -X POST "http://127.0.0.1:3000/admin/dashboard/markprofit/$USER_PLAN_ID")"
+          if [ "$MARK_PROFIT_STATUS" != "302" ]; then
+            echo "Marking a legacy trade as profit returned HTTP $MARK_PROFIT_STATUS"
+            cat server.log
+            cat mark-profit.html || true
+            exit 1
+          fi
+          curl -sS -o mark-profit-repeat.html -w "%{http_code}" -b cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Referer: http://127.0.0.1:3000/admin/dashboard/user-plans/$USER_ID" -X POST "http://127.0.0.1:3000/admin/dashboard/markprofit/$USER_PLAN_ID" > /tmp/mark-profit-repeat-status
+          BALANCE_AFTER_REPEAT="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT account_bal FROM users WHERE id=$USER_ID")"
+          PROFIT_AFTER_REPEAT="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT profit_earned FROM user_plans WHERE id=$USER_PLAN_ID")"
+          if [ "$(cat /tmp/mark-profit-repeat-status)" != "302" ] || [ "$BALANCE_AFTER_REPEAT" != "100.00" ] || [ "$PROFIT_AFTER_REPEAT" != "50" ]; then
+            echo "Legacy trade profit settlement was not idempotent."
+            cat server.log
+            exit 1
+          fi
+          mysql --host 127.0.0.1 --port 3306 --user root --password=root broker -e "INSERT INTO user_plans (plan,user,amount,active,assets,leverage,inv_duration,type,expire_date,activated_at,last_growth,created_at,updated_at) VALUES (1,$USER_ID,'100','yes','ETH',50,'1 Day','Sell',DATE_ADD(NOW(), INTERVAL 1 DAY),NOW(),NOW(),NOW(),NOW())"
+          LOSS_PLAN_ID="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT id FROM user_plans WHERE user=$USER_ID ORDER BY id DESC LIMIT 1")"
+          MARK_LOSS_STATUS="$(curl -sS -o mark-loss.html -w "%{http_code}" -b cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Referer: http://127.0.0.1:3000/admin/dashboard/user-plans/$USER_ID" -X POST "http://127.0.0.1:3000/admin/dashboard/markloss/$LOSS_PLAN_ID")"
+          BALANCE_AFTER_LOSS="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT account_bal FROM users WHERE id=$USER_ID")"
+          LOSS_PROFIT="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT profit_earned FROM user_plans WHERE id=$LOSS_PLAN_ID")"
+          if [ "$MARK_LOSS_STATUS" != "302" ] || [ "$BALANCE_AFTER_LOSS" != "150.00" ] || [ "$LOSS_PROFIT" != "-50" ]; then
+            echo "Legacy trade loss settlement returned unexpected balances."
+            cat server.log
+            cat mark-loss.html || true
+            exit 1
+          fi
           for path in /dashboard /dashboard/account-settings /dashboard/deposits /dashboard/tradinghistory /dashboard/accounthistory /dashboard/withdrawals /dashboard/notification /dashboard/loan /dashboard/referuser /dashboard/nfts /dashboard/trade /dashboard/asset-balance /dashboard/swap-history /dashboard/bot-trading /dashboard/properties /dashboard/connect-wallet /dashboard/transfer-funds; do
             USER_PAGE_STATUS="$(curl -sS -o /tmp/user-page.html -w "%{http_code}" -b user-cookies.txt "http://127.0.0.1:3000$path")"
             if [ "$USER_PAGE_STATUS" != "200" ]; then
