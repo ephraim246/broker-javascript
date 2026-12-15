@@ -145,6 +145,8 @@ router.post("/dashboard/nfts/:id/sell", makeNftAvailable);
 router.post("/dashboard/nfts/:nftId/bid", placeBid);
 router.post("/dashboard/nfts/:nftId/buy", buyNft);
 router.get("/dashboard/trade", tradeMarkets);
+router.get("/dashboard/trade/api/type/:type", instrumentsByType);
+router.get("/dashboard/trade/api/search", searchInstruments);
 router.get("/dashboard/trade/search", searchInstruments);
 router.get("/dashboard/trade/type/:type", instrumentsByType);
 router.get("/dashboard/trade/:id", singleInstrument);
