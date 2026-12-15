@@ -255,7 +255,7 @@ export async function sendManagedUserPasswordReset(req, res, next) {
 
 export async function setRelatedStatus(req, res, next) {
   const config = {
-    plan: { table: "user_plans", column: "activate", values: ["yes", "no", "expired", "cancelled"] },
+    plan: { table: "user_plans", column: "active", values: ["yes", "no", "expired", "cancelled"] },
     loan: { table: "loans", column: "active", values: ["yes", "no", "active", "inactive"] },
     signal: { table: "user_signals", column: "status", values: ["ongoing", "completed", "cancelled", "yes", "no"] }
   };
@@ -305,7 +305,7 @@ export async function addManualTradeHistory(req, res, next) {
       throw new Error("The user's available balance is insufficient for this loss.");
     }
     const [planResult] = await connection.query(
-      "INSERT INTO user_plans (plan, user, amount, activate, active, assets, leverage, inv_duration, type, expire_date, activated_at, last_growth, created_at, updated_at) VALUES (1, ?, ?, 'expired', 'expired', ?, ?, ?, ?, ?, NOW(), NOW(), NOW(), NOW())",
+      "INSERT INTO user_plans (plan, user, amount, active, assets, leverage, inv_duration, type, expire_date, activated_at, last_growth, created_at, updated_at) VALUES (1, ?, ?, 'expired', ?, ?, ?, ?, NOW(), NOW(), NOW(), NOW())",
       [user.id, String(amount), asset, leverage, duration, tradeSide, expiresAt]
     );
     await connection.query(
@@ -532,6 +532,89 @@ export async function showUserInvestments(req,res,next){
   }catch(error){next(error)}
 }
 
+
+export async function showUserPlansForUserAdmin(req, res, next) {
+  try {
+    const userId = Number(req.params.id);
+    if (!Number.isSafeInteger(userId) || userId < 1) return res.status(400).send("Invalid user ID.");
+    const [[user]] = await getPool().query("SELECT id, name, email, currency FROM users WHERE id = ? LIMIT 1", [userId]);
+    if (!user) return res.status(404).render("errors/404", { title: "User not found" });
+    const [plans] = await getPool().query("SELECT * FROM user_plans WHERE user = ? ORDER BY id DESC", [userId]);
+    return res.render("admin/Users/user_plans", { title: user.name + " Clients Trades", user, plans });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function settleUserPlan(req, res, next, outcome) {
+  const planId = Number(req.params.id);
+  if (!Number.isSafeInteger(planId) || planId < 1) return res.status(400).send("Invalid trade ID.");
+  const connection = await getPool().getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[plan]] = await connection.query("SELECT * FROM user_plans WHERE id = ? LIMIT 1 FOR UPDATE", [planId]);
+    if (!plan) {
+      await connection.rollback();
+      return back(req, res, "error", "Trade not found.");
+    }
+    if (String(plan.active || "").toLowerCase() !== "yes" || Number(plan.profit_earned || 0) !== 0) {
+      await connection.rollback();
+      return back(req, res, "error", "This trade is not active or has already been settled.");
+    }
+    const amount = Number(plan.amount);
+    const leverage = Number(plan.leverage);
+    if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(leverage) || leverage < 1 || leverage > 100) {
+      await connection.rollback();
+      return back(req, res, "error", "The trade amount or leverage is invalid.");
+    }
+    const [[user]] = await connection.query("SELECT id, account_bal, roi FROM users WHERE id = ? LIMIT 1 FOR UPDATE", [plan.user]);
+    if (!user) {
+      await connection.rollback();
+      return back(req, res, "error", "Trade owner not found.");
+    }
+    const outcomeAmount = amount * leverage / 100;
+    const balanceCredit = outcome === "WIN" ? amount : amount * (100 - leverage) / 100;
+    const profitEarned = outcome === "WIN" ? outcomeAmount : -outcomeAmount;
+    if (outcome === "WIN") {
+      await connection.query(
+        "UPDATE users SET account_bal = COALESCE(account_bal,0) + ?, roi = COALESCE(roi,0) + ?, updated_at = NOW() WHERE id = ?",
+        [balanceCredit, outcomeAmount, user.id]
+      );
+    } else {
+      await connection.query(
+        "UPDATE users SET account_bal = COALESCE(account_bal,0) + ?, updated_at = NOW() WHERE id = ?",
+        [balanceCredit, user.id]
+      );
+    }
+    await connection.query(
+      "INSERT INTO tp__transactions (user, plan, amount, type, leverage, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW())",
+      [user.id, plan.assets || "Trade", String(outcomeAmount), outcome, leverage]
+    );
+    await connection.query(
+      "UPDATE user_plans SET active = 'expired', profit_earned = ?, updated_at = NOW() WHERE id = ? AND active = 'yes'",
+      [String(profitEarned), planId]
+    );
+    await connection.query(
+      "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, ?, ?, ?, 'info', 0, NOW(), NOW())",
+      [user.id, req.session.adminId || null, "Trade settled", "Your " + (plan.assets || "trade") + " trade was marked as " + outcome + "."]
+    );
+    await connection.commit();
+    return back(req, res, "success", "Trade has been marked as " + (outcome === "WIN" ? "profit" : "loss") + " successfully.");
+  } catch (error) {
+    try { await connection.rollback(); } catch {}
+    return next(error);
+  } finally {
+    connection.release();
+  }
+}
+
+export async function markUserPlanProfit(req, res, next) {
+  return settleUserPlan(req, res, next, "WIN");
+}
+
+export async function markUserPlanLoss(req, res, next) {
+  return settleUserPlan(req, res, next, "LOSE");
+}
 
 export async function sendBulkUserEmail(req, res, next) {
   const category = String(req.body.category || "");
