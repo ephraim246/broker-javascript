@@ -27,7 +27,7 @@ export async function mySignalsPage(req,res,next){
  ]);return res.render("user/msignals",{title:"Your Signals",settings:settingsRows[0]||{},signals,numOfPlan:countRows[0]?.total||0})}catch(e){next(e)}
 }
 export async function planDetailsPage(req,res,next){
- try{const [[plan]] = await getPool().query("SELECT i.*,p.name AS plan_name FROM investments i LEFT JOIN plans p ON p.id=i.plan WHERE i.id=? AND i.user=? LIMIT 1",[req.params.id,req.user.id]);if(!plan)return res.status(404).send("Plan not found.");const [transactions]=await getPool().query("SELECT * FROM tp_transactions WHERE type='ROI' AND user_plan_id=? ORDER BY id DESC",[plan.id]);return res.render("user/plandetails",{title:plan.plan_name||"Plan details",plan,transactions})}catch(e){next(e)}
+ try{const [[plan]] = await getPool().query("SELECT i.*,p.name AS plan_name FROM investments i LEFT JOIN plans p ON p.id=i.plan WHERE i.id=? AND i.user=? LIMIT 1",[req.params.id,req.user.id]);if(!plan)return res.status(404).send("Plan not found.");const [transactions]=await getPool().query("SELECT * FROM tp__transactions WHERE type='ROI' AND user_plan_id=? ORDER BY id DESC",[plan.id]);return res.render("user/plandetails",{title:plan.plan_name||"Plan details",plan,transactions})}catch(e){next(e)}
 }
 export async function signalMarketplacePage(req,res,next){
  try{const [[settings],[methods],[signals]] = await Promise.all([
