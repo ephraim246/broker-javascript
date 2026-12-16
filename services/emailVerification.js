@@ -77,6 +77,7 @@ export function isValidEmailVerificationLink(user, params, query) {
 }
 
 export function emailVerificationEnabled(settings) {
+  if (String(process.env.EMAIL_ENABLED || "true").toLowerCase() === "false") return false;
   return settings?.enable_verification === true ||
     settings?.enable_verification === 1 ||
     String(settings?.enable_verification || "").toLowerCase() === "true";
