@@ -11,26 +11,31 @@ export async function showAdminLogin(req, res, next) {
   } catch (error) { next(error); }
 }
 
+function redirectWithAdminFlash(req, res, next, path, message) {
+  req.session.flash = { message };
+  req.session.save(function (error) {
+    if (error) return next(error);
+    return res.redirect(path);
+  });
+}
+
 export async function adminLogin(req, res, next) {
   try {
     const email = String(req.body.email || "").trim().toLowerCase();
     const password = String(req.body.password || "");
     if (!email || !password) {
-      req.session.flash = { message: "Enter your email and password." };
-      return res.redirect("/adminlogin/remedy");
+      return redirectWithAdminFlash(req, res, next, "/adminlogin/remedy", "Enter your email and password.");
     }
     const attemptKey = loginAttemptKey(email, req.ip);
     const throttle = loginThrottleStatus(attemptKey);
     if (!throttle.allowed) {
-      req.session.flash = { message: "Too many sign-in attempts. Please try again in " + throttle.retryAfterSeconds + " seconds." };
-      return res.redirect("/adminlogin/remedy");
+      return redirectWithAdminFlash(req, res, next, "/adminlogin/remedy", "Too many sign-in attempts. Please try again in " + throttle.retryAfterSeconds + " seconds.");
     }
     const [rows] = await getPool().query("SELECT * FROM admins WHERE email = ? AND status = 'active' LIMIT 1", [email]);
     const admin = rows[0];
     if (!admin || !(await bcrypt.compare(password, admin.password))) {
       recordFailedLogin(attemptKey);
-      req.session.flash = { message: "The provided credentials do not match our records." };
-      return res.redirect("/adminlogin/remedy");
+      return redirectWithAdminFlash(req, res, next, "/adminlogin/remedy", "Email or password is incorrect. Please check your details and try again.");
     }
     clearLoginAttempts(attemptKey);
     if (admin.enable_2fa === "enabled") {
