@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { getPool } from "../database/pool.js";
+import { REGISTRATION_COUNTRIES } from "../data/countries.js";
 
 const REGISTRATION_CURRENCIES = {
   USD:"$", EUR:"€", GBP:"£", JPY:"¥", CHF:"CHF", CAD:"$", AUD:"$", NZD:"$",
@@ -103,7 +104,7 @@ export async function login(req, res, next) {
 export async function showRegister(req, res, next) {
   try {
     const [rows] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
-    res.render("auth/register", { title: "Create Account", settings: rows[0] || {}, currencies: REGISTRATION_CURRENCIES, formData: {}, errors: {}, captchaSiteKey: process.env.NOCAPTCHA_SITEKEY || "" });
+    res.render("auth/register", { title: "Create Account", settings: rows[0] || {}, currencies: REGISTRATION_CURRENCIES, countries: REGISTRATION_COUNTRIES, formData: {}, errors: {}, captchaSiteKey: process.env.NOCAPTCHA_SITEKEY || "" });
   } catch (error) { next(error); }
 }
 
