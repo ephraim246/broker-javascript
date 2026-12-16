@@ -68,6 +68,9 @@ async function createTransporter() {
 }
 
 async function deliver(message) {
+  if (String(process.env.EMAIL_ENABLED || "true").toLowerCase() === "false") {
+    return { accepted: [], rejected: [], skipped: true };
+  }
   const config = await createTransporter();
   return config.transporter.sendMail({ from: config.from, ...message });
 }
