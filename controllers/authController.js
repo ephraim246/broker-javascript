@@ -21,6 +21,14 @@ import { verifyRecaptchaToken } from "../services/recaptcha.js";
 
 const verificationResendAttempts = new Map();
 
+function redirectWithLoginFlash(req, res, next, message) {
+  req.session.flash = { message };
+  req.session.save(error => {
+    if (error) return next(error);
+    return res.redirect("/login");
+  });
+}
+
 export async function isPasswordResetTokenValid(token, storedHash) {
   if (!token || !storedHash) return false;
   const stored = String(storedHash);
@@ -52,8 +60,7 @@ export async function login(req, res, next) {
     const attemptKey = loginAttemptKey(loginIdentifier, req.ip);
     const throttle = loginThrottleStatus(attemptKey);
     if (!throttle.allowed) {
-      req.session.flash = { message: "Too many sign-in attempts. Please try again in " + throttle.retryAfterSeconds + " seconds." };
-      return res.redirect("/login");
+      return redirectWithLoginFlash(req, res, next, "Too many sign-in attempts. Please try again in " + throttle.retryAfterSeconds + " seconds.");
     }
     const [rows] = await getPool().query(
       "SELECT * FROM users WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?) LIMIT 1",
@@ -62,13 +69,11 @@ export async function login(req, res, next) {
     const user = rows[0];
     if (!user || !(await bcrypt.compare(password, user.password))) {
       recordFailedLogin(attemptKey);
-      req.session.flash = { message: "The provided credentials do not match our records." };
-      return res.redirect("/login");
+      return redirectWithLoginFlash(req, res, next, "The email/username or password is incorrect. Please check your details and try again.");
     }
     clearLoginAttempts(attemptKey);
     if (user.status !== "active") {
-      req.session.flash = { message: "Your account is not active. Please contact support." };
-      return res.redirect("/login");
+      return redirectWithLoginFlash(req, res, next, "Your account is not active. Please contact support.");
     }
 
     const [[settings]] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
@@ -83,7 +88,10 @@ export async function login(req, res, next) {
         req.session.twoFactorAttemptStartedAt = Date.now();
         req.session.twoFactorEmailPending = Boolean(mustVerifyEmail);
         req.session.pendingTwoFactorRemember = remember;
-        return res.redirect("/two-factor-challenge");
+        return req.session.save(saveError => {
+          if (saveError) return next(saveError);
+          return res.redirect("/two-factor-challenge");
+        });
       });
       return;
     }
@@ -94,9 +102,15 @@ export async function login(req, res, next) {
       req.session.cookie.maxAge = getSessionMaxAge(remember);
       if (mustVerifyEmail) {
         req.session.flash = { message: "Please verify your email address before opening your dashboard." };
-        return res.redirect("/verify-email");
+        return req.session.save(saveError => {
+          if (saveError) return next(saveError);
+          return res.redirect("/verify-email");
+        });
       }
-      return res.redirect("/dashboard");
+      return req.session.save(saveError => {
+        if (saveError) return next(saveError);
+        return res.redirect("/dashboard");
+      });
     });
   } catch (error) { next(error); }
 }
