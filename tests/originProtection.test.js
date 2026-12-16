@@ -25,6 +25,18 @@ test("allows same-origin form submissions", function () {
   assert.equal(result.status, null);
 });
 
+test("allows opaque null Origin only when Fetch Metadata says same-origin", function () {
+  const result = invoke({ headers: { host: "localhost:3000", origin: "null", "sec-fetch-site": "same-origin" } });
+  assert.equal(result.next, true);
+  assert.equal(result.status, null);
+});
+
+test("blocks opaque null Origin when same-origin Fetch Metadata is absent", function () {
+  const result = invoke({ headers: { host: "localhost:3000", origin: "null" } });
+  assert.equal(result.next, false);
+  assert.equal(result.status, 403);
+});
+
 test("blocks cross-origin form submissions", function () {
   const result = invoke({ headers: { host: "broker.example", origin: "https://attacker.example" } });
   assert.equal(result.next, false);
