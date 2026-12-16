@@ -38,6 +38,12 @@ export function protectCrossOriginRequests(req, res, next) {
 
   const origin = req.get ? req.get("origin") : req.headers?.origin;
   const referer = req.get ? req.get("referer") : req.headers?.referer;
+
+  // Accept an opaque Origin only when the browser explicitly marks the request same-origin.
+  if (String(origin || "").toLowerCase() === "null" && fetchSite === "same-origin") {
+    return next();
+  }
+
   const source = origin || referer;
   if (!source) return next();
 
