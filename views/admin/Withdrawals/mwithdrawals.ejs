@@ -19,7 +19,7 @@
                   <td><%= withdrawal.currency || "" %><%= number_format(withdrawal.to_deduct) %></td>
                   <td><%= withdrawal.payment_mode || "N/A" %></td>
                   <td><%= withdrawal.user_email || "N/A" %></td>
-                  <td><span class="badge badge-<%= withdrawal.status === "Processed" ? "success" : "warning" %>"><%= withdrawal.status || "Pending" %></span></td>
+                  <td><span class="badge badge-<%= String(withdrawal.status || "").toLowerCase() === "processed" ? "success" : String(withdrawal.status || "").toLowerCase() === "rejected" ? "danger" : "warning" %>"><%= withdrawal.status || "Pending" %></span></td>
                   <td><%= withdrawal.created_at ? new Date(withdrawal.created_at).toLocaleString() : "N/A" %></td>
                   <td><a href="/admin/dashboard/process-withdrawal-request/<%= withdrawal.id %>" class="btn btn-info btn-sm"><i class="fa fa-eye"></i> View</a></td>
                 </tr>
