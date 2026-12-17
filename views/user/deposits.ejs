@@ -1,5 +1,40 @@
 <% layout("layouts/dasht") -%>
-<main class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+<style>
+/* Deposit page: follow the original Laravel Broker page's clean, restrained card layout. */
+.deposit-page { color-scheme: light; }
+.deposit-page .deposit-heading { background:#fff; border-bottom:1px solid #f1f5f9; }
+.dark .deposit-page .deposit-heading { background:#111827; border-color:#1f2937; }
+.deposit-page .deposit-card { background:#fff; border:1px solid #eef0f4; border-radius:12px; box-shadow:0 1px 2px rgba(15,23,42,.025); }
+.dark .deposit-page .deposit-card { background:#111827; border-color:#273244; }
+.deposit-page .deposit-input { min-height:48px; width:100%; border:1px solid #e2e8f0; border-radius:9px; padding:12px 14px; background:#fff; color:#111827; font-size:16px; }
+.dark .deposit-page .deposit-input { background:#1f2937; border-color:#374151; color:#f9fafb; }
+.deposit-page .deposit-input:focus { outline:none; border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.12); }
+.deposit-page .quick-amount { min-height:42px; border-radius:9px; padding:9px 14px; border:1px solid #e5e7eb; background:#f9fafb; color:#374151; font-size:14px; font-weight:600; }
+.dark .deposit-page .quick-amount { background:#1f2937; border-color:#374151; color:#e5e7eb; }
+.deposit-page .quick-amount:hover { border-color:#93c5fd; background:#eff6ff; }
+.dark .deposit-page .quick-amount:hover { background:#1e3a5f; }
+.deposit-page .deposit-submit { min-height:48px; border-radius:9px; font-weight:600; }
+.deposit-page .history-table th,.deposit-page .history-table td { padding:14px 12px; }
+@media(max-width:640px) {
+ .deposit-page .deposit-main { padding:22px 14px !important; }
+ .deposit-page .deposit-heading-inner { padding:26px 16px !important; }
+ .deposit-page .deposit-stats { grid-template-columns:1fr 1fr; gap:10px; }
+ .deposit-page .deposit-stat { padding:14px !important; }
+ .deposit-page .deposit-stat-value { font-size:20px !important; }
+ .deposit-page .deposit-card { padding:18px !important; }
+ .deposit-page .provider-form { flex-direction:column; }
+ .deposit-page .provider-form button { width:100%; }
+ .deposit-page .history-table-wrap { overflow:visible; }
+ .deposit-page .history-table,.deposit-page .history-table thead { display:none; }
+ .deposit-page .history-table tbody,.deposit-page .history-table tr,.deposit-page .history-table td { display:block; width:100%; }
+ .deposit-page .history-table tr { padding:12px 0; border-bottom:1px solid #e5e7eb; }
+ .dark .deposit-page .history-table tr { border-color:#374151; }
+ .deposit-page .history-table td { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:7px 0; text-align:right; }
+ .deposit-page .history-table td:before { content:attr(data-label); color:#6b7280; font-weight:600; text-align:left; }
+ .dark .deposit-page .history-table td:before { color:#9ca3af; }
+}
+</style>
+<div class="deposit-page"><div class="deposit-heading"><div class="deposit-heading-inner mx-auto max-w-7xl px-4 py-8 sm:px-6"><div class="text-center"><h1 class="text-2xl font-medium text-gray-900 dark:text-white">Fund Your Account</h1><p class="mt-2 text-gray-600 dark:text-gray-400">Secure deposits to start trading</p></div></div></div><main class="deposit-main mx-auto max-w-7xl px-4 py-8 sm:px-6">
   <div class="mb-8 text-center">
     <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Fund Your Account</h1>
     <p class="mt-2 text-gray-600 dark:text-gray-400">Choose a payment method and securely add funds.</p>
@@ -8,10 +43,10 @@
   <% if (flash?.success) { %><div class="mb-5 rounded-lg bg-green-100 p-4 text-green-800"><%= flash.success %></div><% } %>
   <% if (flash?.message || flash?.error) { %><div class="mb-5 rounded-lg bg-red-100 p-4 text-red-800"><%= flash.message || flash.error %></div><% } %>
 
-  <div class="mb-6 grid gap-4 sm:grid-cols-2">
-    <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+  <div class="deposit-stats mb-6 grid gap-4 sm:grid-cols-2">
+    <div class="deposit-card deposit-stat rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
       <p class="text-sm text-gray-500 dark:text-gray-400">Total processed deposits</p>
-      <p class="mt-2 text-2xl font-bold text-gray-900 dark:text-white"><%= user?.currency || "" %><%= number_format(deposited || 0,2) %></p>
+      <p class="deposit-stat-value mt-2 text-2xl font-bold text-gray-900 dark:text-white"><%= user?.currency || "" %><%= number_format(deposited || 0,2) %></p>
     </div>
     <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
       <p class="text-sm text-gray-500 dark:text-gray-400">Available payment methods</p>
@@ -19,41 +54,41 @@
     </div>
   </div>
 
-  <section class="mb-8 rounded-xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900 dark:bg-emerald-950/30">
+  <section class="mb-8 deposit-card mb-8 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
     <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Pay with Paystack</h2>
     <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">Continue to Paystack to pay by card or supported bank channels. Your account is credited only after payment verification.</p>
-    <form method="post" action="/pay" class="mt-4 flex flex-col gap-3 sm:flex-row">
-      <input name="amount" type="number" min="1" step="0.01" required placeholder="Deposit amount" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-gray-900 sm:max-w-xs dark:border-gray-600 dark:bg-gray-900 dark:text-white">
-      <button type="submit" class="rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700">Continue to Paystack</button>
+    <form method="post" action="/pay" class="provider-form mt-4 flex flex-col gap-3 sm:flex-row">
+      <input name="amount" type="number" min="1" step="0.01" required placeholder="Deposit amount" class="deposit-input w-full sm:max-w-xs">
+      <button type="submit" class="deposit-submit rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700">Continue to Paystack</button>
     </form>
   </section>
 
-  <section class="mb-8 rounded-xl border border-blue-200 bg-blue-50 p-5 dark:border-blue-900 dark:bg-blue-950/30">
+  <section class="mb-8 deposit-card mb-8 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
     <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Pay with Flutterwave</h2>
     <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">Use the configured Flutterwave checkout. The deposit is credited only after server-side transaction verification.</p>
     <form method="post" action="/payviaflutterwave" class="mt-4 flex flex-col gap-3 sm:flex-row">
       <input name="amount" type="number" min="1" step="0.01" required placeholder="Deposit amount" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-gray-900 sm:max-w-xs dark:border-gray-600 dark:bg-gray-900 dark:text-white">
-      <button type="submit" class="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700">Continue to Flutterwave</button>
+      <button type="submit" class="deposit-submit rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700">Continue to Flutterwave</button>
     </form>
   </section>
 
   <div class="grid gap-6 lg:grid-cols-3">
-    <section class="rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800 lg:col-span-2">
+    <section class="deposit-card rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800 lg:col-span-2">
       <h2 class="mb-5 text-xl font-semibold text-gray-900 dark:text-white">Manual deposit request</h2>
       <% if (dmethods && dmethods.length > 0) { %>
         <form method="post" action="/dashboard/newdeposit" class="space-y-5">
           <input type="hidden" name="asset" value="">
           <div>
             <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Payment method</label>
-            <select name="payment_method" required class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
+            <select name="payment_method" required class="deposit-input block w-full">
               <% for (const method of dmethods) { %><option value="<%= method.name %>"><%= method.name %></option><% } %>
             </select>
           </div>
           <div>
             <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Amount to deposit</label>
-            <div class="flex rounded-lg border border-gray-300 dark:border-gray-600">
+            <div class="flex overflow-hidden rounded-lg border border-gray-300 dark:border-gray-600">
               <span class="flex items-center px-3 text-gray-500 dark:text-gray-400"><%= user?.currency || "" %></span>
-              <input id="depositAmount" name="amount" type="number" min="1" step="0.01" required placeholder="0.00" class="min-w-0 flex-1 rounded-r-lg bg-white px-3 py-3 text-gray-900 dark:bg-gray-900 dark:text-white">
+              <input id="depositAmount" name="amount" type="number" min="1" step="0.01" required placeholder="0.00" class="deposit-input min-w-0 flex-1 rounded-none border-0">
             </div>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -61,7 +96,7 @@
               <button type="button" data-amount="<%= amount %>" class="quick-amount rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 dark:border-gray-600 dark:text-gray-200"><%= user?.currency || "" %><%= number_format(amount) %></button>
             <% } %>
           </div>
-          <button type="submit" class="w-full rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700">Continue with selected method</button>
+          <button type="submit" class="deposit-submit w-full rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700">Continue with selected method</button>
         </form>
       <% } else { %>
         <p class="rounded-lg bg-amber-50 p-4 text-amber-800">No manual payment methods are currently enabled.</p>
@@ -89,10 +124,10 @@
         <tbody>
           <% for (const deposit of (deposits || [])) { %>
             <tr class="border-b border-gray-100 dark:border-gray-700">
-              <td class="py-3 pr-4"><%= user?.currency || "" %><%= number_format(deposit.amount,2) %></td>
-              <td class="py-3 pr-4"><%= deposit.payment_mode || "N/A" %></td>
-              <td class="py-3 pr-4"><%= deposit.status || "Pending" %></td>
-              <td class="py-3"><%= deposit.created_at ? new Date(deposit.created_at).toLocaleString() : "N/A" %></td>
+              <td data-label="Amount" class="py-3 pr-4"><%= user?.currency || "" %><%= number_format(deposit.amount,2) %></td>
+              <td data-label="Method" class="py-3 pr-4"><%= deposit.payment_mode || "N/A" %></td>
+              <td data-label="Status" class="py-3 pr-4"><%= deposit.status || "Pending" %></td>
+              <td data-label="Date" class="py-3"><%= deposit.created_at ? new Date(deposit.created_at).toLocaleString() : "N/A" %></td>
             </tr>
           <% } %>
         </tbody>
@@ -100,7 +135,7 @@
     </div>
     <% if (!deposits || deposits.length === 0) { %><p class="pt-4 text-sm text-gray-500">You have no deposit requests yet.</p><% } %>
   </section>
-</main>
+</main></div>
 <script>
 document.querySelectorAll(".quick-amount").forEach(function(button) {
   button.addEventListener("click", function() {
