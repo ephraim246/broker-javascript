@@ -8,8 +8,8 @@
   .user-details-page, .user-details-page * { box-sizing: border-box; }
   .user-details-page h1 { overflow-wrap: anywhere; }
   .user-details-page .card { min-width: 0; border-radius: 12px; }
-  .user-details-page dl { display: grid; grid-template-columns: minmax(115px, 38%) minmax(0, 1fr); column-gap: 12px; row-gap: 10px; }
-  .user-details-page dl dt, .user-details-page dl dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .user-details-page dl { display: grid; grid-template-columns: minmax(145px, 40%) minmax(0, 1fr); column-gap: 16px; row-gap: 14px; align-items: start; }
+  .user-details-page dl dt, .user-details-page dl dd { float: none; width: auto; max-width: none; margin: 0; min-width: 0; overflow-wrap: anywhere; }
   .user-details-page dl dt { color: #596579; font-weight: 700; }
   .user-details-page dl dd { color: #172033; }
   .user-details-page .dropdown-menu { max-width: min(320px, calc(100vw - 24px)); }
@@ -33,7 +33,7 @@
     .user-details-page .user-details-actions .btn { flex: 1 1 50%; min-height: 44px; }
     .user-details-page .card { padding: 16px !important; margin-bottom: 12px; }
     .user-details-page .card h5 { font-size: 1rem; font-weight: 700; margin-bottom: 14px; }
-    .user-details-page dl { grid-template-columns: minmax(105px, 40%) minmax(0, 1fr); font-size: .92rem; }
+    .user-details-page dl { grid-template-columns: minmax(120px, 42%) minmax(0, 1fr); column-gap: 12px; row-gap: 12px; font-size: .95rem; }
     .user-details-page .modal-dialog { width: auto; max-width: none; margin: 8px; }
     .user-details-page .modal-body { max-height: calc(100vh - 150px); padding: 16px; }
     .user-details-page .modal-header { padding: 14px 16px; }
@@ -44,7 +44,7 @@
     .user-details-page .d-flex.justify-content-between > strong { max-width: 48%; overflow-wrap: anywhere; }
   }
   @media (max-width: 380px) {
-    .user-details-page dl { grid-template-columns: 1fr; row-gap: 3px; }
+    .user-details-page dl { grid-template-columns: minmax(105px, 40%) minmax(0, 1fr); row-gap: 10px; }
     .user-details-page dl dd { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #edf0f4; }
     .user-details-page .user-details-actions { flex-direction: column; }
   }
@@ -99,35 +99,33 @@
     <div class="col-lg-6 mb-3"><div class="card shadow p-4 h-100">
       <h5>Profile</h5>
       <dl class="row mb-0">
-        <dt class="col-sm-4">Username</dt><dd class="col-sm-8"><%= user.username || "—" %></dd>
-        <dt class="col-sm-4">Email</dt><dd class="col-sm-8"><%= user.email || "—" %></dd>
-        <dt class="col-sm-4">Phone</dt><dd class="col-sm-8"><%= user.phone || "—" %></dd>
-        <dt class="col-sm-4">Country</dt><dd class="col-sm-8"><%= user.country || "—" %></dd>
-        <dt class="col-sm-4">Status</dt><dd class="col-sm-8"><%= user.status || "unknown" %></dd>
-        <dt class="col-sm-4">Registered</dt><dd class="col-sm-8"><%= user.created_at ? new Date(user.created_at).toLocaleString() : "—" %></dd>
+        <dt>Username</dt><dd><%= user.username || "—" %></dd>
+        <dt>Email</dt><dd><%= user.email || "—" %></dd>
+        <dt>Phone</dt><dd><%= user.phone || "—" %></dd>
+        <dt>Country</dt><dd><%= user.country || "—" %></dd>
+        <dt>Status</dt><dd><%= user.status || "unknown" %></dd>
+        <dt>Registered</dt><dd><%= user.created_at ? new Date(user.created_at).toLocaleString() : "—" %></dd>
       </dl>
     </div></div>
     <div class="col-lg-6 mb-3"><div class="card shadow p-4 h-100">
       <h5>Balances</h5>
       <dl class="row mb-0">
-        <dt class="col-sm-5">Account balance</dt><dd class="col-sm-7"><%= user.currency || "" %><%= Number(user.account_bal || 0).toFixed(2) %></dd>
-        <dt class="col-sm-5">Profit / ROI</dt><dd class="col-sm-7"><%= user.currency || "" %><%= Number(user.roi || 0).toFixed(2) %></dd>
-        <dt class="col-sm-5">Bonus</dt><dd class="col-sm-7"><%= user.currency || "" %><%= Number(user.bonus || 0).toFixed(2) %></dd>
-        <dt class="col-sm-5">Referral bonus</dt><dd class="col-sm-7"><%= user.currency || "" %><%= Number(user.ref_bonus || 0).toFixed(2) %></dd>
-        <dt class="col-sm-5">Current signal</dt><dd class="col-sm-7"><%= user.signals || "No signal assigned" %></dd>
-        <dt class="col-sm-5">Trade mode</dt><dd class="col-sm-7"><%= user.tradetype || user.trade_mode || "—" %></dd>
+        <dt>Account balance</dt><dd><%= user.currency || "" %><%= Number(user.account_bal || 0).toFixed(2) %></dd>
+        <dt>Profit / ROI</dt><dd><%= user.currency || "" %><%= Number(user.roi || 0).toFixed(2) %></dd>
+        <dt>Bonus</dt><dd><%= user.currency || "" %><%= Number(user.bonus || 0).toFixed(2) %></dd>
+        <dt>Referral bonus</dt><dd><%= user.currency || "" %><%= Number(user.ref_bonus || 0).toFixed(2) %></dd>
+        <dt>Current signal</dt><dd><%= user.signals || "No signal assigned" %></dd>
+        <dt>Trade mode</dt><dd><%= user.tradetype || user.trade_mode || "—" %></dd>
       </dl>
     </div></div>
   </div>
   <div class="card shadow p-4 mb-3">
-    <h5>User information</h5>
+    <h5>Account settings</h5>
     <div class="row">
-      <div class="col-md-6"><strong>Name:</strong> <%= user.name || "—" %></div>
-      <div class="col-md-6"><strong>Email:</strong> <%= user.email || "—" %></div>
-      <div class="col-md-6"><strong>Phone:</strong> <%= user.phone || "—" %></div>
-      <div class="col-md-6"><strong>Country:</strong> <%= user.country || "—" %></div>
-      <div class="col-md-6"><strong>Tax type:</strong> <%= user.taxtype || "—" %></div>
-      <div class="col-md-6"><strong>Tax amount:</strong> <%= user.taxamount ?? "—" %></div>
+      <div class="col-md-6 mb-2"><strong>Tax type:</strong> <%= user.taxtype || "Not set" %></div>
+      <div class="col-md-6 mb-2"><strong>Tax amount:</strong> <%= user.taxamount ?? "Not set" %></div>
+      <div class="col-md-6 mb-2"><strong>Trades required before withdrawal:</strong> <%= user.numberoftrades ?? "Not set" %></div>
+      <div class="col-md-6 mb-2"><strong>Withdrawal code:</strong> <%= user.withdrawal_code ? "Configured" : "Not configured" %></div>
     </div>
   </div>
 </div></div></div>
