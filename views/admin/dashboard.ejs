@@ -26,8 +26,38 @@
         <div class="col-sm-6 col-lg-3"><div class="card card-stats"><div class="card-body"><p class="card-category">Blocked users</p><h3 class="card-title"><%= Number(blockeusers || 0) %></h3></div></div></div>
         <div class="col-sm-6 col-lg-3"><div class="card card-stats"><div class="card-body"><p class="card-category">Unverified users</p><h3 class="card-title"><%= Number(unverifiedusers || 0) %></h3></div></div></div>
       </div>
+      <%
+        const dashboardChartItems = [
+          { label: "Processed deposits", value: Number(chart_pdepsoit || 0), color: "#28a745" },
+          { label: "Pending deposits", value: Number(chart_pendepsoit || 0), color: "#f0ad4e" },
+          { label: "Processed withdrawals", value: Number(chart_pwithdraw || 0), color: "#17a2b8" },
+          { label: "Pending withdrawals", value: Number(chart_pendwithdraw || 0), color: "#dc3545" },
+          { label: "Transactions", value: Number(chart_trans || 0), color: "#6f42c1" }
+        ];
+        const dashboardChartMax = Math.max(1, ...dashboardChartItems.map(item => item.value));
+      %>
+      <div class="row mt-3">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header"><h4 class="card-title mb-0">Financial activity overview</h4><small class="text-muted">Current totals from your database</small></div>
+            <div class="card-body">
+              <% for (const item of dashboardChartItems) { const barWidth = Math.max(item.value > 0 ? 2 : 0, Math.min(100, (item.value / dashboardChartMax) * 100)); %>
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="font-weight-bold"><%= item.label %></span>
+                    <span><%= settings?.currency || "" %><%= number_format(item.value, 2) %></span>
+                  </div>
+                  <div class="progress" style="height:12px;background:#edf0f4;border-radius:8px;">
+                    <div class="progress-bar" role="progressbar" aria-label="<%= item.label %>" aria-valuenow="<%= barWidth %>" aria-valuemin="0" aria-valuemax="100" style="width:<%= barWidth %>%;background-color:<%= item.color %>;border-radius:8px;"></div>
+                  </div>
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="row mt-2">
-        <div class="col-md-6"><div class="card"><div class="card-body"><h4>Investment plans</h4><p class="display-4"><%= Number(plans || 0) %></p><a href="/admin/plans" class="btn btn-outline-primary">Manage plans</a></div></div></div>
+        <div class="col-md-6"><div class="card"><div class="card-body"><h4>Investment plans</h4><p class="display-4"><%= Number(plans || 0) %></p><a href="/admin/dashboard/plans" class="btn btn-outline-primary">Manage plans</a></div></div></div>
         <div class="col-md-6"><div class="card"><div class="card-body"><h4>Quick access</h4><div class="d-flex flex-wrap gap-2"><a href="/admin/bots" class="btn btn-outline-primary">Trading bots</a><a href="/admin/copy" class="btn btn-outline-primary">Copy trading</a><a href="/admin/dashboard/frontpage" class="btn btn-outline-primary">Front page editor</a><a href="/admin/dashboard/settings/app-settings" class="btn btn-outline-primary">Website settings</a></div></div></div></div>
       </div>
     </div>
