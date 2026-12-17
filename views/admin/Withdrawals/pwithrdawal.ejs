@@ -19,14 +19,14 @@
                 <div class="mb-5 row">
                     <div class="col-lg-8 offset-lg-2 card p-md-4 p-2  shadow">
                         <div class="mb-3">
-                            <% if (withdrawal.status != 'Processed') { %>
+                            <% if (["Pending", "pending"].includes(String(withdrawal.status || ""))) { %>
                                 <h4 class="">Send Funds to <%= withdrawal.user_name || "N/A" %> through his payment details below</h4>
                             <% } else { %>
                                 <h4 class="text-success">Payment Completed</h4>
                             <% } %>
                         </div>
                         <div class="">
-                            <% if (method.defaultpay == 'yes') { %>
+                            <% if (method?.defaultpay == 'yes') { %>
                                 <% if (withdrawal.payment_mode == 'Bitcoin') { %>
                                     <div class="mb-3 form-group">
                                         <h5 class="">BTC Address</h5>
@@ -73,12 +73,12 @@
                                         <div class="mb-3 form-group">
                                             <h5 class="">Swift Code</h5>
                                             <input type="text" class="form-control readonly  "
-                                                value="<%= withdrawal.duser.swift_code %>" readonly>
+                                                value="<%= withdrawal.swift_code || "" %>" readonly>
                                         </div>
                                     <% } %>
                                 <% } %>
                             <% } else { %>
-                                <% if (method.methodtype == 'crypto') { %>
+                                <% if (method?.methodtype == 'crypto') { %>
                                     <div class="mb-3 form-group">
                                         <h5 class=""><%= withdrawal.payment_mode %> Address</h5>
                                         <input type="text" class="form-control readonly  "
