@@ -1,4 +1,38 @@
 <% layout("layouts/base") -%>
+<style>
+/* Visual polish only: keep the original registration steps, fields and scripts intact. */
+.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 {
+  background:radial-gradient(ellipse at 50% 0%,#172d4a 0%,#0b1422 50%,#080f1c 100%) !important;
+}
+.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 .max-w-2xl > .bg-gray-900 {
+  background:linear-gradient(155deg,rgba(21,35,56,.98),rgba(13,23,39,.99)) !important;
+  border:1px solid rgba(148,178,215,.24) !important; border-radius:25px !important;
+  box-shadow:0 28px 80px rgba(0,0,0,.42),0 1px 0 rgba(255,255,255,.04) inset !important;
+}
+.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 h1 { letter-spacing:-.035em; line-height:1.15; }
+.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 input:not([type=checkbox]):not([type=hidden]),
+.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 select {
+  min-height:52px; border-color:#40516a !important; background:#0a1423 !important;
+  border-radius:13px !important; transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 input:focus,
+.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 select:focus {
+  border-color:#69a9f7 !important; background:#0e1b2e !important;
+  box-shadow:0 0 0 3px rgba(80,153,239,.16) !important; outline:0;
+}
+.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 button {
+  border-radius:12px; transition:filter .18s ease,box-shadow .18s ease;
+}
+.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 button:hover { filter:brightness(1.07); }
+.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 [role=alert] { border-radius:13px !important; }
+@media(max-width:640px) {
+  .min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 { padding-top:18px !important; padding-bottom:28px !important; }
+  .min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 .max-w-2xl > .bg-gray-900 { padding:22px 17px !important; border-radius:20px !important; }
+  .min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 input:not([type=checkbox]):not([type=hidden]),
+  .min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 select { min-height:50px; font-size:16px !important; }
+}
+</style>
+
 <!-- Fintech Trading Platform Registration -->
 <div class="min-h-screen bg-gray-900 relative overflow-hidden py-8 sm:py-12">
     <div class="relative z-10 flex items-center justify-center px-4 sm:px-6 lg:px-8">
