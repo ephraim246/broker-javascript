@@ -1,6 +1,33 @@
 <% layout("layouts/base") -%>
+<style>
+  body:has(.auth-register-shell) { background:#080d18 !important; }
+  .auth-register-shell,.auth-register-shell * { box-sizing:border-box; }
+  .auth-register-shell { min-height:calc(100vh - 70px); padding:30px 16px 54px; background:radial-gradient(ellipse at 15% 0%,#19345a 0%,#0b1423 45%,#080d18 100%) !important; }
+  .auth-register-shell > .relative { max-width:900px !important; margin:0 auto; }
+  .auth-register-card { padding:clamp(22px,4vw,48px) !important; border:1px solid #2b3d56 !important; border-radius:24px !important; background:#111b2c !important; box-shadow:0 26px 80px #0008 !important; }
+  .auth-register-card h1,.auth-register-card h2,.auth-register-card h3 { color:#f4f7fc !important; }
+  .auth-register-card p { line-height:1.6; }
+  .auth-register-card label { color:#dce6f3 !important; }
+  .auth-register-card input:not([type=checkbox]):not([type=hidden]),.auth-register-card select,.auth-register-card textarea { width:100%; min-height:50px; border:1px solid #3a4a62 !important; border-radius:11px !important; background:#0b1423 !important; color:#fff !important; font-size:15px !important; box-shadow:none !important; }
+  .auth-register-card input::placeholder,.auth-register-card textarea::placeholder { color:#8190a5 !important; }
+  .auth-register-card input:focus,.auth-register-card select:focus,.auth-register-card textarea:focus { border-color:#65a8ff !important; outline:0; box-shadow:0 0 0 3px #438df52b !important; }
+  .auth-register-card select option { background:#101a2b; color:#fff; }
+  .auth-register-card button[type=submit],.auth-register-card button[type=button] { min-height:46px; border-radius:11px; font-weight:700; }
+  .auth-register-card .bg-gray-800\/50 { background:#17263b !important; border-color:#30445f !important; }
+  .auth-register-card .border-gray-700 { border-color:#304159 !important; }
+  .auth-register-card .text-gray-300,.auth-register-card .text-gray-400 { color:#aebdd0 !important; }
+  .auth-register-card .text-white { color:#f5f8ff !important; }
+  .auth-register-shell [role=alert] { max-width:900px; margin:0 auto 16px; border-radius:12px; }
+  .auth-register-card .grid { min-width:0; }
+  .auth-register-card .space-y-2 > label { display:block; margin-bottom:7px; font-size:13px; font-weight:700; }
+  @media(max-width:600px) {
+    .auth-register-shell { padding:14px 10px 34px; }
+    .auth-register-card { padding:22px 16px !important; border-radius:18px !important; }
+    .auth-register-card input:not([type=checkbox]):not([type=hidden]),.auth-register-card select { min-height:48px; font-size:16px !important; }
+  }
+</style>
 <!-- Fintech Trading Platform Registration -->
-<div class="min-h-screen bg-gray-900 relative overflow-hidden py-8 sm:py-12">
+<div class="auth-register-shell">
     <div class="relative z-10 flex items-center justify-center px-4 sm:px-6 lg:px-8">
         <div class="w-full max-w-2xl">
             <!-- Professional Trading Registration Card -->
@@ -8,7 +35,7 @@
                 <div class="mb-5 rounded-xl border border-red-400/30 bg-red-500/20 p-4 text-sm text-red-100" role="alert"><%= flash.message %></div>
             <% } %>
 
-            <div class="bg-gray-900 border border-gray-700 rounded-2xl sm:rounded-3xl p-6 sm:p-8 lg:p-10 shadow-2xl"
+            <div class="auth-register-card"
                  x-data="registrationForm()" x-cloak>
 
                 <!-- Header Section -->
