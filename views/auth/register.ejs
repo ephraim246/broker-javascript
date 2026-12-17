@@ -1,37 +1,5 @@
 <% layout("layouts/base") -%>
-<style>
-/* Visual polish only: keep the original registration steps, fields and scripts intact. */
-.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 {
-  background:radial-gradient(ellipse at 50% 0%,#172d4a 0%,#0b1422 50%,#080f1c 100%) !important;
-}
-.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 .max-w-2xl > .bg-gray-900 {
-  background:linear-gradient(155deg,rgba(21,35,56,.98),rgba(13,23,39,.99)) !important;
-  border:1px solid rgba(148,178,215,.24) !important; border-radius:25px !important;
-  box-shadow:0 28px 80px rgba(0,0,0,.42),0 1px 0 rgba(255,255,255,.04) inset !important;
-}
-.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 h1 { letter-spacing:-.035em; line-height:1.15; }
-.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 input:not([type=checkbox]):not([type=hidden]),
-.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 select {
-  min-height:52px; border-color:#40516a !important; background:#0a1423 !important;
-  border-radius:13px !important; transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
-}
-.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 input:focus,
-.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 select:focus {
-  border-color:#69a9f7 !important; background:#0e1b2e !important;
-  box-shadow:0 0 0 3px rgba(80,153,239,.16) !important; outline:0;
-}
-.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 button {
-  border-radius:12px; transition:filter .18s ease,box-shadow .18s ease;
-}
-.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 button:hover { filter:brightness(1.07); }
-.min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 [role=alert] { border-radius:13px !important; }
-@media(max-width:640px) {
-  .min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 { padding-top:18px !important; padding-bottom:28px !important; }
-  .min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 .max-w-2xl > .bg-gray-900 { padding:22px 17px !important; border-radius:20px !important; }
-  .min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 input:not([type=checkbox]):not([type=hidden]),
-  .min-h-screen.bg-gray-900.relative.overflow-hidden.py-8 select { min-height:50px; font-size:16px !important; }
-}
-</style>
+
 
 <!-- Fintech Trading Platform Registration -->
 <div class="min-h-screen bg-gray-900 relative overflow-hidden py-8 sm:py-12">
@@ -59,7 +27,7 @@
                         Join <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400"><%= settings.site_name ?? "" %></span>
                     </h1>
                     <p class="text-gray-300 text-sm sm:text-base lg:text-lg mb-6">
-                        Start your professional trading journey
+                        A few simple steps and you’ll be ready to get started.
                     </p>
 
                     <!-- Trading Stats - Mobile Responsive -->
@@ -143,7 +111,7 @@
                                 </div>
                                 <div>
                                     <h3 class="text-lg sm:text-xl font-bold text-white">Personal Information</h3>
-                                    <p class="text-gray-400 text-sm">Create your trading profile</p>
+                                    <p class="text-gray-400 text-sm">Let’s start with a few details about you.</p>
                                 </div>
                             </div>
                         </div>
@@ -160,7 +128,7 @@
                                     </div>
                                     <input type="text" name="username" id="username" required
                                            class="block w-full rounded-xl border border-gray-600 bg-gray-900 pl-12 pr-4 py-4 text-white placeholder-gray-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 focus:bg-gray-800 transition-all duration-200 text-sm font-bold"
-                                           placeholder="Choose username">
+                                           placeholder="Choose a username">
                                 </div>
                                 <% if (errors && errors.username) { %>
                                     <p class="text-sm text-red-400 flex items-center gap-1">
@@ -180,7 +148,7 @@
                                     </div>
                                     <input type="text" name="name" id="name" required
                                            class="block w-full rounded-xl border border-gray-600 bg-gray-900 pl-12 pr-4 py-4 text-white placeholder-gray-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 focus:bg-gray-800 transition-all duration-200 text-sm font-bold"
-                                           placeholder="Enter full name">
+                                           placeholder="Enter your full name">
                                 </div>
                                 <% if (errors && errors.name) { %>
                                     <p class="text-sm text-red-400 flex items-center gap-1">
@@ -200,7 +168,7 @@
                                     </div>
                                     <input type="email" name="email" id="email" required
                                            class="block w-full rounded-xl border border-gray-600 bg-gray-900 pl-12 pr-4 py-4 text-white placeholder-gray-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 focus:bg-gray-800 transition-all duration-200 text-sm font-bold"
-                                           placeholder="your.email.com">
+                                           placeholder="you@example.com">
                                 </div>
                                 <% if (errors && errors.email) { %>
                                     <p class="text-sm text-red-400 flex items-center gap-1">
@@ -240,7 +208,7 @@
                             </div>
                             <div>
                                 <h3 class="text-lg sm:text-xl font-bold text-white">Location</h3>
-                                <p class="text-gray-400 text-sm">Set your regional trading preferences</p>
+                                <p class="text-gray-400 text-sm">Choose your country and preferred currency.</p>
                             </div>
                         </div>
                     </div>
@@ -336,7 +304,7 @@
                                 </div>
                                 <input type="password" name="password" id="password" required x-model="password"
                                        class="block w-full rounded-xl border border-gray-600 bg-gray-900 pl-12 pr-4 py-4 text-white placeholder-gray-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 focus:bg-gray-800 transition-all duration-200 text-sm font-bold"
-                                       placeholder="Create strong password">
+                                       placeholder="Create a strong password">
                             </div>
                             <% if (errors && errors.password) { %>
                                 <p class="text-sm text-red-400 flex items-center gap-1">
@@ -356,7 +324,7 @@
                                 </div>
                                 <input type="password" name="password_confirmation" id="password_confirmation" required x-model="passwordConfirmation"
                                        class="block w-full rounded-xl border border-gray-600 bg-gray-900 pl-12 pr-4 py-4 text-white placeholder-gray-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 focus:bg-gray-800 transition-all duration-200 text-sm font-bold"
-                                       placeholder="Confirm your password">
+                                       placeholder="Enter your password again">
                             </div>
                         </div>
                     </div>
@@ -549,7 +517,7 @@
                     },
                     {
                         title: 'Security',
-                        description: 'Account protection',
+                        description: 'Choose a password to keep your account secure.',
                         completed: false
                     }
                 ],
