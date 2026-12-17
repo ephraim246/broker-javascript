@@ -194,7 +194,9 @@ export async function completeWithdrawal(req, res, next) {
       await connection.query("UPDATE users SET " + updates.join(", ") + ", updated_at = NOW() WHERE id = ?", values);
     }
 
-    const withdrawalStatus = automaticCrypto ? "Processed" : "Pending";
+    // CoinPayments is created with auto_confirm=0, so submission is not proof of payout.
+    // Keep it pending until an administrator verifies completion in CoinPayments.
+    const withdrawalStatus = "Pending";
     const withdrawalMode = automaticCrypto ? autoCoin + " CoinPayments" : methodName;
     const withdrawalTxnId = gatewayResult?.transactionId || randomBytes(12).toString("hex");
     const [created] = await connection.query(
