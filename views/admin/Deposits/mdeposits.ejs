@@ -20,7 +20,7 @@
                     <td><%= settings?.currency || "" %><%= number_format(deposit.amount) %></td>
                     <td><%= deposit.payment_mode || "N/A" %></td>
                     <td><%= deposit.signals == null ? "Deposit Payment" : "Signal Payment" %></td>
-                    <td><span class="badge badge-<%= deposit.status === "Processed" ? "success" : "warning" %>"><%= deposit.status || "Pending" %></span></td>
+                    <td><span class="badge badge-<%= String(deposit.status || "").toLowerCase() === "processed" ? "success" : String(deposit.status || "").toLowerCase() === "rejected" ? "danger" : "warning" %>"><%= deposit.status || "Pending" %></span></td>
                     <td><%= deposit.created_at ? new Date(deposit.created_at).toLocaleString() : "" %></td>
                     <td>
                       <% if (String(deposit.payment_mode || "").toLowerCase() === "stripe" && deposit.proof === "Credit Card") { %>
@@ -28,7 +28,7 @@
                       <% } else { %>
                         <a href="/admin/dashboard/viewimage/<%= deposit.id %>" class="btn btn-info btn-sm m-1" title="View payment screenshot"><i class="fa fa-eye"></i></a>
                       <% } %>
-                      <% if (!(String(deposit.payment_mode || "").toLowerCase() === "stripe" && deposit.proof === "Credit Card" && String(deposit.status || "").toLowerCase() === "pending")) { %>
+                      <% if (String(deposit.status || "").toLowerCase() !== "processed" && !(String(deposit.payment_mode || "").toLowerCase() === "stripe" && deposit.proof === "Credit Card" && String(deposit.status || "").toLowerCase() === "pending")) { %>
                         <form method="post" action="/admin/dashboard/deldeposit/<%= deposit.id %>" class="d-inline" onsubmit="return confirm('Delete this deposit?')"><button type="submit" class="btn btn-danger btn-sm m-1">Delete</button></form>
                       <% } %>
                       <% if (deposit.status !== "Processed" && !(String(deposit.payment_mode || "").toLowerCase() === "stripe" && deposit.proof === "Credit Card")) { %>
