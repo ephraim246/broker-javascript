@@ -36,6 +36,141 @@
       <a class="btn btn-outline-secondary btn-sm mb-2" href="/admin/dashboard/loginactivity/<%= user.id %>">View login activity</a>
     </div>
   </div>
+  <div class="card shadow p-4 mb-3">
+    <h5>Additional user actions</h5>
+    <p class="text-muted">These controls use the existing admin routes and server-side validation.</p>
+    <div class="d-flex flex-wrap">
+      <a class="btn btn-outline-secondary btn-sm mr-2 mb-2" href="/admin/dashboard/user-plans/<%= user.id %>">View user plans</a>
+      <a class="btn btn-outline-secondary btn-sm mr-2 mb-2" href="/admin/dashboard/investments/<%= user.id %>">View investments</a>
+      <a class="btn btn-outline-secondary btn-sm mr-2 mb-2" href="/admin/dashboard/add-referral/<%= user.id %>">Add referral</a>
+      <form method="post" action="/admin/dashboard/email-verify/<%= user.id %>" class="mr-2 mb-2"><button class="btn btn-outline-success btn-sm" type="submit">Verify email</button></form>
+      <form method="post" action="/admin/dashboard/resetpswd/<%= user.id %>" class="mr-2 mb-2" onsubmit="return confirm('Send a password reset link?')"><button class="btn btn-outline-warning btn-sm" type="submit">Send password reset</button></form>
+      <form method="post" action="/admin/dashboard/switchuser/<%= user.id %>" class="mr-2 mb-2" onsubmit="return confirm('Open this active user account in an admin-controlled session?')"><button class="btn btn-outline-info btn-sm" type="submit">Login as user</button></form>
+      <form method="post" action="/admin/dashboard/clearactivity/<%= user.id %>" class="mr-2 mb-2" onsubmit="return confirm('Clear this user activity history?')"><button class="btn btn-outline-warning btn-sm" type="submit">Clear activity</button></form>
+      <form method="post" action="/admin/dashboard/delsystemuser/<%= user.id %>" class="mr-2 mb-2" onsubmit="return confirm('Permanently delete this user and associated records? This cannot be undone.')"><button class="btn btn-danger btn-sm" type="submit">Delete user</button></form>
+    </div>
+  </div>
+
+  <div class="card shadow p-4 mb-3">
+    <h5>Edit user details</h5>
+    <form method="post" action="/admin/dashboard/edituser">
+      <input type="hidden" name="user_id" value="<%= user.id %>">
+      <div class="form-row">
+        <div class="form-group col-md-6"><label>Full name</label><input class="form-control" name="name" value="<%= user.name || '' %>" required></div>
+        <div class="form-group col-md-6"><label>Username</label><input class="form-control" name="username" value="<%= user.username || '' %>"></div>
+        <div class="form-group col-md-6"><label>Email</label><input class="form-control" type="email" name="email" value="<%= user.email || '' %>" required></div>
+        <div class="form-group col-md-6"><label>Phone</label><input class="form-control" name="phone" value="<%= user.phone || '' %>"></div>
+        <div class="form-group col-md-6"><label>Country</label><input class="form-control" name="country" value="<%= user.country || '' %>"></div>
+        <div class="form-group col-md-6"><label>Referral link</label><input class="form-control" name="ref_link" value="<%= user.ref_link || '' %>"></div>
+        <div class="form-group col-md-6"><label>Currency</label><input class="form-control" name="currency" value="<%= user.currency || '' %>"></div>
+        <div class="form-group col-md-6"><label>Currency symbol</label><input class="form-control" name="s_currency" value="<%= user.s_currency || '' %>"></div>
+      </div><button class="btn btn-primary" type="submit">Save user details</button>
+    </form>
+  </div>
+
+  <div class="card shadow p-4 mb-3">
+    <h5>Credit / Debit account</h5>
+    <form method="post" action="/admin/topup" onsubmit="return confirm('Apply this balance transaction? Verify the amount and balance type.')">
+      <input type="hidden" name="user_id" value="<%= user.id %>">
+      <div class="form-row">
+        <div class="form-group col-md-4"><label>Amount</label><input class="form-control" type="number" name="amount" min="0.01" step="0.01" required></div>
+        <div class="form-group col-md-4"><label>Balance</label><select class="form-control" name="type" required><option value="balance">Account balance</option><option value="Bonus">Bonus</option><option value="Profit">Profit / ROI</option><option value="Ref_Bonus">Referral bonus</option><option value="Deposit">Record deposit (credit only)</option></select></div>
+        <div class="form-group col-md-4"><label>Action</label><select class="form-control" name="t_type" required><option value="Credit">Credit</option><option value="Debit">Debit</option></select></div>
+      </div><button class="btn btn-primary" type="submit">Apply balance transaction</button>
+    </form>
+  </div>
+
+  <div class="card shadow p-4 mb-3">
+    <h5>Send email</h5>
+    <form method="post" action="/admin/dashboard/sendmailtooneuser">
+      <input type="hidden" name="user_id" value="<%= user.id %>">
+      <div class="form-group"><label>Subject</label><input class="form-control" name="subject" maxlength="255" required></div>
+      <div class="form-group"><label>Message</label><textarea class="form-control" name="message" rows="4" maxlength="10000" required></textarea></div>
+      <button class="btn btn-primary" type="submit">Send email</button>
+    </form>
+  </div>
+
+  <div class="card shadow p-4 mb-3">
+    <h5>Dashboard notification</h5>
+    <form method="post" action="/admin/dashboard/notifyuser">
+      <input type="hidden" name="user_id" value="<%= user.id %>">
+      <div class="form-group"><label>Notification message</label><textarea class="form-control" name="notify" rows="3" maxlength="5000" required><%= user.notify || '' %></textarea></div>
+      <div class="form-group"><label>Notification status (optional)</label><input class="form-control" name="notifystatus" value="<%= user.notify_status || '' %>"></div>
+      <button class="btn btn-primary" type="submit">Save and send notification</button>
+    </form>
+  </div>
+
+  <div class="card shadow p-4 mb-3">
+    <h5>Trading actions</h5>
+    <form method="post" action="/admin/dashboard/addhistory">
+      <input type="hidden" name="user_id" value="<%= user.id %>">
+      <h6>Manual trade</h6>
+      <div class="form-row">
+        <div class="form-group col-md-4"><label>Amount</label><input class="form-control" type="number" name="amount" min="0.01" step="0.01" required></div>
+        <div class="form-group col-md-4"><label>Asset</label><input class="form-control" name="plan" maxlength="100" placeholder="EURUSD, BTCUSD..." required></div>
+        <div class="form-group col-md-4"><label>Leverage</label><select class="form-control" name="leverage" required><% for (let lev = 10; lev <= 100; lev += 10) { %><option value="<%= lev %>">1:<%= lev %></option><% } %></select></div>
+        <div class="form-group col-md-4"><label>Expiry</label><select class="form-control" name="expire" required><option>1 Minutes</option><option>5 Minutes</option><option>15 Minutes</option><option>30 Minutes</option><option>60 Minutes</option><option>4 Hours</option><option>1 Days</option><option>2 Days</option><option>7 Days</option></select></div>
+        <div class="form-group col-md-4"><label>Result</label><select class="form-control" name="type" required><option value="WIN">Profit</option><option value="LOSE">Loss</option></select></div>
+        <div class="form-group col-md-4"><label>Trade side</label><select class="form-control" name="tradetype" required><option>Buy</option><option>Sell</option></select></div>
+      </div><button class="btn btn-primary" type="submit">Add manual trade</button>
+    </form>
+    <hr>
+    <form method="post" action="/admin/dashboard/addplanhistory">
+      <input type="hidden" name="user_id" value="<%= user.id %>">
+      <h6>Add plan transaction history</h6>
+      <div class="form-row">
+        <div class="form-group col-md-6"><label>Plan / description</label><input class="form-control" name="plan" maxlength="255" required></div>
+        <div class="form-group col-md-3"><label>Amount</label><input class="form-control" type="number" name="amount" min="0" step="0.01" required></div>
+        <div class="form-group col-md-3"><label>Type</label><select class="form-control" name="type"><option>ROI</option><option>Deposit</option><option>Withdrawal</option></select></div>
+      </div><button class="btn btn-primary" type="submit">Add plan history</button>
+    </form>
+    <hr>
+    <form method="post" action="/admin/dashboard/tradingprogress">
+      <input type="hidden" name="user_id" value="<%= user.id %>">
+      <div class="form-group"><label>Trading progress (0–100%)</label><input class="form-control" type="number" name="progress" min="0" max="100" value="<%= user.progress ?? 0 %>" required></div>
+      <button class="btn btn-primary" type="submit">Update progress</button>
+    </form>
+    <hr>
+    <form method="post" action="/admin/dashboard/addsignalhistory">
+      <input type="hidden" name="user_id" value="<%= user.id %>">
+      <h6>Add assigned-signal trade</h6>
+      <div class="form-row">
+        <div class="form-group col-md-3"><label>Asset</label><input class="form-control" name="asset" maxlength="100" required></div>
+        <div class="form-group col-md-3"><label>Amount</label><input class="form-control" type="number" name="amount" min="0.01" step="0.01" required></div>
+        <div class="form-group col-md-2"><label>Leverage</label><input class="form-control" type="number" name="leverage" min="1" required></div>
+        <div class="form-group col-md-3"><label>Expiration</label><input class="form-control" type="datetime-local" name="expire" required></div>
+        <div class="form-group col-md-1"><label>Order</label><select class="form-control" name="order_type"><option value="0">Buy</option><option value="1">Sell</option></select></div>
+      </div><button class="btn btn-primary" type="submit">Create signal trade</button>
+      <% if (!user.signals) { %><small class="text-warning d-block mt-2">This user has no assigned signal. Assign one before creating a signal trade.</small><% } %>
+    </form>
+  </div>
+
+  <div class="card shadow p-4 mb-3">
+    <h5>Trading mode and account locks</h5>
+    <div class="d-flex flex-wrap">
+      <% const controls = [{label:"Profit mode",url:"/admin/dashboard/usertrademode/"+user.id+"/on"},{label:"Loss mode",url:"/admin/dashboard/usertrademode/"+user.id+"/off"},{label:"Membership ON",url:"/admin/dashboard/on_mem_plan_status/"+user.id},{label:"Membership OFF",url:"/admin/dashboard/off_mem_plan_status/"+user.id},{label:"Upgrade fee lock ON",url:"/admin/dashboard/on_upgrade_fee_lock/"+user.id},{label:"Upgrade fee lock OFF",url:"/admin/dashboard/off_upgrade_fee_lock/"+user.id},{label:"Withdrawal fee lock ON",url:"/admin/dashboard/on_withdrawal_fee_lock/"+user.id},{label:"Withdrawal fee lock OFF",url:"/admin/dashboard/off_withdrawal_fee_lock/"+user.id},{label:"Commission fee lock ON",url:"/admin/dashboard/on_commision_fee_lock/"+user.id},{label:"Commission fee lock OFF",url:"/admin/dashboard/off_commision_fee_lock/"+user.id}]; %>
+      <% controls.forEach(function(control) { %><form method="post" action="<%= control.url %>" class="mr-2 mb-2"><button class="btn btn-outline-secondary btn-sm" type="submit"><%= control.label %></button></form><% }) %>
+    </div>
+    <div class="form-row mt-3">
+      <div class="col-md-6">
+        <form method="post" action="/admin/dashboard/upgradeplanstatus">
+          <input type="hidden" name="user_id" value="<%= user.id %>">
+          <div class="form-group"><label>Plan upgrade status</label><select class="form-control" name="planstatus"><option value="on">On</option><option value="off">Off</option></select></div>
+          <div class="form-group"><label>Selected plan</label><input class="form-control" name="user_plan" value="<%= user.user_plan_upgade || '' %>" required></div>
+          <button class="btn btn-outline-primary btn-sm" type="submit">Save plan upgrade</button>
+        </form>
+      </div>
+      <div class="col-md-6">
+        <form method="post" action="/admin/dashboard/upgradesignalstatus">
+          <input type="hidden" name="user_id" value="<%= user.id %>">
+          <div class="form-group"><label>Signal upgrade status</label><select class="form-control" name="signal_status"><option value="on">On</option><option value="off">Off</option></select></div>
+          <div class="form-group"><label>Selected signal</label><input class="form-control" name="user_signal" value="<%= user.user_signal || '' %>" required></div>
+          <button class="btn btn-outline-primary btn-sm" type="submit">Save signal upgrade</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div class="card shadow p-4">
     <h5>Update user settings</h5>
     <form method="POST" action="/admin/dashboard/update-user-fields">
