@@ -107,7 +107,7 @@
                             <% } %>
                         </div>
 
-                        <% if (withdrawal.status != 'Processed') { %>
+                        <% if (["Pending", "pending"].includes(String(withdrawal.status || ""))) { %>
                             <div class="mt-1">
                                 <form action="<%= '/admin/dashboard/pwithdrawal' %>" method="POST">
                                     
