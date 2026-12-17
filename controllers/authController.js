@@ -223,10 +223,16 @@ export async function register(req, res, next) {
         req.session.flash = verificationEmailSent
           ? { message: "Your account was created. Check your inbox for the secure verification link." }
           : { message: "Your account was created, but the verification email could not be sent. Check the mail settings or contact support, then try resending." };
-        return res.redirect("/verify-email");
+        return req.session.save(saveError => {
+          if (saveError) return next(saveError);
+          return res.redirect("/verify-email");
+        });
       }
       if (verificationEmailError) console.error(verificationEmailError);
-      return res.redirect("/dashboard");
+      return req.session.save(saveError => {
+        if (saveError) return next(saveError);
+        return res.redirect("/dashboard");
+      });
     });
   } catch (error) {
     if (connection && transactionStarted) {
