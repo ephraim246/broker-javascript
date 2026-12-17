@@ -3,17 +3,17 @@
 <%- include("../sidebar") %>
 
 <style>
-  /* User details page: readable spacing and touch targets on phones. */
+  /* User details layout: balanced desktop cards and readable mobile rows. */
   .user-details-page { width: 100%; min-width: 0; }
   .user-details-page, .user-details-page * { box-sizing: border-box; }
   .user-details-page h1 { overflow-wrap: anywhere; }
-  .user-details-page .card { min-width: 0; border-radius: 12px; }
-  .user-details-page dl { display: grid; grid-template-columns: minmax(145px, 40%) minmax(0, 1fr); column-gap: 16px; row-gap: 14px; align-items: start; }
-  .user-details-page dl dt, .user-details-page dl dd { float: none; width: auto; max-width: none; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .user-details-page .card { min-width: 0; border: 1px solid #edf0f4; border-radius: 14px; }
+  .user-details-page dl { display: grid; grid-template-columns: minmax(150px, 40%) minmax(0, 1fr); column-gap: 18px; row-gap: 15px; align-items: start; margin: 0; }
+  .user-details-page dl dt, .user-details-page dl dd { float: none; width: auto; max-width: none; margin: 0; min-width: 0; overflow-wrap: anywhere; line-height: 1.5; }
   .user-details-page dl dt { color: #596579; font-weight: 700; }
   .user-details-page dl dd { color: #172033; }
   .user-details-page .dropdown-menu { max-width: min(320px, calc(100vw - 24px)); }
-  .user-details-page .dropdown-item { white-space: normal; padding: 10px 16px; line-height: 1.35; }
+  .user-details-page .dropdown-item { white-space: normal; padding: 10px 16px; line-height: 1.4; }
   .user-details-page .modal-dialog { max-width: 620px; }
   .user-details-page .modal-content { border: 0; border-radius: 12px; }
   .user-details-page .modal-header { align-items: flex-start; gap: 12px; }
@@ -23,17 +23,19 @@
   .user-details-page textarea.form-control { min-height: 110px; }
   .user-details-page .btn { min-height: 40px; }
   @media (max-width: 767.98px) {
-    .main-panel { width: 100% !important; max-width: 100% !important; margin-left: 0 !important; }
-    .main-panel > .content { padding: 10px !important; }
-    .user-details-page { padding: 8px 2px 24px !important; }
-    .user-details-page .user-details-heading { align-items: stretch !important; gap: 12px; }
+    .main-panel { width: 100% !important; max-width: 100% !important; min-width: 0 !important; margin-left: 0 !important; overflow-x: hidden; }
+    .main-panel > .content { width: 100% !important; max-width: 100% !important; padding: 12px !important; }
+    .user-details-page { width: 100%; max-width: 100%; padding: 8px 0 24px !important; }
+    .user-details-page .user-details-heading { display: flex; flex-direction: column; align-items: stretch !important; gap: 12px; margin-bottom: 18px !important; }
     .user-details-page .user-details-heading > div:first-child { width: 100%; }
-    .user-details-page .user-details-heading h1 { font-size: 1.45rem; line-height: 1.3; margin-bottom: 4px; }
+    .user-details-page .user-details-heading h1 { font-size: 1.5rem; line-height: 1.3; margin-bottom: 5px; }
+    .user-details-page .user-details-heading p { font-size: 14px; }
     .user-details-page .user-details-actions { display: flex; width: 100%; }
-    .user-details-page .user-details-actions .btn { flex: 1 1 50%; min-height: 44px; }
-    .user-details-page .card { padding: 16px !important; margin-bottom: 12px; }
-    .user-details-page .card h5 { font-size: 1rem; font-weight: 700; margin-bottom: 14px; }
-    .user-details-page dl { grid-template-columns: minmax(120px, 42%) minmax(0, 1fr); column-gap: 12px; row-gap: 12px; font-size: .95rem; }
+    .user-details-page .user-details-actions .btn { flex: 1 1 50%; min-height: 46px; font-size: 14px; white-space: normal; }
+    .user-details-page .card { width: 100%; padding: 18px !important; margin: 0 0 14px !important; box-shadow: 0 4px 14px rgba(22, 34, 51, .08) !important; }
+    .user-details-page .card h5 { font-size: 1.05rem; font-weight: 700; margin-bottom: 16px; }
+    .user-details-page dl { grid-template-columns: minmax(112px, 39%) minmax(0, 1fr); column-gap: 12px; row-gap: 14px; font-size: 14px; }
+    .user-details-page dl dt, .user-details-page dl dd { font-size: 14px; line-height: 1.45; }
     .user-details-page .modal-dialog { width: auto; max-width: none; margin: 8px; }
     .user-details-page .modal-body { max-height: calc(100vh - 150px); padding: 16px; }
     .user-details-page .modal-header { padding: 14px 16px; }
@@ -44,9 +46,9 @@
     .user-details-page .d-flex.justify-content-between > strong { max-width: 48%; overflow-wrap: anywhere; }
   }
   @media (max-width: 380px) {
-    .user-details-page dl { grid-template-columns: minmax(105px, 40%) minmax(0, 1fr); row-gap: 10px; }
-    .user-details-page dl dd { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #edf0f4; }
-    .user-details-page .user-details-actions { flex-direction: column; }
+    .user-details-page dl { grid-template-columns: minmax(100px, 38%) minmax(0, 1fr); column-gap: 9px; row-gap: 12px; }
+    .user-details-page dl dt, .user-details-page dl dd { font-size: 13px; }
+    .user-details-page .user-details-actions { flex-direction: row; }
   }
 </style>
 <div class="main-panel"><div class="content"><div class="page-inner user-details-page">
@@ -98,7 +100,7 @@
   <div class="row">
     <div class="col-lg-6 mb-3"><div class="card shadow p-4 h-100">
       <h5>Profile</h5>
-      <dl class="row mb-0">
+      <dl class="mb-0">
         <dt>Username</dt><dd><%= user.username || "—" %></dd>
         <dt>Email</dt><dd><%= user.email || "—" %></dd>
         <dt>Phone</dt><dd><%= user.phone || "—" %></dd>
