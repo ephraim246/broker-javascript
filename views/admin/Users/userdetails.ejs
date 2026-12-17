@@ -11,7 +11,7 @@
         <h6 class="dropdown-header">Account</h6>
         <a class="dropdown-item" href="/admin/dashboard/loginactivity/<%= user.id %>">Login activity</a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#editUserModal">Edit user details</a>
-        <a class="dropdown-item" href="#" data-toggle="modal" data-target="#accountStatusModal"><%= user.status === "blocked" ? "Unblock user" : "Block user" %></a>
+        <a class="dropdown-item" href="#" data-toggle="modal" data-target="#accountStatusModal"><%= (user.status == null || user.status === "blocked") ? "Unblock user" : "Block user" %></a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#verifyEmailModal">Verify email</a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#resetPasswordModal">Reset password</a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#switchUserModal">Login as <%= user.name %></a>
@@ -103,9 +103,9 @@
 
 <!-- Block / unblock -->
 <div class="modal fade" id="accountStatusModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
-  <div class="modal-header"><h5 class="modal-title"><%= user.status === "blocked" ? "Unblock user" : "Block user" %></h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><p>Are you sure you want to <%= user.status === "blocked" ? "unblock" : "block" %> <strong><%= user.name %></strong>?</p>
-    <form method="post" action="/admin/dashboard/<%= user.status === "blocked" ? "uunblock" : "uublock" %>/<%= user.id %>"><button class="btn <%= user.status === "blocked" ? "btn-success" : "btn-danger" %>" type="submit">Confirm</button></form>
+  <div class="modal-header"><h5 class="modal-title"><%= (user.status == null || user.status === "blocked") ? "Unblock user" : "Block user" %></h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
+  <div class="modal-body"><p>Are you sure you want to <%= (user.status == null || user.status === "blocked") ? "unblock" : "block" %> <strong><%= user.name %></strong>?</p>
+    <form method="post" action="/admin/dashboard/<%= (user.status == null || user.status === "blocked") ? "uunblock" : "uublock" %>/<%= user.id %>"><button class="btn <%= (user.status == null || user.status === "blocked") ? "btn-success" : "btn-danger" %>" type="submit">Confirm</button></form>
   </div>
 </div></div></div>
 
