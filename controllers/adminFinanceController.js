@@ -120,6 +120,10 @@ export async function listDeposits(req, res, next) {
 export async function deleteDeposit(req, res, next) {
   try {
     const [[deposit]] = await getPool().query("SELECT payment_mode, proof, status FROM deposits WHERE id = ? LIMIT 1", [req.params.id]);
+    if (deposit && String(deposit.status || "").toLowerCase() === "processed") {
+      flash(req, "message", "Processed deposits are financial records and cannot be deleted.");
+      return res.redirect("/admin/dashboard/mdeposits");
+    }
     if (deposit && String(deposit.payment_mode || "").toLowerCase() === "stripe" &&
         String(deposit.proof || "") === "Credit Card" &&
         String(deposit.status || "").toLowerCase() === "pending") {
