@@ -26,7 +26,20 @@
                             <% } %>
                         </div>
                         <div class="">
-                            <% if (method?.defaultpay == 'yes') { %>
+                            <% if (String(withdrawal.payment_mode || "").includes("CoinPayments")) { %>
+                                <div class="alert alert-warning">
+                                    <strong>CoinPayments withdrawal submitted — payout not yet verified.</strong>
+                                    Confirm its status in the CoinPayments account before marking this request as paid.
+                                </div>
+                                <div class="mb-3 form-group">
+                                    <h5>Gateway transaction ID</h5>
+                                    <input type="text" class="form-control" value="<%= withdrawal.txn_id || '' %>" readonly>
+                                </div>
+                                <div class="mb-3 form-group">
+                                    <h5>Destination wallet address</h5>
+                                    <input type="text" class="form-control" value="<%= withdrawal.paydetails || '' %>" readonly>
+                                </div>
+                            <% } else if (method?.defaultpay == 'yes') { %>
                                 <% if (withdrawal.payment_mode == 'Bitcoin') { %>
                                     <div class="mb-3 form-group">
                                         <h5 class="">BTC Address</h5>
