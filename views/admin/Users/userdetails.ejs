@@ -135,6 +135,14 @@
   </div>
 </div></div></div>
 
+<script>
+  function changeUserCurrency() {
+    var select = document.getElementById("userCurrency");
+    var option = select.options[select.selectedIndex];
+    document.getElementById("userCurrencyCode").value = option.id || "";
+  }
+</script>
+
 <!-- Edit user -->
 <div class="modal fade" id="editUserModal" tabindex="-1" role="dialog" aria-labelledby="editUserTitle" aria-hidden="true"><div class="modal-dialog modal-lg" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title" id="editUserTitle">Edit <%= user.name %></h5><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span>&times;</span></button></div>
@@ -146,8 +154,13 @@
       <div class="form-group col-md-6"><label>Phone</label><input class="form-control" name="phone" value="<%= user.phone || '' %>"></div>
       <div class="form-group col-md-6"><label>Country</label><input class="form-control" name="country" value="<%= user.country || '' %>"></div>
       <div class="form-group col-md-6"><label>Referral link</label><input class="form-control" name="ref_link" value="<%= user.ref_link || '' %>"></div>
-      <div class="form-group col-md-6"><label>Currency</label><input class="form-control" name="currency" value="<%= user.currency || '' %>"></div>
-      <div class="form-group col-md-6"><label>Currency symbol</label><input class="form-control" name="s_currency" value="<%= user.s_currency || '' %>"></div>
+      <div class="form-group col-md-6"><label>Currency</label>
+        <input type="hidden" name="s_currency" id="userCurrencyCode" value="<%= user.s_currency || '' %>">
+        <select class="form-control" name="currency" id="userCurrency" onchange="changeUserCurrency()" required>
+          <option value="<%= user.currency || '' %>" selected><%= user.s_currency || 'Current currency' %> (<%= user.currency || '' %>)</option>
+          <% (currencies || []).forEach(function(item) { %><option id="<%= item.code %>" value="<%- item.symbol %>"><%= item.code %> (<%- item.symbol %>)</option><% }) %>
+        </select>
+      </div>
     </div><button class="btn btn-primary" type="submit">Save changes</button>
   </form></div>
 </div></div></div>
