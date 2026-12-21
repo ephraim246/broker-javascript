@@ -29,7 +29,7 @@ export async function createTask(req, res, next) {
           to: manager.email,
           name: manager.firstName,
           subject: "New Task: " + tasktitle,
-          message: "This is to inform you that a new task has been assigned to you. Task Title: " + tasktitle + ", Start Date: " + start_date + ", End Date: " + end_date + ". Please log in to your account to see more."
+          message: "This is to inform you that a new task has been assigned to you, Task Title: " + tasktitle + ", Start Date: " + start_date + ", End Date: " + end_date + ", please login to your account to see more."
         });
       } catch (mailError) {
         console.error("Task assignment notification failed:", mailError.message);
@@ -39,7 +39,7 @@ export async function createTask(req, res, next) {
       notificationWarning = " The task was saved, but the assigned manager has no email address.";
     }
 
-    req.session.flash = { success: "Task successfully created and assigned!" + notificationWarning };
+    req.session.flash = { success: "Task Successfully Created and Assigned!" + notificationWarning };
     return res.redirect("back");
   } catch (error) {
     return next(error);
@@ -83,7 +83,7 @@ export async function convertLead(req,res,next){try{await getPool().query("UPDAT
 export async function newTaskPage(req, res, next) {
   try {
     const [admins] = await getPool().query("SELECT id, firstName, lastName FROM admins ORDER BY firstName, lastName");
-    return res.render("admin/task", { title: "Create New Task", admins });
+    return res.render("admin/task", { title: "Create New Task", admins, admin: { id: req.session.adminId } });
   } catch (error) { return next(error); }
 }
 
