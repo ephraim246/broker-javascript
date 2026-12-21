@@ -370,19 +370,32 @@ export async function addManualTradeHistory(req, res, next) {
   } finally { connection.release(); }
 }
 
-export async function addUserPlanHistory(req,res,next){const amount=Number(req.body.amount);if(!req.body.user_id||!Number.isFinite(amount)||amount<0||!req.body.plan||!req.body.type)return res.status(400).send("Valid user, plan, amount and transaction type are required.");const c=await getPool().getConnection();try{await c.beginTransaction();const [[user]]=await c.query("SELECT id,roi FROM users WHERE id=? FOR UPDATE",[req.body.user_id]);if(!user)throw new Error("User not found.");await c.query("INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,?,NOW(),NOW())",[user.id,req.body.plan,amount,req.body.type]);if(req.body.type==="ROI")await c.query("UPDATE users SET roi=roi+?,updated_at=NOW() WHERE id=?",[amount,user.id]);await c.commit();return back(req,res,"success","Plan transaction added.")}catch(e){await c.rollback().catch(()=>{});next(e)}finally{c.release()}}
-export async function createManagedUser(req,res,next){try{
- const {name,username,email,password,password_confirmation}=req.body;
- const mail=String(email||"").trim().toLowerCase();
- if(!name||!username||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)||typeof password!=="string"||password.length<8||(password_confirmation!==undefined&&password!==password_confirmation))return res.status(400).send("Enter valid details and a password of at least 8 characters.");
- const bcrypt=(await import("bcryptjs")).default;
- const hash=await bcrypt.hash(password,12);
- const [[settings]]=await getPool().query("SELECT site_address FROM settings WHERE id=1 LIMIT 1");
- const refLink=settings?.site_address?String(settings.site_address).replace(/\/$/,"")+"/ref/"+encodeURIComponent(username):null;
- await getPool().query("INSERT INTO users (name,username,email,password,ref_link,created_at,updated_at) VALUES (?,?,?,?,?,NOW(),NOW())",[name,username,mail,hash,refLink]);
- return back(req,res,"success","User created Sucessfully!");
-}catch(e){if(e.code==="ER_DUP_ENTRY")return res.status(409).send("Email or username already exists.");next(e)}}
-
+export async function addUserPlanHistory(req,res,next){const amount=Number(req.body.amount);if(!req.body.user_id||!Number.isFinite(amount)||amount<0||!req.body.plan||!req.body.type)return res.status(400).send("Valid user, plan, amount and transaction type are required.");const c=await getPool().getConnection();try{await c.beginTransaction();const [[user]]=await c.query("SELECT id,roi FROM users WHERE id=? FOR UPDATE",[req.body.user_id]);if(!user)throw new Error("User not found.");await c.query("INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,?,NOW(),NOW())",[user.id,req.body.plan,amount,req.body.type]);if(req.body.type==="ROI")await c.query("UPDATE users SET roi=roi+?,updated_at=NOW() WHERE id=?",[amount,user.id]);await c.commit();return back(req,res,"success","Action Sucessful!")}catch(e){await c.rollback().catch(()=>{});next(e)}finally{c.release()}}
+export async function createManagedUser(req,res,next){
+  try {
+    const {name,username,email,password,password_confirmation}=req.body;
+    const cleanName=String(name||"").trim();
+    const cleanUsername=String(username||"").trim();
+    const mail=String(email||"").trim().toLowerCase();
+    if(!cleanName || cleanName.length>255 || !cleanUsername ||
+       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) || mail.length>255 ||
+       typeof password!=="string" || password.length<8 || password!==password_confirmation) {
+      return back(req,res,"error","Enter a name, unique username, valid email and matching password of at least 8 characters.");
+    }
+    const bcrypt=(await import("bcryptjs")).default;
+    const hash=await bcrypt.hash(password,12);
+    const [[settings]]=await getPool().query("SELECT site_address FROM settings WHERE id=1 LIMIT 1");
+    const refLink=settings?.site_address?String(settings.site_address).replace(/\/$/,"")+"/ref/"+encodeURIComponent(cleanUsername):null;
+    await getPool().query(
+      "INSERT INTO users (name,username,email,password,ref_link,created_at,updated_at) VALUES (?,?,?,?,?,NOW(),NOW())",
+      [cleanName,cleanUsername,mail,hash,refLink]
+    );
+    return back(req,res,"success","User created Sucessfully!");
+  } catch(error) {
+    if(error.code==="ER_DUP_ENTRY") return back(req,res,"error","Email or username already exists.");
+    return next(error);
+  }
+}
 
 export async function notifyManagedUser(req, res, next) {
   const userId = Number(req.body.user_id);
