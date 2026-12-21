@@ -48,7 +48,7 @@
                                                                 data-target="#edittaskModal<%= task.id %>">Edit</a>
                                                         <% } %>
 
-                                                        <form method="post" action="/admin/dashboard/deltask/<%= task.id %>" class="d-inline" onsubmit="return confirm('Delete this task?')"><button type="submit" class="btn btn-danger btn-sm m-1">Delete</button></form>
+                                                        <a href="/admin/dashboard/deltask/<%= task.id %>" class="btn btn-danger btn-sm m-1" onclick="return confirm('Delete this task?')">Delete</a>
                                                     </td>
                                                 </tr>
 
