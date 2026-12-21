@@ -48,10 +48,10 @@
 
                                                         <% if (admin.acnt_type_active == null || admin.acnt_type_active == 'blocked') { %>
                                                             <a class="m-1 btn btn-primary btn-sm"
-                                                                href="<%= url('admin/dashboard/unblock') %>/<%= admin.id %>">Unblock</a>
+                                                                href="/admin/dashboard/unblock/<%= admin.id %>">Unblock</a>
                                                         <% } else { %>
                                                             <a class="m-1 btn btn-danger btn-sm"
-                                                                href="<%= url('admin/dashboard/ublock') %>/<%= admin.id %>">Block</a>
+                                                                href="/admin/dashboard/ublock/<%= admin.id %>">Block</a>
                                                         <% } %>
                                                         <a href="#" data-toggle="modal"
                                                             data-target="#resetpswdModal<%= admin.id %>"
