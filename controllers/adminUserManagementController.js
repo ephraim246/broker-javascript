@@ -684,7 +684,7 @@ export async function sendBulkUserEmail(req, res, next) {
       sql += " AND u.id IN (" + validIds.map(function () { return "?"; }).join(",") + ")";
       params.push(...validIds);
     }
-    sql += " ORDER BY u.id ASC LIMIT 2000";
+    sql += " ORDER BY u.id ASC";
     const [recipients] = await getPool().query(sql, params);
     let sent = 0, failed = 0;
     for (const recipient of recipients) {
