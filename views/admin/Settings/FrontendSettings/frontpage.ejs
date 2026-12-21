@@ -80,7 +80,7 @@
           <% for (const image of (images || [])) { %>
             <div class="col-md-4 mb-3">
               <div class="card h-100 border">
-                <img src="<%= asset('uploads/' + image.img_path) %>" class="card-img-top" style="max-height:220px;object-fit:contain;" alt="<%= image.title || 'Website image' %>">
+                <img src="<%= asset(image.img_path) %>" class="card-img-top" style="max-height:220px;object-fit:contain;" alt="<%= image.title || 'Website image' %>">
                 <div class="card-body">
                   <h5 class="card-title"><strong><%= image.title || '' %></strong></h5>
                   <p class="card-text"><%= image.description || '' %></p>
