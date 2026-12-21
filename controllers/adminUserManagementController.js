@@ -201,7 +201,26 @@ export async function sendManagedUserEmail(req, res, next) {
     if (!user) return res.status(404).send("User not found.");
     if (!user.email) return back(req, res, "error", "This user does not have an email address.");
     await sendUserNotificationEmail({ to: user.email, name: user.name || "User", subject, message });
-    return back(req, res, "success", "Email sent successfully.");
+    const connection = await getPool().getConnection();
+    try {
+      await connection.beginTransaction();
+      await connection.query(
+        "INSERT INTO notifications (user_id, title, message, type, is_read, created_at, updated_at) VALUES (?, ?, ?, 'message', 0, NOW(), NOW())",
+        [userId, subject, "You have received a new message: " + message]
+      );
+      const adminName = [req.admin?.firstName, req.admin?.lastName].filter(Boolean).join(" ") || req.admin?.email || "Administrator";
+      await connection.query(
+        "INSERT INTO notifications (admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, 'message', 0, ?, 'App\\\\Models\\\\User', NOW(), NOW())",
+        [req.session.adminId, "Message Sent to User", "Admin " + adminName + " sent a message '" + subject + "' to user " + user.name + ".", userId]
+      );
+      await connection.commit();
+    } catch (notificationError) {
+      await connection.rollback().catch(() => {});
+      throw notificationError;
+    } finally {
+      connection.release();
+    }
+    return back(req, res, "success", "Your message was sent successfully!");
   } catch (error) { return next(error); }
 }
 
