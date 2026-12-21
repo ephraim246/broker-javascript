@@ -1,4 +1,5 @@
 import { getPool } from "../database/pool.js";
+import currencies from "../config/currencies.js";
 import { createHash, randomBytes } from "node:crypto";
 import { sendPasswordResetEmail, sendUserNotificationEmail, sendCustomEmail } from "../services/mailer.js";
 function flash(req, type, message) { req.session.flash = { [type]: message }; }
@@ -561,7 +562,7 @@ export async function showManagedUser(req, res, next) {
     const [[user]] = await getPool().query("SELECT * FROM users WHERE id=? LIMIT 1", [req.params.id]);
     if (!user) return res.status(404).render("errors/404", { title: "User not found" });
     const [pl] = await getPool().query("SELECT id, name FROM plans ORDER BY id DESC");
-    res.render("admin/Users/userdetails", { title: "Manage " + user.name, user, pl });
+    res.render("admin/Users/userdetails", { title: "Manage " + user.name, user, pl, currencies: Object.entries(currencies).map(function (entry) { return { code: entry[0], symbol: entry[1] }; }) });
   } catch (error) { next(error); }
 }
 
