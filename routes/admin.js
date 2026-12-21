@@ -170,7 +170,7 @@ router.post("/admin/managers/edit", editAdmin);
 router.get("/admin/managers/create", (req, res) => res.render("admin/addadmin", { title: "Add New Manager" }));
 router.get("/admin/dashboard/addmanager", (req, res) => res.redirect("/admin/managers/create"));
 router.get("/admin/dashboard/adminprofile", (req, res) => res.render("admin/profile", { title: "Admin Profile", admin: req.admin }));
-router.get("/admin/dashboard/adminchangepassword", (req, res) => res.render("admin/profile", { title: "Change Your password", admin: req.admin }));
+router.get("/admin/dashboard/adminchangepassword", (req, res) => res.render("admin/changepassword", { title: "Change Your password", admin: req.admin }));
 router.get("/admin/profile", (req, res) => res.render("admin/profile", { title: "Admin Profile", admin: req.admin }));
 router.post("/admin/dashboard/saveadmin", saveAdmin);
 router.post("/admin/managers", saveAdmin);
