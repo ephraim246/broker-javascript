@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { getPool } from "../database/pool.js";
+import { sendCustomEmail } from "../services/mailer.js";
 function flash(req,type,message){req.session.flash={[type]:message}}
 export async function blockAdmin(req,res,next){try{await getPool().query("UPDATE admins SET acnt_type_active='blocked',updated_at=NOW() WHERE id=?",[req.params.id]);flash(req,"success","Manager blocked.");res.redirect("back")}catch(e){next(e)}}
 export async function unblockAdmin(req,res,next){try{await getPool().query("UPDATE admins SET acnt_type_active='active',updated_at=NOW() WHERE id=?",[req.params.id]);flash(req,"success","Manager unblocked.");res.redirect("back")}catch(e){next(e)}}
@@ -11,11 +12,36 @@ export async function updateAdminProfile(req,res,next){try{const {name,lname,pho
 export async function changeAdminStyle(req,res,next){try{const style=["true","1","on"].includes(String(req.body.style).toLowerCase())?"dark":"light";await getPool().query("UPDATE admins SET dashboard_style=? WHERE id=?",[style,req.session.adminId]);res.json({success:"Changed",dashboard_style:style})}catch(e){next(e)}}
 
 
+export async function sendAdminEmail(req, res, next) {
+  const adminId = Number(req.body.user_id);
+  const subject = String(req.body.subject || "").trim();
+  const message = String(req.body.message || req.body["message "] || "").trim();
+  if (!Number.isSafeInteger(adminId) || adminId <= 0 || !subject || subject.length > 255 || !message || message.length > 10000) {
+    flash(req, "error", "Enter a valid manager, subject and message.");
+    return res.redirect("back");
+  }
+  try {
+    const [[recipient]] = await getPool().query(
+      "SELECT id, firstName, lastName, email FROM admins WHERE id = ? LIMIT 1",
+      [adminId]
+    );
+    if (!recipient) return res.status(404).send("Manager not found.");
+    if (!recipient.email) {
+      flash(req, "error", "This manager does not have an email address.");
+      return res.redirect("back");
+    }
+    const name = [recipient.firstName, recipient.lastName].filter(Boolean).join(" ") || "Manager";
+    await sendCustomEmail({ to: recipient.email, subject, message: "Hello " + name + ",\n\n" + message });
+    flash(req, "success", "Your message was sent successfully!");
+    return res.redirect("back");
+  } catch (error) { return next(error); }
+}
+
 export async function listManagers(req, res, next) {
   try {
-    const [managers] = await getPool().query(
+    const [admins] = await getPool().query(
       "SELECT id, firstName, lastName, email, phone, type, status, acnt_type_active FROM admins ORDER BY id DESC"
     );
-    return res.render("admin/managers", { title: "Managers", managers });
+    return res.render("admin/madmin", { title: "Managers List", admins, admin: req.admin });
   } catch (error) { return next(error); }
 }
