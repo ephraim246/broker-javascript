@@ -494,13 +494,19 @@ export async function addUserSignalHistory(req, res, next) {
   const amount = Number(req.body.amount);
   const leverage = Number(req.body.leverage);
   const asset = String(req.body.asset || "").trim();
-  const expiration = new Date(req.body.expire);
-  const orderType = Number(req.body.order_type);
+  const expiration = String(req.body.expire || "").trim();
+  const orderType = String(req.body.order_type || "").trim();
+  const durationMatch = expiration.match(/^(\\d{1,3})\\s+(Minutes|Hours|Days)$/i);
   if (!Number.isInteger(userId) || userId < 1 || !Number.isFinite(amount) || amount <= 0 ||
-      !Number.isFinite(leverage) || leverage <= 0 || !asset || asset.length > 100 ||
-      !Number.isFinite(expiration.getTime()) || expiration <= new Date() ||
-      !Number.isInteger(orderType) || orderType < 0) {
-    return res.status(400).send("Enter valid user, amount, leverage, asset, expiration and order type.");
+      !Number.isInteger(leverage) || leverage < 10 || leverage > 100 || !asset || asset.length > 100 ||
+      !durationMatch || !["Buy", "Sell"].includes(orderType)) {
+    return back(req, res, "error", "Enter valid user, amount, leverage, asset, expiration and order type.");
+  }
+  const durationValue = Number(durationMatch[1]);
+  const durationUnit = durationMatch[2].toLowerCase();
+  const maxDuration = durationUnit === "minutes" ? 60 : durationUnit === "hours" ? 24 : 7;
+  if (durationValue < 1 || durationValue > maxDuration) {
+    return back(req, res, "error", "The selected signal expiry is outside the allowed range.");
   }
   const connection = await getPool().getConnection();
   try {
@@ -512,27 +518,26 @@ export async function addUserSignalHistory(req, res, next) {
     }
     if (!user.signals) {
       await connection.rollback();
-      return res.status(400).send("This user does not have an assigned signal.");
+      return back(req, res, "error", "This user does not have an assigned signal.");
     }
     const [[signal]] = await connection.query("SELECT id FROM signals WHERE name=? LIMIT 1", [user.signals]);
     if (!signal) {
       await connection.rollback();
-      return res.status(404).send("The user's assigned signal could not be found.");
+      return back(req, res, "error", "The user's assigned signal could not be found.");
     }
     await connection.query(
-      "INSERT INTO user_signals (signals, user, amount, Asset, expiration, status, leverage, order_type, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'ongoing', ?, ?, NOW(), NOW())",
+      "INSERT INTO user_signals (signals, user, amount, asset, expiration, status, leverage, order_type, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'ongoing', ?, ?, NOW(), NOW())",
       [signal.id, user.id, amount, asset, expiration, String(leverage), orderType]
     );
     await connection.commit();
-    return back(req, res, "success", "Signal trade created successfully.");
+    return back(req, res, "success", "Signal Created Sucessful!");
   } catch (error) {
     await connection.rollback().catch(() => {});
-    next(error);
+    return next(error);
   } finally {
     connection.release();
   }
 }
-
 
 export async function listManagedUsers(req, res, next) {
   try {
