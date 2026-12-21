@@ -131,7 +131,7 @@ export async function listAssignedLeads(req, res, next) {
 export async function listCustomers(req, res, next) {
   try {
     const [users] = await getPool().query(
-      "SELECT id, name, email, phone, status, account_bal, created_at FROM users WHERE cstatus = 'Customer' ORDER BY id DESC"
+      "SELECT u.*, p.name AS plan_name FROM users u LEFT JOIN plans p ON p.id = u.plan WHERE u.cstatus = 'Customer' ORDER BY u.id DESC"
     );
     return res.render("admin/customer", { title: "Customers", users });
   } catch (error) { return next(error); }
