@@ -32,9 +32,7 @@
                     <td><%= user.created_at ? new Date(user.created_at).toLocaleString() : "" %></td>
                     <td><%= user.assigned_admin_name?.trim() || "" %></td>
                     <td>
-                      <form method="post" action="/admin/users/<%= user.id %>/convert" class="d-inline" onsubmit="return confirm('Convert this lead to a customer?')">
-                        <button type="submit" class="btn btn-primary btn-sm m-1">Convert</button>
-                      </form>
+                      <a href="/admin/dashboard/convert/<%= user.id %>" class="btn btn-primary btn-sm m-1">Convert</a>
                       <a class="btn btn-info btn-sm m-1" data-toggle="modal" data-target="#editAssignedLead<%= user.id %>">Edit Status</a>
                     </td>
                   </tr>
