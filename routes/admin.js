@@ -166,6 +166,7 @@ router.get("/admin/managers/create", (req, res) => res.render("admin/addadmin", 
 router.get("/admin/dashboard/addmanager", (req, res) => res.redirect("/admin/managers/create"));
 router.get("/admin/dashboard/adminprofile", (req, res) => res.render("admin/profile", { title: "Admin Profile", admin: req.admin }));
 router.get("/admin/profile", (req, res) => res.render("admin/profile", { title: "Admin Profile", admin: req.admin }));
+router.post("/admin/dashboard/saveadmin", saveAdmin);
 router.post("/admin/managers", saveAdmin);
 router.post("/admin/profile/password", updateAdminPassword);
 router.post("/admin/profile", updateAdminProfile);
