@@ -339,7 +339,7 @@ router.post("/admin/tasks/update", updateTask);
 router.post("/admin/tasks/:id/delete", deleteTask);
 router.post("/admin/tasks/:id/complete", completeTask);
 router.post("/admin/users/assign", assignUser);
-router.post("/admin/users/:id/convert", convertLead);
+router.get("/admin/dashboard/convert/:id", convertLead);
 router.post("/admin/frontend/faqs", createFaq);
 router.post("/admin/frontend/faqs/update", updateFaq);
 router.post("/admin/frontend/faqs/:id/delete", deleteFaq);
