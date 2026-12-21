@@ -46,9 +46,9 @@ export async function createTask(req, res, next) {
   }
 }
 
-export async function updateTask(req,res,next){try{const {id,tasktitle,note,delegation,start_date,end_date,priority}=req.body;await getPool().query("UPDATE tasks SET title=?,note=?,designation=?,start_date=?,end_date=?,priority=?,updated_at=NOW() WHERE id=?",[tasktitle,note,delegation,start_date,end_date,priority,id]);req.session.flash={success:"Task updated."};res.redirect("back")}catch(e){next(e)}}
-export async function deleteTask(req,res,next){try{await getPool().query("DELETE FROM tasks WHERE id=?",[req.params.id]);req.session.flash={success:"Task deleted."};res.redirect("back")}catch(e){next(e)}}
-export async function completeTask(req,res,next){try{await getPool().query("UPDATE tasks SET status='Completed',updated_at=NOW() WHERE id=?",[req.params.id]);req.session.flash={success:"Task completed."};res.redirect("back")}catch(e){next(e)}}
+export async function updateTask(req,res,next){try{const {id,tasktitle,note,delegation,start_date,end_date,priority}=req.body;await getPool().query("UPDATE tasks SET title=?,note=?,designation=?,start_date=?,end_date=?,priority=?,updated_at=NOW() WHERE id=?",[tasktitle,note,delegation,start_date,end_date,priority,id]);req.session.flash={success:"Action Successful!"};res.redirect("back")}catch(e){next(e)}}
+export async function deleteTask(req,res,next){try{await getPool().query("DELETE FROM tasks WHERE id=?",[req.params.id]);req.session.flash={success:"Task has been deleted!"};res.redirect("back")}catch(e){next(e)}}
+export async function completeTask(req,res,next){try{await getPool().query("UPDATE tasks SET status='Completed',updated_at=NOW() WHERE id=?",[req.params.id]);req.session.flash={success:"Task has been Completed!"};res.redirect("back")}catch(e){next(e)}}
 export async function assignUser(req, res, next) {
   const userId = Number(req.body.user_name);
   const adminId = Number(req.body.admin);
@@ -74,11 +74,11 @@ export async function assignUser(req, res, next) {
         });
       } catch (mailError) { console.error("Lead assignment notification failed:", mailError.message); }
     }
-    req.session.flash = { success: "User assigned to manager." };
+    req.session.flash = { success: "Successfully Assigned User to Admin" };
     return res.redirect("back");
   } catch (error) { return next(error); }
 }
-export async function convertLead(req,res,next){try{await getPool().query("UPDATE users SET cstatus='Customer' WHERE id=?",[req.params.id]);req.session.flash={success:"User converted to customer."};res.redirect("back")}catch(e){next(e)}}
+export async function convertLead(req,res,next){try{await getPool().query("UPDATE users SET cstatus='Customer' WHERE id=?",[req.params.id]);req.session.flash={success:"User Converted successfully"};res.redirect("back")}catch(e){next(e)}}
 
 export async function newTaskPage(req, res, next) {
   try {
