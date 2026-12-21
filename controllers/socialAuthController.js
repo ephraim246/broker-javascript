@@ -117,7 +117,10 @@ async function getProviderProfile(provider, config, code, redirectUri) {
   } else {
     tokenData = await fetchJson(config.tokenUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        ...(provider === "github" ? { Accept: "application/json" } : {})
+      },
       body
     });
   }
