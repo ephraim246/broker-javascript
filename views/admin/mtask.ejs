@@ -28,7 +28,7 @@
                                             <% for (const task of (tasks || [])) { %>
                                                 <tr>
                                                     <td><%= task.title %></td>
-                                                    <td><%= task.assigned_admin_name %> <%=  %></td>
+                                                    <td><%= task.assigned_admin_name %></td>
                                                     <td><%= task.start_date %></td>
                                                     <td><%= task.end_date %></td>
                                                     <td>
@@ -85,8 +85,7 @@
                                                                         <select class="form-control  " name="delegation"
                                                                             required>
                                                                             <option value="<%= task.designation %>">
-                                                                                <%= task.assigned_admin_name %>
-                                                                                <%=  %></option>
+                                                                                <%= task.assigned_admin_name %></option>
                                                                             <% for (const user of (admins || [])) { %>
                                                                                 <option value="<%= user.id %>">
                                                                                     <%= user.firstName %>
