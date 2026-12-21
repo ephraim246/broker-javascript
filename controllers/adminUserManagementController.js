@@ -21,7 +21,7 @@ export async function loginActivity(req, res, next) {
 export async function clearActivity(req, res, next) {
   try {
     const [result] = await getPool().query("DELETE FROM activities WHERE user = ?", [req.params.id]);
-    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "Activity cleared successfully." : "No activity to clear.");
+    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "Activity Cleared Successfully!" : "No Activity to clear!");
   } catch (error) { next(error); }
 }
 export async function addReferral(req, res, next) {
@@ -65,13 +65,13 @@ export async function setUserFlag(req, res, next) {
   if (!allowedFlags[field] || !allowedFlags[field].includes(value)) return res.status(400).send("Invalid user setting.");
   try {
     const [result] = await getPool().query("UPDATE users SET `" + field + "` = ?, updated_at = NOW() WHERE id = ?", [value, req.params.id]);
-    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "User setting updated." : "User not found.");
+    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "Action Sucessful!" : "User not found.");
   } catch (error) { next(error); }
 }
 export async function verifyUserEmail(req, res, next) {
   try {
     const [result] = await getPool().query("UPDATE users SET email_verified_at = NOW(), updated_at = NOW() WHERE id = ?", [req.params.id]);
-    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "User email verified." : "User not found.");
+    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "User Email have been verified" : "User not found.");
   } catch (error) { next(error); }
 }
 export async function clearUserAccount(req, res, next) {
@@ -80,11 +80,12 @@ export async function clearUserAccount(req, res, next) {
     await connection.beginTransaction();
     const [[user]] = await connection.query("SELECT id FROM users WHERE id = ? FOR UPDATE", [req.params.id]);
     if (!user) throw new Error("User not found.");
+    const [[settings]] = await connection.query("SELECT currency FROM settings WHERE id = 1 LIMIT 1");
     await connection.query("DELETE FROM deposits WHERE user = ?", [user.id]);
     await connection.query("DELETE FROM withdrawals WHERE user = ?", [user.id]);
     await connection.query("UPDATE users SET account_bal = 0, roi = 0, bonus = 0, ref_bonus = 0, updated_at = NOW() WHERE id = ?", [user.id]);
     await connection.commit();
-    return back(req, res, "success", "User balances and deposit/withdrawal records cleared.");
+    return back(req, res, "success", "Account cleared to " + (settings?.currency || "") + " 0.00");
   } catch (error) { try { await connection.rollback(); } catch {} next(error); }
   finally { connection.release(); }
 }
@@ -263,7 +264,7 @@ export async function setRelatedStatus(req, res, next) {
   if (!item || !item.values.includes(value)) return res.status(400).send("Invalid status.");
   try {
     const [result] = await getPool().query("UPDATE `" + item.table + "` SET `" + item.column + "` = ?, updated_at = NOW() WHERE id = ?", [value, req.params.id]);
-    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "Record status updated." : "Record not found.");
+    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? (req.params.kind === "plan" ? "Plan Active state changed to " + value : req.params.kind === "loan" ? "Loan state changed to " + value : "Signal Status state changed to " + value) : "Record not found.");
   } catch (error) { next(error); }
 }
 
