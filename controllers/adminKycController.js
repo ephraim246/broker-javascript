@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { getPool } from "../database/pool.js";
+import { sendUserNotificationEmail } from "../services/mailer.js";
 
 export async function listKycApplications(req, res, next) {
   try {
@@ -63,8 +64,20 @@ export async function processKyc(req, res, next) {
       req.session.flash = { error: "KYC application not found." };
       return res.redirect("/admin/dashboard/kyc-applications");
     }
-    const [[user]] = await connection.query("SELECT id FROM users WHERE id = ? FOR UPDATE", [application.user_id]);
+    const [[user]] = await connection.query("SELECT id, name, email FROM users WHERE id = ? FOR UPDATE", [application.user_id]);
     if (!user) throw new Error("The applicant account could not be found.");
+    const subject = String(req.body.subject || "").trim();
+    const message = String(req.body.message || "").trim();
+    if (!subject || !message) {
+      await connection.rollback();
+      req.session.flash = { error: "Enter an email subject and message before processing this application." };
+      return res.redirect("/admin/dashboard/kyc-application/" + id);
+    }
+    if (subject.length > 200 || message.length > 10000) {
+      await connection.rollback();
+      req.session.flash = { error: "The email subject or message is too long." };
+      return res.redirect("/admin/dashboard/kyc-application/" + id);
+    }
     if (action === "Accept") {
       await connection.query("UPDATE users SET account_verify = 'Verified', updated_at = NOW() WHERE id = ?", [user.id]);
       await connection.query("UPDATE kycs SET status = 'Verified', updated_at = NOW() WHERE id = ?", [id]);
@@ -92,7 +105,16 @@ export async function processKyc(req, res, next) {
         if (filePath && filePath.startsWith(allowedRoot + path.sep)) fs.unlink(filePath, () => {});
       }
     }
-    req.session.flash = { success: action === "Accept" ? "KYC application approved." : "KYC application rejected. The user may submit a new application." };
+    let emailWarning = "";
+    try {
+      await sendUserNotificationEmail({ to: user.email, name: user.name, subject, message });
+    } catch (mailError) {
+      console.error("KYC decision email failed:", mailError.message);
+      emailWarning = " The account status was updated, but the notification email could not be sent.";
+    }
+    req.session.flash = {
+      success: (action === "Accept" ? "KYC application approved." : "KYC application rejected. The user may submit a new application.") + emailWarning
+    };
     return res.redirect("/admin/dashboard/kyc-applications");
   } catch (error) {
     try { await connection.rollback(); } catch {}
