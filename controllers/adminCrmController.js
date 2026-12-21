@@ -1,6 +1,51 @@
 import { getPool } from "../database/pool.js";
 import { sendUserNotificationEmail } from "../services/mailer.js";
-export async function createTask(req,res,next){try{const {tasktitle,note,delegation,start_date,end_date,priority}=req.body;if(!tasktitle||!delegation||!start_date||!end_date){req.session.flash={message:"Complete the required task fields."};return res.redirect("back")}await getPool().query("INSERT INTO tasks (title,note,designation,start_date,end_date,priority,status,created_at,updated_at) VALUES (?,?,?,?,?,?, 'Pending',NOW(),NOW())",[tasktitle,note||"",delegation,start_date,end_date,priority||"Normal"]);req.session.flash={success:"Task created and assigned."};res.redirect("back")}catch(e){next(e)}}
+export async function createTask(req, res, next) {
+  try {
+    const { tasktitle, note, delegation, start_date, end_date, priority } = req.body;
+    if (!tasktitle || !delegation || !start_date || !end_date) {
+      req.session.flash = { message: "Complete the required task fields." };
+      return res.redirect("back");
+    }
+
+    const [[manager]] = await getPool().query(
+      "SELECT id, firstName, lastName, email FROM admins WHERE id = ? LIMIT 1",
+      [delegation]
+    );
+    if (!manager) {
+      req.session.flash = { message: "The selected manager could not be found." };
+      return res.redirect("back");
+    }
+
+    await getPool().query(
+      "INSERT INTO tasks (title, note, designation, start_date, end_date, priority, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'Pending', NOW(), NOW())",
+      [tasktitle, note || "", delegation, start_date, end_date, priority || "Normal"]
+    );
+
+    let notificationWarning = "";
+    if (manager.email) {
+      try {
+        await sendUserNotificationEmail({
+          to: manager.email,
+          name: manager.firstName,
+          subject: "New Task: " + tasktitle,
+          message: "This is to inform you that a new task has been assigned to you. Task Title: " + tasktitle + ", Start Date: " + start_date + ", End Date: " + end_date + ". Please log in to your account to see more."
+        });
+      } catch (mailError) {
+        console.error("Task assignment notification failed:", mailError.message);
+        notificationWarning = " The task was saved, but its email notification could not be sent.";
+      }
+    } else {
+      notificationWarning = " The task was saved, but the assigned manager has no email address.";
+    }
+
+    req.session.flash = { success: "Task successfully created and assigned!" + notificationWarning };
+    return res.redirect("back");
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function updateTask(req,res,next){try{const {id,tasktitle,note,delegation,start_date,end_date,priority}=req.body;await getPool().query("UPDATE tasks SET title=?,note=?,designation=?,start_date=?,end_date=?,priority=?,updated_at=NOW() WHERE id=?",[tasktitle,note,delegation,start_date,end_date,priority,id]);req.session.flash={success:"Task updated."};res.redirect("back")}catch(e){next(e)}}
 export async function deleteTask(req,res,next){try{await getPool().query("DELETE FROM tasks WHERE id=?",[req.params.id]);req.session.flash={success:"Task deleted."};res.redirect("back")}catch(e){next(e)}}
 export async function completeTask(req,res,next){try{await getPool().query("UPDATE tasks SET status='Completed',updated_at=NOW() WHERE id=?",[req.params.id]);req.session.flash={success:"Task completed."};res.redirect("back")}catch(e){next(e)}}
