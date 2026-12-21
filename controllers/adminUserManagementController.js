@@ -360,7 +360,7 @@ export async function createManagedUser(req,res,next){try{
  const [[settings]]=await getPool().query("SELECT site_address FROM settings WHERE id=1 LIMIT 1");
  const refLink=settings?.site_address?String(settings.site_address).replace(/\/$/,"")+"/ref/"+encodeURIComponent(username):null;
  await getPool().query("INSERT INTO users (name,username,email,password,ref_link,created_at,updated_at) VALUES (?,?,?,?,?,NOW(),NOW())",[name,username,mail,hash,refLink]);
- return back(req,res,"success","User created successfully.");
+ return back(req,res,"success","User created Sucessfully!");
 }catch(e){if(e.code==="ER_DUP_ENTRY")return res.status(409).send("Email or username already exists.");next(e)}}
 
 
