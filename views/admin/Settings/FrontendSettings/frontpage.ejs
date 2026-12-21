@@ -21,7 +21,7 @@
             <div class="col-md-4 mb-2"><input name="question" class="form-control" value="<%= faq.question || '' %>" required></div>
             <div class="col-md-5 mb-2"><input name="answer" class="form-control" value="<%= faq.answer || '' %>" required></div>
             <div class="col-md-2 mb-2"><button class="btn btn-outline-primary btn-sm" type="submit">Save</button></div>
-            <div class="col-md-1 mb-2"><a class="btn btn-outline-danger btn-sm" href="/admin/dashboard/delfaq/<%= faq.id %>" onclick="return confirm('Delete this FAQ?')">Delete</a></div>
+            <div class="col-md-1 mb-2"><form method="post" action="/admin/dashboard/delfaq/<%= faq.id %>" class="d-inline" onsubmit="return confirm('Delete this FAQ?')"><button type="submit" class="btn btn-outline-danger btn-sm">Delete</button></form></div>
           </form>
         <% } %>
         <% if (!faqs || faqs.length === 0) { %><p class="text-muted">No FAQs have been added.</p><% } %>
@@ -44,7 +44,7 @@
             <div class="col-md-4 mb-2"><input name="said" class="form-control" value="<%= item.what_is_said || '' %>" required></div>
             <div class="col-md-2 mb-2"><input name="picture" class="form-control" value="<%= item.picture || '' %>"></div>
             <div class="col-md-1 mb-2"><button class="btn btn-outline-primary btn-sm" type="submit">Save</button></div>
-            <div class="col-md-1 mb-2"><a class="btn btn-outline-danger btn-sm" href="/admin/dashboard/deltestimony/<%= item.id %>" onclick="return confirm('Delete this testimonial?')">Delete</a></div>
+            <div class="col-md-1 mb-2"><form method="post" action="/admin/dashboard/deltestimony/<%= item.id %>" class="d-inline" onsubmit="return confirm('Delete this testimonial?')"><button type="submit" class="btn btn-outline-danger btn-sm">Delete</button></form></div>
           </form>
         <% } %>
         <% if (!testimonies || testimonies.length === 0) { %><p class="text-muted">No testimonials have been added.</p><% } %>
