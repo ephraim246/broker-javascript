@@ -65,11 +65,11 @@ function getRedirectUri(provider) {
 function describeClient(userAgent) {
   const ua = String(userAgent || "");
   let browser = "Unknown";
-  if (/Edg\\//i.test(ua)) browser = "Edge";
-  else if (/OPR\\//i.test(ua)) browser = "Opera";
-  else if (/Chrome\\//i.test(ua)) browser = "Chrome";
-  else if (/Firefox\\//i.test(ua)) browser = "Firefox";
-  else if (/Safari\\//i.test(ua)) browser = "Safari";
+  if (/Edg\//i.test(ua)) browser = "Edge";
+  else if (/OPR\//i.test(ua)) browser = "Opera";
+  else if (/Chrome\//i.test(ua)) browser = "Chrome";
+  else if (/Firefox\//i.test(ua)) browser = "Firefox";
+  else if (/Safari\//i.test(ua)) browser = "Safari";
 
   let os = "Unknown";
   if (/Windows/i.test(ua)) os = "Windows";
