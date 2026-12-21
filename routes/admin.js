@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { importUsers, downloadUsersImportTemplate, uploadUsersImport } from "../controllers/adminImportController.js";
 import { getPool } from "../database/pool.js";
+import { showTermsPolicy, saveTermsPolicy } from "../controllers/adminSettingsController.js";
 import { requireAdmin } from "../middleware/adminAuth.js";
 import { showAdminLogin, adminLogin, adminLogout, showAdminTwoFactor, verifyAdminTwoFactor, showAdminForgotPassword, requestAdminPasswordReset, showAdminResetPassword, resetAdminPassword } from "../controllers/adminAuthController.js";
 import { dashboard, plans, investments, activeInvestments, signals, activeSignals } from "../controllers/adminController.js";
@@ -361,6 +362,8 @@ router.post("/admin/dashboard/savecontents", saveContent);
 router.post("/admin/dashboard/updatecontents", updateContent);
 
 // Laravel-compatible application and platform settings routes.
+router.get("/admin/dashboard/privacy-policy", showTermsPolicy);
+router.post("/admin/dashboard/privacy-policy", saveTermsPolicy);
 router.get("/admin/dashboard/settings", function (req, res) { return res.redirect("/admin/dashboard/settings/payment-settings"); });
 router.get("/admin/dashboard/settings/app-settings", showAppSettings);
 router.get("/admin/dashboard/settings/payment-settings", showPaymentSettings);
