@@ -7,6 +7,9 @@
                 <div class="mt-2 mb-4">
                     <h1 class="title1 ">Create New Task</h1>
                 </div>
+                <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+                <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
+                <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
                 <div class="row">
                     <div class="col-lg-8 offset-lg-2">
                         <div class="card">
