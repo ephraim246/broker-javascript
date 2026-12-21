@@ -61,9 +61,12 @@ export async function updateImage(req, res, next) {
     );
 
     if (req.file && String(current.img_path || "").startsWith("uploads/photos/")) {
+      const uploadRoot = path.resolve("public/uploads/photos");
       const oldPath = path.resolve("public", current.img_path);
-      try { await unlink(oldPath); } catch (fileError) {
-        if (fileError.code !== "ENOENT") console.error("Could not remove replaced front-page image:", fileError.message);
+      if (oldPath.startsWith(uploadRoot + path.sep)) {
+        try { await unlink(oldPath); } catch (fileError) {
+          if (fileError.code !== "ENOENT") console.error("Could not remove replaced front-page image:", fileError.message);
+        }
       }
     }
     req.session.flash = { success: "Image updated successfully." };
