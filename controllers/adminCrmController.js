@@ -121,7 +121,7 @@ export async function listLeads(req, res, next) {
 export async function listAssignedLeads(req, res, next) {
   try {
     const [users] = await getPool().query(
-      "SELECT u.*, CONCAT(COALESCE(a.firstName,''), ' ', COALESCE(a.lastName,'')) AS assigned_admin_name FROM users u LEFT JOIN admins a ON CAST(a.id AS CHAR) = u.assign_to WHERE u.cstatus IS NULL AND u.assign_to = ? ORDER BY u.id DESC",
+      "SELECT u.*, p.name AS plan_name, CONCAT(COALESCE(a.firstName,''), ' ', COALESCE(a.lastName,'')) AS assigned_admin_name FROM users u LEFT JOIN admins a ON CAST(a.id AS CHAR) = u.assign_to LEFT JOIN plans p ON p.id = u.plan WHERE u.cstatus IS NULL AND u.assign_to = ? ORDER BY u.id DESC",
       [String(req.session.adminId)]
     );
     return res.render("admin/lead_asgn", { title: "Assigned Leads", users });
