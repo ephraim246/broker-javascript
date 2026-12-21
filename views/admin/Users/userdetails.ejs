@@ -214,7 +214,14 @@
   <div class="modal-body"><form method="post" action="/admin/dashboard/addhistory">
     <input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-row">
       <div class="form-group col-md-4"><label>Amount</label><input class="form-control" type="number" name="amount" min="0.01" step="0.01" required></div>
-      <div class="form-group col-md-4"><label>Asset / plan</label><input class="form-control" name="plan" maxlength="100" required></div>
+      <div class="form-group col-md-4"><label>Asset</label><select class="form-control" name="plan" required>
+        <option value="" selected disabled>Select Asset</option>
+        <optgroup label="Currency"><option>EURUSD</option><option>EURJPY</option><option>USDJPY</option><option>USDCAD</option><option>AUDUSD</option><option>AUDJPY</option><option>NZDUSD</option><option>GBPUSD</option><option>GBPJPY</option><option>USDCHF</option></optgroup>
+        <optgroup label="Crypto-Currency"><option>BTCUSD</option><option>ETHUSD</option><option>BCHUSD</option><option>XRPUSD</option><option>LTCUSD</option><option>ETHBTC</option></optgroup>
+        <optgroup label="Stocks"><option>CITI</option><option>SNAP</option><option>EA</option><option>MSFT</option><option>CSCO</option><option>GOOG</option><option>FB</option><option>SBUX</option><option>INTC</option></optgroup>
+        <optgroup label="Indices"><option>SPX500USD</option><option>MXX</option><option>XAX</option><option>INDEX:STI</option></optgroup>
+        <optgroup label="Commodities"><option>GOLD</option><option>RB1!</option><option>USOIL</option><option>SILVER</option></optgroup>
+      </select></div>
       <div class="form-group col-md-4"><label>Leverage</label><select class="form-control" name="leverage" required><% for (let lev = 10; lev <= 100; lev += 10) { %><option value="<%= lev %>">1:<%= lev %></option><% } %></select></div>
       <div class="form-group col-md-4"><label>Expiry</label><select class="form-control" name="expire" required><option value="1 Minutes">1 Minute</option><option value="5 Minutes">5 Minutes</option><option value="15 Minutes">15 Minutes</option><option value="30 Minutes">30 Minutes</option><option value="60 Minutes">1 Hour</option><option value="4 Hours">4 Hours</option><option value="1 Days">1 Day</option><option value="2 Days">2 Days</option><option value="7 Days">7 Days</option></select></div>
       <div class="form-group col-md-4"><label>Result</label><select class="form-control" name="type" required><option value="WIN">Profit</option><option value="LOSE">Loss</option></select></div>
@@ -228,11 +235,18 @@
   <div class="modal-header"><h5 class="modal-title">Create signal trade</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
   <div class="modal-body"><form method="post" action="/admin/dashboard/addsignalhistory">
     <input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-row">
-      <div class="form-group col-md-3"><label>Asset</label><input class="form-control" name="asset" maxlength="100" required></div>
+      <div class="form-group col-md-12"><label>Asset</label><select class="form-control" name="asset" required>
+        <option value="" selected disabled>Select Asset</option>
+        <optgroup label="Currency"><option>EURUSD</option><option>EURJPY</option><option>USDJPY</option><option>USDCAD</option><option>AUDUSD</option><option>AUDJPY</option><option>NZDUSD</option><option>GBPUSD</option><option>GBPJPY</option><option>USDCHF</option></optgroup>
+        <optgroup label="Crypto-Currency"><option>BTCUSD</option><option>ETHUSD</option><option>BCHUSD</option><option>XRPUSD</option><option>LTCUSD</option><option>ETHBTC</option></optgroup>
+        <optgroup label="Stocks"><option>CITI</option><option>SNAP</option><option>EA</option><option>MSFT</option><option>CSCO</option><option>GOOG</option><option>FB</option><option>SBUX</option><option>INTC</option></optgroup>
+        <optgroup label="Indices"><option>SPX500USD</option><option>MXX</option><option>XAX</option><option>INDEX:STI</option></optgroup>
+        <optgroup label="Commodities"><option>GOLD</option><option>RB1!</option><option>USOIL</option><option>SILVER</option></optgroup>
+      </select></div>
       <div class="form-group col-md-3"><label>Amount</label><input class="form-control" type="number" name="amount" min="0.01" step="0.01" required></div>
-      <div class="form-group col-md-2"><label>Leverage</label><input class="form-control" type="number" name="leverage" min="1" required></div>
-      <div class="form-group col-md-3"><label>Expiration</label><input class="form-control" type="datetime-local" name="expire" required></div>
-      <div class="form-group col-md-1"><label>Order</label><select class="form-control" name="order_type"><option value="0">Buy</option><option value="1">Sell</option></select></div>
+      <div class="form-group col-md-3"><label>Leverage</label><select class="form-control" name="leverage" required><option value="" selected disabled>Leverage</option><% for (let lev = 10; lev <= 100; lev += 10) { %><option value="<%= lev %>">1:<%= lev %></option><% } %></select></div>
+      <div class="form-group col-md-3"><label>Expiration</label><select class="form-control" name="expire" required><option value="" selected disabled>Expiration</option><option value="1 Minutes">1 Minute</option><option value="5 Minutes">5 Minutes</option><option value="15 Minutes">15 Minutes</option><option value="30 Minutes">30 Minutes</option><option value="60 Minutes">1 Hour</option><option value="4 Hours">4 Hours</option><option value="1 Days">1 Day</option><option value="2 Days">2 Days</option><option value="7 Days">7 Days</option></select></div>
+      <div class="form-group col-md-3"><label>Order type</label><select class="form-control" name="order_type" required><option value="" selected disabled>Select type</option><option value="Buy">Buy</option><option value="Sell">Sell</option></select></div>
     </div><button class="btn btn-primary" type="submit">Create signal trade</button>
     <% if (!user.signals) { %><small class="text-warning d-block mt-2">This user has no assigned signal. Assign one first.</small><% } %>
   </form></div>
