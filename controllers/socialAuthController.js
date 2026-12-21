@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { getPool } from "../database/pool.js";
-import { sendWelcomeEmail } from "../services/mailer.js";
+import { sendSocialRegistrationEmail } from "../services/mailer.js";
 
 const allowedProviders = ["google", "facebook", "github", "linkedin"];
 
@@ -228,11 +228,6 @@ export async function socialCallback(req, res, next) {
 
     let userId;
     if (existing) {
-      if (existing.status !== "active") {
-        await connection.rollback();
-        req.session.flash = { message: "This account is not active. Contact support." };
-        return res.redirect("/login");
-      }
       userId = existing.id;
       const client = describeClient(req.get("user-agent"));
       await connection.query(
@@ -248,8 +243,12 @@ export async function socialCallback(req, res, next) {
         );
         referrerId = referrer?.id || null;
       }
-      const username = await createUniqueUsername(connection, profile.name);
-      const randomPassword = randomBytes(48).toString("hex");
+      const username = String(profile.name || "").replace(/\s/g, "") + Math.floor(Date.now() / 1000);
+      const randomAlphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
+      let randomPassword = "";
+      for (let index = 0; index < 8; index += 1) {
+        randomPassword += randomAlphabet[Math.floor(Math.random() * randomAlphabet.length)];
+      }
       const passwordHash = await bcrypt.hash(randomPassword, 12);
       const [inserted] = await connection.query(
         "INSERT INTO users (name, email, username, status, ref_by, password, email_verified_at, created_at, updated_at) VALUES (?, ?, ?, 'active', ?, ?, NOW(), NOW(), NOW())",
@@ -260,7 +259,7 @@ export async function socialCallback(req, res, next) {
         "INSERT INTO crypto_accounts (user_id, created_at, updated_at) VALUES (?, NOW(), NOW())",
         [userId]
       );
-      createdUser = { id: userId, name: profile.name, email: profile.email };
+      createdUser = { id: userId, name: profile.name, email: profile.email, password: randomPassword };
     }
     await connection.commit();
     connection.release();
@@ -269,8 +268,13 @@ export async function socialCallback(req, res, next) {
     delete req.session.refBy;
     if (createdUser) {
       try {
-        const [[settings]] = await getPool().query("SELECT site_name FROM settings WHERE id = 1 LIMIT 1");
-        await sendWelcomeEmail(createdUser, settings?.site_name || "Broker");
+        const [[settings]] = await getPool().query("SELECT site_name, contact_email FROM settings WHERE id = 1 LIMIT 1");
+        await sendSocialRegistrationEmail(
+          createdUser,
+          createdUser.password,
+          settings?.site_name || "Broker",
+          settings?.contact_email || ""
+        );
       } catch (mailError) {
         console.error("Social registration welcome email failed:", mailError.message);
       }
