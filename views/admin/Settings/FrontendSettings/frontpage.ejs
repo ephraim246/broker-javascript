@@ -69,8 +69,9 @@
       </div>
 
       <div class="card shadow p-4">
-        <h2 class="h4 mb-2">Images</h2>
-        <p class="text-muted mb-0">There are <%= (images || []).length %> image records. Image upload and editing routes have not yet been ported, so this page does not offer image changes.</p>
+        <h2 class="h4 mb-3">Images</h2>
+        <p class="text-muted mb-3">There are <%= (images || []).length %> image records.</p>
+        <%- include("images") %>
       </div>
     </div>
   </div>
