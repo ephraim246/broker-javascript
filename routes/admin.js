@@ -169,6 +169,7 @@ router.get("/admin/profile", (req, res) => res.render("admin/profile", { title: 
 router.post("/admin/dashboard/saveadmin", saveAdmin);
 router.post("/admin/managers", saveAdmin);
 router.post("/admin/profile/password", updateAdminPassword);
+router.post("/admin/dashboard/update-profile", updateAdminProfile);
 router.post("/admin/profile", updateAdminProfile);
 router.post("/admin/profile/style", changeAdminStyle);
 
