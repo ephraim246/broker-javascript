@@ -675,7 +675,7 @@ export async function sendBulkUserEmail(req, res, next) {
   try {
     let sql = "SELECT u.id, u.name, u.email FROM users u WHERE u.email IS NOT NULL AND u.email <> ''";
     const params = [];
-    if (category === "No active plans") sql += " AND NOT EXISTS (SELECT 1 FROM user_plans up WHERE (up.user = u.id OR up.user_id = u.id) AND (up.active = 'yes' OR up.status = 'active'))";
+    if (category === "No active plans") sql += " AND NOT EXISTS (SELECT 1 FROM user_plans up WHERE up.user = u.id AND up.active <> 'yes')";
     else if (category === "No deposit") sql += " AND NOT EXISTS (SELECT 1 FROM deposits d WHERE d.user = u.id)";
     else if (category === "Select Users") {
       const ids = Array.isArray(req.body.users) ? req.body.users : [req.body.users];
