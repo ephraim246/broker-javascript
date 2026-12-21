@@ -210,7 +210,7 @@ export async function sendManagedUserEmail(req, res, next) {
       );
       const adminName = [req.admin?.firstName, req.admin?.lastName].filter(Boolean).join(" ") || req.admin?.email || "Administrator";
       await connection.query(
-        "INSERT INTO notifications (admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, 'message', 0, ?, 'App\\\\Models\\\\User', NOW(), NOW())",
+        "INSERT INTO notifications (admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, 'message', 0, ?, 'App\\Models\\User', NOW(), NOW())",
         [req.session.adminId, "Message Sent to User", "Admin " + adminName + " sent a message '" + subject + "' to user " + user.name + ".", userId]
       );
       await connection.commit();
@@ -409,7 +409,7 @@ export async function notifyManagedUser(req, res, next) {
     );
     const adminName = [req.admin?.firstName, req.admin?.lastName].filter(Boolean).join(" ") || req.admin?.email || "Administrator";
     await connection.query(
-      "INSERT INTO notifications (admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, 'info', 0, ?, 'App\\\\Models\\\\User', NOW(), NOW())",
+      "INSERT INTO notifications (admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, 'info', 0, ?, 'App\\Models\\User', NOW(), NOW())",
       [req.session.adminId, "User Plan Upgrade Updated", "Admin " + adminName + " updated notification for user " + user.name + ".", userId]
     );
     await connection.commit();
@@ -462,7 +462,7 @@ export async function updateManagedUpgradeStatus(req, res, next) {
     const adminName = [admin?.firstName, admin?.lastName].filter(Boolean).join(" ") || admin?.email || "Administrator";
     const [[user]] = await connection.query("SELECT name FROM users WHERE id = ? LIMIT 1", [userId]);
     await connection.query(
-      "INSERT INTO notifications (admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, 'info', 0, ?, 'App\\\\Models\\\\User', NOW(), NOW())",
+      "INSERT INTO notifications (admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, 'info', 0, ?, 'App\\Models\\User', NOW(), NOW())",
       [req.session.adminId, isPlan ? "User Plan Status Updated" : "User Signal Status Updated", "Admin " + adminName + " updated " + (isPlan ? "plan" : "signal") + " status for user " + (user?.name || userId) + " to " + status + ".", userId]
     );
     await connection.commit();
