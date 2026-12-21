@@ -388,8 +388,13 @@ export async function notifyManagedUser(req, res, next) {
       "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, ?, ?, ?, 'info', 0, NOW(), NOW())",
       [userId, req.session.adminId || null, "Notification", message]
     );
+    const adminName = [req.admin?.firstName, req.admin?.lastName].filter(Boolean).join(" ") || req.admin?.email || "Administrator";
+    await connection.query(
+      "INSERT INTO notifications (admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, 'info', 0, ?, 'App\\\\Models\\\\User', NOW(), NOW())",
+      [req.session.adminId, "User Plan Upgrade Updated", "Admin " + adminName + " updated notification for user " + user.name + ".", userId]
+    );
     await connection.commit();
-    return back(req, res, "success", "User notification saved and delivered to the notification centre.");
+    return back(req, res, "success", "User notification Successfully!");
   } catch (error) {
     await connection.rollback().catch(() => {});
     next(error);
@@ -434,8 +439,15 @@ export async function updateManagedUpgradeStatus(req, res, next) {
     if (!user) { await connection.rollback(); return back(req, res, "error", "User not found."); }
     await connection.query("UPDATE users SET " + statusField + " = ?, " + valueField + " = ?, updated_at = NOW() WHERE id = ?", [status, selected, userId]);
     await connection.query("INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, ?, ?, ?, 'info', 0, NOW(), NOW())", [userId, req.session.adminId || null, title, status]);
+    const [[admin]] = await connection.query("SELECT firstName, lastName, email FROM admins WHERE id = ? LIMIT 1", [req.session.adminId]);
+    const adminName = [admin?.firstName, admin?.lastName].filter(Boolean).join(" ") || admin?.email || "Administrator";
+    const [[user]] = await connection.query("SELECT name FROM users WHERE id = ? LIMIT 1", [userId]);
+    await connection.query(
+      "INSERT INTO notifications (admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, 'info', 0, ?, 'App\\\\Models\\\\User', NOW(), NOW())",
+      [req.session.adminId, isPlan ? "User Plan Status Updated" : "User Signal Status Updated", "Admin " + adminName + " updated " + (isPlan ? "plan" : "signal") + " status for user " + (user?.name || userId) + " to " + status + ".", userId]
+    );
     await connection.commit();
-    return back(req, res, "success", "User " + (isPlan ? "plan" : "signal") + " upgrade status updated.");
+    return back(req, res, "success", isPlan ? "User notification updated Successfully!" : "User Upgrade Signal updated Successfully!");
   } catch (error) { await connection.rollback().catch(() => {}); next(error); }
   finally { connection.release(); }
 }
