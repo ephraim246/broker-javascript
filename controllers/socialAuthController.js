@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { getPool } from "../database/pool.js";
 import { sendWelcomeEmail } from "../services/mailer.js";
 
-const allowedProviders = ["google", "facebook"];
+const allowedProviders = ["google", "facebook", "github", "linkedin"];
 
 function providerConfig(provider) {
   if (provider === "google") {
@@ -30,13 +30,32 @@ function providerConfig(provider) {
       scope: "email,public_profile"
     };
   }
+  if (provider === "github") {
+    return {
+      clientId: process.env.GITHUB_CLIENT_ID,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET,
+      authorizationUrl: "https://github.com/login/oauth/authorize",
+      tokenUrl: "https://github.com/login/oauth/access_token",
+      profileUrl: "https://api.github.com/user",
+      emailUrl: "https://api.github.com/user/emails",
+      scope: "read:user user:email"
+    };
+  }
+  if (provider === "linkedin") {
+    return {
+      clientId: process.env.LINKEDIN_CLIENT_ID,
+      clientSecret: process.env.LINKEDIN_CLIENT_SECRET,
+      authorizationUrl: "https://www.linkedin.com/oauth/v2/authorization",
+      tokenUrl: "https://www.linkedin.com/oauth/v2/accessToken",
+      profileUrl: "https://api.linkedin.com/v2/userinfo",
+      scope: "openid profile email"
+    };
+  }
   throw new Error("Unsupported social login provider.");
 }
 
 function getRedirectUri(provider) {
-  const configured = provider === "google"
-    ? process.env.GOOGLE_REDIRECT_URI
-    : process.env.FACEBOOK_REDIRECT_URI;
+  const configured = process.env[provider.toUpperCase() + "_REDIRECT_URI"];
   if (configured) return configured;
   const baseUrl = String(process.env.APP_URL || "").replace(/\/$/, "");
   if (!baseUrl) throw new Error("APP_URL or the provider redirect URI must be configured.");
@@ -105,15 +124,34 @@ async function getProviderProfile(provider, config, code, redirectUri) {
   if (!tokenData.access_token) throw new Error("The identity provider did not return an access token.");
 
   const profile = await fetchJson(config.profileUrl, {
-    headers: { Authorization: "Bearer " + tokenData.access_token }
+    headers: {
+      Authorization: "Bearer " + tokenData.access_token,
+      Accept: provider === "github" ? "application/vnd.github+json" : "application/json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    }
   });
-  const email = String(profile.email || "").trim().toLowerCase();
-  const name = String(profile.name || profile.given_name || "").trim();
+  let providerEmail = profile.email;
+  if (provider === "github" && !providerEmail && config.emailUrl) {
+    const emails = await fetchJson(config.emailUrl, {
+      headers: {
+        Authorization: "Bearer " + tokenData.access_token,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      }
+    });
+    const primary = Array.isArray(emails)
+      ? emails.find(function (item) { return item.primary && item.verified; })
+      : null;
+    providerEmail = primary?.email || null;
+  }
+  const email = String(providerEmail || "").trim().toLowerCase();
+  const name = String(profile.name || profile.given_name || profile.login || "").trim();
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name) {
     throw new Error("The identity provider did not provide a usable name and email address.");
   }
-  if (provider === "google" && profile.email_verified !== true && profile.email_verified !== "true") {
-    throw new Error("Google has not verified this email address.");
+  if ((provider === "google" || provider === "linkedin") &&
+      profile.email_verified !== true && profile.email_verified !== "true") {
+    throw new Error("The identity provider has not verified this email address.");
   }
   return { email, name };
 }
@@ -147,6 +185,7 @@ export async function socialRedirect(req, res, next) {
     authorization.searchParams.set("scope", config.scope);
     authorization.searchParams.set("state", state);
     if (provider === "google") authorization.searchParams.set("prompt", "select_account");
+    if (provider === "github") authorization.searchParams.set("allow_signup", "true");
     return res.redirect(authorization.toString());
   } catch (error) {
     req.session.flash = { message: "Social sign-in could not be started. Check the provider configuration." };
