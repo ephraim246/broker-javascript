@@ -5,8 +5,11 @@
   <h1 class="title1">Review KYC application</h1>
   <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
   <div class="card p-4 mb-3">
-    <h4><%= kyc.user_name || "Unknown applicant" %></h4>
-    <p><strong>Email:</strong> <%= kyc.user_email || "—" %></p>
+    <h4><%= kyc.user_name || "Unknown applicant" %> KYC Application</h4>
+    <p><strong>First name:</strong> <%= kyc.first_name || "—" %></p>
+    <p><strong>Last name:</strong> <%= kyc.last_name || "—" %></p>
+    <p><strong>Email:</strong> <%= kyc.email || kyc.user_email || "—" %></p>
+    <p><strong>Social media:</strong> <%= kyc.social_media || "—" %></p>
     <p><strong>Status:</strong> <%= kyc.status || "Pending" %></p>
     <p><strong>Phone:</strong> <%= kyc.phone_number || "—" %></p>
     <p><strong>Date of birth:</strong> <%= kyc.dob || "—" %></p>
