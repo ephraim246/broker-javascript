@@ -496,7 +496,7 @@ export async function addUserSignalHistory(req, res, next) {
   const asset = String(req.body.asset || "").trim();
   const expiration = String(req.body.expire || "").trim();
   const orderType = String(req.body.order_type || "").trim();
-  const durationMatch = expiration.match(/^(\\d{1,3})\\s+(Minutes|Hours|Days)$/i);
+  const durationMatch = expiration.match(/^(\d{1,3})\s+(Minutes|Hours|Days)$/i);
   if (!Number.isInteger(userId) || userId < 1 || !Number.isFinite(amount) || amount <= 0 ||
       !Number.isInteger(leverage) || leverage < 10 || leverage > 100 || !asset || asset.length > 100 ||
       !durationMatch || !["Buy", "Sell"].includes(orderType)) {
