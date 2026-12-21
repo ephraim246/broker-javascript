@@ -1,23 +1,137 @@
 <% layout("layouts/app") -%>
 <%- include("topmenu") %>
 <%- include("sidebar") %>
-<div class="main-panel"><div class="content"><div class="page-inner">
-  <h1 class="title1">Manage leads</h1>
-  <p>New registered users who have not yet been converted to customers.</p>
-  <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
-  <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
-  <div class="card p-3 mb-3">
-    <h5>Assign a lead to a manager</h5>
-    <form method="post" action="/admin/users/assign" class="row">
-      <div class="col-md-5"><select class="form-control" name="user_name" required><option value="">Select lead</option><% for (const user of users || []) { %><option value="<%= user.id %>"><%= user.name %> — <%= user.email %></option><% } %></select></div>
-      <div class="col-md-5"><select class="form-control" name="admin" required><option value="">Select manager</option><% for (const manager of admin || []) { %><option value="<%= manager.id %>"><%= manager.firstName %> <%= manager.lastName %></option><% } %></select></div>
-      <div class="col-md-2"><button class="btn btn-primary" type="submit">Assign</button></div>
-    </form>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="my-2 mb-4 d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="title1">Manage leads</h1>
+          <p class="">Leads are simply new users that have not made any deposit.</p>
+        </div>
+        <div>
+          <a href="#" data-toggle="modal" data-target="#assignModal" class="btn btn-primary">Assign</a>
+          <div id="assignModal" class="modal fade" role="dialog">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title">Assign users to admin for follow up</h4>
+                  <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                  <form role="form" method="post" action="/admin/users/assign">
+                    <div class="form-group">
+                      <h5 class="">Select User to Assign</h5>
+                      <select name="user_name" class="form-control select2" style="width:100%" required>
+                        <% for (const user of users || []) { %>
+                          <option value="<%= user.id %>"><%= user.name %> <%= user.l_name || "" %></option>
+                        <% } %>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <h5 class="">Select Admin to assign this user to.</h5>
+                      <select name="admin" class="form-control" required>
+                        <option value="">Select</option>
+                        <% for (const manager of admin || []) { %>
+                          <option value="<%= manager.id %>"><%= manager.firstName %> <%= manager.lastName %></option>
+                        <% } %>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <input type="submit" class="btn btn-info" value="Assign">
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+      <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
+
+      <div class="mb-3 row">
+        <div class="col-lg-6">
+          <p class="m-0 ml-3">Import leads from excel document. <a href="/admin/download-doc" class="text-underline">download sample document</a></p>
+          <form action="/admin/dashboard/fileImport" class="form-inline" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+              <input name="file" class="form-control" type="file" accept=".csv,.xlsx,.xls" required>
+            </div>
+            <div>
+              <button class="btn btn-primary" type="submit">Save</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="card">
+            <div class="card-body">
+              <div class="table-responsive" data-example-id="hoverable-table">
+                <table id="ShipTable" class="table table-hover">
+                  <thead>
+                    <tr>
+                      <th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Date registered</th><th>Assigned To</th><th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% for (const user of users || []) { %>
+                      <tr>
+                        <td><%= user.name %></td>
+                        <td><%= user.email %></td>
+                        <td><%= user.phone %></td>
+                        <td>
+                          <% if (user.status === "active") { %>
+                            <span class="badge badge-success">Active</span>
+                          <% } else { %>
+                            <span class="badge badge-danger">Inactive</span>
+                          <% } %>
+                        </td>
+                        <td><%= user.created_at ? new Date(user.created_at).toLocaleString() : "" %></td>
+                        <td>
+                          <% if (user.assigned_admin_name?.trim()) { %>
+                            <%= user.assigned_admin_name.trim() %>
+                          <% } else { %>
+                            <span class="text-info">Not assigned yet</span>
+                          <% } %>
+                        </td>
+                        <td>
+                          <a class="m-1 btn btn-info btn-sm text-white" data-toggle="modal" data-target="#editModal<%= user.id %>">Edit Status</a>
+                        </td>
+                      </tr>
+                      <div id="editModal<%= user.id %>" class="modal fade" role="dialog">
+                        <div class="modal-dialog">
+                          <div class="modal-content">
+                            <div class="modal-header">
+                              <h4 class="modal-title">Edit this User status</h4>
+                              <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                              <form method="post" action="/admin/dashboard/edituser">
+                                <div class="form-group">
+                                  <h5 class="">User Status</h5>
+                                  <textarea name="userupdate" rows="5" class="form-control" placeholder="Enter here" required><%= user.userupdate || "" %></textarea>
+                                </div>
+                                <input type="hidden" name="id" value="<%= user.id %>">
+                                <input type="submit" class="btn btn-primary" value="Save">
+                              </form>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      if (window.jQuery && jQuery.fn.select2) { jQuery(".select2").select2(); }
+    </script>
   </div>
-  <div class="card p-3">
-    <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Registered</th><th>Assigned to</th><th>Update note</th></tr></thead><tbody>
-    <% for (const user of users || []) { %><tr><td><%= user.name || "—" %></td><td><%= user.email %></td><td><%= user.phone || "—" %></td><td><%= user.status || "—" %></td><td><%= user.created_at ? new Date(user.created_at).toLocaleString() : "—" %></td><td><%= user.assigned_admin_name?.trim() || "Not assigned" %></td><td><form method="post" action="/admin/dashboard/edituser"><input type="hidden" name="id" value="<%= user.id %>"><textarea name="userupdate" class="form-control mb-1" rows="2"><%= user.userupdate || "" %></textarea><button class="btn btn-sm btn-primary">Save note</button></form><form method="post" action="/admin/users/<%= user.id %>/convert" class="mt-1" onsubmit="return confirm('Convert this lead to a customer?')"><button class="btn btn-sm btn-success">Convert to customer</button></form></td></tr><% } %>
-    </tbody></table></div>
-    <% if (!(users || []).length) { %><p class="text-muted">No unconverted leads found.</p><% } %>
-  </div>
-</div></div></div>
+</div>
