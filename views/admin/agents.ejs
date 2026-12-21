@@ -1,10 +1,39 @@
 <% layout("layouts/app") -%>
 <%- include("topmenu") %>
 <%- include("sidebar") %>
-<div class="main-panel"><div class="content"><div class="page-inner">
-  <h1 class="title1">Agents</h1>
-  <p class="text-muted">Agent records from the legacy referral system.</p>
-  <div class="card p-3"><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Agent</th><th>Referred clients</th><th>Activated</th><th>Earnings</th></tr></thead><tbody>
-  <% for (const agent of agents || []) { %><tr><td><%= agent.agent_name || ("User #" + agent.agent) %></td><td><%= agent.total_refered || 0 %></td><td><%= agent.total_activated || 0 %></td><td><%= agent.earnings || 0 %></td></tr><% } %>
-  </tbody></table></div><% if (!(agents || []).length) { %><p class="text-muted">No agent records found.</p><% } %></div>
-</div></div></div>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="mt-2 mb-4">
+        <h1 class="title1">Agents</h1>
+      </div>
+      <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+      <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+      <div class="mb-5 row">
+        <div class="col-12 card p-3 shadow">
+          <div class="bs-example widget-shadow table-responsive" data-example-id="hoverable-table">
+            <table id="ShipTable" class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Agent name</th>
+                  <th>Clients referred</th>
+                  <th>Option(s)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% for (const agent of agents || []) { %>
+                  <tr>
+                    <td><%= agent.agent_name || ("User #" + agent.agent) %></td>
+                    <td><%= agent.total_refered || 0 %></td>
+                    <td></td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+            <% if (!(agents || []).length) { %><p class="text-muted">No agent records found.</p><% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
