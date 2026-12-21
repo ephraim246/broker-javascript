@@ -47,7 +47,8 @@ export async function listTasks(req, res, next) {
     const [tasks] = await getPool().query(
       "SELECT t.*, CONCAT(COALESCE(a.firstName,''), ' ', COALESCE(a.lastName,'')) AS assigned_admin_name FROM tasks t LEFT JOIN admins a ON a.id = t.designation ORDER BY t.id DESC"
     );
-    return res.render("admin/mtask", { title: "Manage All Tasks", tasks });
+    const [admins] = await getPool().query("SELECT id, firstName, lastName FROM admins ORDER BY firstName, lastName");
+    return res.render("admin/mtask", { title: "Manage All Tasks", tasks, admins });
   } catch (error) { return next(error); }
 }
 
