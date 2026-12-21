@@ -43,7 +43,7 @@
                                             <td><%= new Date(task.created_at).toLocaleString() %></td>
                                             <td>
                                                 <% if (task.status == 'Pending') { %>
-                                                    <form method="post" action="/admin/dashboard/markdone/<%= task.id %>" class="d-inline"><button type="submit" class="btn btn-primary btn-sm m-1">Mark as Done</button></form>
+                                                    <a href="/admin/dashboard/markdone/<%= task.id %>" class="btn btn-primary btn-sm m-1">Mark as Done</a>
                                                 <% } else { %>
                                                     <a class="btn btn-success btn-sm m-1">No Action Needed</a>
                                                 <% } %>
