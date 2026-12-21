@@ -37,5 +37,13 @@ export async function signalMarketplacePage(req,res,next){
  ]);return res.render("user/signal",{title:"Trading Signals",settings:settings[0]||{},dmethods:methods,signals})}catch(e){next(e)}
 }
 export async function transferPage(req,res,next){
- try{const [rows]=await getPool().query("SELECT use_transfer FROM settings_conts WHERE id=1 LIMIT 1");if(!rows[0]||!rows[0].use_transfer)return res.sendStatus(404);return res.render("user/transfer",{title:"Send funds to a friend"})}catch(e){next(e)}
+ try{
+  const [[settingsCont]] = await getPool().query("SELECT use_transfer,min_transfer,transfer_charges FROM settings_conts WHERE id=1 LIMIT 1");
+  if(!settingsCont || !Number(settingsCont.use_transfer)) return res.sendStatus(404);
+  return res.render("user/transfer",{
+   title:"Send funds to a friend",
+   settingsCont,
+   user:req.user
+  });
+ }catch(e){next(e)}
 }
