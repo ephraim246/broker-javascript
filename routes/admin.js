@@ -2,6 +2,7 @@ import { Router } from "express";
 import { importUsers, downloadUsersImportTemplate, uploadUsersImport } from "../controllers/adminImportController.js";
 import { getPool } from "../database/pool.js";
 import { showTermsPolicy, saveTermsPolicy } from "../controllers/adminSettingsController.js";
+import { uploadFrontendImage } from "../middleware/adminFrontendImageUpload.js";
 import { requireAdmin } from "../middleware/adminAuth.js";
 import { showAdminLogin, adminLogin, adminLogout, showAdminTwoFactor, verifyAdminTwoFactor, showAdminForgotPassword, requestAdminPasswordReset, showAdminResetPassword, resetAdminPassword } from "../controllers/adminAuthController.js";
 import { dashboard, plans, investments, activeInvestments, signals, activeSignals } from "../controllers/adminController.js";
@@ -13,7 +14,7 @@ import { listKycApplications, showKycApplication, viewKycDocument, processKyc } 
 import { sendBulkUserEmail, fetchUsers, listManagedUsers, showManagedUser, showReferralPage, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, addUserSignalHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus, showUserInvestments, showUserPlansForUserAdmin, markUserPlanProfit, markUserPlanLoss, deleteManagedUser, sendManagedUserPasswordReset, switchManagedUser, stopManagedUserImpersonation, addManualTradeHistory, sendManagedUserEmail, updateManagedTradingProgress } from "../controllers/adminUserManagementController.js";
 import { listBots, createBotPage, createBot, toggleBot, deleteBot, editBotPage, updateBot, showBotPage } from "../controllers/adminBotController.js";
 import { createTask, updateTask, deleteTask, completeTask, assignUser, convertLead, newTaskPage, listTasks, myTasks, listLeads, listAssignedLeads, listCustomers, listAgents } from "../controllers/adminCrmController.js";
-import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent, showFrontpageEditor } from "../controllers/adminFrontendController.js";
+import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent, showFrontpageEditor, saveImage, updateImage } from "../controllers/adminFrontendController.js";
 import { processAutomaticRoi } from "../controllers/autoRoiController.js";
 import { listCopyExperts, createCopyExpertPage, editCopyExpertPage, createCopyExpert, updateCopyExpert, deleteCopyExpert, activeCopyTrades, copyTradingStats, uploadCopyExpertPhoto } from "../controllers/adminCopyTradingController.js";
 import { listPlansAdmin, createPlanAdmin, deletePlanAdmin, updateUserPlanStatusAdmin, listPlanCategoriesAdmin, storePlanCategory, updatePlanCategory, deletePlanCategory, togglePlanStatusAdmin, editPlanAdmin, updatePlanAdmin, createPlanPageAdmin, listUserPlansAdmin, showUserPlanDetailsAdmin, approveUserPlanAdmin, cancelUserPlanAdmin, addUserPlanPayoutAdmin, storePlanFeatureAdmin, updatePlanFeatureAdmin, deletePlanFeatureAdmin } from "../controllers/adminPlanController.js";
@@ -359,6 +360,8 @@ router.post("/admin/dashboard/savetestimony", createTestimony);
 router.post("/admin/dashboard/updatetestimony", updateTestimony);
 router.post("/admin/dashboard/deltestimony/:id", deleteTestimony);
 router.post("/admin/dashboard/savecontents", saveContent);
+router.post("/admin/dashboard/saveimg", uploadFrontendImage, saveImage);
+router.post("/admin/dashboard/updateimg", uploadFrontendImage, updateImage);
 router.post("/admin/dashboard/updatecontents", updateContent);
 
 // Laravel-compatible application and platform settings routes.
