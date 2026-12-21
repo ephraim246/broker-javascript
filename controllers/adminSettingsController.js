@@ -19,7 +19,7 @@ export async function updateReferralSettings(req,res,next){try{const fields={ref
 export async function updateOtherBonus(req,res,next){try{const deposit=Number(req.body.deposit_bonus),signup=Number(req.body.signup_bonus);if(!Number.isFinite(deposit)||deposit<0||!Number.isFinite(signup)||signup<0)return res.status(400).json({status:400,message:"Bonus amounts must be non-negative."});await getPool().query("UPDATE settings SET deposit_bonus=?,signup_bonus=?,updated_at=NOW() WHERE id=?",[deposit,signup,Number(req.body.id)||1]);res.json({status:200,success:"Bonus settings saved."})}catch(e){next(e)}}
 export async function showSubscriptionSettings(req,res,next){try{const [[settings]]=await getPool().query("SELECT * FROM settings WHERE id=1");res.render("admin/Settings/SubscriptionSettings/show",{title:"Subscription settings",settings})}catch(e){next(e)}}
 export async function updateSubscriptionSettings(req,res,next){try{const vals=[Number(req.body.monthlyfee),Number(req.body.quaterlyfee),Number(req.body.yearlyfee),req.body.subscription_service];if(vals.slice(0,3).some(v=>!Number.isFinite(v)||v<0))return res.status(400).json({status:400,message:"Subscription fees must be valid non-negative numbers."});await getPool().query("UPDATE settings SET monthlyfee=?,quarterlyfee=?,yearlyfee=?,subscription_service=?,updated_at=NOW() WHERE id=?",[...vals,Number(req.body.id)||1]);res.json({status:200,success:"Subscription settings saved."})}catch(e){next(e)}}
-export async function updatePaymentPreferences(req,res,next){try{await getPool().query("UPDATE settings SET withdrawal_option=?,deposit_option=?,auto_merchant_option=?,deduction_option=?,credit_card_provider=?,updated_at=NOW() WHERE id=1",[req.body.withdrawal_option,req.body.deposit_option,req.body.merchat,req.body.deduction_option,req.body.credit_card_provider]);await getPool().query("UPDATE settings_conts SET minamt=? WHERE id=1",[req.body.minamt]);res.json({status:200,success:"Payment options saved."})}catch(e){next(e)}}
+export async function updatePaymentPreferences(req,res,next){try{await getPool().query("UPDATE settings SET withdrawal_option=?,deposit_option=?,auto_merchant_option=?,deduction_option=?,credit_card_provider=?,updated_at=NOW() WHERE id=1",[req.body.withdrawal_option,req.body.deposit_option,req.body.merchat,req.body.deduction_option,req.body.credit_card_provider]);await getPool().query("UPDATE settings_conts SET minamt=? WHERE id=1",[req.body.minamt]);req.session.flash={success:"Payment options saved."};return res.redirect("back")}catch(e){next(e)}}
 export async function updateGatewaySettings(req, res, next) {
   try {
     await getPool().query(
@@ -34,11 +34,12 @@ export async function updateGatewaySettings(req, res, next) {
       "UPDATE settings_conts SET flw_public_key=?,flw_secret_key=?,flw_secret_hash=?,bnc_api_key=?,bnc_secret_key=? WHERE id=1",
       [req.body.flw_public_key, req.body.flw_secret_key, req.body.flw_secret_hash, req.body.bnc_api_key, req.body.bnc_secret_key]
     );
-    res.json({ status: 200, success: "Gateway settings updated." });
+    req.session.flash = { success: "Gateway settings updated." };
+    return res.redirect("back");
   } catch (error) { next(error); }
 }
 
-export async function updateTransferSettings(req,res,next){try{await getPool().query("UPDATE settings_conts SET use_transfer=?,min_transfer=?,transfer_charges=? WHERE id=1",[req.body.usertransfer,req.body.min_transfer,req.body.charges]);res.json({status:200,success:"Transfer settings updated."})}catch(e){next(e)}}
+export async function updateTransferSettings(req,res,next){try{await getPool().query("UPDATE settings_conts SET use_transfer=?,min_transfer=?,transfer_charges=? WHERE id=1",[req.body.usertransfer,req.body.min_transfer,req.body.charges]);req.session.flash={success:"Transfer settings updated."};return res.redirect("back")}catch(e){next(e)}}
 
 export async function showTermsPolicy(req, res, next) {
   try {
