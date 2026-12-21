@@ -1,4 +1,5 @@
 import { getPool } from "../database/pool.js";
+import { findTermsPrivacyById } from "../models/termsPrivacy.js";
 
 async function rowsOrEmpty(sql, params = []) {
   try {
@@ -63,6 +64,18 @@ export async function home(req, res, next) {
     });
   } catch (error) {
     next(error);
+  }
+}
+
+export async function privacyPage(req, res, next) {
+  try {
+    const terms = await findTermsPrivacyById(1);
+    return res.render("home/privacy", {
+      title: "Privacy Policy",
+      terms: terms || { description: "", useterms: "yes" }
+    });
+  } catch (error) {
+    return next(error);
   }
 }
 
