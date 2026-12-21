@@ -1,9 +1,72 @@
 <% layout("layouts/app") -%>
 <%- include("topmenu") %>
 <%- include("sidebar") %>
-<div class="main-panel"><div class="content"><div class="page-inner">
-  <h1 class="title1">My assigned leads</h1>
-  <div class="card p-3"><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Registered</th></tr></thead><tbody>
-  <% for (const user of users || []) { %><tr><td><%= user.name || "—" %></td><td><%= user.email %></td><td><%= user.phone || "—" %></td><td><%= user.status || "—" %></td><td><%= user.created_at ? new Date(user.created_at).toLocaleString() : "—" %></td></tr><% } %>
-  </tbody></table></div><% if (!(users || []).length) { %><p class="text-muted">No leads are assigned to your manager account.</p><% } %></div>
-</div></div></div>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="mt-2">
+        <h1 class="title1">New Members Assigned to Me</h1>
+      </div>
+      <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+      <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
+      <div class="row mb-5">
+        <div class="col-lg-12 card p-4 shadow">
+          <div class="table-responsive" data-example-id="hoverable-table">
+            <table id="ShipTable" class="table table-hover">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Balance</th><th>First Name</th><th>Last Name</th><th>Email</th><th>Phone</th><th>Inv. plan</th><th>Status</th><th>Date registered</th><th>Assigned To</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% for (const user of users || []) { %>
+                  <tr>
+                    <th scope="row"><%= user.id %></th>
+                    <td>$<%= user.account_bal ?? 0 %></td>
+                    <td><%= user.name || "" %></td>
+                    <td><%= user.l_name || "" %></td>
+                    <td><%= user.email || "" %></td>
+                    <td><%= user.phone || "" %></td>
+                    <td><%= user.plan_name || "NULL" %></td>
+                    <td><%= user.status || "" %></td>
+                    <td><%= user.created_at ? new Date(user.created_at).toLocaleString() : "" %></td>
+                    <td><%= user.assigned_admin_name?.trim() || "" %></td>
+                    <td>
+                      <form method="post" action="/admin/users/<%= user.id %>/convert" class="d-inline" onsubmit="return confirm('Convert this lead to a customer?')">
+                        <button type="submit" class="btn btn-primary btn-sm m-1">Convert</button>
+                      </form>
+                      <a class="btn btn-info btn-sm m-1" data-toggle="modal" data-target="#editAssignedLead<%= user.id %>">Edit Status</a>
+                    </td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+          <% if (!(users || []).length) { %><p class="text-muted">No leads are assigned to your manager account.</p><% } %>
+        </div>
+      </div>
+      <% for (const user of users || []) { %>
+        <div id="editAssignedLead<%= user.id %>" class="modal fade" role="dialog">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h4 class="modal-title">Edit this User status</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+              </div>
+              <div class="modal-body">
+                <form method="post" action="/admin/dashboard/edituser">
+                  <div class="form-group">
+                    <h5 class="">User Status</h5>
+                    <textarea name="userupdate" rows="5" class="form-control" placeholder="Enter here" required><%= user.userupdate || "" %></textarea>
+                  </div>
+                  <input type="hidden" name="id" value="<%= user.id %>">
+                  <input type="submit" class="btn btn-primary" value="Save">
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
