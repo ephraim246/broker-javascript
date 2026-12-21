@@ -377,6 +377,7 @@ router.get("/admin/dashboard/edit-method/:id", editPaymentMethodPage);
 router.post("/admin/dashboard/delete-method/:id", deletePaymentMethod);
 router.post("/admin/dashboard/toggle-method-status/:id", togglePaymentMethod);
 router.post("/admin/dashboard/update-method", uploadPaymentBarcode, updatePaymentMethod);
+router.put("/admin/dashboard/update-method", uploadPaymentBarcode, updatePaymentMethod);
 router.post("/admin/dashboard/paypreference", updatePaymentPreferences);
 router.put("/admin/dashboard/paypreference", updatePaymentPreferences);
 router.post("/admin/dashboard/updatecpd", updateCoinPaymentsSettings);
