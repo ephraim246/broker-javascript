@@ -52,7 +52,11 @@ export async function updateUser(req, res, next) {
     const assignments = updates.map(field => "`" + field + "` = ?");
     values.push(userId);
     const [result] = await getPool().query("UPDATE users SET " + assignments.join(", ") + ", updated_at = NOW() WHERE id = ?", values);
-    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "User details updated successfully." : "User not found or no changes made.");
+    if (!result.affectedRows) {
+      const [[existingUser]] = await getPool().query("SELECT id FROM users WHERE id = ? LIMIT 1", [userId]);
+      if (!existingUser) return back(req, res, "error", "User not found.");
+    }
+    return back(req, res, "success", "User details updated Successfully!");
   } catch (error) { next(error); }
 }
 const allowedFlags = {
@@ -288,7 +292,7 @@ export async function setRelatedStatus(req, res, next) {
 }
 
 export async function updateUserFields(req,res,next){const allowed={numberoftrades:"numberoftrades",withdrawal_code:"withdrawal_code",user_withdrawalcode:"user_withdrawalcode",taxtype:"taxtype",taxamount:"taxamount",notify:"notify",notify_status:"notify_status",signal_status:"signal_status",user_signal:"user_signal",plan_status:"plan_status",user_plan_upgade:"user_plan_upgade",mem_plan_status:"mem_plan_status",upgrade_fee_lock:"upgrade_fee_lock",withdrawal_fee_lock:"withdrawal_fee_lock",commision_fee_lock:"commision_fee_lock"};const keys=Object.keys(allowed).filter(k=>req.body[k]!==undefined);if(!req.body.user_id||!keys.length)return back(req,res,"error","No user settings were supplied.");try{const values=keys.map(k=>req.body[k]);values.push(req.body.user_id);const [result]=await getPool().query("UPDATE users SET "+keys.map(k=>"`"+allowed[k]+"`=?").join(",")+",updated_at=NOW() WHERE id=?",values);return back(req,res,result.affectedRows?"success":"message",result.affectedRows?"User settings updated.":"User not found.")}catch(e){next(e)}}
-export async function updateUserTradeMode(req,res,next){const mode=req.body.action;if(!["on","off"].includes(mode))return res.status(400).send("Invalid trade mode.");try{const [r]=await getPool().query("UPDATE users SET tradetype=?,updated_at=NOW() WHERE id=?",[mode==="on"?"Profit":"Loss",req.body.user_id]);return back(req,res,r.affectedRows?"success":"message","User trading mode updated.")}catch(e){next(e)}}
+export async function updateUserTradeMode(req,res,next){const mode=req.body.action;if(!["on","off"].includes(mode))return res.status(400).send("Invalid trade mode.");try{const [r]=await getPool().query("UPDATE users SET tradetype=?,updated_at=NOW() WHERE id=?",[mode==="on"?"Profit":"Loss",req.body.user_id]);return back(req,res,r.affectedRows?"success":"message","Action sucessful.")}catch(e){next(e)}}
 
 export async function addManualTradeHistory(req, res, next) {
   const userId = Number(req.body.user_id);
