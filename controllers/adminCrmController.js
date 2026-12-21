@@ -69,8 +69,8 @@ export async function assignUser(req, res, next) {
         await sendUserNotificationEmail({
           to: manager.email,
           name: manager.firstName + " " + manager.lastName,
-          subject: "New lead assigned",
-          message: "A new user has been assigned to you. Sign in to your admin dashboard to review the lead."
+          subject: "New User Assigned",
+          message: "This is to inform you that a user have been assigned to you, please login to your account for more info"
         });
       } catch (mailError) { console.error("Lead assignment notification failed:", mailError.message); }
     }
