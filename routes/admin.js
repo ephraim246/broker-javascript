@@ -25,7 +25,7 @@ import { adminNftIndex, adminNftCreatePage, adminNftStore, adminNftEditPage, adm
 import { adminTopup } from "../controllers/adminTopupController.js";
 import { showAppSettings, updateWebInfo, uploadAppAssets, updatePreferences, updateEmailSettings, showReferralSettings, updateReferralSettings, updateOtherBonus, showSubscriptionSettings, updateSubscriptionSettings, updatePaymentPreferences, updateGatewaySettings, updateTransferSettings } from "../controllers/adminSettingsController.js";
 import { showPaymentSettings, addPaymentMethod, editPaymentMethodPage, updatePaymentMethod, deletePaymentMethod, togglePaymentMethod, updateCoinPaymentsSettings, uploadPaymentBarcode } from "../controllers/adminPaymentSettingsController.js";
-import { blockAdmin, unblockAdmin, deleteAdmin, editAdmin, saveAdmin, updateAdminPassword, updateAdminProfile, changeAdminStyle, listManagers } from "../controllers/adminManagementController.js";
+import { blockAdmin, unblockAdmin, deleteAdmin, editAdmin, saveAdmin, updateAdminPassword, updateAdminProfile, changeAdminStyle, listManagers, sendAdminEmail } from "../controllers/adminManagementController.js";
 import { propertyIndex, propertyCreate, propertyStore, propertyEdit, propertyUpdate, propertyDelete, uploadPropertyImage } from "../controllers/adminPropertyController.js";
 import { clearApplicationCache } from "../controllers/adminCacheController.js";
 import { adminTradingPayment } from "../controllers/adminTradingPaymentController.js";
@@ -158,6 +158,11 @@ router.post("/admin/notifications/:id/delete", deleteAdminNotification);
 
 
 
+router.get("/admin/dashboard/ublock/:id", blockAdmin);
+router.get("/admin/dashboard/unblock/:id", unblockAdmin);
+router.get("/admin/dashboard/deleletadmin/:id", deleteAdmin);
+router.post("/admin/dashboard/editadmin", editAdmin);
+router.post("/admin/dashboard/sendmail", sendAdminEmail);
 router.post("/admin/managers/:id/block", blockAdmin);
 router.post("/admin/managers/:id/unblock", unblockAdmin);
 router.post("/admin/managers/:id/delete", deleteAdmin);
