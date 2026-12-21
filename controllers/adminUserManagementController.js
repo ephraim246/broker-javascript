@@ -477,10 +477,10 @@ export async function updateManagedUpgradeStatus(req, res, next) {
     await connection.query("INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, ?, ?, ?, 'info', 0, NOW(), NOW())", [userId, req.session.adminId || null, title, status]);
     const [[admin]] = await connection.query("SELECT firstName, lastName, email FROM admins WHERE id = ? LIMIT 1", [req.session.adminId]);
     const adminName = [admin?.firstName, admin?.lastName].filter(Boolean).join(" ") || admin?.email || "Administrator";
-    const [[user]] = await connection.query("SELECT name FROM users WHERE id = ? LIMIT 1", [userId]);
+    const [[userInfo]] = await connection.query("SELECT name FROM users WHERE id = ? LIMIT 1", [userId]);
     await connection.query(
       "INSERT INTO notifications (admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, 'info', 0, ?, 'App\\Models\\User', NOW(), NOW())",
-      [req.session.adminId, isPlan ? "User Plan Status Updated" : "User Signal Status Updated", "Admin " + adminName + " updated " + (isPlan ? "plan" : "signal") + " status for user " + (user?.name || userId) + " to " + status + ".", userId]
+      [req.session.adminId, isPlan ? "User Plan Status Updated" : "User Signal Status Updated", "Admin " + adminName + " updated " + (isPlan ? "plan" : "signal") + " status for user " + (userInfo?.name || userId) + " to " + status + ".", userId]
     );
     await connection.commit();
     return back(req, res, "success", isPlan ? "User notification updated Successfully!" : "User Upgrade Signal updated Successfully!");
