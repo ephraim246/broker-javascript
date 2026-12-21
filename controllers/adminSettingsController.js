@@ -39,3 +39,30 @@ export async function updateGatewaySettings(req, res, next) {
 }
 
 export async function updateTransferSettings(req,res,next){try{const min=Number(req.body.min_transfer),fee=Number(req.body.charges);if(!Number.isFinite(min)||min<0||!Number.isFinite(fee)||fee<0)return res.status(400).json({status:400,message:"Transfer minimum and charges must be valid."});await getPool().query("UPDATE settings_conts SET use_transfer=?,min_transfer=?,transfer_charges=? WHERE id=1",[req.body.usertransfer,min,fee]);res.json({status:200,success:"Transfer settings updated."})}catch(e){next(e)}}
+
+export async function showTermsPolicy(req, res, next) {
+  try {
+    const [[terms]] = await getPool().query("SELECT * FROM terms_privacies WHERE id = 1 LIMIT 1");
+    return res.render("admin/Settings/FrontendSettings/privacy", {
+      title: "Privacy Policy",
+      terms: terms || { description: "", useterms: "yes" }
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function saveTermsPolicy(req, res, next) {
+  try {
+    const description = String(req.body.termsprivacy || "");
+    const useTerms = req.body.terms === "no" ? "no" : "yes";
+    await getPool().query(
+      "INSERT INTO terms_privacies (id, description, useterms, created_at, updated_at) VALUES (1, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE description = VALUES(description), useterms = VALUES(useterms), updated_at = NOW()",
+      [description, useTerms]
+    );
+    req.session.flash = { success: "Terms and Privacy Policy Updated Successfully!" };
+    return res.redirect("/admin/dashboard/privacy-policy");
+  } catch (error) {
+    return next(error);
+  }
+}
