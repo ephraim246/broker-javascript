@@ -120,8 +120,8 @@ export async function listDeposits(req, res, next) {
 export async function deleteDeposit(req, res, next) {
   try {
     const [[deposit]] = await getPool().query("SELECT payment_mode, proof, status FROM deposits WHERE id = ? LIMIT 1", [req.params.id]);
-    if (deposit && String(deposit.status || "").toLowerCase() === "processed") {
-      flash(req, "message", "Processed deposits are financial records and cannot be deleted.");
+    if (deposit && ["processing", "processed", "approved"].includes(String(deposit.status || "").toLowerCase())) {
+      flash(req, "message", "Processing, processed, and approved deposits are financial records and cannot be deleted.");
       return res.redirect("/admin/dashboard/mdeposits");
     }
     if (deposit && String(deposit.payment_mode || "").toLowerCase() === "stripe" &&
@@ -172,6 +172,38 @@ async function creditReferralTree(connection,userId,amount,settings){
 
 export async function processDeposit(req,res,next){
  const id=Number(req.params.id);
+ const connection=await getPool().getConnection();
+ try{
+  await connection.beginTransaction();
+  const [[deposit]]=await connection.query("SELECT * FROM deposits WHERE id=? FOR UPDATE",[id]);
+  if(!deposit){
+   await connection.rollback();
+   req.session.flash={message:"Deposit not found."};
+   return res.redirect("/admin/dashboard/mdeposits");
+  }
+  if(String(deposit.payment_mode||"").toLowerCase()==="stripe" && String(deposit.proof||"")==="Credit Card"){
+   await connection.rollback();
+   req.session.flash={message:"Stripe card deposits are verified automatically by Stripe. Do not process them manually."};
+   return res.redirect("/admin/dashboard/mdeposits");
+  }
+  if(!["pending","Pending"].includes(String(deposit.status))){
+   await connection.rollback();
+   req.session.flash={message:"Only pending deposits can be moved to Processing."};
+   return res.redirect("/admin/dashboard/mdeposits");
+  }
+  await connection.query("UPDATE deposits SET status='Processing',updated_at=NOW() WHERE id=?",[id]);
+  await connection.commit();
+  req.session.flash={success:"Deposit status changed to Processing. No funds have been credited."};
+  return res.redirect("/admin/dashboard/mdeposits");
+ }catch(error){
+  try{await connection.rollback()}catch{}
+  next(error);
+ }finally{connection.release()}
+}
+
+
+export async function approveDeposit(req,res,next){
+ const id=Number(req.params.id);
  try{
   const [[deposit]]=await getPool().query("SELECT * FROM deposits WHERE id=? LIMIT 1",[id]);
   if(!deposit){req.session.flash={message:"Deposit not found."};return res.redirect("/admin/dashboard/mdeposits")}
@@ -179,14 +211,14 @@ export async function processDeposit(req,res,next){
    req.session.flash={message:"Stripe card deposits are verified automatically by Stripe. Do not approve them manually."};
    return res.redirect("/admin/dashboard/mdeposits");
   }
-  if(!["pending","Pending"].includes(String(deposit.status))){req.session.flash={message:"This deposit has already been reviewed."};return res.redirect("/admin/dashboard/mdeposits")}
+  if(!["pending","Pending","processing","Processing"].includes(String(deposit.status))){req.session.flash={message:"This deposit has already been reviewed."};return res.redirect("/admin/dashboard/mdeposits")}
   const [[settings]]=await getPool().query("SELECT * FROM settings WHERE id=1 LIMIT 1");
   if(!settings)throw new Error("Platform settings not found.");
   const connection=await getPool().getConnection();
   try{
    await connection.beginTransaction();
    const [[locked]]=await connection.query("SELECT * FROM deposits WHERE id=? FOR UPDATE",[id]);
-   if(!locked||!["pending","Pending"].includes(String(locked.status))){await connection.rollback();req.session.flash={message:"Deposit has already been processed."};return res.redirect("/admin/dashboard/mdeposits")}
+   if(!locked||!["pending","Pending","processing","Processing"].includes(String(locked.status))){await connection.rollback();req.session.flash={message:"Deposit has already been processed."};return res.redirect("/admin/dashboard/mdeposits")}
    const [[user]]=await connection.query("SELECT * FROM users WHERE id=? FOR UPDATE",[locked.user]);
    if(!user)throw new Error("Deposit owner not found.");
    // Keep the deposit row locked while the external licensed service runs, preventing
@@ -194,7 +226,7 @@ export async function processDeposit(req,res,next){
    await callEarnings("earnings","/process-deposit",{referral_commission:settings.referral_commission,amount:locked.amount,account_bal:user.account_bal,depositBonus:settings.deposit_bonus},req);
    const amount=Number(locked.amount);
    if(!Number.isFinite(amount)||amount<=0)throw new Error("Deposit amount is invalid.");
-   await connection.query("UPDATE deposits SET status='Processed',updated_at=NOW() WHERE id=?",[id]);
+   await connection.query("UPDATE deposits SET status='Approved',updated_at=NOW() WHERE id=?",[id]);
    if(!locked.signals){
     await connection.query("UPDATE users SET account_bal=COALESCE(account_bal,0)+?,cstatus='Customer',updated_at=NOW() WHERE id=?",[amount,user.id]);
    }
@@ -225,7 +257,7 @@ export async function processDeposit(req,res,next){
     console.error("Deposit confirmation email failed:", mailError.message);
    }
   }
-  req.session.flash={success:"Deposit processed and account updated."};
+  req.session.flash={success:"Deposit approved and the account balance updated."};
   return res.redirect("/admin/dashboard/mdeposits");
  }catch(error){next(error)}
 }
