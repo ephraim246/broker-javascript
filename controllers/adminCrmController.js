@@ -1,9 +1,54 @@
 import { getPool } from "../database/pool.js";
 import { sendUserNotificationEmail } from "../services/mailer.js";
-export async function createTask(req,res,next){try{const {tasktitle,note,delegation,start_date,end_date,priority}=req.body;if(!tasktitle||!delegation||!start_date||!end_date){req.session.flash={message:"Complete the required task fields."};return res.redirect("back")}await getPool().query("INSERT INTO tasks (title,note,designation,start_date,end_date,priority,status,created_at,updated_at) VALUES (?,?,?,?,?,?, 'Pending',NOW(),NOW())",[tasktitle,note||"",delegation,start_date,end_date,priority||"Normal"]);req.session.flash={success:"Task created and assigned."};res.redirect("back")}catch(e){next(e)}}
-export async function updateTask(req,res,next){try{const {id,tasktitle,note,delegation,start_date,end_date,priority}=req.body;await getPool().query("UPDATE tasks SET title=?,note=?,designation=?,start_date=?,end_date=?,priority=?,updated_at=NOW() WHERE id=?",[tasktitle,note,delegation,start_date,end_date,priority,id]);req.session.flash={success:"Task updated."};res.redirect("back")}catch(e){next(e)}}
-export async function deleteTask(req,res,next){try{await getPool().query("DELETE FROM tasks WHERE id=?",[req.params.id]);req.session.flash={success:"Task deleted."};res.redirect("back")}catch(e){next(e)}}
-export async function completeTask(req,res,next){try{await getPool().query("UPDATE tasks SET status='Completed',updated_at=NOW() WHERE id=?",[req.params.id]);req.session.flash={success:"Task completed."};res.redirect("back")}catch(e){next(e)}}
+export async function createTask(req, res, next) {
+  try {
+    const { tasktitle, note, delegation, start_date, end_date, priority } = req.body;
+    if (!tasktitle || !delegation || !start_date || !end_date) {
+      req.session.flash = { message: "Complete the required task fields." };
+      return res.redirect("back");
+    }
+
+    const [[manager]] = await getPool().query(
+      "SELECT id, firstName, lastName, email FROM admins WHERE id = ? LIMIT 1",
+      [delegation]
+    );
+    if (!manager) {
+      req.session.flash = { message: "The selected manager could not be found." };
+      return res.redirect("back");
+    }
+
+    await getPool().query(
+      "INSERT INTO tasks (title, note, designation, start_date, end_date, priority, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'Pending', NOW(), NOW())",
+      [tasktitle, note || "", delegation, start_date, end_date, priority || "Normal"]
+    );
+
+    let notificationWarning = "";
+    if (manager.email) {
+      try {
+        await sendUserNotificationEmail({
+          to: manager.email,
+          name: manager.firstName,
+          subject: "New Task: " + tasktitle,
+          message: "This is to inform you that a new task has been assigned to you, Task Title: " + tasktitle + ", Start Date: " + start_date + ", End Date: " + end_date + ", please login to your account to see more."
+        });
+      } catch (mailError) {
+        console.error("Task assignment notification failed:", mailError.message);
+        notificationWarning = " The task was saved, but its email notification could not be sent.";
+      }
+    } else {
+      notificationWarning = " The task was saved, but the assigned manager has no email address.";
+    }
+
+    req.session.flash = { success: "Task Successfully Created and Assigned!" + notificationWarning };
+    return res.redirect("back");
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function updateTask(req,res,next){try{const {id,tasktitle,note,delegation,start_date,end_date,priority}=req.body;await getPool().query("UPDATE tasks SET title=?,note=?,designation=?,start_date=?,end_date=?,priority=?,updated_at=NOW() WHERE id=?",[tasktitle,note,delegation,start_date,end_date,priority,id]);req.session.flash={success:"Action Successful!"};res.redirect("back")}catch(e){next(e)}}
+export async function deleteTask(req,res,next){try{await getPool().query("DELETE FROM tasks WHERE id=?",[req.params.id]);req.session.flash={success:"Task has been deleted!"};res.redirect("back")}catch(e){next(e)}}
+export async function completeTask(req,res,next){try{await getPool().query("UPDATE tasks SET status='Completed',updated_at=NOW() WHERE id=?",[req.params.id]);req.session.flash={success:"Task has been Completed!"};res.redirect("back")}catch(e){next(e)}}
 export async function assignUser(req, res, next) {
   const userId = Number(req.body.user_name);
   const adminId = Number(req.body.admin);
@@ -24,21 +69,21 @@ export async function assignUser(req, res, next) {
         await sendUserNotificationEmail({
           to: manager.email,
           name: manager.firstName + " " + manager.lastName,
-          subject: "New lead assigned",
-          message: "A new user has been assigned to you. Sign in to your admin dashboard to review the lead."
+          subject: "New User Assigned",
+          message: "This is to inform you that a user have been assigned to you, please login to your account for more info"
         });
       } catch (mailError) { console.error("Lead assignment notification failed:", mailError.message); }
     }
-    req.session.flash = { success: "User assigned to manager." };
+    req.session.flash = { success: "Successfully Assigned User to Admin" };
     return res.redirect("back");
   } catch (error) { return next(error); }
 }
-export async function convertLead(req,res,next){try{await getPool().query("UPDATE users SET cstatus='Customer' WHERE id=?",[req.params.id]);req.session.flash={success:"User converted to customer."};res.redirect("back")}catch(e){next(e)}}
+export async function convertLead(req,res,next){try{await getPool().query("UPDATE users SET cstatus='Customer' WHERE id=?",[req.params.id]);req.session.flash={success:"User Converted successfully"};res.redirect("back")}catch(e){next(e)}}
 
 export async function newTaskPage(req, res, next) {
   try {
     const [admins] = await getPool().query("SELECT id, firstName, lastName FROM admins ORDER BY firstName, lastName");
-    return res.render("admin/task", { title: "Create New Task", admins });
+    return res.render("admin/task", { title: "Create New Task", admins, admin: { id: req.session.adminId } });
   } catch (error) { return next(error); }
 }
 
@@ -47,7 +92,8 @@ export async function listTasks(req, res, next) {
     const [tasks] = await getPool().query(
       "SELECT t.*, CONCAT(COALESCE(a.firstName,''), ' ', COALESCE(a.lastName,'')) AS assigned_admin_name FROM tasks t LEFT JOIN admins a ON a.id = t.designation ORDER BY t.id DESC"
     );
-    return res.render("admin/mtask", { title: "Manage All Tasks", tasks });
+    const [admins] = await getPool().query("SELECT id, firstName, lastName FROM admins ORDER BY firstName, lastName");
+    return res.render("admin/mtask", { title: "Manage All Tasks", tasks, admins });
   } catch (error) { return next(error); }
 }
 
@@ -75,7 +121,7 @@ export async function listLeads(req, res, next) {
 export async function listAssignedLeads(req, res, next) {
   try {
     const [users] = await getPool().query(
-      "SELECT u.*, CONCAT(COALESCE(a.firstName,''), ' ', COALESCE(a.lastName,'')) AS assigned_admin_name FROM users u LEFT JOIN admins a ON CAST(a.id AS CHAR) = u.assign_to WHERE u.cstatus IS NULL AND u.assign_to = ? ORDER BY u.id DESC",
+      "SELECT u.*, p.name AS plan_name, CONCAT(COALESCE(a.firstName,''), ' ', COALESCE(a.lastName,'')) AS assigned_admin_name FROM users u LEFT JOIN admins a ON CAST(a.id AS CHAR) = u.assign_to LEFT JOIN plans p ON p.id = u.plan WHERE u.cstatus IS NULL AND u.assign_to = ? ORDER BY u.id DESC",
       [String(req.session.adminId)]
     );
     return res.render("admin/lead_asgn", { title: "Assigned Leads", users });
@@ -85,7 +131,7 @@ export async function listAssignedLeads(req, res, next) {
 export async function listCustomers(req, res, next) {
   try {
     const [users] = await getPool().query(
-      "SELECT id, name, email, phone, status, account_bal, created_at FROM users WHERE cstatus = 'Customer' ORDER BY id DESC"
+      "SELECT u.*, p.name AS plan_name FROM users u LEFT JOIN plans p ON p.id = u.plan WHERE u.cstatus = 'Customer' ORDER BY u.id DESC"
     );
     return res.render("admin/customer", { title: "Customers", users });
   } catch (error) { return next(error); }

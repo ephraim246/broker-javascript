@@ -127,7 +127,11 @@ app.use(async (req, res, next) => {
       tradingprogress: "/admin/dashboard/tradingprogress",
       upgradeplanstatus: "/admin/dashboard/upgradeplanstatus",
       upgradesignalstatus: "/admin/dashboard/upgradesignalstatus",
-      topup: "/admin/topup"
+      topup: "/admin/topup",
+      loan: "/dashboard/loan",
+      mem_deposit: "/dashboard/mem_deposit",
+      addtask: "/admin/dashboard/addtask",
+      updatetask: "/admin/dashboard/updatetask"
     };
     const id = params && typeof params === "object" ? params.id : params;
     if (name === "editplan" && id != null) return "/admin/dashboard/edit-plan/" + encodeURIComponent(id);

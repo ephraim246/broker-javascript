@@ -19,7 +19,7 @@ export async function membershipDepositPage(req, res, next) {
     const [[sum]] = await getPool().query(
       "SELECT COALESCE(SUM(amount),0) AS total FROM deposits WHERE user = ? AND status = 'Processed'", [req.user.id]
     );
-    res.render("user.mem_deposit", {
+    res.render("user/mem_deposit", {
       title: "Fund Your Membership",
       mem_Plans: plan,
       dmethods,

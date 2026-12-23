@@ -16,13 +16,15 @@
           <div class="col-md-2 mb-2"><button class="btn btn-primary btn-block" type="submit">Add FAQ</button></div>
         </form>
         <% for (const faq of (faqs || [])) { %>
-          <form action="/admin/dashboard/updatefaq" method="post" class="row align-items-center border-top py-3">
-            <input type="hidden" name="id" value="<%= faq.id %>">
-            <div class="col-md-4 mb-2"><input name="question" class="form-control" value="<%= faq.question || '' %>" required></div>
-            <div class="col-md-5 mb-2"><input name="answer" class="form-control" value="<%= faq.answer || '' %>" required></div>
-            <div class="col-md-2 mb-2"><button class="btn btn-outline-primary btn-sm" type="submit">Save</button></div>
-            <div class="col-md-1 mb-2"><a class="btn btn-outline-danger btn-sm" href="/admin/dashboard/delfaq/<%= faq.id %>" onclick="return confirm('Delete this FAQ?')">Delete</a></div>
-          </form>
+          <div class="row align-items-center border-top py-3">
+            <form action="/admin/dashboard/updatefaq" method="post" class="col-md-11 row align-items-center">
+              <input type="hidden" name="id" value="<%= faq.id %>">
+              <div class="col-md-4 mb-2"><input name="question" class="form-control" value="<%= faq.question || '' %>" required></div>
+              <div class="col-md-6 mb-2"><input name="answer" class="form-control" value="<%= faq.answer || '' %>" required></div>
+              <div class="col-md-2 mb-2"><button class="btn btn-outline-primary btn-sm" type="submit">Save</button></div>
+            </form>
+            <form method="post" action="/admin/dashboard/delfaq/<%= faq.id %>" class="col-md-1 mb-2" onsubmit="return confirm('Delete this FAQ?')"><button type="submit" class="btn btn-outline-danger btn-sm">Delete</button></form>
+          </div>
         <% } %>
         <% if (!faqs || faqs.length === 0) { %><p class="text-muted">No FAQs have been added.</p><% } %>
       </div>
@@ -37,15 +39,17 @@
           <div class="col-12"><button class="btn btn-primary" type="submit">Add Testimonial</button></div>
         </form>
         <% for (const item of (testimonies || [])) { %>
-          <form action="/admin/dashboard/updatetestimony" method="post" class="row align-items-center border-top py-3">
-            <input type="hidden" name="id" value="<%= item.id %>">
-            <div class="col-md-2 mb-2"><input name="testifier" class="form-control" value="<%= item.name || '' %>" required></div>
-            <div class="col-md-2 mb-2"><input name="position" class="form-control" value="<%= item.position || '' %>"></div>
-            <div class="col-md-4 mb-2"><input name="said" class="form-control" value="<%= item.what_is_said || '' %>" required></div>
-            <div class="col-md-2 mb-2"><input name="picture" class="form-control" value="<%= item.picture || '' %>"></div>
-            <div class="col-md-1 mb-2"><button class="btn btn-outline-primary btn-sm" type="submit">Save</button></div>
-            <div class="col-md-1 mb-2"><a class="btn btn-outline-danger btn-sm" href="/admin/dashboard/deltestimony/<%= item.id %>" onclick="return confirm('Delete this testimonial?')">Delete</a></div>
-          </form>
+          <div class="row align-items-center border-top py-3">
+            <form action="/admin/dashboard/updatetestimony" method="post" class="col-md-11 row align-items-center">
+              <input type="hidden" name="id" value="<%= item.id %>">
+              <div class="col-md-2 mb-2"><input name="testifier" class="form-control" value="<%= item.name || '' %>" required></div>
+              <div class="col-md-2 mb-2"><input name="position" class="form-control" value="<%= item.position || '' %>"></div>
+              <div class="col-md-4 mb-2"><input name="said" class="form-control" value="<%= item.what_is_said || '' %>" required></div>
+              <div class="col-md-2 mb-2"><input name="picture" class="form-control" value="<%= item.picture || '' %>"></div>
+              <div class="col-md-2 mb-2"><button class="btn btn-outline-primary btn-sm" type="submit">Save</button></div>
+            </form>
+            <form method="post" action="/admin/dashboard/deltestimony/<%= item.id %>" class="col-md-1 mb-2" onsubmit="return confirm('Delete this testimonial?')"><button type="submit" class="btn btn-outline-danger btn-sm">Delete</button></form>
+          </div>
         <% } %>
         <% if (!testimonies || testimonies.length === 0) { %><p class="text-muted">No testimonials have been added.</p><% } %>
       </div>
@@ -69,8 +73,55 @@
       </div>
 
       <div class="card shadow p-4">
-        <h2 class="h4 mb-2">Images</h2>
-        <p class="text-muted mb-0">There are <%= (images || []).length %> image records. Image upload and editing routes have not yet been ported, so this page does not offer image changes.</p>
+        <h2 class="h4 mb-3">Images</h2>
+        <p class="text-muted mb-3">There are <%= (images || []).length %> image records.</p>
+        <%- include("images") %>
+        <div class="row mt-3">
+          <% for (const image of (images || [])) { %>
+            <div class="col-md-4 mb-3">
+              <div class="card h-100 border">
+                <img src="<%= asset(image.img_path) %>" class="card-img-top" style="max-height:220px;object-fit:contain;" alt="<%= image.title || 'Website image' %>">
+                <div class="card-body">
+                  <h5 class="card-title"><strong><%= image.title || '' %></strong></h5>
+                  <p class="card-text"><%= image.description || '' %></p>
+                  <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#editimg<%= image.id %>">Edit</button>
+                </div>
+              </div>
+            </div>
+            <div id="editimg<%= image.id %>" class="modal fade" role="dialog" aria-labelledby="editimgtitle<%= image.id %>" aria-hidden="true">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h4 class="modal-title" id="editimgtitle<%= image.id %>">Update Image</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button>
+                  </div>
+                  <div class="modal-body">
+                    <form action="/admin/dashboard/updateimg" method="post" enctype="multipart/form-data">
+                      <div class="form-group">
+                        <h5>Title of Image</h5>
+                        <input type="text" name="img_title" value="<%= image.title || '' %>" placeholder="Name of Image" class="form-control" required>
+                      </div>
+                      <div class="form-group">
+                        <h5>Image Description</h5>
+                        <textarea name="img_desc" placeholder="Describe the image" class="form-control" rows="2"><%= image.description || '' %></textarea>
+                      </div>
+                      <div class="form-group">
+                        <h5>Replace Image (optional)</h5>
+                        <input name="image" class="form-control" type="file" accept="image/jpeg,image/png">
+                        <small class="form-text text-muted">Leave empty to keep the current image.</small>
+                      </div>
+                      <input type="hidden" name="id" value="<%= image.id %>">
+                      <button type="submit" class="btn btn-primary">Update</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% } %>
+          <% if (!images || images.length === 0) { %>
+            <div class="col-12"><div class="card border"><div class="card-body text-center"><h5>No images have been added.</h5></div></div></div>
+          <% } %>
+        </div>
       </div>
     </div>
   </div>

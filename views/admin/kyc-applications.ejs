@@ -5,8 +5,11 @@
   <h1 class="title1">Review KYC application</h1>
   <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
   <div class="card p-4 mb-3">
-    <h4><%= kyc.user_name || "Unknown applicant" %></h4>
-    <p><strong>Email:</strong> <%= kyc.user_email || "—" %></p>
+    <h4><%= kyc.user_name || "Unknown applicant" %> KYC Application</h4>
+    <p><strong>First name:</strong> <%= kyc.first_name || "—" %></p>
+    <p><strong>Last name:</strong> <%= kyc.last_name || "—" %></p>
+    <p><strong>Email:</strong> <%= kyc.email || kyc.user_email || "—" %></p>
+    <p><strong>Social media:</strong> <%= kyc.social_media || "—" %></p>
     <p><strong>Status:</strong> <%= kyc.status || "Pending" %></p>
     <p><strong>Phone:</strong> <%= kyc.phone_number || "—" %></p>
     <p><strong>Date of birth:</strong> <%= kyc.dob || "—" %></p>
@@ -19,8 +22,22 @@
   </div>
   <form method="post" action="/admin/dashboard/processkyc" class="card p-4">
     <input type="hidden" name="kyc_id" value="<%= kyc.id %>">
-    <p>Choose whether to approve or reject this application.</p>
-    <button class="btn btn-success" name="action" value="Accept" onclick="return confirm('Approve this KYC application?')">Approve</button>
-    <button class="btn btn-danger mt-2" name="action" value="Reject" onclick="return confirm('Reject this KYC application?')">Reject</button>
+    <p>Choose whether to approve or reject this application, then send the user an email explaining the decision.</p>
+    <div class="form-group">
+      <label for="kycAction">Decision</label>
+      <select class="form-control" id="kycAction" name="action" required>
+        <option value="Accept">Accept and verify user</option>
+        <option value="Reject">Reject and leave unverified</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="kycMessage">Email message</label>
+      <textarea class="form-control" id="kycMessage" name="message" rows="5" maxlength="10000" required>This is to inform you that following the documents you submitted, your account verification decision has been processed. Please sign in to your account to review your access.</textarea>
+    </div>
+    <div class="form-group">
+      <label for="kycSubject">Email subject</label>
+      <input class="form-control" id="kycSubject" name="subject" maxlength="200" value="Your account verification decision" required>
+    </div>
+    <button class="btn btn-success" type="submit" onclick="return confirm('Process this KYC application and send the email?')">Confirm decision</button>
   </form>
 </div></div></div>

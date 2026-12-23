@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { telegramWebhook } from "../controllers/telegramBotController.js";
-import { home, staticPage, sendContact } from "../controllers/publicController.js";
+import { home, staticPage, sendContact, privacyPage } from "../controllers/publicController.js";
 import { changeLanguage, switchLanguage, getCurrentLanguage } from "../controllers/languageController.js";
 import { coinPaymentsIpn } from "../controllers/depositController.js";
 const router = Router();
@@ -27,7 +27,7 @@ router.get("/about", staticPage("about", "About"));
 router.get("/licensing", staticPage("licensing", "Licensing, Regulation and Registration"));
 router.get("/faq", staticPage("faq", "Frequently Asked Questions"));
 router.get("/terms", staticPage("terms", "Terms of Service"));
-router.get("/privacy", staticPage("privacy", "Privacy Policy"));
+router.get("/privacy", privacyPage);
 router.get("/contacts", staticPage("contact", "Contact"));
 router.get("/contact", staticPage("contact", "Contact"));
 router.post("/contact", sendContact);

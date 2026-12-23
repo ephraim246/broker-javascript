@@ -1,10 +1,12 @@
 import { Router } from "express";
 import { importUsers, downloadUsersImportTemplate, uploadUsersImport } from "../controllers/adminImportController.js";
 import { getPool } from "../database/pool.js";
+import { showTermsPolicy, saveTermsPolicy } from "../controllers/adminSettingsController.js";
+import { uploadFrontendImage } from "../middleware/adminFrontendImageUpload.js";
 import { requireAdmin } from "../middleware/adminAuth.js";
 import { showAdminLogin, adminLogin, adminLogout, showAdminTwoFactor, verifyAdminTwoFactor, showAdminForgotPassword, requestAdminPasswordReset, showAdminResetPassword, resetAdminPassword } from "../controllers/adminAuthController.js";
 import { dashboard, plans, investments, activeInvestments, signals, activeSignals } from "../controllers/adminController.js";
-import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal, deleteDeposit, processDeposit, viewDepositImage, viewDepositProof } from "../controllers/adminFinanceController.js";
+import { listWithdrawals, listDeposits, processWithdrawalPage, decideWithdrawal, deleteDeposit, processDeposit, approveDeposit, viewDepositImage, viewDepositProof } from "../controllers/adminFinanceController.js";
 import { listLoanApplications, updateLoanStatus, deleteLoanApplication } from "../controllers/adminLoanController.js";
 import { showCourses, addCourse, updateCourse, deleteCourse, showLessons, addLesson, updateLesson, deleteLesson, showCategories, addCategory, deleteCategory, lessonsWithoutCourse, uploadCourseImage } from "../controllers/adminMembershipController.js";
 import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount, markAdminNotificationRead, deleteAdminNotification, adminShowNotification } from "../controllers/notificationController.js";
@@ -12,7 +14,7 @@ import { listKycApplications, showKycApplication, viewKycDocument, processKyc } 
 import { sendBulkUserEmail, fetchUsers, listManagedUsers, showManagedUser, showReferralPage, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, addUserSignalHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus, showUserInvestments, showUserPlansForUserAdmin, markUserPlanProfit, markUserPlanLoss, deleteManagedUser, sendManagedUserPasswordReset, switchManagedUser, stopManagedUserImpersonation, addManualTradeHistory, sendManagedUserEmail, updateManagedTradingProgress } from "../controllers/adminUserManagementController.js";
 import { listBots, createBotPage, createBot, toggleBot, deleteBot, editBotPage, updateBot, showBotPage } from "../controllers/adminBotController.js";
 import { createTask, updateTask, deleteTask, completeTask, assignUser, convertLead, newTaskPage, listTasks, myTasks, listLeads, listAssignedLeads, listCustomers, listAgents } from "../controllers/adminCrmController.js";
-import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent, showFrontpageEditor } from "../controllers/adminFrontendController.js";
+import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent, showFrontpageEditor, saveImage, updateImage } from "../controllers/adminFrontendController.js";
 import { processAutomaticRoi } from "../controllers/autoRoiController.js";
 import { listCopyExperts, createCopyExpertPage, editCopyExpertPage, createCopyExpert, updateCopyExpert, deleteCopyExpert, activeCopyTrades, copyTradingStats, uploadCopyExpertPhoto } from "../controllers/adminCopyTradingController.js";
 import { listPlansAdmin, createPlanAdmin, deletePlanAdmin, updateUserPlanStatusAdmin, listPlanCategoriesAdmin, storePlanCategory, updatePlanCategory, deletePlanCategory, togglePlanStatusAdmin, editPlanAdmin, updatePlanAdmin, createPlanPageAdmin, listUserPlansAdmin, showUserPlanDetailsAdmin, approveUserPlanAdmin, cancelUserPlanAdmin, addUserPlanPayoutAdmin, storePlanFeatureAdmin, updatePlanFeatureAdmin, deletePlanFeatureAdmin } from "../controllers/adminPlanController.js";
@@ -23,7 +25,7 @@ import { adminNftIndex, adminNftCreatePage, adminNftStore, adminNftEditPage, adm
 import { adminTopup } from "../controllers/adminTopupController.js";
 import { showAppSettings, updateWebInfo, uploadAppAssets, updatePreferences, updateEmailSettings, showReferralSettings, updateReferralSettings, updateOtherBonus, showSubscriptionSettings, updateSubscriptionSettings, updatePaymentPreferences, updateGatewaySettings, updateTransferSettings } from "../controllers/adminSettingsController.js";
 import { showPaymentSettings, addPaymentMethod, editPaymentMethodPage, updatePaymentMethod, deletePaymentMethod, togglePaymentMethod, updateCoinPaymentsSettings, uploadPaymentBarcode } from "../controllers/adminPaymentSettingsController.js";
-import { blockAdmin, unblockAdmin, deleteAdmin, editAdmin, saveAdmin, updateAdminPassword, updateAdminProfile, changeAdminStyle, listManagers } from "../controllers/adminManagementController.js";
+import { blockAdmin, unblockAdmin, deleteAdmin, editAdmin, saveAdmin, updateAdminPassword, updateAdminProfile, changeAdminStyle, listManagers, sendAdminEmail } from "../controllers/adminManagementController.js";
 import { propertyIndex, propertyCreate, propertyStore, propertyEdit, propertyUpdate, propertyDelete, uploadPropertyImage } from "../controllers/adminPropertyController.js";
 import { clearApplicationCache } from "../controllers/adminCacheController.js";
 import { adminTradingPayment } from "../controllers/adminTradingPaymentController.js";
@@ -97,6 +99,7 @@ router.get("/admin/dashboard/process-withdrawal-request/:id", processWithdrawalP
 router.post("/admin/dashboard/pwithdrawal", decideWithdrawal);
 router.post("/admin/dashboard/deldeposit/:id", deleteDeposit);
 router.post("/admin/dashboard/pdeposit/:id", processDeposit);
+router.post("/admin/dashboard/adeposit/:id", approveDeposit);
 router.get("/admin/dashboard/viewimage/:id", viewDepositImage);
 router.get("/admin/dashboard/deposit-proof/:id", viewDepositProof);
 
@@ -123,7 +126,7 @@ router.get("/admin/dashboard/login-activity/:id", loginActivity);
 router.post("/admin/dashboard/clear-activity/:id", clearActivity);
 router.post("/admin/dashboard/add-referral", addReferral);
 router.get("/admin/dashboard/add-referral/:id", showReferralPage);
-router.post("/admin/dashboard/edituser", updateUser);
+router.post("/admin/dashboard/updateuser", updateUser);
 router.post("/admin/dashboard/email-verify/:id", verifyUserEmail);
 router.post("/admin/dashboard/clearacct/:id", clearUserAccount);
 router.post("/admin/dashboard/uublock/:id", (req, res, next) => { req.params.field = "status"; req.params.value = "blocked"; return setUserFlag(req, res, next); });
@@ -156,6 +159,11 @@ router.post("/admin/notifications/:id/delete", deleteAdminNotification);
 
 
 
+router.get("/admin/dashboard/ublock/:id", blockAdmin);
+router.get("/admin/dashboard/unblock/:id", unblockAdmin);
+router.get("/admin/dashboard/deleletadmin/:id", deleteAdmin);
+router.post("/admin/dashboard/editadmin", editAdmin);
+router.post("/admin/dashboard/sendmail", sendAdminEmail);
 router.post("/admin/managers/:id/block", blockAdmin);
 router.post("/admin/managers/:id/unblock", unblockAdmin);
 router.post("/admin/managers/:id/delete", deleteAdmin);
@@ -163,9 +171,13 @@ router.post("/admin/managers/edit", editAdmin);
 router.get("/admin/managers/create", (req, res) => res.render("admin/addadmin", { title: "Add New Manager" }));
 router.get("/admin/dashboard/addmanager", (req, res) => res.redirect("/admin/managers/create"));
 router.get("/admin/dashboard/adminprofile", (req, res) => res.render("admin/profile", { title: "Admin Profile", admin: req.admin }));
+router.get("/admin/dashboard/adminchangepassword", (req, res) => res.render("admin/changepassword", { title: "Change Your password", admin: req.admin }));
 router.get("/admin/profile", (req, res) => res.render("admin/profile", { title: "Admin Profile", admin: req.admin }));
+router.post("/admin/dashboard/saveadmin", saveAdmin);
 router.post("/admin/managers", saveAdmin);
+router.post("/admin/dashboard/adminupdatepass", updateAdminPassword);
 router.post("/admin/profile/password", updateAdminPassword);
+router.post("/admin/dashboard/update-profile", updateAdminProfile);
 router.post("/admin/profile", updateAdminProfile);
 router.post("/admin/profile/style", changeAdminStyle);
 
@@ -330,14 +342,14 @@ router.get("/admin/dashboard/mtask", listTasks);
 router.get("/admin/dashboard/viewtask", myTasks);
 router.post("/admin/dashboard/addtask", createTask);
 router.post("/admin/dashboard/updatetask", updateTask);
-router.post("/admin/dashboard/deltask/:id", deleteTask);
-router.post("/admin/dashboard/markdone/:id", completeTask);
+router.get("/admin/dashboard/deltask/:id", deleteTask);
+router.get("/admin/dashboard/markdone/:id", completeTask);
 router.post("/admin/tasks", createTask);
 router.post("/admin/tasks/update", updateTask);
 router.post("/admin/tasks/:id/delete", deleteTask);
 router.post("/admin/tasks/:id/complete", completeTask);
-router.post("/admin/users/assign", assignUser);
-router.post("/admin/users/:id/convert", convertLead);
+router.post("/admin/dashboard/assign", assignUser);
+router.get("/admin/dashboard/convert/:id", convertLead);
 router.post("/admin/frontend/faqs", createFaq);
 router.post("/admin/frontend/faqs/update", updateFaq);
 router.post("/admin/frontend/faqs/:id/delete", deleteFaq);
@@ -358,9 +370,13 @@ router.post("/admin/dashboard/savetestimony", createTestimony);
 router.post("/admin/dashboard/updatetestimony", updateTestimony);
 router.post("/admin/dashboard/deltestimony/:id", deleteTestimony);
 router.post("/admin/dashboard/savecontents", saveContent);
+router.post("/admin/dashboard/saveimg", uploadFrontendImage, saveImage);
+router.post("/admin/dashboard/updateimg", uploadFrontendImage, updateImage);
 router.post("/admin/dashboard/updatecontents", updateContent);
 
 // Laravel-compatible application and platform settings routes.
+router.get("/admin/dashboard/privacy-policy", showTermsPolicy);
+router.post("/admin/dashboard/privacy-policy", saveTermsPolicy);
 router.get("/admin/dashboard/settings", function (req, res) { return res.redirect("/admin/dashboard/settings/payment-settings"); });
 router.get("/admin/dashboard/settings/app-settings", showAppSettings);
 router.get("/admin/dashboard/settings/payment-settings", showPaymentSettings);
@@ -371,6 +387,7 @@ router.get("/admin/dashboard/edit-method/:id", editPaymentMethodPage);
 router.post("/admin/dashboard/delete-method/:id", deletePaymentMethod);
 router.post("/admin/dashboard/toggle-method-status/:id", togglePaymentMethod);
 router.post("/admin/dashboard/update-method", uploadPaymentBarcode, updatePaymentMethod);
+router.put("/admin/dashboard/update-method", uploadPaymentBarcode, updatePaymentMethod);
 router.post("/admin/dashboard/paypreference", updatePaymentPreferences);
 router.put("/admin/dashboard/paypreference", updatePaymentPreferences);
 router.post("/admin/dashboard/updatecpd", updateCoinPaymentsSettings);

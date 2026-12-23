@@ -1,20 +1,171 @@
 <% layout("layouts/dasht") -%>
-<div class="container-fluid py-4">
-  <div class="mb-4"><h1 class="h3">Transfer funds</h1><p class="text-muted">Send funds to another platform user.</p></div>
-  <% if (typeof flash !== "undefined" && flash && flash.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
-  <% if (typeof flash !== "undefined" && flash && flash.message) { %><div class="alert alert-warning"><%= flash.message %></div><% } %>
-  <div class="card mb-4"><div class="card-body">
-    <div class="text-muted">Available balance</div>
-    <div class="h3"><%= user && user.currency ? user.currency : "$" %><%= Number(user && user.account_bal || 0).toFixed(2) %></div>
-  </div></div>
-  <div class="card"><div class="card-body">
-    <h2 class="h5 mb-3">Send funds</h2>
-    <form method="post" action="/dashboard/transfertouser">
-      <div class="mb-3"><label class="form-label" for="recipient">Recipient email or username</label><input class="form-control" id="recipient" name="email" maxlength="255" required></div>
-      <div class="mb-3"><label class="form-label" for="transferAmount">Amount</label><input class="form-control" id="transferAmount" type="number" name="amount" min="0.01" step="0.01" required></div>
-      <div class="mb-3"><label class="form-label" for="transferPassword">Your account password</label><input class="form-control" id="transferPassword" type="password" name="password" autocomplete="current-password" required></div>
-      <p class="small text-muted">A transfer fee may apply. The server checks the recipient, your password and your available balance before moving funds.</p>
-      <button class="btn btn-primary" type="submit">Send transfer</button>
-    </form>
-  </div></div>
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+  <div class="container mx-auto px-6">
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Transfer Funds</h1>
+        <p class="text-gray-600 dark:text-gray-400 mt-2">Send funds securely to other platform users</p>
+      </div>
+      <a href="/dashboard" class="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-medium transition-all duration-200 shadow-lg hover:shadow-xl">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i> Back to Dashboard
+      </a>
+    </div>
+
+    <div class="mb-8">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-gray-700 max-w-md mx-auto">
+        <div class="flex items-center gap-4">
+          <div class="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-xl"><i data-lucide="wallet" class="w-8 h-8 text-emerald-600 dark:text-emerald-400"></i></div>
+          <div>
+            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Available Balance</p>
+            <p class="text-3xl font-bold text-gray-900 dark:text-white"><%= user.currency || "" %><%= Number(user.account_bal || 0).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}) %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 max-w-2xl mx-auto p-6 md:p-8">
+      <div class="flex items-center mb-6">
+        <div class="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-xl mr-4"><i data-lucide="send" class="w-8 h-8 text-emerald-600 dark:text-emerald-400"></i></div>
+        <div>
+          <h2 class="text-xl font-bold text-gray-900 dark:text-white">Send Funds</h2>
+          <p class="text-gray-600 dark:text-gray-400 text-sm">Transfer funds to another user account</p>
+        </div>
+      </div>
+
+      <div id="transferAlert" class="hidden mb-4 rounded-xl p-4 text-sm" role="alert"></div>
+      <form id="transferform" class="space-y-6">
+        <div>
+          <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Recipient Email or Username <span class="text-red-500">*</span></label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none"><i data-lucide="user" class="w-5 h-5 text-gray-400"></i></div>
+            <input type="text" name="email" id="email" class="block w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400" placeholder="Enter recipient's email or username" maxlength="255" required>
+          </div>
+        </div>
+
+        <div>
+          <label for="amount" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Amount (<%= user.currency || "" %>) <span class="text-red-500">*</span></label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none"><i data-lucide="banknote" class="w-5 h-5 text-gray-400"></i></div>
+            <input type="number" name="amount" id="amount" min="<%= Number(settingsCont.min_transfer || 0) %>" step="0.01" class="block w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400" placeholder="Enter amount to transfer" required>
+          </div>
+          <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">Minimum transfer amount: <%= user.currency || "" %><%= Number(settingsCont.min_transfer || 0).toFixed(2) %></p>
+        </div>
+
+        <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl">
+          <div class="flex items-start">
+            <div class="flex-shrink-0"><i data-lucide="info" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 mt-0.5"></i></div>
+            <div class="ml-3">
+              <h3 class="text-sm font-medium text-emerald-800 dark:text-emerald-300">Transfer Information</h3>
+              <div class="mt-2 text-sm text-emerald-700 dark:text-emerald-400">
+                <p>Transfer fee: <span id="feePercent" class="font-semibold"><%= Number(settingsCont.transfer_charges || 0) %>%</span></p>
+                <p class="mt-1">Estimated fee: <span id="feeAmount" class="font-semibold"><%= user.currency || "" %>0.00</span></p>
+                <p class="mt-1">Total deducted from your balance: <span id="totalDebit" class="font-semibold"><%= user.currency || "" %>0.00</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="subbtn" class="w-full inline-flex items-center justify-center gap-2 py-3 px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl">
+          <i data-lucide="send" class="w-5 h-5"></i><span>Transfer Funds</span>
+        </button>
+      </form>
+    </div>
+  </div>
 </div>
+
+<div id="passwordModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-gray-950/70 p-4" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+  <div class="w-full max-w-md rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-2xl">
+    <h2 id="passwordModalTitle" class="text-xl font-bold text-gray-900 dark:text-white">Confirm Transfer</h2>
+    <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Please enter your account password to complete this transfer.</p>
+    <div class="mt-4 rounded-lg bg-blue-50 dark:bg-blue-900/30 p-3 text-sm text-blue-800 dark:text-blue-200">This security check helps protect your account.</div>
+    <label for="transferPassword" class="mt-4 block text-sm font-medium text-gray-700 dark:text-gray-300">Account password</label>
+    <input id="transferPassword" type="password" autocomplete="current-password" class="mt-2 block w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-3 text-gray-900 dark:text-white" required>
+    <div class="mt-6 flex justify-end gap-3">
+      <button type="button" id="cancelTransfer" class="rounded-xl bg-gray-200 px-5 py-2 text-gray-800 hover:bg-gray-300">Cancel</button>
+      <button type="button" id="confirmTransfer" class="rounded-xl bg-emerald-600 px-5 py-2 text-white hover:bg-emerald-700">Confirm Transfer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const form = document.getElementById("transferform");
+  const amountInput = document.getElementById("amount");
+  const modal = document.getElementById("passwordModal");
+  const passwordInput = document.getElementById("transferPassword");
+  const confirmButton = document.getElementById("confirmTransfer");
+  const cancelButton = document.getElementById("cancelTransfer");
+  const submitButton = document.getElementById("subbtn");
+  const alertBox = document.getElementById("transferAlert");
+  const feeRate = <%= Number(settingsCont.transfer_charges || 0) %>;
+  const currency = <%- JSON.stringify(user.currency || "") %>;
+
+  function money(value) {
+    return currency + Number(value || 0).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function updateEstimate() {
+    const amount = Number(amountInput.value || 0);
+    const fee = amount * feeRate / 100;
+    document.getElementById("feeAmount").textContent = money(fee);
+    document.getElementById("totalDebit").textContent = money(amount + fee);
+  }
+  function showAlert(message, success) {
+    alertBox.textContent = message;
+    alertBox.className = "mb-4 rounded-xl p-4 text-sm " + (success ? "bg-green-50 text-green-800 dark:bg-green-900/30 dark:text-green-200" : "bg-red-50 text-red-800 dark:bg-red-900/30 dark:text-red-200");
+    alertBox.classList.remove("hidden");
+  }
+  function closeModal() {
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+    passwordInput.value = "";
+  }
+  amountInput.addEventListener("input", updateEstimate);
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    passwordInput.focus();
+  });
+  cancelButton.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (event) {
+    if (event.target === modal) closeModal();
+  });
+  confirmButton.addEventListener("click", async function () {
+    if (!passwordInput.value) {
+      passwordInput.focus();
+      return;
+    }
+    confirmButton.disabled = true;
+    submitButton.disabled = true;
+    confirmButton.textContent = "Processing...";
+    try {
+      const response = await fetch("/dashboard/transfertouser", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "Accept": "application/json"},
+        body: JSON.stringify({
+          email: document.getElementById("email").value,
+          amount: amountInput.value,
+          password: passwordInput.value
+        })
+      });
+      const data = await response.json();
+      if (data.status === 200) {
+        closeModal();
+        showAlert(data.message || "Transfer completed.", true);
+        window.setTimeout(function () { window.location.reload(); }, 1200);
+        return;
+      }
+      showAlert(data.message || "The transfer could not be completed.", false);
+    } catch (error) {
+      showAlert("Something went wrong. Please try again.", false);
+    } finally {
+      confirmButton.disabled = false;
+      submitButton.disabled = false;
+      confirmButton.textContent = "Confirm Transfer";
+    }
+  });
+  updateEstimate();
+  if (window.lucide) window.lucide.createIcons();
+})();
+</script>

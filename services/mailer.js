@@ -97,6 +97,22 @@ export async function sendVerificationEmail(user, siteName = "Broker", verificat
   return { sent: true };
 }
 
+export async function sendSocialRegistrationEmail(user, password, siteName = "Broker", contactEmail = "") {
+  const safeName = escapeHtml(user.name || "there");
+  const safeSiteName = escapeHtml(siteName || "Broker");
+  const safePassword = escapeHtml(password);
+  const safeContactEmail = escapeHtml(contactEmail || "");
+
+  await deliver({
+    to: user.email,
+    subject: "Welcome to " + (siteName || "Broker"),
+    text: "Welcome to " + (siteName || "Broker") + "!\n\nYour registration is successful and we are really excited to welcome you to " + (siteName || "Broker") + " community!\n\nYour system generated password: " + password + "\n\nPlease do well to change this password to your preferred one.\n\nIf you need any help, do not hesitate to reach out to us at " + (contactEmail || "") + "\n\nKind regards,\n" + (siteName || "Broker") + ".",
+    html: "<!doctype html><html><body><h1>Welcome to " + safeSiteName + "!</h1><p>Your registration is successful and we are really excited to welcome you to " + safeSiteName + " community!</p><p style=\"font-size:12px\">Your system generated password: <strong>" + safePassword + "</strong></p><p style=\"font-size:12px\">Please do well to change this password to your preferred one.</p><p>If you need any help, do not hesitate to reach out to us at " + safeContactEmail + "</p><p>Kind regards,<br>" + safeSiteName + ".</p></body></html>"
+  });
+
+  return { sent: true };
+}
+
 export async function sendWelcomeEmail(user, siteName = "Broker") {
   const safeName = escapeHtml(user.name || "there");
   const safeSiteName = escapeHtml(siteName || "Broker");

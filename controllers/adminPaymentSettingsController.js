@@ -114,8 +114,8 @@ export async function togglePaymentMethod(req, res, next) {
 export async function updateCoinPaymentsSettings(req, res, next) {
   try {
     await getPool().query(
-      "INSERT INTO cp_transactions (id, cp_p_key, cp_pv_key, cp_m_id, cp_ipn_secret, cp_debug_email, created_at, updated_at) VALUES (1,?,?,?,?,?,NOW(),NOW()) ON DUPLICATE KEY UPDATE cp_p_key=COALESCE(VALUES(cp_p_key),cp_p_key), cp_pv_key=COALESCE(VALUES(cp_pv_key),cp_pv_key), cp_m_id=COALESCE(VALUES(cp_m_id),cp_m_id), cp_ipn_secret=COALESCE(VALUES(cp_ipn_secret),cp_ipn_secret), cp_debug_email=COALESCE(VALUES(cp_debug_email),cp_debug_email), updated_at=NOW()",
-      [req.body.cp_p_key || null, req.body.cp_pv_key || null, req.body.cp_m_id || null, req.body.cp_ipn_secret || null, req.body.cp_debug_email || null]
+      "UPDATE cp_transactions SET cp_p_key=?, cp_pv_key=?, cp_m_id=?, cp_ipn_secret=?, cp_debug_email=?, updated_at=NOW() WHERE id=1",
+      [req.body.cp_p_key, req.body.cp_pv_key, req.body.cp_m_id, req.body.cp_ipn_secret, req.body.cp_debug_email]
     );
     return back(req, res, "success", "CoinPayments settings saved.");
   } catch (error) { return next(error); }

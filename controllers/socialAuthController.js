@@ -1,9 +1,9 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { getPool } from "../database/pool.js";
-import { sendWelcomeEmail } from "../services/mailer.js";
+import { sendSocialRegistrationEmail } from "../services/mailer.js";
 
-const allowedProviders = ["google", "facebook"];
+const allowedProviders = ["google", "facebook", "github", "linkedin"];
 
 function providerConfig(provider) {
   if (provider === "google") {
@@ -30,13 +30,32 @@ function providerConfig(provider) {
       scope: "email,public_profile"
     };
   }
+  if (provider === "github") {
+    return {
+      clientId: process.env.GITHUB_CLIENT_ID,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET,
+      authorizationUrl: "https://github.com/login/oauth/authorize",
+      tokenUrl: "https://github.com/login/oauth/access_token",
+      profileUrl: "https://api.github.com/user",
+      emailUrl: "https://api.github.com/user/emails",
+      scope: "read:user user:email"
+    };
+  }
+  if (provider === "linkedin") {
+    return {
+      clientId: process.env.LINKEDIN_CLIENT_ID,
+      clientSecret: process.env.LINKEDIN_CLIENT_SECRET,
+      authorizationUrl: "https://www.linkedin.com/oauth/v2/authorization",
+      tokenUrl: "https://www.linkedin.com/oauth/v2/accessToken",
+      profileUrl: "https://api.linkedin.com/v2/userinfo",
+      scope: "openid profile email"
+    };
+  }
   throw new Error("Unsupported social login provider.");
 }
 
 function getRedirectUri(provider) {
-  const configured = provider === "google"
-    ? process.env.GOOGLE_REDIRECT_URI
-    : process.env.FACEBOOK_REDIRECT_URI;
+  const configured = process.env[provider.toUpperCase() + "_REDIRECT_URI"];
   if (configured) return configured;
   const baseUrl = String(process.env.APP_URL || "").replace(/\/$/, "");
   if (!baseUrl) throw new Error("APP_URL or the provider redirect URI must be configured.");
@@ -46,11 +65,11 @@ function getRedirectUri(provider) {
 function describeClient(userAgent) {
   const ua = String(userAgent || "");
   let browser = "Unknown";
-  if (/Edg\\//i.test(ua)) browser = "Edge";
-  else if (/OPR\\//i.test(ua)) browser = "Opera";
-  else if (/Chrome\\//i.test(ua)) browser = "Chrome";
-  else if (/Firefox\\//i.test(ua)) browser = "Firefox";
-  else if (/Safari\\//i.test(ua)) browser = "Safari";
+  if (/Edg\//i.test(ua)) browser = "Edge";
+  else if (/OPR\//i.test(ua)) browser = "Opera";
+  else if (/Chrome\//i.test(ua)) browser = "Chrome";
+  else if (/Firefox\//i.test(ua)) browser = "Firefox";
+  else if (/Safari\//i.test(ua)) browser = "Safari";
 
   let os = "Unknown";
   if (/Windows/i.test(ua)) os = "Windows";
@@ -98,22 +117,44 @@ async function getProviderProfile(provider, config, code, redirectUri) {
   } else {
     tokenData = await fetchJson(config.tokenUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        ...(provider === "github" ? { Accept: "application/json" } : {})
+      },
       body
     });
   }
   if (!tokenData.access_token) throw new Error("The identity provider did not return an access token.");
 
   const profile = await fetchJson(config.profileUrl, {
-    headers: { Authorization: "Bearer " + tokenData.access_token }
+    headers: {
+      Authorization: "Bearer " + tokenData.access_token,
+      Accept: provider === "github" ? "application/vnd.github+json" : "application/json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    }
   });
-  const email = String(profile.email || "").trim().toLowerCase();
-  const name = String(profile.name || profile.given_name || "").trim();
+  let providerEmail = profile.email;
+  if (provider === "github" && !providerEmail && config.emailUrl) {
+    const emails = await fetchJson(config.emailUrl, {
+      headers: {
+        Authorization: "Bearer " + tokenData.access_token,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      }
+    });
+    const primary = Array.isArray(emails)
+      ? emails.find(function (item) { return item.primary && item.verified; })
+      : null;
+    providerEmail = primary?.email || null;
+  }
+  const email = String(providerEmail || "").trim().toLowerCase();
+  const name = String(profile.name || profile.given_name || profile.login || "").trim();
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name) {
     throw new Error("The identity provider did not provide a usable name and email address.");
   }
-  if (provider === "google" && profile.email_verified !== true && profile.email_verified !== "true") {
-    throw new Error("Google has not verified this email address.");
+  if ((provider === "google" || provider === "linkedin") &&
+      profile.email_verified !== true && profile.email_verified !== "true") {
+    throw new Error("The identity provider has not verified this email address.");
   }
   return { email, name };
 }
@@ -147,6 +188,7 @@ export async function socialRedirect(req, res, next) {
     authorization.searchParams.set("scope", config.scope);
     authorization.searchParams.set("state", state);
     if (provider === "google") authorization.searchParams.set("prompt", "select_account");
+    if (provider === "github") authorization.searchParams.set("allow_signup", "true");
     return res.redirect(authorization.toString());
   } catch (error) {
     req.session.flash = { message: "Social sign-in could not be started. Check the provider configuration." };
@@ -186,11 +228,6 @@ export async function socialCallback(req, res, next) {
 
     let userId;
     if (existing) {
-      if (existing.status !== "active") {
-        await connection.rollback();
-        req.session.flash = { message: "This account is not active. Contact support." };
-        return res.redirect("/login");
-      }
       userId = existing.id;
       const client = describeClient(req.get("user-agent"));
       await connection.query(
@@ -206,8 +243,12 @@ export async function socialCallback(req, res, next) {
         );
         referrerId = referrer?.id || null;
       }
-      const username = await createUniqueUsername(connection, profile.name);
-      const randomPassword = randomBytes(48).toString("hex");
+      const username = String(profile.name || "").replace(/\s/g, "") + Math.floor(Date.now() / 1000);
+      const randomAlphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
+      let randomPassword = "";
+      for (let index = 0; index < 8; index += 1) {
+        randomPassword += randomAlphabet[Math.floor(Math.random() * randomAlphabet.length)];
+      }
       const passwordHash = await bcrypt.hash(randomPassword, 12);
       const [inserted] = await connection.query(
         "INSERT INTO users (name, email, username, status, ref_by, password, email_verified_at, created_at, updated_at) VALUES (?, ?, ?, 'active', ?, ?, NOW(), NOW(), NOW())",
@@ -218,7 +259,7 @@ export async function socialCallback(req, res, next) {
         "INSERT INTO crypto_accounts (user_id, created_at, updated_at) VALUES (?, NOW(), NOW())",
         [userId]
       );
-      createdUser = { id: userId, name: profile.name, email: profile.email };
+      createdUser = { id: userId, name: profile.name, email: profile.email, password: randomPassword };
     }
     await connection.commit();
     connection.release();
@@ -227,8 +268,13 @@ export async function socialCallback(req, res, next) {
     delete req.session.refBy;
     if (createdUser) {
       try {
-        const [[settings]] = await getPool().query("SELECT site_name FROM settings WHERE id = 1 LIMIT 1");
-        await sendWelcomeEmail(createdUser, settings?.site_name || "Broker");
+        const [[settings]] = await getPool().query("SELECT site_name, contact_email FROM settings WHERE id = 1 LIMIT 1");
+        await sendSocialRegistrationEmail(
+          createdUser,
+          createdUser.password,
+          settings?.site_name || "Broker",
+          settings?.contact_email || ""
+        );
       } catch (mailError) {
         console.error("Social registration welcome email failed:", mailError.message);
       }

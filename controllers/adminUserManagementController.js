@@ -1,4 +1,5 @@
 import { getPool } from "../database/pool.js";
+import currencies from "../config/currencies.js";
 import { createHash, randomBytes } from "node:crypto";
 import { sendPasswordResetEmail, sendUserNotificationEmail, sendCustomEmail } from "../services/mailer.js";
 function flash(req, type, message) { req.session.flash = { [type]: message }; }
@@ -21,7 +22,7 @@ export async function loginActivity(req, res, next) {
 export async function clearActivity(req, res, next) {
   try {
     const [result] = await getPool().query("DELETE FROM activities WHERE user = ?", [req.params.id]);
-    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "Activity cleared successfully." : "No activity to clear.");
+    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "Activity Cleared Successfully!" : "No Activity to clear!");
   } catch (error) { next(error); }
 }
 export async function addReferral(req, res, next) {
@@ -52,7 +53,11 @@ export async function updateUser(req, res, next) {
     const assignments = updates.map(field => "`" + field + "` = ?");
     values.push(userId);
     const [result] = await getPool().query("UPDATE users SET " + assignments.join(", ") + ", updated_at = NOW() WHERE id = ?", values);
-    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "User details updated successfully." : "User not found or no changes made.");
+    if (!result.affectedRows) {
+      const [[existingUser]] = await getPool().query("SELECT id FROM users WHERE id = ? LIMIT 1", [userId]);
+      if (!existingUser) return back(req, res, "error", "User not found.");
+    }
+    return back(req, res, "success", "User details updated Successfully!");
   } catch (error) { next(error); }
 }
 const allowedFlags = {
@@ -65,13 +70,13 @@ export async function setUserFlag(req, res, next) {
   if (!allowedFlags[field] || !allowedFlags[field].includes(value)) return res.status(400).send("Invalid user setting.");
   try {
     const [result] = await getPool().query("UPDATE users SET `" + field + "` = ?, updated_at = NOW() WHERE id = ?", [value, req.params.id]);
-    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "User setting updated." : "User not found.");
+    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "Action Sucessful!" : "User not found.");
   } catch (error) { next(error); }
 }
 export async function verifyUserEmail(req, res, next) {
   try {
     const [result] = await getPool().query("UPDATE users SET email_verified_at = NOW(), updated_at = NOW() WHERE id = ?", [req.params.id]);
-    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "User email verified." : "User not found.");
+    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "User Email have been verified" : "User not found.");
   } catch (error) { next(error); }
 }
 export async function clearUserAccount(req, res, next) {
@@ -80,11 +85,12 @@ export async function clearUserAccount(req, res, next) {
     await connection.beginTransaction();
     const [[user]] = await connection.query("SELECT id FROM users WHERE id = ? FOR UPDATE", [req.params.id]);
     if (!user) throw new Error("User not found.");
+    const [[settings]] = await connection.query("SELECT currency FROM settings WHERE id = 1 LIMIT 1");
     await connection.query("DELETE FROM deposits WHERE user = ?", [user.id]);
     await connection.query("DELETE FROM withdrawals WHERE user = ?", [user.id]);
     await connection.query("UPDATE users SET account_bal = 0, roi = 0, bonus = 0, ref_bonus = 0, updated_at = NOW() WHERE id = ?", [user.id]);
     await connection.commit();
-    return back(req, res, "success", "User balances and deposit/withdrawal records cleared.");
+    return back(req, res, "success", "Account cleared to " + (settings?.currency || "") + " 0.00");
   } catch (error) { try { await connection.rollback(); } catch {} next(error); }
   finally { connection.release(); }
 }
@@ -200,7 +206,26 @@ export async function sendManagedUserEmail(req, res, next) {
     if (!user) return res.status(404).send("User not found.");
     if (!user.email) return back(req, res, "error", "This user does not have an email address.");
     await sendUserNotificationEmail({ to: user.email, name: user.name || "User", subject, message });
-    return back(req, res, "success", "Email sent successfully.");
+    const connection = await getPool().getConnection();
+    try {
+      await connection.beginTransaction();
+      await connection.query(
+        "INSERT INTO notifications (user_id, title, message, type, is_read, created_at, updated_at) VALUES (?, ?, ?, 'message', 0, NOW(), NOW())",
+        [userId, subject, "You have received a new message: " + message]
+      );
+      const adminName = [req.admin?.firstName, req.admin?.lastName].filter(Boolean).join(" ") || req.admin?.email || "Administrator";
+      await connection.query(
+        "INSERT INTO notifications (admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, 'message', 0, ?, 'App\\Models\\User', NOW(), NOW())",
+        [req.session.adminId, "Message Sent to User", "Admin " + adminName + " sent a message '" + subject + "' to user " + user.name + ".", userId]
+      );
+      await connection.commit();
+    } catch (notificationError) {
+      await connection.rollback().catch(() => {});
+      throw notificationError;
+    } finally {
+      connection.release();
+    }
+    return back(req, res, "success", "Your message was sent successfully!");
   } catch (error) { return next(error); }
 }
 
@@ -263,12 +288,12 @@ export async function setRelatedStatus(req, res, next) {
   if (!item || !item.values.includes(value)) return res.status(400).send("Invalid status.");
   try {
     const [result] = await getPool().query("UPDATE `" + item.table + "` SET `" + item.column + "` = ?, updated_at = NOW() WHERE id = ?", [value, req.params.id]);
-    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? "Record status updated." : "Record not found.");
+    return back(req, res, result.affectedRows ? "success" : "message", result.affectedRows ? (req.params.kind === "plan" ? "Plan Active state changed to " + value : req.params.kind === "loan" ? "Loan state changed to " + value : "Signal Status state changed to " + value) : "Record not found.");
   } catch (error) { next(error); }
 }
 
 export async function updateUserFields(req,res,next){const allowed={numberoftrades:"numberoftrades",withdrawal_code:"withdrawal_code",user_withdrawalcode:"user_withdrawalcode",taxtype:"taxtype",taxamount:"taxamount",notify:"notify",notify_status:"notify_status",signal_status:"signal_status",user_signal:"user_signal",plan_status:"plan_status",user_plan_upgade:"user_plan_upgade",mem_plan_status:"mem_plan_status",upgrade_fee_lock:"upgrade_fee_lock",withdrawal_fee_lock:"withdrawal_fee_lock",commision_fee_lock:"commision_fee_lock"};const keys=Object.keys(allowed).filter(k=>req.body[k]!==undefined);if(!req.body.user_id||!keys.length)return back(req,res,"error","No user settings were supplied.");try{const values=keys.map(k=>req.body[k]);values.push(req.body.user_id);const [result]=await getPool().query("UPDATE users SET "+keys.map(k=>"`"+allowed[k]+"`=?").join(",")+",updated_at=NOW() WHERE id=?",values);return back(req,res,result.affectedRows?"success":"message",result.affectedRows?"User settings updated.":"User not found.")}catch(e){next(e)}}
-export async function updateUserTradeMode(req,res,next){const mode=req.body.action;if(!["on","off"].includes(mode))return res.status(400).send("Invalid trade mode.");try{const [r]=await getPool().query("UPDATE users SET tradetype=?,updated_at=NOW() WHERE id=?",[mode==="on"?"Profit":"Loss",req.body.user_id]);return back(req,res,r.affectedRows?"success":"message","User trading mode updated.")}catch(e){next(e)}}
+export async function updateUserTradeMode(req,res,next){const mode=req.body.action;if(!["on","off"].includes(mode))return res.status(400).send("Invalid trade mode.");try{const [r]=await getPool().query("UPDATE users SET tradetype=?,updated_at=NOW() WHERE id=?",[mode==="on"?"Profit":"Loss",req.body.user_id]);return back(req,res,r.affectedRows?"success":"message","Action sucessful.")}catch(e){next(e)}}
 
 export async function addManualTradeHistory(req, res, next) {
   const userId = Number(req.body.user_id);
@@ -350,19 +375,32 @@ export async function addManualTradeHistory(req, res, next) {
   } finally { connection.release(); }
 }
 
-export async function addUserPlanHistory(req,res,next){const amount=Number(req.body.amount);if(!req.body.user_id||!Number.isFinite(amount)||amount<0||!req.body.plan||!req.body.type)return res.status(400).send("Valid user, plan, amount and transaction type are required.");const c=await getPool().getConnection();try{await c.beginTransaction();const [[user]]=await c.query("SELECT id,roi FROM users WHERE id=? FOR UPDATE",[req.body.user_id]);if(!user)throw new Error("User not found.");await c.query("INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,?,NOW(),NOW())",[user.id,req.body.plan,amount,req.body.type]);if(req.body.type==="ROI")await c.query("UPDATE users SET roi=roi+?,updated_at=NOW() WHERE id=?",[amount,user.id]);await c.commit();return back(req,res,"success","Plan transaction added.")}catch(e){await c.rollback().catch(()=>{});next(e)}finally{c.release()}}
-export async function createManagedUser(req,res,next){try{
- const {name,username,email,password,password_confirmation}=req.body;
- const mail=String(email||"").trim().toLowerCase();
- if(!name||!username||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)||typeof password!=="string"||password.length<8||(password_confirmation!==undefined&&password!==password_confirmation))return res.status(400).send("Enter valid details and a password of at least 8 characters.");
- const bcrypt=(await import("bcryptjs")).default;
- const hash=await bcrypt.hash(password,12);
- const [[settings]]=await getPool().query("SELECT site_address FROM settings WHERE id=1 LIMIT 1");
- const refLink=settings?.site_address?String(settings.site_address).replace(/\/$/,"")+"/ref/"+encodeURIComponent(username):null;
- await getPool().query("INSERT INTO users (name,username,email,password,ref_link,created_at,updated_at) VALUES (?,?,?,?,?,NOW(),NOW())",[name,username,mail,hash,refLink]);
- return back(req,res,"success","User created successfully.");
-}catch(e){if(e.code==="ER_DUP_ENTRY")return res.status(409).send("Email or username already exists.");next(e)}}
-
+export async function addUserPlanHistory(req,res,next){const amount=Number(req.body.amount);if(!req.body.user_id||!Number.isFinite(amount)||amount<0||!req.body.plan||!req.body.type)return res.status(400).send("Valid user, plan, amount and transaction type are required.");const c=await getPool().getConnection();try{await c.beginTransaction();const [[user]]=await c.query("SELECT id,roi FROM users WHERE id=? FOR UPDATE",[req.body.user_id]);if(!user)throw new Error("User not found.");await c.query("INSERT INTO tp__transactions (user,plan,amount,type,created_at,updated_at) VALUES (?,?,?,?,NOW(),NOW())",[user.id,req.body.plan,amount,req.body.type]);if(req.body.type==="ROI")await c.query("UPDATE users SET roi=roi+?,updated_at=NOW() WHERE id=?",[amount,user.id]);await c.commit();return back(req,res,"success","Action Sucessful!")}catch(e){await c.rollback().catch(()=>{});next(e)}finally{c.release()}}
+export async function createManagedUser(req,res,next){
+  try {
+    const {name,username,email,password,password_confirmation}=req.body;
+    const cleanName=String(name||"").trim();
+    const cleanUsername=String(username||"").trim();
+    const mail=String(email||"").trim().toLowerCase();
+    if(!cleanName || cleanName.length>255 || !cleanUsername ||
+       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) || mail.length>255 ||
+       typeof password!=="string" || password.length<8 || password!==password_confirmation) {
+      return back(req,res,"error","Enter a name, unique username, valid email and matching password of at least 8 characters.");
+    }
+    const bcrypt=(await import("bcryptjs")).default;
+    const hash=await bcrypt.hash(password,12);
+    const [[settings]]=await getPool().query("SELECT site_address FROM settings WHERE id=1 LIMIT 1");
+    const refLink=settings?.site_address?String(settings.site_address).replace(/\/$/,"")+"/ref/"+encodeURIComponent(cleanUsername):null;
+    await getPool().query(
+      "INSERT INTO users (name,username,email,password,ref_link,created_at,updated_at) VALUES (?,?,?,?,?,NOW(),NOW())",
+      [cleanName,cleanUsername,mail,hash,refLink]
+    );
+    return back(req,res,"success","User created Sucessfully!");
+  } catch(error) {
+    if(error.code==="ER_DUP_ENTRY") return back(req,res,"error","Email or username already exists.");
+    return next(error);
+  }
+}
 
 export async function notifyManagedUser(req, res, next) {
   const userId = Number(req.body.user_id);
@@ -387,8 +425,13 @@ export async function notifyManagedUser(req, res, next) {
       "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, ?, ?, ?, 'info', 0, NOW(), NOW())",
       [userId, req.session.adminId || null, "Notification", message]
     );
+    const adminName = [req.admin?.firstName, req.admin?.lastName].filter(Boolean).join(" ") || req.admin?.email || "Administrator";
+    await connection.query(
+      "INSERT INTO notifications (admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, 'info', 0, ?, 'App\\Models\\User', NOW(), NOW())",
+      [req.session.adminId, "User Plan Upgrade Updated", "Admin " + adminName + " updated notification for user " + user.name + ".", userId]
+    );
     await connection.commit();
-    return back(req, res, "success", "User notification saved and delivered to the notification centre.");
+    return back(req, res, "success", "User notification Successfully!");
   } catch (error) {
     await connection.rollback().catch(() => {});
     next(error);
@@ -433,8 +476,15 @@ export async function updateManagedUpgradeStatus(req, res, next) {
     if (!user) { await connection.rollback(); return back(req, res, "error", "User not found."); }
     await connection.query("UPDATE users SET " + statusField + " = ?, " + valueField + " = ?, updated_at = NOW() WHERE id = ?", [status, selected, userId]);
     await connection.query("INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, created_at, updated_at) VALUES (?, ?, ?, ?, 'info', 0, NOW(), NOW())", [userId, req.session.adminId || null, title, status]);
+    const [[admin]] = await connection.query("SELECT firstName, lastName, email FROM admins WHERE id = ? LIMIT 1", [req.session.adminId]);
+    const adminName = [admin?.firstName, admin?.lastName].filter(Boolean).join(" ") || admin?.email || "Administrator";
+    const [[userInfo]] = await connection.query("SELECT name FROM users WHERE id = ? LIMIT 1", [userId]);
+    await connection.query(
+      "INSERT INTO notifications (admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, ?, ?, 'info', 0, ?, 'App\\Models\\User', NOW(), NOW())",
+      [req.session.adminId, isPlan ? "User Plan Status Updated" : "User Signal Status Updated", "Admin " + adminName + " updated " + (isPlan ? "plan" : "signal") + " status for user " + (userInfo?.name || userId) + " to " + status + ".", userId]
+    );
     await connection.commit();
-    return back(req, res, "success", "User " + (isPlan ? "plan" : "signal") + " upgrade status updated.");
+    return back(req, res, "success", isPlan ? "User notification updated Successfully!" : "User Upgrade Signal updated Successfully!");
   } catch (error) { await connection.rollback().catch(() => {}); next(error); }
   finally { connection.release(); }
 }
@@ -445,13 +495,19 @@ export async function addUserSignalHistory(req, res, next) {
   const amount = Number(req.body.amount);
   const leverage = Number(req.body.leverage);
   const asset = String(req.body.asset || "").trim();
-  const expiration = new Date(req.body.expire);
-  const orderType = Number(req.body.order_type);
+  const expiration = String(req.body.expire || "").trim();
+  const orderType = String(req.body.order_type || "").trim();
+  const durationMatch = expiration.match(/^(\d{1,3})\s+(Minutes|Hours|Days)$/i);
   if (!Number.isInteger(userId) || userId < 1 || !Number.isFinite(amount) || amount <= 0 ||
-      !Number.isFinite(leverage) || leverage <= 0 || !asset || asset.length > 100 ||
-      !Number.isFinite(expiration.getTime()) || expiration <= new Date() ||
-      !Number.isInteger(orderType) || orderType < 0) {
-    return res.status(400).send("Enter valid user, amount, leverage, asset, expiration and order type.");
+      !Number.isInteger(leverage) || leverage < 10 || leverage > 100 || !asset || asset.length > 100 ||
+      !durationMatch || !["Buy", "Sell"].includes(orderType)) {
+    return back(req, res, "error", "Enter valid user, amount, leverage, asset, expiration and order type.");
+  }
+  const durationValue = Number(durationMatch[1]);
+  const durationUnit = durationMatch[2].toLowerCase();
+  const maxDuration = durationUnit === "minutes" ? 60 : durationUnit === "hours" ? 24 : 7;
+  if (durationValue < 1 || durationValue > maxDuration) {
+    return back(req, res, "error", "The selected signal expiry is outside the allowed range.");
   }
   const connection = await getPool().getConnection();
   try {
@@ -463,27 +519,26 @@ export async function addUserSignalHistory(req, res, next) {
     }
     if (!user.signals) {
       await connection.rollback();
-      return res.status(400).send("This user does not have an assigned signal.");
+      return back(req, res, "error", "This user does not have an assigned signal.");
     }
     const [[signal]] = await connection.query("SELECT id FROM signals WHERE name=? LIMIT 1", [user.signals]);
     if (!signal) {
       await connection.rollback();
-      return res.status(404).send("The user's assigned signal could not be found.");
+      return back(req, res, "error", "The user's assigned signal could not be found.");
     }
     await connection.query(
-      "INSERT INTO user_signals (signals, user, amount, Asset, expiration, status, leverage, order_type, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'ongoing', ?, ?, NOW(), NOW())",
+      "INSERT INTO user_signals (signals, user, amount, asset, expiration, status, leverage, order_type, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'ongoing', ?, ?, NOW(), NOW())",
       [signal.id, user.id, amount, asset, expiration, String(leverage), orderType]
     );
     await connection.commit();
-    return back(req, res, "success", "Signal trade created successfully.");
+    return back(req, res, "success", "Signal Created Sucessful!");
   } catch (error) {
     await connection.rollback().catch(() => {});
-    next(error);
+    return next(error);
   } finally {
     connection.release();
   }
 }
-
 
 export async function listManagedUsers(req, res, next) {
   try {
@@ -506,7 +561,8 @@ export async function showManagedUser(req, res, next) {
   try {
     const [[user]] = await getPool().query("SELECT * FROM users WHERE id=? LIMIT 1", [req.params.id]);
     if (!user) return res.status(404).render("errors/404", { title: "User not found" });
-    res.render("admin/Users/userdetails", { title: "Manage " + user.name, user });
+    const [pl] = await getPool().query("SELECT id, name FROM plans ORDER BY id DESC");
+    res.render("admin/Users/userdetails", { title: "Manage " + user.name, user, pl, currencies: Object.entries(currencies).map(function (entry) { return { code: entry[0], symbol: entry[1] }; }) });
   } catch (error) { next(error); }
 }
 
@@ -626,7 +682,7 @@ export async function sendBulkUserEmail(req, res, next) {
   try {
     let sql = "SELECT u.id, u.name, u.email FROM users u WHERE u.email IS NOT NULL AND u.email <> ''";
     const params = [];
-    if (category === "No active plans") sql += " AND NOT EXISTS (SELECT 1 FROM user_plans up WHERE (up.user = u.id OR up.user_id = u.id) AND (up.active = 'yes' OR up.status = 'active'))";
+    if (category === "No active plans") sql += " AND NOT EXISTS (SELECT 1 FROM user_plans up WHERE up.user = u.id AND up.active <> 'yes')";
     else if (category === "No deposit") sql += " AND NOT EXISTS (SELECT 1 FROM deposits d WHERE d.user = u.id)";
     else if (category === "Select Users") {
       const ids = Array.isArray(req.body.users) ? req.body.users : [req.body.users];
@@ -635,7 +691,7 @@ export async function sendBulkUserEmail(req, res, next) {
       sql += " AND u.id IN (" + validIds.map(function () { return "?"; }).join(",") + ")";
       params.push(...validIds);
     }
-    sql += " ORDER BY u.id ASC LIMIT 2000";
+    sql += " ORDER BY u.id ASC";
     const [recipients] = await getPool().query(sql, params);
     let sent = 0, failed = 0;
     for (const recipient of recipients) {

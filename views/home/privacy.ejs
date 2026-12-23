@@ -51,7 +51,7 @@
             <div class="p-6 md:p-10">
                 <!-- Policy Content -->
                 <div class="prose prose-lg prose-invert max-w-none">
-                    {!!$terms->description!!}
+                    <%- terms?.description || "" %>
                 </div>
 
                 <!-- Call to Action -->
@@ -98,10 +98,6 @@
         </div>
     </div>
 </section>
-
-
-
-@section('scripts')
 
 
 

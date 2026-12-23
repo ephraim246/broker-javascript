@@ -14,7 +14,7 @@
                         <div class="card p-1 p-md-5 shadow-lg  ">
                             <div class="row">
                                 <div class="mb-3 col-md-12">
-                                    <form method="post" action="<%= route('savetermspolicy') %>">
+                                    <form method="post" action="/admin/dashboard/privacy-policy">
                                         
                                         <div class="form-group">
                                             <h5 class="">Use Terms and Privacy Policy?</h5>
@@ -56,8 +56,6 @@
                 document.getElementById("termsno").checked = true;
             </script>
         <% } %>
-    
-    @parent
         <script src="//cdn.ckeditor.com/4.16.2/standard/ckeditor.js"></script>
         <script type="text/javascript">
             $(document).ready(function() {

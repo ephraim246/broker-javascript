@@ -36,47 +36,60 @@
     <form method="post" action="/admin/dashboard/paypreference">
       <div class="form-group"><label>Withdrawal option</label><select class="form-control" name="withdrawal_option"><option value="manual" <%= settings.withdrawal_option === 'manual' ? 'selected' : '' %>>Manual</option><option value="auto" <%= settings.withdrawal_option === 'auto' ? 'selected' : '' %>>Automatic</option></select></div>
       <div class="form-group"><label>Deposit option</label><select class="form-control" name="deposit_option"><option value="manual" <%= settings.deposit_option === 'manual' ? 'selected' : '' %>>Manual</option><option value="auto" <%= settings.deposit_option === 'auto' ? 'selected' : '' %>>Automatic</option></select></div>
-      <div class="form-group"><label>Automatic merchant</label><select class="form-control" name="merchat"><option value="Coinpayment">CoinPayments</option><option value="Paystack">Paystack</option></select></div>
-      <div class="form-group"><label>Deduction option</label><select class="form-control" name="deduction_option"><option value="userRequest">User request</option><option value="admin">Admin</option></select></div>
-      <div class="form-group"><label>Card provider</label><select class="form-control" name="credit_card_provider"><option value="Stripe">Stripe</option><option value="Paystack">Paystack</option></select></div>
+      <div class="form-group"><label>Automatic merchant</label><select class="form-control" name="merchat"><option value="<%= settings.auto_merchant_option || '' %>"><%= settings.auto_merchant_option || '' %> (Current)</option><option value="Coinpayment">Coinpayment</option><option value="Binance">Binance</option></select></div>
+      <div class="form-group"><label>Deduction option</label><select class="form-control" name="deduction_option"><option value="<%= settings.deduction_option || '' %>"><%= settings.deduction_option || '' %> (Current)</option><option value="userRequest">Deduct on user request</option><option value="AdminApprove">Deduct when admin approves</option></select></div>
+      <div class="form-group"><label>Card provider</label><select class="form-control" name="credit_card_provider"><option value="<%= settings.credit_card_provider || '' %>"><%= settings.credit_card_provider || '' %> (Current)</option><option value="Paystack">Paystack</option><option value="Flutterwave">Flutterwave</option><option value="Stripe">Stripe</option></select></div>
       <div class="form-group"><label>Minimum transaction amount</label><input class="form-control" type="number" min="0" name="minamt" value="<%= moreSettings.minamt ?? 0 %>"></div>
       <button class="btn btn-primary">Save preferences</button>
     </form>
   </div>
-  <div class="card p-3 mb-4"><h4>CoinPayments credentials</h4><p class="text-muted">Credentials are not displayed. Leave a field blank to keep its current value.</p>
+  <div class="card p-3 mb-4"><h4>CoinPayments credentials</h4>
     <form method="post" action="/admin/dashboard/updatecpd">
-      <div class="form-group"><label>Public key</label><input class="form-control" name="cp_p_key" autocomplete="off"></div>
-      <div class="form-group"><label>Private key</label><input class="form-control" type="password" name="cp_pv_key" autocomplete="new-password"></div>
-      <div class="form-group"><label>Merchant ID</label><input class="form-control" name="cp_m_id"></div>
-      <div class="form-group"><label>IPN secret</label><input class="form-control" type="password" name="cp_ipn_secret" autocomplete="new-password"></div>
-      <div class="form-group"><label>Debug email</label><input class="form-control" type="email" name="cp_debug_email"></div>
+      <div class="form-group"><label>Public key</label><input class="form-control" name="cp_p_key" value="<%= cpd.cp_p_key || '' %>" required></div>
+      <div class="form-group"><label>Private key</label><input class="form-control" type="text" name="cp_pv_key" value="<%= cpd.cp_pv_key || '' %>" required></div>
+      <div class="form-group"><label>Merchant ID</label><input class="form-control" name="cp_m_id" value="<%= cpd.cp_m_id || '' %>" required></div>
+      <div class="form-group"><label>IPN secret</label><input class="form-control" type="text" name="cp_ipn_secret" value="<%= cpd.cp_ipn_secret || '' %>" required></div>
+      <div class="form-group"><label>Debug email</label><input class="form-control" type="email" name="cp_debug_email" value="<%= cpd.cp_debug_email || '' %>" required></div>
+      
       <button class="btn btn-primary">Save CoinPayments settings</button>
     </form>
   </div>
-  <div class="card p-3 mb-4"><h4>Payment gateway credentials</h4><p class="text-muted">Secret keys are not displayed. Leave a field blank to keep its current value.</p>
+  <div class="card p-3 mb-4"><h4>Payment gateway credentials</h4>
     <form method="post" action="/admin/dashboard/updategateway">
-      <div class="form-group"><label>Stripe secret key</label><input class="form-control" type="password" name="s_s_k" autocomplete="new-password"></div>
-      <div class="form-group"><label>Stripe publishable key</label><input class="form-control" name="s_p_k"></div>
-      <div class="form-group"><label>PayPal client ID</label><input class="form-control" name="pp_ci"></div>
-      <div class="form-group"><label>PayPal client secret</label><input class="form-control" type="password" name="pp_cs" autocomplete="new-password"></div>
-      <div class="form-group"><label>Paystack public key</label><input class="form-control" name="paystack_public_key"></div>
-      <div class="form-group"><label>Paystack secret key</label><input class="form-control" type="password" name="paystack_secret_key" autocomplete="new-password"></div>
+      <div class="form-group"><label>Stripe secret key</label><input class="form-control" type="text" name="s_s_k" value="<%= settings.s_s_k || '' %>"></div>
+      <div class="form-group"><label>Stripe publishable key</label><input class="form-control" name="s_p_k" value="<%= settings.s_p_k || '' %>"></div>
+      <div class="form-group"><label>PayPal client ID</label><input class="form-control" name="pp_ci" value="<%= settings.pp_ci || '' %>"></div>
+      <div class="form-group"><label>PayPal client secret</label><input class="form-control" type="text" name="pp_cs" value="<%= settings.pp_cs || '' %>"></div>
+      <div class="form-group"><label>Paystack public key</label><input class="form-control" name="paystack_public_key" value="<%= paystack.paystack_public_key || '' %>"></div>
+      <div class="form-group"><label>Paystack secret key</label><input class="form-control" type="text" name="paystack_secret_key" value="<%= paystack.paystack_secret_key || '' %>"></div>
       <div class="form-group"><label>Paystack callback URL</label><input class="form-control" name="paystack_url" value="<%= paystack.paystack_url || '' %>"></div>
       <div class="form-group"><label>Paystack email</label><input class="form-control" type="email" name="paystack_email" value="<%= paystack.paystack_email || '' %>"></div>
-      <div class="form-group"><label>Flutterwave public key</label><input class="form-control" name="flw_public_key"></div>
-      <div class="form-group"><label>Flutterwave secret key</label><input class="form-control" type="password" name="flw_secret_key"></div>
-      <div class="form-group"><label>Flutterwave secret hash</label><input class="form-control" type="password" name="flw_secret_hash"></div>
-      <div class="form-group"><label>Binance API key</label><input class="form-control" name="bnc_api_key"></div>
-      <div class="form-group"><label>Binance secret key</label><input class="form-control" type="password" name="bnc_secret_key"></div>
+      <div class="form-group"><label>Flutterwave public key</label><input class="form-control" name="flw_public_key" value="<%= moreSettings.flw_public_key || '' %>"></div>
+      <div class="form-group"><label>Flutterwave secret key</label><input class="form-control" type="text" name="flw_secret_key" value="<%= moreSettings.flw_secret_key || '' %>"></div>
+      <div class="form-group"><label>Flutterwave secret hash</label><input class="form-control" type="text" name="flw_secret_hash" value="<%= moreSettings.flw_secret_hash || '' %>"></div>
+      <div class="form-group"><label>Binance API key</label><input class="form-control" name="bnc_api_key" value="<%= moreSettings.bnc_api_key || '' %>"></div>
+      <div class="form-group"><label>Binance secret key</label><input class="form-control" type="text" name="bnc_secret_key" value="<%= moreSettings.bnc_secret_key || '' %>"></div>
       <button class="btn btn-primary">Save gateway credentials</button>
     </form>
   </div>
   <div class="card p-3"><h4>User transfers</h4>
     <form method="post" action="/admin/dashboard/update-transfer-settings">
-      <div class="form-group"><label>Allow transfers</label><select class="form-control" name="usertransfer"><option value="1" <%= moreSettings.use_transfer ? 'selected' : '' %>>Enabled</option><option value="0" <%= !moreSettings.use_transfer ? 'selected' : '' %>>Disabled</option></select></div>
-      <div class="form-group"><label>Minimum transfer</label><input class="form-control" type="number" min="0" name="min_transfer" value="<%= moreSettings.min_transfer ?? 0 %>"></div>
-      <div class="form-group"><label>Transfer charge</label><input class="form-control" type="number" min="0" name="charges" value="<%= moreSettings.transfer_charges ?? 0 %>"></div>
-      <button class="btn btn-primary">Save transfer settings</button>
+      <div class="form-group">
+        <div class="selectgroup">
+          <label class="selectgroup-item">
+            <input type="radio" name="usertransfer" value="1" class="selectgroup-input" <%= moreSettings.use_transfer ? 'checked' : '' %>>
+            <span class="selectgroup-button">On</span>
+          </label>
+          <label class="selectgroup-item">
+            <input type="radio" name="usertransfer" value="0" class="selectgroup-input" <%= moreSettings.use_transfer ? '' : 'checked' %>>
+            <span class="selectgroup-button">Off</span>
+          </label>
+        </div>
+        <small class="d-block">Turn on if you want to use this feature, otherwise turn it off.</small>
+      </div>
+      <div class="form-group"><h5>Minimum Transfer Amount (<%= settings.currency || '' %>)</h5><input type="number" name="min_transfer" class="form-control" value="<%= moreSettings.min_transfer ?? 0 %>"></div>
+      <div class="form-group"><h5>Charges(%)</h5><input type="number" name="charges" class="form-control" value="<%= moreSettings.transfer_charges ?? 0 %>"><small>Enter 0 if you don't want any charges</small></div>
+      <button class="btn btn-primary">Save Settings</button>
     </form>
   </div>
 </div></div></div>
