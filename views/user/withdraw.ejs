@@ -119,6 +119,46 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
     }
   });
 
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+
+    finalButton.disabled = true;
+    finalButton.textContent = "Submitting withdrawal...";
+    try {
+      var response = await fetch(form.action, {
+        method: "POST",
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        credentials: "same-origin",
+        body: new URLSearchParams(new FormData(form))
+      });
+
+      var responseText = await response.text();
+      var result;
+      try {
+        result = JSON.parse(responseText);
+      } catch (error) {
+        throw new Error(response.redirected
+          ? "Your login session could not be verified. Please refresh the page and sign in again if needed."
+          : "The server returned an unexpected response (HTTP " + response.status + ").");
+      }
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "The withdrawal could not be submitted.");
+      }
+
+      showMessage(result.message || "Withdrawal submitted successfully.", false);
+      window.location.assign(result.redirectTo || "/dashboard/withdrawals");
+    } catch (error) {
+      showMessage(error.message, true);
+      finalButton.disabled = false;
+      finalButton.textContent = "Confirm Withdrawal Request →";
+    }
+  });
+
   verifyButton.addEventListener("click", async function () {
     if (!otpInput.value.trim()) {
       otpInput.focus();
