@@ -120,9 +120,18 @@ export async function startDeposit(req, res, next) {
         return res.redirect("/dashboard/deposits");
       }
       const appUrl = String(process.env.APP_URL || "").replace(/\/$/, "");
+      // Local development and installations without a public HTTPS URL can still
+      // accept a manual crypto deposit using the wallet/address instructions
+      // configured for this payment method. CoinPayments IPN is only available
+      // when a public HTTPS callback URL has been configured.
       if (!appUrl || !/^https:\/\//i.test(appUrl)) {
-        flash(req, "message", "The secure public APP_URL must be configured before accepting CoinPayments deposits.");
-        return res.redirect("/dashboard/deposits");
+        req.session.deposit = {
+          amount,
+          paymentMode: method.name,
+          asset: req.body.asset || "",
+          memPlanId: req.body.mem_plan_id || null
+        };
+        return redirectAfterSessionSave(req, res, next, "/dashboard/payment");
       }
       const [[settings]] = await getPool().query("SELECT s_currency, deposit_bonus FROM settings WHERE id = 1 LIMIT 1");
       const payment = await createCoinPaymentsDeposit({
