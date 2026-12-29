@@ -60,10 +60,13 @@ export async function requestWithdrawalOtp(req, res, next) {
       });
       message(req, "success", "Your withdrawal OTP has been sent to your email.");
     }
-    if (req.get("accept")?.includes("application/json")) {
-      return res.json({ success: true, message: "The OTP has been sent to your registered email address.", localOtp: process.env.NODE_ENV !== "production" ? code : undefined });
-    }
-    return res.redirect("/dashboard/withdraw-funds");
+    return req.session.save((sessionError) => {
+      if (sessionError) return next(sessionError);
+      if (req.get("accept")?.includes("application/json")) {
+        return res.json({ success: true, message: "The OTP has been sent to your registered email address.", localOtp: process.env.NODE_ENV !== "production" ? code : undefined });
+      }
+      return res.redirect("/dashboard/withdraw-funds");
+    });
   } catch (error) {
     console.error("Withdrawal OTP request failed:", error);
     if (req.get("accept")?.includes("application/json")) {
@@ -292,6 +295,13 @@ export async function completeWithdrawal(req, res, next) {
 
     return req.session.save((sessionError) => {
       if (sessionError) return next(sessionError);
+      if (req.get("accept")?.includes("application/json")) {
+        return res.json({
+          success: true,
+          message: "Your withdrawal request #" + withdrawalId + " has been submitted and is pending processing.",
+          redirectTo: "/dashboard/withdrawals"
+        });
+      }
       return res.redirect("/dashboard/withdrawals");
     });
   } catch (error) {
