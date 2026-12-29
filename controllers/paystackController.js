@@ -55,7 +55,7 @@ export async function handlePaystackCallback(req,res,next){
    if(!lockAcquired)throw new Error("This Paystack payment is already being processed. Please retry.");
    await connection.beginTransaction();
    const [[already]]=await connection.query("SELECT id FROM deposits WHERE txn_id=? LIMIT 1 FOR UPDATE",[reference]);
-   if(already){await connection.commit();req.session.flash={success:"This payment has already been credited."};return res.redirect("/dashboard/deposits")}
+   if(already){await connection.commit();req.session.depositResult={status:"Successful",amount,currency:payment.currency,reference,message:"This payment has already been credited."};return res.redirect("/dashboard/deposit-success")}
    const [[user]]=await connection.query("SELECT id,email,account_bal,bonus,ref_by FROM users WHERE id=? FOR UPDATE",[userId]);
    if(!user||String(user.email).toLowerCase()!==String(payment.customer?.email||"").toLowerCase())throw new Error("The verified payment does not match a platform user.");
    const bonus=amount*Number(settings.deposit_bonus||0)/100;
@@ -87,7 +87,7 @@ export async function handlePaystackCallback(req,res,next){
     if (settings.contact_email) await sendDepositStatusEmail({to:settings.contact_email,name:owner.name,amount,currency:owner.currency||settings.currency||"",reference,siteName:settings.site_name||"Broker",forAdmin:true});
    } catch (mailError) { console.error("Paystack deposit confirmation email failed:", mailError.message); }
   }
-  req.session.flash={success:"Paystack payment successful. Your account has been credited."};
-  return res.redirect("/dashboard/deposits");
+  req.session.depositResult={status:"Successful",amount,currency:payment.currency,reference,message:"Your Paystack payment was verified and credited to your account."};
+  return res.redirect("/dashboard/deposit-success");
  }catch(error){next(error)}
 }
