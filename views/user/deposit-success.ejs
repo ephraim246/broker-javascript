@@ -1,0 +1,51 @@
+<% layout("layouts/dasht") -%>
+<style>
+.deposit-result-page{min-height:calc(100vh - 190px);display:flex;align-items:center;justify-content:center;padding:34px 16px;color:#eef2f7}
+.deposit-result-card{width:100%;max-width:560px;padding:38px 34px;text-align:center;background:radial-gradient(circle at 50% 0%,rgba(22,163,115,.13),transparent 42%),#10151d;border:1px solid #273443;border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+.deposit-result-art{position:relative;width:116px;height:116px;margin:0 auto 24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#1fbd83,#087d59);box-shadow:0 0 0 10px rgba(16,185,129,.09),0 14px 35px rgba(16,185,129,.25)}
+.deposit-result-art svg{width:58px;height:58px;color:#fff}
+.deposit-result-spark{position:absolute;width:13px;height:13px;border-radius:50%;background:#f5c45e;right:1px;top:10px;box-shadow:0 0 15px rgba(245,196,94,.7)}
+.deposit-result-card h1{margin:0;color:#fff;font-size:30px;font-weight:800;letter-spacing:-.6px}
+.deposit-result-subtitle{margin:10px auto 26px;max-width:390px;color:#aab6c5;font-size:14px;line-height:1.7}
+.deposit-result-status{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 19px;margin:0 auto 22px;border:1px solid rgba(245,196,94,.3);border-radius:13px;background:rgba(245,158,11,.08);text-align:left}
+.deposit-result-status-label{color:#c5ced9;font-size:13px;font-weight:600}
+.deposit-result-status-value{display:inline-flex;align-items:center;gap:8px;color:#f7c65c;font-size:13px;font-weight:900;letter-spacing:1.1px}
+.deposit-result-status-value:before{content:"";width:8px;height:8px;border-radius:50%;background:#f5bd4f;box-shadow:0 0 0 4px rgba(245,189,79,.13)}
+.deposit-result-status.is-success{border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.08)}
+.deposit-result-status.is-success .deposit-result-status-value{color:#42d6a0}
+.deposit-result-status.is-success .deposit-result-status-value:before{background:#42d6a0;box-shadow:0 0 0 4px rgba(66,214,160,.13)}
+.deposit-result-amount{margin:0 0 8px;color:#fff;font-size:25px;font-weight:800}
+.deposit-result-message{margin:0 auto 25px;max-width:420px;color:#9eabb9;font-size:13px;line-height:1.7}
+.deposit-result-reference{margin:-8px 0 24px;color:#738194;font-size:11px;overflow-wrap:anywhere}
+.deposit-result-button{display:block;width:100%;padding:14px 18px;border-radius:11px;background:linear-gradient(100deg,#10a875,#087b59);color:#fff;text-decoration:none;font-size:14px;font-weight:800;transition:filter .2s,transform .2s}
+.deposit-result-button:hover{filter:brightness(1.1);transform:translateY(-1px);color:#fff}
+@media(max-width:480px){.deposit-result-page{padding:20px 10px}.deposit-result-card{padding:30px 20px;border-radius:17px}.deposit-result-card h1{font-size:25px}.deposit-result-status{padding:15px 13px}}
+body[data-theme="light"] .deposit-result-card{background:radial-gradient(circle at 50% 0%,rgba(22,163,115,.1),transparent 42%),#fff;border-color:#e2e8f0;box-shadow:0 18px 50px rgba(15,23,42,.09)}
+body[data-theme="light"] .deposit-result-card h1,body[data-theme="light"] .deposit-result-amount{color:#142235}
+body[data-theme="light"] .deposit-result-subtitle,body[data-theme="light"] .deposit-result-message{color:#64748b}
+body[data-theme="light"] .deposit-result-status-label{color:#475569}
+</style>
+<main class="deposit-result-page">
+  <section class="deposit-result-card" aria-labelledby="deposit-result-title">
+    <div class="deposit-result-art" aria-hidden="true">
+      <span class="deposit-result-spark"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 6 9 17l-5-5"/>
+      </svg>
+    </div>
+    <h1 id="deposit-result-title">Deposit Successful!</h1>
+    <p class="deposit-result-subtitle">Your deposit request has been received. You can check its latest progress in your deposit history.</p>
+    <% if (Number(depositResult.amount) > 0) { %>
+      <p class="deposit-result-amount"><%= depositResult.currency %><%= Number(depositResult.amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) %></p>
+    <% } %>
+    <div class="deposit-result-status <%= String(depositResult.status).toLowerCase() === 'successful' ? 'is-success' : '' %>">
+      <span class="deposit-result-status-label">Deposit Status</span>
+      <span class="deposit-result-status-value"><%= String(depositResult.status || "Pending").toUpperCase() %></span>
+    </div>
+    <p class="deposit-result-message"><%= depositResult.message || "Your deposit status has been updated." %></p>
+    <% if (depositResult.reference) { %>
+      <p class="deposit-result-reference">Reference: <%= depositResult.reference %></p>
+    <% } %>
+    <a class="deposit-result-button" href="/dashboard">Continue to Dashboard</a>
+  </section>
+</main>
