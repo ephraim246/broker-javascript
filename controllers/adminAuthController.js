@@ -111,8 +111,7 @@ export async function verifyAdminTwoFactor(req,res,next){
       req.session.flash={message:"Incorrect verification code."};
       return res.redirect("/admin/two-factor");
     }
-    const minutes=Math.max(5,Number(process.env.ADMIN_SESSION_MINUTES||120));
-    await getPool().query("UPDATE admins SET token_2fa_expiry=DATE_ADD(NOW(),INTERVAL ? MINUTE),pass_2fa='true' WHERE id=?",[minutes,admin.id]);
+    await getPool().query("UPDATE admins SET pass_2fa='true' WHERE id=?",[admin.id]);
     req.session.regenerate(error=>{
       if(error)return next(error);
       req.session.adminId=admin.id;
