@@ -9,7 +9,7 @@ import { apiTokensPage, createApiToken, deleteApiToken } from "../controllers/ap
 import { logoutOtherBrowserSessions } from "../controllers/browserSessionController.js";
 import { beginUserTwoFactorSetup, confirmUserTwoFactorSetup, disableUserTwoFactor, showUserTwoFactorRecoveryCodes, regenerateUserTwoFactorRecoveryCodes } from "../controllers/userTwoFactorController.js";
 import { getPool } from "../database/pool.js";
-import { requestWithdrawalOtp, verifyWithdrawalCode, completeWithdrawal } from "../controllers/withdrawalController.js";
+import { requestWithdrawalOtp, verifyWithdrawalOtp, verifyWithdrawalCode, completeWithdrawal } from "../controllers/withdrawalController.js";
 import { getDepositMethod, startDeposit, showPayment, saveDeposit, uploadDepositProof, completeStripeDeposit, stripeWebhook, legacyCoinPaymentsStart, createPaypalDepositOrder, capturePaypalDeposit, rejectLegacyPayPalVerification, depositSuccessPage, coinPaymentsDepositStatus } from "../controllers/depositController.js";
 import { startPaystackPayment, handlePaystackCallback } from "../controllers/paystackController.js";
 import { startFlutterwavePayment, handleFlutterwaveCallback } from "../controllers/flutterwaveController.js";
@@ -123,6 +123,7 @@ router.get("/dashboard/withdraw-funds", async (req, res, next) => {
   } catch (error) { next(error); }
 });
 router.post("/dashboard/getotp", requestWithdrawalOtp);
+router.post("/dashboard/verify-withdrawal-otp", verifyWithdrawalOtp);
 router.post("/dashboard/userwithdrawal", verifyWithdrawalCode);
 router.post("/dashboard/completewithdrawal", completeWithdrawal);
 router.get("/dashboard/cpay/:amount/:coin/:ui/:msg", legacyCoinPaymentsStart);
