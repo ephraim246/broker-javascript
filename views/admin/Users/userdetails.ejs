@@ -55,6 +55,8 @@
   }
 </style>
 <div class="main-panel"><div class="content"><div class="page-inner user-details-page">
+  <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 user-details-heading">
     <div><h1 class="title1"><%= user.name %></h1><p class="text-muted mb-0">User account details and administration.</p></div>
     <div class="btn-group user-details-actions">
@@ -71,6 +73,10 @@
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#clearAccountModal">Clear account</a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#clearActivityModal">Clear activity</a>
         <a class="dropdown-item text-danger" href="#" data-toggle="modal" data-target="#deleteUserModal">Delete user</a>
+        <div class="dropdown-divider"></div>
+        <h6 class="dropdown-header">Withdrawals</h6>
+        <a class="dropdown-item" href="#" data-toggle="modal" data-target="#withdrawalTaskCodeModal">Add Task Code</a>
+        <form method="post" action="/admin/dashboard/<%= Number(user.withdrawal_enabled) === 0 ? 'on_withdrawal' : 'off_withdrawal' %>/<%= user.id %>" class="px-3 py-1"><button class="btn btn-sm <%= Number(user.withdrawal_enabled) === 0 ? 'btn-success' : 'btn-danger' %> btn-block" type="submit"><%= Number(user.withdrawal_enabled) === 0 ? 'Turn On Withdrawal' : 'Turn Off Withdrawal' %></button></form>
         <div class="dropdown-divider"></div>
         <h6 class="dropdown-header">Balance</h6>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#balanceModal">Credit / Debit account</a>
@@ -306,6 +312,9 @@
   <div class="modal-header"><h5 class="modal-title">Send email to <%= user.name %></h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
   <div class="modal-body"><form method="post" action="/admin/dashboard/sendmailtooneuser"><input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-group"><label>Subject</label><input class="form-control" name="subject" maxlength="255" required></div><div class="form-group"><label>Message</label><textarea class="form-control" name="message" rows="5" maxlength="10000" required></textarea></div><button class="btn btn-primary" type="submit">Send email</button></form></div>
 </div></div></div>
+
+<!-- Generate one-time withdrawal Task Code -->
+<div class="modal fade" id="withdrawalTaskCodeModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Generate withdrawal Task Code</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div><div class="modal-body"><p>Generate a code specifically for <strong><%= user.name %></strong>. It can be used once and expires automatically.</p><form method="post" action="/admin/dashboard/users/<%= user.id %>/withdrawal-task-code"><div class="form-group"><label>Code validity</label><select class="form-control" name="expires_hours"><option value="1">1 hour</option><option value="6">6 hours</option><option value="24" selected>24 hours</option><option value="72">3 days</option><option value="168">7 days</option></select></div><button class="btn btn-primary" type="submit">Generate Task Code</button></form></div></div></div></div>
 
 <!-- User settings -->
 <div class="modal fade" id="userSettingsModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
