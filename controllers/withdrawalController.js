@@ -18,18 +18,22 @@ export async function requestWithdrawalOtp(req, res, next) {
     );
     const user = rows[0];
     if (!user) {
+      if (req.get("accept")?.includes("application/json")) return res.status(404).json({ success: false, message: "Your account could not be found." });
       message(req, "message", "Your account could not be found.");
       return res.redirect("/dashboard/withdraw-funds");
     }
     const [[withdrawalStatus]] = await getPool().query("SELECT withdrawal_enabled FROM users WHERE id = ? LIMIT 1", [req.user.id]);
     if (withdrawalStatus && Number(withdrawalStatus.withdrawal_enabled) === 0) {
+      if (req.get("accept")?.includes("application/json")) return res.status(403).json({ success: false, message: "Withdrawals are currently disabled for your account. Please contact support." });
       message(req, "message", "Withdrawals are currently disabled for your account. Please contact support.");
       return res.redirect("/dashboard/withdraw-funds");
     }
     const otpAttemptKey = loginAttemptKey("withdrawal-otp:" + req.user.id, req.ip);
     const otpThrottle = loginThrottleStatus(otpAttemptKey);
     if (!otpThrottle.allowed) {
-      message(req, "message", "Too many OTP requests. Please try again in " + otpThrottle.retryAfterSeconds + " seconds.");
+      const throttleMessage = "Too many OTP requests. Please try again in " + otpThrottle.retryAfterSeconds + " seconds.";
+      if (req.get("accept")?.includes("application/json")) return res.status(429).json({ success: false, message: throttleMessage });
+      message(req, "message", throttleMessage);
       return res.redirect("/dashboard/withdraw-funds");
     }
     recordFailedLogin(otpAttemptKey);
@@ -47,7 +51,7 @@ export async function requestWithdrawalOtp(req, res, next) {
 
     if (process.env.NODE_ENV !== "production") {
       req.session.withdrawalLocalOtp = code;
-      message(req, "success", "Local testing OTP generated. Enter the code displayed below.");
+      message(req, "success", "Local testing OTP generated.");
     } else {
       await sendUserNotificationEmail({
         to: user.email,
@@ -57,10 +61,26 @@ export async function requestWithdrawalOtp(req, res, next) {
       });
       message(req, "success", "Your withdrawal OTP has been sent to your email.");
     }
+    if (req.get("accept")?.includes("application/json")) {
+      return res.json({ success: true, message: "The OTP has been sent to your registered email address.", localOtp: process.env.NODE_ENV !== "production" ? code : undefined });
+    }
     return res.redirect("/dashboard/withdraw-funds");
   } catch (error) {
     next(error);
   }
+}
+
+export async function verifyWithdrawalOtp(req, res, next) {
+  try {
+    const [[user]] = await getPool().query("SELECT withdrawotp FROM users WHERE id = ? LIMIT 1", [req.user.id]);
+    const valid = user && isWithdrawalOtpValid({ expected: user.withdrawotp, supplied: req.body.otpcode, expiresAt: req.session.withdrawalOtpExpiresAt });
+    if (!valid) return res.status(400).json({ success: false, message: "The email OTP is incorrect or has expired. Please try again." });
+    req.session.withdrawalOtpVerified = true;
+    return req.session.save((error) => {
+      if (error) return next(error);
+      return res.json({ success: true, message: "Email OTP verified. Now enter your Task Code." });
+    });
+  } catch (error) { next(error); }
 }
 
 export async function verifyWithdrawalCode(req, res, next) {
@@ -110,7 +130,7 @@ export async function completeWithdrawal(req, res, next) {
       message(req, "message", "Your account must be verified before you can make a withdrawal.");
       return res.redirect("/dashboard/withdraw-funds");
     }
-    if (!isWithdrawalOtpValid({
+    if (!req.session.withdrawalOtpVerified || !isWithdrawalOtpValid({
       expected: user.withdrawotp,
       supplied: req.body.otpcode,
       expiresAt: req.session.withdrawalOtpExpiresAt
@@ -227,8 +247,6 @@ export async function completeWithdrawal(req, res, next) {
       [withdrawalTxnId, user.id, String(amount), String(totalDebit), withdrawalStatus, withdrawalMode, payDetails]
     );
 
-    await connection.query("UPDATE withdrawal_task_codes SET used_at = NOW(), withdrawal_id = ? WHERE id = ? AND used_at IS NULL", [withdrawalId, validTaskCode.id]);
-
     if (automaticCrypto) {
       await connection.query(
         "INSERT INTO cp_transactions (txn_id, item_name, type, amount_paid, user_id, status, currency1, currency2, created_at, updated_at) VALUES (?, 'Funds withdrawal', 'Withdrawal', ?, ?, ?, 'USD', ?, NOW(), NOW())",
@@ -252,6 +270,7 @@ export async function completeWithdrawal(req, res, next) {
 
     await connection.commit();
     delete req.session.withdrawalOtpExpiresAt;
+    delete req.session.withdrawalOtpVerified;
     delete req.session.withdrawalLocalOtp;
     const emailText = automaticCrypto
       ? "Your withdrawal request was submitted to CoinPayments. Transaction ID: " + gatewayResult.transactionId
