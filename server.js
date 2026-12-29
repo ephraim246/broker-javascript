@@ -55,7 +55,9 @@ app.use("/uploads", async (req, res, next) => {
   }
 });
 app.use(express.static(path.join(__dirname, "public")));
-app.use(session({ store: new MySQLSessionStore(), secret: process.env.SESSION_SECRET || "replace-before-deployment", resave: false, saveUninitialized: false, rolling: true, cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" } }));
+// Use a persistent cookie so refreshing the page does not lose the login. "auto" keeps
+// HTTPS cookies secure in production while allowing local HTTP testing on localhost.
+app.use(session({ store: new MySQLSessionStore(), secret: process.env.SESSION_SECRET || "replace-before-deployment", resave: false, saveUninitialized: false, rolling: true, cookie: { httpOnly: true, sameSite: "lax", secure: "auto", maxAge: 30 * 24 * 60 * 60 * 1000 } }));
 app.use(blockBlacklistedIp);
 app.use((req, res, next) => {
   if (req.session?.userId) {
