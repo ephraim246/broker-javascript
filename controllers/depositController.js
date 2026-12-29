@@ -216,7 +216,7 @@ export async function startDeposit(req, res, next) {
       return redirectAfterSessionSave(req, res, next, "/dashboard/payment");
     }
     req.session.deposit = { amount, paymentMode: method.name, asset: req.body.asset || "", memPlanId: req.body.mem_plan_id || null };
-    return res.redirect("/dashboard/payment");
+    return redirectAfterSessionSave(req, res, next, "/dashboard/payment");
   } catch (error) { next(error); }
 }
 
