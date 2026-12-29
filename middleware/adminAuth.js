@@ -8,12 +8,9 @@ export async function requireAdmin(req, res, next) {
       req.session.destroy(() => {});
       return res.redirect("/adminlogin/remedy");
     }
-    if (admin.enable_2fa === "enabled") {
-      const expiry = admin.token_2fa_expiry ? new Date(admin.token_2fa_expiry) : null;
-      if (admin.pass_2fa !== "true" || !expiry || Number.isNaN(expiry.getTime()) || expiry <= new Date()) {
-        req.session.destroy(() => {});
-        return res.redirect("/adminlogin/remedy");
-      }
+    if (admin.enable_2fa === "enabled" && admin.pass_2fa !== "true") {
+      req.session.destroy(() => {});
+      return res.redirect("/adminlogin/remedy");
     }
     const [[unreadRow]] = await getPool().query(
       "SELECT COUNT(*) AS unread_count FROM notifications WHERE admin_id = ? AND is_read = 0",
