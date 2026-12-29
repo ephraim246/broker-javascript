@@ -66,6 +66,10 @@ export async function requestWithdrawalOtp(req, res, next) {
     }
     return res.redirect("/dashboard/withdraw-funds");
   } catch (error) {
+    console.error("Withdrawal OTP request failed:", error);
+    if (req.get("accept")?.includes("application/json")) {
+      return res.status(500).json({ success: false, message: process.env.NODE_ENV === "production" ? "We could not send your withdrawal OTP. Please check your email settings or contact support." : "Withdrawal OTP could not be generated: " + error.message });
+    }
     next(error);
   }
 }
