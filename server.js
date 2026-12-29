@@ -159,4 +159,4 @@ app.use((error, req, res, next) => {
   return res.status(statusCode).render("errors/status", { title, statusCode });
 });
 const port = Number(process.env.PORT || 3000);
-app.listen(port, () => console.log("Broker JavaScript server running on port " + port));
+app.listen(port, "0.0.0.0", () => console.log("Broker JavaScript server running on port " + port));
