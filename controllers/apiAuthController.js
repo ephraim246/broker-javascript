@@ -1,3 +1,4 @@
+import { passesCaptcha } from "../services/recaptcha.js";
 import bcrypt from "bcryptjs";
 import { getPool } from "../database/pool.js";
 import { sendWelcomeEmail, sendVerificationEmail } from "../services/mailer.js";
@@ -34,11 +35,13 @@ export async function apiRegister(req, res, next) {
       });
     }
 
+    const [[settings]] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
+    if (!settings || !await passesCaptcha(settings, req)) {
+      return res.status(422).json({ message: "Complete Google reCAPTCHA.", status_code: 422 });
+    }
     connection = await getPool().getConnection();
     await connection.beginTransaction();
     transactionStarted = true;
-
-    const [[settings]] = await connection.query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
     const [existing] = await connection.query(
       "SELECT id FROM users WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?) LIMIT 1",
       [normalizedEmail, normalizedUsername]

@@ -17,7 +17,7 @@ import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail } from 
 import { isValidFortifyPassword } from "./profileController.js";
 import { getSessionMaxAge } from "../services/sessionLifetime.js";
 import { loginAttemptKey, loginThrottleStatus, recordFailedLogin, clearLoginAttempts } from "../services/loginRateLimiter.js";
-import { verifyRecaptchaToken } from "../services/recaptcha.js";
+import { captchaView, passesCaptcha } from "../services/recaptcha.js";
 
 const verificationResendAttempts = new Map();
 
@@ -48,7 +48,7 @@ export async function isPasswordResetTokenValid(token, storedHash) {
 export async function showLogin(req, res, next) {
   try {
     const [rows] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
-    res.render("auth/login", { title: "Sign In", settings: rows[0] || {}, formData: {} });
+    res.render("auth/login", { title: "Sign In", ...captchaView(rows[0]), settings: rows[0] || {}, formData: {} });
   } catch (error) { next(error); }
 }
 
@@ -61,6 +61,10 @@ export async function login(req, res, next) {
     const throttle = loginThrottleStatus(attemptKey);
     if (!throttle.allowed) {
       return redirectWithLoginFlash(req, res, next, "Too many sign-in attempts. Please try again in " + throttle.retryAfterSeconds + " seconds.");
+    }
+    const [[config]] = await getPool().query("SELECT captcha,capt_sitekey,capt_secret FROM settings WHERE id=1");
+    if (!config || !await passesCaptcha(config, req)) {
+      return redirectWithLoginFlash(req, res, next, "Complete Google reCAPTCHA and try again.");
     }
     const [rows] = await getPool().query(
       "SELECT * FROM users WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?) LIMIT 1",
@@ -118,7 +122,7 @@ export async function login(req, res, next) {
 export async function showRegister(req, res, next) {
   try {
     const [rows] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
-    res.render("auth/register", { title: "Create Account", settings: rows[0] || {}, currencies: REGISTRATION_CURRENCIES, countries: REGISTRATION_COUNTRIES, formData: {}, errors: {}, captchaSiteKey: process.env.NOCAPTCHA_SITEKEY || "" });
+    res.render("auth/register", { title: "Create Account", settings: rows[0] || {}, currencies: REGISTRATION_CURRENCIES, countries: REGISTRATION_COUNTRIES, formData: {}, errors: {}, ...captchaView(rows[0]) });
   } catch (error) { next(error); }
 }
 
@@ -140,21 +144,17 @@ export async function register(req, res, next) {
       return res.redirect("/register");
     }
 
-    connection = await getPool().getConnection();
-
-    const [[settings]] = await connection.query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
-    if (settings?.captcha === "true") {
-      const captchaValid = await verifyRecaptchaToken({
-        token: req.body["g-recaptcha-response"],
-        secret: process.env.NOCAPTCHA_SECRET,
-        remoteIp: req.ip
-      });
-      if (!captchaValid) {
-        req.session.flash = { message: "Complete the CAPTCHA challenge before creating your account." };
-        return res.redirect("/register");
-      }
+    if (!REGISTRATION_COUNTRIES.some(item => item.name === country) ||
+        !Object.values(REGISTRATION_CURRENCIES).includes(req.body.currency)) {
+      req.session.flash = { message: "Choose your country and currency." };
+      return res.redirect("/register");
     }
-
+    const [[settings]] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
+    if (!settings || !await passesCaptcha(settings, req)) {
+      req.session.flash = { message: "Complete Google reCAPTCHA and try again." };
+      return res.redirect("/register");
+    }
+    connection = await getPool().getConnection();
     await connection.beginTransaction();
     transactionStarted = true;
 

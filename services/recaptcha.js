@@ -18,3 +18,23 @@ export async function verifyRecaptchaToken({ token, secret, remoteIp, fetchImpl 
     return false;
   }
 }
+
+// Never mix one provider's site key with another provider's secret.
+function keys(settings) {
+  return settings?.capt_sitekey && settings?.capt_secret
+    ? [settings.capt_sitekey, settings.capt_secret]
+    : [process.env.NOCAPTCHA_SITEKEY, process.env.NOCAPTCHA_SECRET];
+}
+
+export function captchaView(settings) {
+  const [site, secret] = keys(settings);
+  return { captchaRequired: String(settings?.captcha) === "true", captchaSiteKey: secret ? site || "" : "" };
+}
+
+export async function passesCaptcha(settings, req, fetchImpl = fetch) {
+  const { captchaRequired, captchaSiteKey } = captchaView(settings);
+  if (!captchaRequired) return true;
+  const token = req.body["g-recaptcha-response"];
+  if (!captchaSiteKey || typeof token !== "string" || !token.trim()) return false;
+  return verifyRecaptchaToken({ token, secret: keys(settings)[1], remoteIp: req.ip, fetchImpl });
+}

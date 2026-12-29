@@ -1,0 +1,159 @@
+<% const brand=settings.site_name || "Broker", logo=settings.logo || ""; %>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title %> | <%= brand %></title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#030507;color:#f5f7fc;font:15px/1.5 system-ui,sans-serif;color-scheme:dark}
+main{min-height:100vh;min-height:100svh;padding:clamp(12px,4vw,38px);display:grid;place-items:center}
+article{width:100%;min-width:0;max-width:<%= signup?660:490 %>px;background:#090d14;border:1px solid #273142;border-radius:22px;padding:clamp(16px,5vw,38px);overflow-wrap:anywhere}
+header,footer{text-align:center}
+a{color:#78c8ff;text-underline-offset:3px}
+header a{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:700;font-size:18px}
+img{max-height:44px;max-width:170px}
+h1{letter-spacing:-.7px;font-size:clamp(24px,4vw,31px);margin:12px 0 0}
+p,footer,small{color:#acb9cd;margin:5px 0 0;font-size:14px}
+footer,form,section,nav{margin-top:22px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:17px}
+[hidden]{display:none!important}
+label{font-size:14px;font-weight:600;display:block;min-width:0}
+input,select,button{font:inherit;font-size:16px;border:1px solid #38465a;border-radius:11px;color:inherit;background:#151e2d;min-height:49px;padding:10px 13px}
+input,select{width:100%;font-weight:400;margin-top:6px}
+:focus-visible{outline:2px solid #72c4ff;outline-offset:2px}
+input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;accent-color:#3980f7;flex:none}
+.row,.check,nav,.actions{display:flex;align-items:center;gap:10px}
+.row{justify-content:space-between;flex-wrap:wrap;font-size:14px}
+.check{font-weight:400}
+.wide{grid-column:1/-1}
+nav span{flex:1;text-align:center;color:#a0afc6;font-size:13px;padding:9px 0;border-bottom:3px solid #263248}
+nav [aria-current]{color:#85caff;border-color:#428eff;font-weight:700}
+button{cursor:pointer;font-weight:600}
+button:hover{filter:brightness(1.15)}
+button.primary{background:#235fda;color:white;flex:1;border:0}
+.actions{margin-top:22px}
+.pass{display:block;position:relative}
+.pass input{padding-right:70px}
+.pass button{position:absolute;bottom:1px;right:1px;min-height:47px;font-size:14px;border:none;color:#8acaff;background:transparent}
+.notice{color:#ffbdba;background:#3d1b25;padding:12px;border-radius:10px;margin-top:14px}
+.captcha{display:grid;justify-content:center}
+</style>
+</head>
+<body><main id="main-content"><article>
+<header>
+<a href="/">
+<% if(logo){ %><img src="<%= logo.startsWith('photos/') ? '/uploads/'+logo : logo %>" alt="" onerror="this.hidden=true"><% } %>
+<%= brand %></a>
+<h1><%= signup?'Create your account':'Welcome back' %></h1>
+<p><%= signup?'Enter your details to get started.':'Sign in to access your trading dashboard.' %></p>
+</header>
+<% if(flash?.message || flash?.error || flash?.success){ %>
+<p role="alert" class="<%= flash.success?'':'notice' %>"><%= flash.error || flash.message || flash.success %></p>
+<% } %>
+<form id="account" method="post" action="<%= signup?'/register':'/login' %>">
+<% if(signup){ %>
+<nav aria-label="Registration steps" hidden><span>1. Personal</span><span>2. Location</span><span>3. Security</span></nav>
+<section>
+<label>Username<input name="username" required autocomplete="username" autocapitalize="none" maxlength="100"></label>
+<label>Full name<input name="name" required autocomplete="name" maxlength="150"></label>
+<label>Email address<input type="email" name="email" autocomplete="email" required maxlength="191"></label>
+<label>Phone number<input type="tel" name="phone" autocomplete="tel" required maxlength="30"></label>
+</section>
+<section>
+<label>Country<select name="country" required autocomplete="country-name"><option value="">Select country</option>
+<% for(const c of countries){ %><option><%= c.name %></option><% } %></select></label>
+<label>Preferred currency<select name="currency" required><option value="">Select currency</option>
+<% for(const [code,symbol] of Object.entries(currencies)){ %><option value="<%= symbol %>"><%= code %> (<%= symbol %>)</option><% } %></select></label>
+</section>
+<% } %>
+<section>
+<% if(!signup){ %>
+<label class="wide">Email address or username<input name="email" required autocomplete="username" autocapitalize="none"></label>
+<% } %>
+<% for(const field of signup?['password','password_confirmation']:['password']){ %>
+<div class="<%= signup?'':'wide' %>"><label for="<%= field %>"><%= field==='password'?'Password':'Confirm password' %></label>
+<div class="pass"><input id="<%= field %>" name="<%= field %>" type="password" required autocomplete="<%= signup?'new':'current' %>-password" <%= signup?'minlength=8':'' %>>
+<button type="button" aria-controls="<%= field %>" aria-pressed="false">Show</button></div></div>
+<% } %>
+<% if(signup){ %>
+<small class="wide">Use at least 8 characters with uppercase and lowercase letters and a number.</small>
+<label class="wide check"><input type="checkbox" name="agree" required><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+<% }else{ %>
+<div class="wide row"><label class="check"><input type="checkbox" name="remember">Remember me</label><a href="/forgot-password">Forgot password?</a></div>
+<% } %>
+<% if(captchaRequired){ %>
+<div class="wide captcha">
+<% if(captchaSiteKey){ %><div id="challenge" data-key="<%= captchaSiteKey %>"></div>
+<p id="status" role="status">Loading Google reCAPTCHA…</p>
+<% }else{ %><p role="alert">Verification is unavailable. Please contact support.</p><% } %>
+</div>
+<% } %>
+</section>
+<div class="actions"><button type="button" hidden id="back">Back</button>
+<button type="submit" class="primary"><%= signup?'Create account':'Sign in' %></button></div>
+</form>
+<footer><%= signup?'Already registered?':'New here?' %> <a href="<%= signup?'/login':'/register' %>"><%= signup?'Sign in':'Create an account' %></a></footer>
+</article></main>
+<script>
+const form=document.querySelector('#account'), pages=[...form.querySelectorAll('section')];
+const back=document.querySelector('#back'), submit=form.querySelector('.primary'), finish=submit.textContent;
+const challenge=document.querySelector('#challenge'), statusText=document.querySelector('#status');
+let step=0, widget;
+function renderChallenge(){
+  if(!challenge || challenge.closest('section').hidden || widget!==undefined || !window.grecaptcha?.render) return;
+  widget=window.grecaptcha.render(challenge,{
+    sitekey:challenge.dataset.key,theme:'dark',size:form.clientWidth<330?'compact':'normal',
+    callback:()=>statusText.textContent='',
+    'expired-callback':()=>statusText.textContent='Verification expired. Please try again.',
+    'error-callback':()=>statusText.textContent='Verification failed. Refresh to retry.'
+  });
+  statusText.textContent='';
+}
+function show(i){
+  step=i;
+  pages.forEach((page,index)=>page.hidden=index!==i);
+  form.querySelectorAll('nav span').forEach((label,index)=>{
+    if(index===i) label.setAttribute('aria-current','step');
+    else label.removeAttribute('aria-current');
+  });
+  back.hidden=!i;
+  submit.textContent=i===pages.length-1?finish:'Continue';
+  renderChallenge();
+}
+if(form.querySelector('nav')) form.querySelector('nav').hidden=false;
+show(0);
+form.noValidate=true;
+back.onclick=()=>show(step-1);
+for(const btn of form.querySelectorAll('.pass button')){
+  btn.onclick=()=>{
+    const field=btn.previousElementSibling, reveal=field.type==='password';
+    field.type=reveal?'text':'password';
+    btn.textContent=reveal?'Hide':'Show';
+    btn.setAttribute('aria-pressed',String(reveal));
+  };
+}
+form.onsubmit=event=>{
+  const password=form.elements.password, confirmation=form.elements.password_confirmation;
+  if(confirmation){
+    password.setCustomValidity(/[A-Z]/.test(password.value)&&/[a-z]/.test(password.value)&&/\d/.test(password.value)?'':'Include uppercase, lowercase and a number.');
+    confirmation.setCustomValidity(confirmation.value===password.value?'':'Passwords must match.');
+  }
+  for(let i=0;i<=step;i++){
+    for(const field of pages[i].querySelectorAll('input,select')){
+      if(field.type==='text' && !field.closest('.pass'))field.value=field.value.trim();
+      if(!field.checkValidity()){event.preventDefault();show(i);field.reportValidity();return;}
+    }
+  }
+  if(step<pages.length-1){event.preventDefault();show(step+1);pages[step].querySelector('select,input').focus();return;}
+  if(<%= Boolean(captchaRequired) %> && (widget===undefined || !window.grecaptcha.getResponse(widget))){
+    event.preventDefault();
+    if(statusText)statusText.textContent='Complete Google reCAPTCHA to continue.';
+  }
+};
+</script>
+<% if(captchaRequired && captchaSiteKey){ %>
+<script src="https://www.google.com/recaptcha/api.js?onload=renderChallenge&amp;render=explicit" async defer onerror="statusText.textContent='Google reCAPTCHA could not load. Refresh to retry.'"></script>
+<% } %>
+</body></html>
