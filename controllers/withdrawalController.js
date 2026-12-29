@@ -241,6 +241,7 @@ export async function completeWithdrawal(req, res, next) {
     }
 
     const withdrawalId = created.insertId;
+    await connection.query("UPDATE withdrawal_task_codes SET used_at = NOW(), withdrawal_id = ? WHERE id = ? AND used_at IS NULL", [withdrawalId, validTaskCode.id]);
     const userNotification = automaticCrypto
       ? "Your automatic crypto withdrawal of " + (settings.currency || "") + amount + " was submitted to CoinPayments. Gateway transaction: " + gatewayResult.transactionId
       : "Your withdrawal request of " + (settings.currency || "") + amount + " has been received and is awaiting processing.";
