@@ -160,6 +160,96 @@ body[data-theme="dark"] .notification-dropdown-footer{color:#8de0d2}
  .mobile-bottom i{font-size:17px}
  .dash-footer{padding-bottom:70px}
 }
+
+/* Broker dashboard navigation: black trading-terminal header and fixed scrollable sidebar */
+:root{--bg:#000;--paper:#000;--ink:#f4f6fb;--muted:#a0a8b6;--line:#292d35;--teal:#13c99a;--teal-dark:#08a879;--mint:#08251d;--navy:#0b1736;--soft:#101318;--shadow:none}
+body{background:#000;color:#f4f6fb}
+.dash-top{height:80px;background:#050505;border-bottom:1px solid #292929;padding:0 28px;gap:20px}
+.top-left{display:flex;align-items:center;gap:18px;min-width:0}
+.brand{color:#fff;gap:11px;white-space:nowrap}
+.brand-mark{width:36px;height:36px;border-radius:8px;background:#111827;color:#fff;border:1px solid #303747}
+.brand-copy{display:flex;flex-direction:column;line-height:1.2}
+.brand-copy strong{font-size:16px;font-weight:800}
+.brand-copy small{font-size:11px;color:#9ba3b2;font-weight:500;margin-top:4px}
+.top-divider{height:34px;width:1px;background:#343434}
+.market-ticker{display:flex;align-items:center;gap:9px;color:#d8dce4;font-size:12px;white-space:nowrap}
+.market-ticker strong{font-size:11px;letter-spacing:.5px}
+.market-ticker b{font-weight:700;color:#43d68b}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#20cf8a;box-shadow:0 0 0 4px rgba(32,207,138,.12)}
+.top-right{gap:15px;min-width:0}
+.balance-top{padding:8px 14px;border:1px solid #263a8c;border-radius:9px;background:#080a12;min-width:158px;text-align:left}
+.top-muted{font-size:10px;color:#a6adba;letter-spacing:.3px}
+.balance-top strong{display:block;color:#fff;font-size:17px;line-height:1.25}
+.quick-trade-wrap{position:relative}
+.quick-trade-toggle{display:flex;align-items:center;gap:9px;border:0;background:transparent;color:#e6e8ed;font-weight:650;font-size:13px;padding:10px 4px;white-space:nowrap}
+.quick-trade-toggle .fa-bolt{font-size:16px}
+.quick-trade-toggle .fa-chevron-down{font-size:10px;color:#a8afbc}
+.quick-trade-menu{display:none;position:absolute;top:calc(100% + 12px);left:0;min-width:190px;padding:7px;background:#101216;border:1px solid #30343d;border-radius:10px;box-shadow:0 16px 35px rgba(0,0,0,.45);z-index:1300}
+.quick-trade-menu.open{display:block}
+.quick-trade-menu a{display:flex;gap:10px;align-items:center;padding:10px;border-radius:7px;color:#e7eaf0;font-size:13px}
+.quick-trade-menu a:hover{background:#202633;color:#fff}
+.notification-toggle,.theme-toggle{width:38px;height:38px;border:0;border-radius:9px;background:transparent;color:#e8ebf1}
+.notification-toggle:hover,.theme-toggle:hover{background:#171a20}
+.locale-chip{height:40px;display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid #3b414d;border-radius:9px;background:#1c222c;color:#e5e9f0;font-size:12px;white-space:nowrap}
+.locale-chip .fa-chevron-down{font-size:10px;color:#aab2c0}
+.top-profile{gap:9px;padding-left:0;border:0;white-space:nowrap}
+.profile-avatar{width:33px;height:33px;background:#13b981;color:#fff}
+.profile-details strong{display:block;color:#fff;font-size:12px}
+.profile-details small{display:block;color:#9ca5b4;font-size:10px}
+.profile-chevron{font-size:10px;color:#aab2c0;margin-left:4px}
+.signout-top{width:30px;height:34px;border:0;background:transparent;color:#aab2c0}
+.sidebar{top:80px;bottom:0;width:273px;background:#050505;border-right:1px solid #292929;padding:14px 15px 18px;overflow:hidden;display:block}
+.sidebar-scroll{height:100%;overflow-y:auto;overflow-x:hidden;padding:0 0 22px;scrollbar-width:thin;scrollbar-color:#555 #090909}
+.sidebar-scroll::-webkit-scrollbar{width:6px}
+.sidebar-scroll::-webkit-scrollbar-track{background:#090909}
+.sidebar-scroll::-webkit-scrollbar-thumb{background:#555;border-radius:8px}
+.nav-label{font-size:10px;font-weight:800;letter-spacing:.7px;color:#929aa8;padding:19px 10px 7px}
+.side-link{position:relative;display:flex;align-items:center;gap:12px;color:#d9dde5;padding:10px 11px;border-radius:8px;font-size:13px;font-weight:550;margin:2px 0;min-height:38px}
+.side-link i{width:18px;flex:0 0 18px;text-align:center;color:#aeb6c3;font-size:14px}
+.side-link span:not(.side-badge){min-width:0}
+.side-link:hover{background:#151922;color:#fff}
+.side-link.active{background:#10204a;color:#fff;box-shadow:none}
+.side-link.active i{color:#dce8ff}
+.side-badge{margin-left:auto;padding:3px 9px;border-radius:20px;color:#fff;font-size:9px;line-height:1.3;font-weight:800;letter-spacing:.2px}
+.side-badge.live{background:#16a66b}.side-badge.pro{background:#8b42df}.side-badge.ai{background:#2874e8}.side-badge.new{background:#df3d4d}.side-badge.premium{background:#e58b13}.side-badge.fast{background:#16a66b}
+.sidebar-logout{border-top:1px solid #292929;margin-top:18px;padding:15px 8px 0}
+.sidebar-logout button{width:100%;display:flex;align-items:center;gap:11px;padding:9px 10px;background:transparent;border:0;color:#d8dce4;text-align:left;font-size:13px}
+.dash-content{margin-left:273px;max-width:calc(100% - 273px);padding:104px 30px 35px;background:#000;color:#f4f6fb}
+.dash-footer{margin-left:273px;background:#050505;color:#8f98a8;border-color:#292929}
+.panel,.stat-card{background:#050505;border-color:#303030;box-shadow:none}
+.stat-label,.muted,.dash-content .text-muted{color:#a0a8b6!important}
+.dash-content .table{--bs-table-color:#e7eaf0;--bs-table-border-color:#30343d}
+.dash-content .form-control,.dash-content .form-select{background:#101318;color:#f4f6fb;border-color:#363b45}
+body[data-theme="light"]{--bg:#f2f5f8;--paper:#fff;--ink:#14253a;--muted:#64758a;--line:#e0e7ee;--teal:#00796d;--teal-dark:#00695f;--mint:#e0f3ed;--navy:#112b42;--soft:#f7f9fb;--shadow:0 8px 24px rgba(18,42,65,.05)}
+body[data-theme="light"] .dash-top,body[data-theme="light"] .sidebar,body[data-theme="light"] .dash-footer{background:#fff;color:#14253a;border-color:#e0e7ee}
+body[data-theme="light"] .brand,body[data-theme="light"] .profile-details strong,body[data-theme="light"] .balance-top strong{color:#14253a}
+body[data-theme="light"] .brand-copy small,body[data-theme="light"] .profile-details small,body[data-theme="light"] .top-muted{color:#64758a}
+body[data-theme="light"] .balance-top{background:#f8fafc;border-color:#d8e0ed}
+body[data-theme="light"] .quick-trade-toggle,body[data-theme="light"] .side-link{color:#34465c}
+body[data-theme="light"] .side-link i{color:#71849a}
+body[data-theme="light"] .side-link.active{background:#e0f3ed;color:#00695f}
+body[data-theme="light"] .locale-chip{background:#f3f6fa;color:#34465c;border-color:#dce3eb}
+body[data-theme="light"] .dash-content{background:#f2f5f8;color:#14253a}
+body[data-theme="light"] .panel,body[data-theme="light"] .stat-card{background:#fff;border-color:#e0e7ee}
+@media(max-width:1200px){.market-ticker{display:none}.dash-top{padding:0 18px}.top-right{gap:9px}}
+@media(max-width:900px){
+ .dash-top{height:66px;padding:0 13px}
+ .top-left{gap:10px}.top-divider,.market-ticker{display:none}
+ .brand{font-size:15px}.brand-mark{width:32px;height:32px}
+ .mobile-toggle{display:grid;width:36px;height:36px;border:1px solid #343a46;border-radius:8px;background:#11151c;color:#fff}
+ .balance-top,.quick-trade-wrap,.locale-chip,.top-profile .profile-details,.profile-chevron,.signout-top{display:none}
+ .top-right{gap:6px}
+ .sidebar{top:66px;width:min(285px,85vw);transform:translateX(-105%);transition:transform .25s ease;box-shadow:8px 0 25px rgba(0,0,0,.4);z-index:950}
+ .sidebar.open{transform:translateX(0)}
+ .mobile-sidebar-backdrop{position:fixed;inset:66px 0 0;background:rgba(0,0,0,.58);z-index:850}
+ body.mobile-sidebar-open .mobile-sidebar-backdrop{display:block}
+ .dash-content{margin-left:0;max-width:100%;width:100%;padding:84px 13px 28px}
+ .dash-footer{margin-left:0;padding:14px}
+ .mobile-bottom{background:#050505;border-color:#292929}
+ body[data-theme="light"] .mobile-bottom{background:#fff;border-color:#e0e7ee}
+}
+@media(max-width:480px){.brand-copy strong{font-size:14px}.brand-copy small{font-size:9px}.notification-toggle,.theme-toggle{width:34px;height:34px}}
+
 </style>
 <script>
 (function(){
@@ -173,56 +263,75 @@ body[data-theme="dark"] .notification-dropdown-footer{color:#8de0d2}
 </head>
 <body data-theme="dark">
 <header class="dash-top">
- <div class="d-flex align-items-center gap-3">
-  <button class="mobile-toggle" type="button" id="mobileMenuToggle" aria-label="Open navigation"><i class="fas fa-bars"></i></button>
-  <a class="brand" href="/dashboard"><span class="brand-mark"><i class="fas fa-chart-line"></i></span><span><%= settings?.site_name || "Broker" %></span></a>
+ <div class="top-left">
+  <button class="mobile-toggle" type="button" id="mobileMenuToggle" aria-label="Open navigation" aria-expanded="false"><i class="fas fa-bars"></i></button>
+  <a class="brand" href="/dashboard">
+   <span class="brand-mark"><i class="fas fa-chart-line"></i></span>
+   <span class="brand-copy"><strong><%= settings?.site_name || "Broker Website" %></strong><small>Professional Trading</small></span>
+  </a>
+  <span class="top-divider"></span>
+  <div class="market-ticker"><span class="live-dot"></span><strong>LIVE</strong><span class="ticker-label">BTC:</span><b>Market</b><span class="ticker-label">ETH:</span><b>Market</b></div>
  </div>
  <div class="top-right">
-  <div class="balance-top"><div class="top-muted">ACCOUNT BALANCE</div><strong><%= user?.currency || settings?.currency || "$" %><%= Number(user?.account_bal || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) %></strong></div>
+  <div class="balance-top"><span class="top-muted">ACCOUNT BALANCE</span><strong><%= user?.currency || settings?.currency || "$" %><%= Number(user?.account_bal || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) %></strong></div>
+  <div class="quick-trade-wrap">
+   <button type="button" class="quick-trade-toggle" id="quickTradeToggle" aria-expanded="false"><i class="fas fa-bolt"></i><span>Quick Trade</span><i class="fas fa-chevron-down"></i></button>
+   <div class="quick-trade-menu" id="quickTradeMenu">
+    <a href="/dashboard/trade"><i class="fas fa-chart-line"></i> Trade</a>
+    <a href="/dashboard/copy-trading-dashboard"><i class="fas fa-users"></i> Copy Trading</a>
+    <a href="/dashboard/bot-trading"><i class="fas fa-robot"></i> Trading Bots</a>
+   </div>
+  </div>
   <div class="notification-wrap" id="userNotificationWrap">
-   <button type="button" class="notification-toggle" id="userNotificationToggle" aria-label="Notifications" aria-expanded="false" aria-controls="userNotificationDropdown" title="Notifications">
-    <i class="far fa-bell"></i><span class="notification-badge" id="userNotificationBadge"></span>
-   </button>
+   <button type="button" class="notification-toggle" id="userNotificationToggle" aria-label="Notifications" aria-expanded="false" aria-controls="userNotificationDropdown" title="Notifications"><i class="far fa-bell"></i><span class="notification-badge" id="userNotificationBadge"></span></button>
    <section class="notification-dropdown" id="userNotificationDropdown" aria-label="Notifications menu">
     <div class="notification-dropdown-head"><span>Notifications</span><span class="notification-dropdown-count" id="userNotificationSummary">Checking updates...</span></div>
     <div class="notification-dropdown-body" id="userNotificationMessage">Your latest account notifications are available in the notifications centre.</div>
     <a class="notification-dropdown-footer" href="/dashboard/notifications">View all notifications <i class="fas fa-arrow-right ms-1"></i></a>
    </section>
   </div>
+  <button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch theme" title="Switch dark/light mode"><i class="fas fa-sun"></i></button>
+  <a class="locale-chip" href="/dashboard/account-settings" aria-label="Language and account settings"><i class="fas fa-globe"></i><span>US</span><i class="fas fa-chevron-down"></i></a>
   <div class="top-profile">
    <div class="profile-avatar"><%= String(user?.name || user?.username || "U").charAt(0).toUpperCase() %></div>
-   <div class="profile-details"><div class="fw-bold small"><%= user?.name || user?.username || "Account" %></div><div class="top-muted"><%= user?.email || "" %></div></div>
+   <div class="profile-details"><strong><%= user?.name || user?.username || "Account" %></strong><small>Trading Account</small></div>
+   <i class="fas fa-chevron-down profile-chevron"></i>
   </div>
-  <button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch theme" title="Switch dark/light mode"><i class="fas fa-sun"></i></button>
-  <form method="post" action="/logout" class="m-0"><button class="theme-toggle" type="submit" aria-label="Sign out"><i class="fas fa-sign-out-alt"></i></button></form>
+  <form method="post" action="/logout" class="m-0"><button class="signout-top" type="submit" aria-label="Sign out" title="Sign out"><i class="fas fa-sign-out-alt"></i></button></form>
  </div>
 </header>
-<aside class="sidebar" id="dashboardSidebar">
- <div class="profile-box">
-  <div class="d-flex align-items-center gap-3">
-   <div class="profile-avatar-large"><%= String(user?.name || user?.username || "U").charAt(0).toUpperCase() %></div>
-   <div class="overflow-hidden"><div class="fw-bold text-truncate"><%= user?.name || user?.username || "User" %></div><div class="top-muted text-truncate"><%= user?.email || "" %></div></div>
-  </div>
-  <div class="top-muted mt-3">Account balance</div>
-  <div class="fw-bold fs-5"><%= user?.currency || settings?.currency || "$" %><%= Number(user?.account_bal || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) %></div>
+<aside class="sidebar" id="dashboardSidebar" aria-label="Account navigation">
+ <div class="sidebar-scroll">
+  <div class="nav-label">OVERVIEW</div>
+  <a class="side-link <%= currentPath === '/dashboard' ? 'active' : '' %>" href="/dashboard"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+  <a class="side-link <%= currentPath === '/dashboard/accounthistory' ? 'active' : '' %>" href="/dashboard/accounthistory"><i class="fas fa-file-invoice-dollar"></i><span>Account Statement</span></a>
+  <a class="side-link" href="/dashboard/membership"><i class="fas fa-award"></i><span>Membership</span></a>
+  <div class="nav-label">PORTFOLIO &amp; INVESTMENTS</div>
+  <a class="side-link" href="/dashboard/buy-plan"><i class="fas fa-bullseye"></i><span>Investment Plans</span></a>
+  <a class="side-link" href="/dashboard/myplans/All"><i class="fas fa-chart-pie"></i><span>My Portfolio</span></a>
+  <a class="side-link" href="/dashboard/accounthistory"><i class="fas fa-chart-area"></i><span>Performance History</span></a>
+  <a class="side-link" href="/dashboard/nfts"><i class="far fa-image"></i><span>NFTs</span></a>
+  <div class="nav-label">TRADING &amp; MARKETS</div>
+  <a class="side-link" href="/dashboard/trade"><i class="fas fa-chart-line"></i><span>Live Markets</span><span class="side-badge live">Live</span></a>
+  <a class="side-link" href="/dashboard/copy-trading-dashboard"><i class="fas fa-users"></i><span>Copy Trading</span><span class="side-badge pro">Pro</span></a>
+  <a class="side-link" href="/dashboard/bot-trading"><i class="fas fa-robot"></i><span>AI Trading Bots</span><span class="side-badge ai">AI</span></a>
+  <a class="side-link" href="/dashboard/asset-balance"><i class="fas fa-store"></i><span>Tesla Marketplace</span><span class="side-badge new">New</span></a>
+  <a class="side-link" href="/dashboard/signal"><i class="fas fa-bolt"></i><span>Premium Signals</span><span class="side-badge premium">Premium</span></a>
+  <div class="nav-label">WALLET &amp; FUNDS</div>
+  <a class="side-link" href="/dashboard/deposits"><i class="far fa-credit-card"></i><span>Deposit Funds</span></a>
+  <a class="side-link" href="/dashboard/withdrawals"><i class="fas fa-minus-circle"></i><span>Withdraw Funds</span></a>
+  <a class="side-link" href="/dashboard/transfer-funds"><i class="fas fa-exchange-alt"></i><span>Internal Transfer</span></a>
+  <div class="nav-label">CREDIT &amp; FINANCING</div>
+  <a class="side-link" href="/dashboard/loan"><i class="far fa-file-alt"></i><span>Apply for Credit</span><span class="side-badge fast">Fast</span></a>
+  <a class="side-link" href="/dashboard/accounthistory"><i class="fas fa-receipt"></i><span>Credit History</span></a>
+  <div class="nav-label">ACCOUNT MANAGEMENT</div>
+  <a class="side-link" href="/dashboard/account-settings"><i class="far fa-user"></i><span>Profile Settings</span></a>
+  <a class="side-link" href="/dashboard/referuser"><i class="fas fa-user-friends"></i><span>Referral Program</span></a>
+  <div class="nav-label">SUPPORT &amp; HELP</div>
+  <a class="side-link" href="/dashboard/support"><i class="far fa-life-ring"></i><span>Support Center</span></a>
+  <a class="side-link" href="/dashboard/notifications"><i class="far fa-bell"></i><span>Notifications</span></a>
+  <form method="post" action="/logout" class="sidebar-logout"><button type="submit"><i class="fas fa-sign-out-alt"></i> Sign out</button></form>
  </div>
- <div class="nav-label">OVERVIEW</div>
- <a class="side-link active" href="/dashboard"><i class="fas fa-home"></i>Dashboard</a>
- <a class="side-link" href="/dashboard/accounthistory"><i class="fas fa-history"></i>Account history</a>
- <div class="nav-label">PORTFOLIO & INVESTMENTS</div>
- <a class="side-link" href="/dashboard/buy-plan"><i class="fas fa-layer-group"></i>Investment plans</a>
- <a class="side-link" href="/dashboard/myplans/All"><i class="fas fa-chart-pie"></i>My investments</a>
- <a class="side-link" href="/dashboard/trade"><i class="fas fa-chart-line"></i>Trading</a>
- <a class="side-link" href="/dashboard/copy-trading-dashboard"><i class="fas fa-users"></i>Copy trading</a>
- <a class="side-link" href="/dashboard/mysignals/All"><i class="fas fa-signal"></i>Trading signals</a>
- <div class="nav-label">WALLET & FUNDS</div>
- <a class="side-link" href="/dashboard/deposits"><i class="fas fa-plus-circle"></i>Deposit funds</a>
- <a class="side-link" href="/dashboard/withdrawals"><i class="fas fa-exchange-alt"></i>Withdraw funds</a>
- <a class="side-link" href="/dashboard/asset-balance"><i class="fab fa-bitcoin"></i>Crypto wallet</a>
- <div class="nav-label">ACCOUNT & SUPPORT</div>
- <a class="side-link" href="/dashboard/account-settings"><i class="far fa-user"></i>Profile settings</a>
- <a class="side-link" href="/dashboard/notifications"><i class="far fa-bell"></i>Notifications</a>
- <a class="side-link" href="/dashboard/support"><i class="far fa-life-ring"></i>Support center</a>
 </aside>
 <div class="mobile-sidebar-backdrop" id="sidebarBackdrop"></div>
 <main class="dash-content">
