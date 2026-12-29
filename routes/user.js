@@ -68,19 +68,52 @@ router.post("/dashboard/enter-amount", (req, res, next) => {
 
   req.session.paymentmethod = paymentMethod;
 
-  // Persist the selected method before redirecting. Without this callback,
-  // the next request can arrive before the session store has saved the value.
+  // Include the selected method in the redirect as a fallback if a session
+  // store or browser request races. The GET route validates it against enabled
+  // withdrawal methods and persists it back into the session before rendering.
   return req.session.save((sessionError) => {
     if (sessionError) return next(sessionError);
-    return res.redirect("/dashboard/withdraw-funds");
+    return res.redirect("/dashboard/withdraw-funds?method=" + encodeURIComponent(paymentMethod));
   });
 });
 router.get("/dashboard/withdraw-funds", async (req, res, next) => {
   try {
-    const [rows] = await getPool().query("SELECT * FROM wdmethods WHERE name = ? AND (type = 'withdrawal' OR type = 'both') AND status = 'enabled' LIMIT 1", [req.session.paymentmethod || ""]);
+    const requestedMethod = String(req.query.method || req.session.paymentmethod || "").trim();
+    const [rows] = await getPool().query(
+      "SELECT * FROM wdmethods WHERE name = ? AND (type = 'withdrawal' OR type = 'both') AND status = 'enabled' LIMIT 1",
+      [requestedMethod]
+    );
     const method = rows[0];
-    if (!method) return res.redirect("/dashboard/withdrawals");
-    res.render("user/withdraw", { title: "Complete Withdrawal Request", payment_mode: req.session.paymentmethod, default: method.defaultpay === "yes", methodtype: method.methodtype === "crypto" ? "crypto" : "currency", user: req.user });
+    if (!method) {
+      req.session.paymentmethod = null;
+      return req.session.save((sessionError) => {
+        if (sessionError) return next(sessionError);
+        return res.redirect("/dashboard/withdrawals");
+      });
+    }
+
+    // Keep the selected method available to OTP and validation redirects too.
+    if (req.session.paymentmethod !== method.name) {
+      req.session.paymentmethod = method.name;
+      return req.session.save((sessionError) => {
+        if (sessionError) return next(sessionError);
+        return res.render("user/withdraw", {
+          title: "Complete Withdrawal Request",
+          payment_mode: method.name,
+          default: method.defaultpay === "yes",
+          methodtype: method.methodtype === "crypto" ? "crypto" : "currency",
+          user: req.user
+        });
+      });
+    }
+
+    return res.render("user/withdraw", {
+      title: "Complete Withdrawal Request",
+      payment_mode: method.name,
+      default: method.defaultpay === "yes",
+      methodtype: method.methodtype === "crypto" ? "crypto" : "currency",
+      user: req.user
+    });
   } catch (error) { next(error); }
 });
 router.post("/dashboard/getotp", requestWithdrawalOtp);
