@@ -56,9 +56,24 @@ router.get("/dashboard/withdrawals", async (req, res, next) => {
     res.render("user/withdrawals", { title: "Withdraw Your funds", wmethods, withdrawals, user: req.user });
   } catch (error) { next(error); }
 });
-router.post("/dashboard/enter-amount", (req, res) => {
-  req.session.paymentmethod = req.body.method;
-  res.redirect("/dashboard/withdraw-funds");
+router.post("/dashboard/enter-amount", (req, res, next) => {
+  const paymentMethod = String(req.body.method || "").trim();
+  if (!paymentMethod) {
+    req.session.flash = { message: "Please select a withdrawal method to continue." };
+    return req.session.save((sessionError) => {
+      if (sessionError) return next(sessionError);
+      return res.redirect("/dashboard/withdrawals");
+    });
+  }
+
+  req.session.paymentmethod = paymentMethod;
+
+  // Persist the selected method before redirecting. Without this callback,
+  // the next request can arrive before the session store has saved the value.
+  return req.session.save((sessionError) => {
+    if (sessionError) return next(sessionError);
+    return res.redirect("/dashboard/withdraw-funds");
+  });
 });
 router.get("/dashboard/withdraw-funds", async (req, res, next) => {
   try {
