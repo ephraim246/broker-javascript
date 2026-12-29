@@ -34,9 +34,9 @@ body[data-theme="light"] .deposit-result-status-label{color:#475569}
       </svg>
     </div>
     <h1 id="deposit-result-title">Deposit Successful!</h1>
-    <p class="deposit-result-subtitle">Your deposit request has been received. You can check its latest progress in your deposit history.</p>
+    <p class="deposit-result-subtitle"><%= String(depositResult.status).toLowerCase() === "successful" ? "Your payment has been verified and your account has been credited." : "Your deposit request has been received. You can check its latest progress in your deposit history." %></p>
     <% if (Number(depositResult.amount) > 0) { %>
-      <p class="deposit-result-amount"><%= depositResult.currency %><%= Number(depositResult.amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) %></p>
+      <p class="deposit-result-amount"><%= depositResult.currency %> <%= Number(depositResult.amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) %></p>
     <% } %>
     <div class="deposit-result-status <%= String(depositResult.status).toLowerCase() === 'successful' ? 'is-success' : '' %>">
       <span class="deposit-result-status-label">Deposit Status</span>
