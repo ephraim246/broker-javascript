@@ -116,8 +116,8 @@ export async function handleFlutterwaveCallback(req, res, next) {
       );
       if (already) {
         await connection.commit();
-        req.session.flash = { success: "This payment has already been credited." };
-        return res.redirect("/dashboard/deposits");
+        req.session.depositResult = { status: "Successful", amount, currency: payment.currency, reference, message: "This payment has already been credited." };
+        return res.redirect("/dashboard/deposit-success");
       }
 
       const [[user]] = await connection.query(
@@ -204,8 +204,8 @@ export async function handleFlutterwaveCallback(req, res, next) {
         console.error("Flutterwave deposit confirmation email failed:", mailError.message);
       }
     }
-    req.session.flash = { success: "Flutterwave payment successful. Your account has been credited." };
-    return res.redirect("/dashboard/deposits");
+    req.session.depositResult = { status: "Successful", amount, currency: payment.currency, reference, message: "Your Flutterwave payment was verified and credited to your account." };
+    return res.redirect("/dashboard/deposit-success");
   } catch (error) {
     return next(error);
   }
