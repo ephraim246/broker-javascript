@@ -270,7 +270,7 @@ body[data-theme="light"] .panel,body[data-theme="light"] .stat-card{background:#
    <span class="brand-copy"><strong><%= settings?.site_name || "Broker Website" %></strong><small>Professional Trading</small></span>
   </a>
   <span class="top-divider"></span>
-  <div class="market-ticker"><span class="live-dot"></span><strong>LIVE</strong><span class="ticker-label">BTC:</span><b>Market</b><span class="ticker-label">ETH:</span><b>Market</b></div>
+  <div class="market-ticker"><span class="live-dot"></span><strong>LIVE</strong><span class="ticker-label">BTC:</span><b>Live</b><span class="ticker-label">ETH:</span><b>Live</b></div>
  </div>
  <div class="top-right">
   <div class="balance-top"><span class="top-muted">ACCOUNT BALANCE</span><strong><%= user?.currency || settings?.currency || "$" %><%= Number(user?.account_bal || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) %></strong></div>
