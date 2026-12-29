@@ -76,19 +76,19 @@ body[data-theme="dark"] .od-pill.neutral{background:#26364b;color:#c4d4e8}
 </style>
 <div class="orion-dashboard">
  <section class="od-head">
-  <div><div class="od-eyebrow">Client workspace</div><h1>Account overview</h1><p class="od-sub">Welcome back, <%= displayName %>. Here’s your account at a glance.</p></div>
-  <div class="od-actions d-flex gap-2"><a class="od-btn od-btn-outline" href="/dashboard/buy-plan"><i class="fa-solid fa-award"></i> Explore plans</a><a class="od-btn od-btn-primary" href="/dashboard/deposits"><i class="fa-solid fa-plus"></i> Deposit</a></div>
+  <div><div class="od-eyebrow">Client workspace</div><h1>Account overview</h1><p class="od-sub">Welcome back, <%= displayName %>. Hereâ€™s your account at a glance.</p></div>
+  <div class="od-actions d-flex gap-2"><a class="od-btn od-btn-outline" href="/dashboard/buy-plan"><i class="fas fa-award"></i> Explore plans</a><a class="od-btn od-btn-primary" href="/dashboard/deposits"><i class="fas fa-plus"></i> Deposit</a></div>
  </section>
  <section class="od-summary">
   <div class="od-balance">
-   <div><div class="od-balance-label"><i class="fa-solid fa-wallet me-1"></i> Account balance · <%= currency %></div><div class="od-balance-amount"><%= currency %><%= money(user?.account_bal) %></div><div class="od-balance-note">Your available account balance</div></div>
-   <div class="od-balance-actions"><a class="od-btn od-btn-light" href="/dashboard/deposits"><i class="fa-solid fa-arrow-down"></i> Deposit</a><a class="od-btn od-btn-ghost" href="/dashboard/withdrawals"><i class="fa-solid fa-arrow-up"></i> Withdraw</a></div>
+   <div><div class="od-balance-label"><i class="fas fa-wallet me-1"></i> Account balance Â· <%= currency %></div><div class="od-balance-amount"><%= currency %><%= money(user?.account_bal) %></div><div class="od-balance-note">Your available account balance</div></div>
+   <div class="od-balance-actions"><a class="od-btn od-btn-light" href="/dashboard/deposits"><i class="fas fa-arrow-down"></i> Deposit</a><a class="od-btn od-btn-ghost" href="/dashboard/withdrawals"><i class="fas fa-arrow-up"></i> Withdraw</a></div>
   </div>
   <div class="od-metrics">
-   <div class="od-metric"><div><div class="od-metric-label">Total deposits</div><div class="od-metric-value"><%= currency %><%= money(deposited) %></div></div><span class="od-metric-icon blue"><i class="fa-solid fa-arrow-down"></i></span></div>
-   <div class="od-metric"><div><div class="od-metric-label">Total withdrawals</div><div class="od-metric-value"><%= currency %><%= money(total_withdrawal) %></div></div><span class="od-metric-icon gray"><i class="fa-solid fa-arrow-up"></i></span></div>
-   <div class="od-metric"><div><div class="od-metric-label">Trading accounts</div><div class="od-metric-value"><%= Number(trading_accounts || 0) %></div></div><span class="od-metric-icon amber"><i class="fa-solid fa-chart-line"></i></span></div>
-   <div class="od-metric"><div><div class="od-metric-label">Membership plan</div><div class="od-metric-value" style="font-size:16px"><%= mem_plan?.name || mem_plan?.title || "No active plan" %></div></div><span class="od-metric-icon"><i class="fa-solid fa-award"></i></span></div>
+   <div class="od-metric"><div><div class="od-metric-label">Total deposits</div><div class="od-metric-value"><%= currency %><%= money(deposited) %></div></div><span class="od-metric-icon blue"><i class="fas fa-arrow-down"></i></span></div>
+   <div class="od-metric"><div><div class="od-metric-label">Total withdrawals</div><div class="od-metric-value"><%= currency %><%= money(total_withdrawal) %></div></div><span class="od-metric-icon gray"><i class="fas fa-arrow-up"></i></span></div>
+   <div class="od-metric"><div><div class="od-metric-label">Trading accounts</div><div class="od-metric-value"><%= Number(trading_accounts || 0) %></div></div><span class="od-metric-icon amber"><i class="fas fa-chart-line"></i></span></div>
+   <div class="od-metric"><div><div class="od-metric-label">Membership plan</div><div class="od-metric-value" style="font-size:16px"><%= mem_plan?.name || mem_plan?.title || "No active plan" %></div></div><span class="od-metric-icon"><i class="fas fa-award"></i></span></div>
   </div>
  </section>
  <section class="od-grid">
@@ -118,13 +118,13 @@ body[data-theme="dark"] .od-pill.neutral{background:#26364b;color:#c4d4e8}
     </div>
   </div>
   <div class="od-panel">
-   <div class="od-panel-head"><div><h2>Trade ticket</h2><p class="od-panel-sub">Set up a new order</p></div><i class="fa-solid fa-arrow-right-arrow-left" style="color:var(--muted)"></i></div>
-   <div class="od-trade-action"><strong>Ready to trade?</strong><p>Open your trading workspace to select an asset, configure your trade and review available options.</p><a class="od-btn od-btn-primary w-100" href="/dashboard/trade"><i class="fa-solid fa-chart-line"></i> Open trade ticket</a></div>
+   <div class="od-panel-head"><div><h2>Trade ticket</h2><p class="od-panel-sub">Set up a new order</p></div><i class="fas fa-exchange-alt" style="color:var(--muted)"></i></div>
+   <div class="od-trade-action"><strong>Ready to trade?</strong><p>Open your trading workspace to select an asset, configure your trade and review available options.</p><a class="od-btn od-btn-primary w-100" href="/dashboard/trade"><i class="fas fa-chart-line"></i> Open trade ticket</a></div>
    <div class="od-link-list">
-    <a href="/dashboard/myplans/All"><i class="fa-solid fa-layer-group"></i> My investments</a>
-    <a href="/dashboard/copy-trading-dashboard"><i class="fa-solid fa-users"></i> Copy trading</a>
-    <a href="/dashboard/mysignals/All"><i class="fa-solid fa-signal"></i> Trading signals</a>
-    <a href="/dashboard/asset-balance"><i class="fa-brands fa-bitcoin"></i> Crypto wallet</a>
+    <a href="/dashboard/myplans/All"><i class="fas fa-layer-group"></i> My investments</a>
+    <a href="/dashboard/copy-trading-dashboard"><i class="fas fa-users"></i> Copy trading</a>
+    <a href="/dashboard/mysignals/All"><i class="fas fa-signal"></i> Trading signals</a>
+    <a href="/dashboard/asset-balance"><i class="fab fa-bitcoin"></i> Crypto wallet</a>
    </div>
   </div>
  </section>
@@ -141,21 +141,21 @@ body[data-theme="dark"] .od-pill.neutral{background:#26364b;color:#c4d4e8}
   </div>
   <div class="od-panel">
    <div class="od-panel-head"><div><h2>Account status</h2><p class="od-panel-sub">Account and membership overview</p></div></div>
-   <div class="od-status"><span class="od-status-icon"><i class="fa-solid fa-user-check"></i></span><div class="od-status-text"><strong>Account</strong><span>Account access</span></div><span class="od-pill">Active</span></div>
-   <div class="od-status"><span class="od-status-icon"><i class="fa-solid fa-award"></i></span><div class="od-status-text"><strong>Membership</strong><span>Current plan</span></div><span class="od-pill neutral"><%= mem_plan?.name || mem_plan?.title || "None" %></span></div>
-   <div class="od-status"><span class="od-status-icon"><i class="fa-solid fa-wallet"></i></span><div class="od-status-text"><strong>Wallet balance</strong><span>Account funds</span></div><span class="od-pill">Available</span></div>
-   <div class="od-link-list mt-3"><a href="/dashboard/account-settings"><i class="fa-solid fa-gear"></i> Account settings</a><a href="/dashboard/support"><i class="fa-regular fa-life-ring"></i> Contact support</a></div>
+   <div class="od-status"><span class="od-status-icon"><i class="fas fa-user-check"></i></span><div class="od-status-text"><strong>Account</strong><span>Account access</span></div><span class="od-pill">Active</span></div>
+   <div class="od-status"><span class="od-status-icon"><i class="fas fa-award"></i></span><div class="od-status-text"><strong>Membership</strong><span>Current plan</span></div><span class="od-pill neutral"><%= mem_plan?.name || mem_plan?.title || "None" %></span></div>
+   <div class="od-status"><span class="od-status-icon"><i class="fas fa-wallet"></i></span><div class="od-status-text"><strong>Wallet balance</strong><span>Account funds</span></div><span class="od-pill">Available</span></div>
+   <div class="od-link-list mt-3"><a href="/dashboard/account-settings"><i class="fas fa-cog"></i> Account settings</a><a href="/dashboard/support"><i class="far fa-life-ring"></i> Contact support</a></div>
   </div>
  </section>
  <section class="od-grid">
   <div class="od-panel">
-   <div class="od-panel-head"><div><h2>Referrals</h2><p class="od-panel-sub">Share your personal referral link.</p></div><i class="fa-solid fa-users" style="color:var(--teal-dark)"></i></div>
-   <div class="od-referral"><input id="odReferralLink" value="<%= referralLink %>" readonly aria-label="Your referral link"><button class="od-btn od-btn-outline" type="button" id="odCopyReferral"><i class="fa-regular fa-copy"></i> Copy</button></div>
+   <div class="od-panel-head"><div><h2>Referrals</h2><p class="od-panel-sub">Share your personal referral link.</p></div><i class="fas fa-users" style="color:var(--teal-dark)"></i></div>
+   <div class="od-referral"><input id="odReferralLink" value="<%= referralLink %>" readonly aria-label="Your referral link"><button class="od-btn od-btn-outline" type="button" id="odCopyReferral"><i class="far fa-copy"></i> Copy</button></div>
    <a class="od-btn od-btn-primary mt-3" href="/dashboard/referuser">Referral information</a>
   </div>
   <div class="od-panel">
    <div class="od-panel-head"><div><h2>Market news</h2><p class="od-panel-sub">Market news feed</p></div></div>
-   <div class="od-market-news"><i class="fa-regular fa-newspaper fa-lg"></i><span>Latest market headlines and financial updates.</span></div>
+   <div class="od-market-news"><i class="far fa-newspaper fa-lg"></i><span>Latest market headlines and financial updates.</span></div>
    <a class="od-btn od-btn-outline mt-2" href="/dashboard/trade">Visit trading workspace</a>
   </div>
  </section>
@@ -166,7 +166,7 @@ body[data-theme="dark"] .od-pill.neutral{background:#26364b;color:#c4d4e8}
  if(copyButton){copyButton.addEventListener("click",function(){
   var field=document.getElementById("odReferralLink");
   if(!field||!field.value){return;}
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(field.value).then(function(){copyButton.innerHTML='<i class="fa-solid fa-check"></i> Copied';setTimeout(function(){copyButton.innerHTML='<i class="fa-regular fa-copy"></i> Copy';},1800);}).catch(function(){field.select();document.execCommand("copy");});}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(field.value).then(function(){copyButton.innerHTML='<i class="fas fa-check"></i> Copied';setTimeout(function(){copyButton.innerHTML='<i class="far fa-copy"></i> Copy';},1800);}).catch(function(){field.select();document.execCommand("copy");});}
   else{field.select();document.execCommand("copy");}
  });}
 })();
