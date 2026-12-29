@@ -65,7 +65,7 @@ body[data-theme="dark"] .support-input:focus,body[data-theme="dark"] .support-te
 <main class="support-page">
   <div class="support-wrap">
     <header class="support-heading">
-      <div class="support-heading-icon"><i class="fa-solid fa-headset" aria-hidden="true"></i></div>
+      <div class="support-heading-icon"><i class="fas fa-headset" aria-hidden="true"></i></div>
       <div>
         <h1>Support Center</h1>
         <p>We're here to help you with any questions or concerns</p>
@@ -81,7 +81,7 @@ body[data-theme="dark"] .support-input:focus,body[data-theme="dark"] .support-te
 
     <section class="support-email-card">
       <div class="support-email-top">
-        <div class="support-email-icon"><i class="fa-regular fa-envelope" aria-hidden="true"></i></div>
+        <div class="support-email-icon"><i class="far fa-envelope" aria-hidden="true"></i></div>
         <div>
           <h2>Email Support</h2>
           <p>Get help via email</p>
@@ -91,7 +91,7 @@ body[data-theme="dark"] .support-input:focus,body[data-theme="dark"] .support-te
       <% if (settings && settings.contact_email) { %>
         <a class="support-email-link" href="mailto:<%= settings.contact_email %>">
           <span><%= settings.contact_email %></span>
-          <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+          <i class="fas fa-external-link-alt" aria-hidden="true"></i>
         </a>
       <% } else { %>
         <p class="support-email-unconfigured">Support email is not configured yet.</p>
@@ -117,7 +117,7 @@ body[data-theme="dark"] .support-input:focus,body[data-theme="dark"] .support-te
             <div class="support-user-card">
               <span class="support-user-label">Your Email</span>
               <div class="support-user-value">
-                <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                <i class="far fa-envelope" aria-hidden="true"></i>
                 <span><%= user && user.email ? user.email : "" %></span>
               </div>
             </div>
@@ -147,7 +147,7 @@ body[data-theme="dark"] .support-input:focus,body[data-theme="dark"] .support-te
           <div class="support-submit-row">
             <button class="support-submit" id="supportSubmitButton" type="submit">
               <span id="supportSubmitText">Send Message</span>
-              <i class="fa-solid fa-paper-plane" id="supportSubmitIcon" aria-hidden="true"></i>
+              <i class="fas fa-paper-plane" id="supportSubmitIcon" aria-hidden="true"></i>
             </button>
             <p class="support-response-note">We typically respond within 24 hours during business days.</p>
           </div>
@@ -178,7 +178,7 @@ body[data-theme="dark"] .support-input:focus,body[data-theme="dark"] .support-te
       button.disabled = true;
       if (buttonText) buttonText.textContent = "Sending...";
       if (buttonIcon) {
-        buttonIcon.className = "fa-solid fa-spinner fa-spin";
+        buttonIcon.className = "fas fa-spinner fa-spin";
       }
     });
   }
