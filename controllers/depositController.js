@@ -26,6 +26,27 @@ export const uploadDepositProof = multer({
 
 function flash(req, type, text) { req.session.flash = { [type]: text }; }
 
+function setDepositResult(req, result) {
+  req.session.depositResult = {
+    status: result.status,
+    amount: Number(result.amount || 0),
+    currency: String(result.currency || req.user?.currency || ""),
+    reference: String(result.reference || ""),
+    message: String(result.message || "")
+  };
+}
+
+export function depositSuccessPage(req, res) {
+  const result = req.session.depositResult;
+  if (!result) return res.redirect("/dashboard/deposits");
+  delete req.session.depositResult;
+  return res.render("user/deposit-success", {
+    title: "Deposit Status",
+    depositResult: result,
+    user: req.user
+  });
+}
+
 export async function getDepositMethod(req, res, next) {
   try {
     const [rows] = await getPool().query("SELECT name FROM wdmethods WHERE id = ? LIMIT 1", [req.params.id]);
@@ -275,11 +296,16 @@ export async function saveDeposit(req, res, next) {
         console.error("Pending deposit notification creation failed:", notificationError.message);
       }
       delete req.session.deposit;
-      flash(req, "success", "Your deposit proof was submitted successfully and is pending review. Funds have not been credited.");
+      setDepositResult(req, {
+        status: "Pending",
+        amount: deposit.amount,
+        reference: created.insertId,
+        message: "Your deposit request has been submitted successfully."
+      });
 
       return req.session.save(function (sessionError) {
         if (sessionError) return next(sessionError);
-        return res.redirect("/dashboard/deposits");
+        return res.redirect("/dashboard/deposit-success");
       });
     } catch (error) {
       await connection.rollback();
@@ -309,11 +335,15 @@ export async function completeStripeDeposit(req, res, next) {
     const paymentIntent = await retrieveStripePaymentIntent(settings.s_s_k, intentId);
     const result = await creditStripePaymentIntent(paymentIntent, req.user.id);
     if (sessionDeposit?.stripePaymentIntentId === intentId) delete req.session.deposit;
-    if (req.method === "GET") {
-      flash(req, "success", result.alreadyProcessed ? "Your card deposit has already been credited." : "Your card payment was verified and credited to your account.");
-      return res.redirect("/dashboard/deposits");
-    }
-    return res.json({ success: true, already_processed: result.alreadyProcessed, message: "Your card payment was verified and credited." });
+    setDepositResult(req, {
+      status: "Successful",
+      amount: sessionDeposit?.amount || paymentIntent.amount_received / 100,
+      currency: sessionDeposit?.stripeCurrency || paymentIntent.currency,
+      reference: intentId,
+      message: result.alreadyProcessed ? "This card deposit has already been credited." : "Your card payment was verified and credited."
+    });
+    if (req.method === "GET") return res.redirect("/dashboard/deposit-success");
+    return res.json({ success: true, already_processed: result.alreadyProcessed, redirect: "/dashboard/deposit-success", message: "Your card payment was verified and credited." });
   } catch (error) {
     if (req.method === "GET") {
       flash(req, "message", error.message || "Stripe could not verify this payment.");
@@ -566,7 +596,8 @@ export async function capturePaypalDeposit(req, res, next) {
     if (!existing) return res.status(404).json({ error: "The pending PayPal deposit was not found." });
     if (String(existing.status).toLowerCase() === "processed") {
       delete req.session.deposit;
-      return res.json({ success: true, already_processed: true });
+      setDepositResult(req, { status: "Successful", amount: deposit.amount, currency: deposit.paypalCurrency, reference: orderId, message: "This PayPal deposit has already been credited." });
+      return res.json({ success: true, already_processed: true, redirect: "/dashboard/deposit-success" });
     }
     if (String(existing.status).toLowerCase() !== "pending") {
       return res.status(409).json({ error: "This PayPal deposit is no longer pending." });
@@ -604,7 +635,8 @@ export async function capturePaypalDeposit(req, res, next) {
     if (String(lockedDeposit.status).toLowerCase() === "processed") {
       await connection.commit();
       delete req.session.deposit;
-      return res.json({ success: true, already_processed: true });
+      setDepositResult(req, { status: "Successful", amount: deposit.amount, currency: deposit.paypalCurrency, reference: orderId, message: "This PayPal deposit has already been credited." });
+      return res.json({ success: true, already_processed: true, redirect: "/dashboard/deposit-success" });
     }
     const [[user]] = await connection.query("SELECT * FROM users WHERE id = ? LIMIT 1 FOR UPDATE", [req.user.id]);
     const [[settings]] = await connection.query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
@@ -677,7 +709,8 @@ export async function capturePaypalDeposit(req, res, next) {
       console.error("PayPal deposit confirmation email failed:", mailError.message);
     }
     delete req.session.deposit;
-    return res.json({ success: true, already_processed: false });
+    setDepositResult(req, { status: "Successful", amount: deposit.amount, currency: deposit.paypalCurrency, reference: orderId, message: "Your PayPal payment was verified and credited to your account." });
+    return res.json({ success: true, already_processed: false, redirect: "/dashboard/deposit-success" });
   } catch (error) {
     try { await connection.rollback(); } catch {}
     return res.status(400).json({ error: error.message || "PayPal could not verify this payment." });
