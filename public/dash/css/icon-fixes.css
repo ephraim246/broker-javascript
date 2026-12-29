@@ -4,3 +4,21 @@
 .fa-landmark:before { content: "\f19c"; }
 .fa-search-dollar:before { content: "\f002"; }
 .fa-warning:before { content: "\f071"; }
+
+/* Font Awesome 6-style class aliases mapped to the bundled Font Awesome 5 fonts.
+   This keeps icons working without relying on an external CDN font download. */
+.fa-solid,
+.fa-solid:before {
+  font-family: "Font Awesome 5 Solid";
+  font-weight: 900;
+}
+.fa-regular,
+.fa-regular:before {
+  font-family: "Font Awesome 5 Regular";
+  font-weight: 400;
+}
+.fa-brands,
+.fa-brands:before {
+  font-family: "Font Awesome 5 Brands";
+  font-weight: 400;
+}
