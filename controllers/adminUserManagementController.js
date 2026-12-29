@@ -705,3 +705,24 @@ export async function sendBulkUserEmail(req, res, next) {
     return back(req, res, failed ? "message" : "success", "Bulk email complete: " + sent + " sent, " + failed + " failed.");
   } catch (error) { return next(error); }
 }
+
+
+export async function createUserWithdrawalTaskCode(req, res, next) {
+  const userId = Number(req.params.id);
+  const expiresHours = Number(req.body.expires_hours || 24);
+  if (!Number.isSafeInteger(userId) || userId <= 0 || !Number.isInteger(expiresHours) || expiresHours < 1 || expiresHours > 168) {
+    return back(req, res, "error", "Choose a valid user and expiry period.");
+  }
+  try {
+    const [[user]] = await getPool().query("SELECT id, name FROM users WHERE id = ? LIMIT 1", [userId]);
+    if (!user) return back(req, res, "error", "User not found.");
+    const code = randomBytes(5).toString("hex").toUpperCase();
+    const codeHash = createHash("sha256").update(code).digest("hex");
+    await getPool().query(
+      "INSERT INTO withdrawal_task_codes (user_id, code_hash, expires_at, created_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? HOUR), NOW())",
+      [userId, codeHash, expiresHours]
+    );
+    req.session.flash = { success: "Task Code for " + user.name + ": " + code + " (expires in " + expiresHours + " hours). Give this code to the user. It can be used once." };
+    return res.redirect("/admin/dashboard/viewuser/" + userId);
+  } catch (error) { next(error); }
+}
