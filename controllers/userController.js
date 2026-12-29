@@ -137,7 +137,10 @@ export async function profilePage(req, res, next) {
 export async function depositsPage(req, res, next) {
   try {
     const userId = req.user.id;
-    const [dmethods] = await getPool().query("SELECT * FROM wdmethods WHERE (type = 'deposit' OR type = 'both') AND status = 'enabled' ORDER BY id DESC");
+    // Temporarily hide online card gateways until the owner enables them again.
+    const [dmethods] = await getPool().query(
+      "SELECT * FROM wdmethods WHERE (type = 'deposit' OR type = 'both') AND status = 'enabled' AND LOWER(TRIM(name)) NOT IN ('paypal', 'credit card', 'stripe') ORDER BY id DESC"
+    );
     const [deposits] = await getPool().query("SELECT * FROM deposits WHERE user = ? ORDER BY id DESC", [userId]);
     const [[sum]] = await getPool().query("SELECT COALESCE(SUM(amount),0) AS total FROM deposits WHERE user = ? AND status = 'Processed'", [userId]);
     res.render("user/deposits", { title: "Fund your account", dmethods, deposits, deposited: Number(sum.total || 0) });
