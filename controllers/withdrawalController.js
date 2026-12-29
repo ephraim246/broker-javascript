@@ -38,10 +38,8 @@ export async function requestWithdrawalOtp(req, res, next) {
     }
     recordFailedLogin(otpAttemptKey);
 
-    const code = Array.from({ length: 5 }, () => {
-      const alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-      return alphabet[randomInt(alphabet.length)];
-    }).join("");
+    // Use a six-digit numeric OTP so it matches the code format sent to users by email.
+    const code = String(randomInt(0, 1000000)).padStart(6, "0");
 
     await getPool().query(
       "UPDATE users SET withdrawotp = ?, updated_at = NOW() WHERE id = ?",
