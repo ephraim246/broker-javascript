@@ -80,8 +80,8 @@ export async function privacyPage(req, res, next) {
 }
 
 export function staticPage(view, title) {
-  return function (req, res, next) {
-    res.render("home/" + view, { title }, next);
+  return function (req, res) {
+    return res.render("home/" + view, { title });
   };
 }
 
