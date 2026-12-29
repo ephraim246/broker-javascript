@@ -163,25 +163,25 @@ body[data-theme="dark"] .ct-modal-head{border-color:#374151}
         <p>Manage your copy trading portfolio and track performance</p>
       </div>
       <div class="ct-actions">
-        <a href="/dashboard/buy-copytrading" class="ct-btn ct-btn-experts"><i class="fa-solid fa-users"></i><span>Browse Experts</span></a>
-        <button type="button" class="ct-btn ct-btn-refresh" onclick="window.location.reload()"><i class="fa-solid fa-rotate"></i><span>Refresh</span></button>
+        <a href="/dashboard/buy-copytrading" class="ct-btn ct-btn-experts"><i class="fas fa-users"></i><span>Browse Experts</span></a>
+        <button type="button" class="ct-btn ct-btn-refresh" onclick="window.location.reload()"><i class="fas fa-sync-alt"></i><span>Refresh</span></button>
       </div>
     </header>
 
-    <% if (flash && flash.success) { %><div class="ct-alert ct-alert-success"><i class="fa-solid fa-circle-check"></i> <%= flash.success %></div><% } %>
-    <% if (flash && flash.error) { %><div class="ct-alert ct-alert-error"><i class="fa-solid fa-circle-exclamation"></i> <%= flash.error %></div><% } %>
+    <% if (flash && flash.success) { %><div class="ct-alert ct-alert-success"><i class="fas fa-check-circle"></i> <%= flash.success %></div><% } %>
+    <% if (flash && flash.error) { %><div class="ct-alert ct-alert-error"><i class="fas fa-exclamation-circle"></i> <%= flash.error %></div><% } %>
 
     <section class="ct-stats" aria-label="Copy trading portfolio summary">
-      <article class="ct-stat"><div class="ct-stat-row"><div class="ct-stat-copy"><p class="ct-stat-label">Active Copies</p><p class="ct-stat-value"><%= activeCopies %></p><p class="ct-stat-help">Experts being copied</p></div><div class="ct-stat-icon ct-blue"><i class="fa-solid fa-users"></i></div></div></article>
-      <article class="ct-stat"><div class="ct-stat-row"><div class="ct-stat-copy"><p class="ct-stat-label">Total Invested</p><p class="ct-stat-value"><%= money(totalInvested) %></p><p class="ct-stat-help">Capital deployed</p></div><div class="ct-stat-icon ct-green"><i class="fa-solid fa-dollar-sign"></i></div></div></article>
-      <article class="ct-stat"><div class="ct-stat-row"><div class="ct-stat-copy"><p class="ct-stat-label">Current Value</p><p class="ct-stat-value"><%= money(currentValue) %></p><p class="ct-stat-help">Portfolio value</p></div><div class="ct-stat-icon ct-indigo"><i class="fa-solid fa-wallet"></i></div></div></article>
-      <article class="ct-stat"><div class="ct-stat-row"><div class="ct-stat-copy"><p class="ct-stat-label">Total P&amp;L</p><p class="ct-stat-value <%= totalProfit >= 0 ? 'ct-profit-positive' : 'ct-profit-negative' %>"><%= totalProfit >= 0 ? "+" : "" %><%= money(totalProfit) %></p><p class="ct-stat-help"><%= roi.toFixed(2) %>% ROI</p></div><div class="ct-stat-icon <%= totalProfit >= 0 ? 'ct-green' : 'ct-red' %>"><i class="fa-solid <%= totalProfit >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down' %>"></i></div></div></article>
+      <article class="ct-stat"><div class="ct-stat-row"><div class="ct-stat-copy"><p class="ct-stat-label">Active Copies</p><p class="ct-stat-value"><%= activeCopies %></p><p class="ct-stat-help">Experts being copied</p></div><div class="ct-stat-icon ct-blue"><i class="fas fa-users"></i></div></div></article>
+      <article class="ct-stat"><div class="ct-stat-row"><div class="ct-stat-copy"><p class="ct-stat-label">Total Invested</p><p class="ct-stat-value"><%= money(totalInvested) %></p><p class="ct-stat-help">Capital deployed</p></div><div class="ct-stat-icon ct-green"><i class="fas fa-dollar-sign"></i></div></div></article>
+      <article class="ct-stat"><div class="ct-stat-row"><div class="ct-stat-copy"><p class="ct-stat-label">Current Value</p><p class="ct-stat-value"><%= money(currentValue) %></p><p class="ct-stat-help">Portfolio value</p></div><div class="ct-stat-icon ct-indigo"><i class="fas fa-wallet"></i></div></div></article>
+      <article class="ct-stat"><div class="ct-stat-row"><div class="ct-stat-copy"><p class="ct-stat-label">Total P&amp;L</p><p class="ct-stat-value <%= totalProfit >= 0 ? 'ct-profit-positive' : 'ct-profit-negative' %>"><%= totalProfit >= 0 ? "+" : "" %><%= money(totalProfit) %></p><p class="ct-stat-help"><%= roi.toFixed(2) %>% ROI</p></div><div class="ct-stat-icon <%= totalProfit >= 0 ? 'ct-green' : 'ct-red' %>"><i class="fas <%= totalProfit >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down' %>"></i></div></div></article>
     </section>
 
     <% if (activeTrades.length > 0) { %>
       <section class="ct-panel">
         <div class="ct-panel-head">
-          <div><h2><i class="fa-solid fa-chart-line" style="color:#2563eb"></i> Active Copy Positions</h2><p>Currently copying <%= activeTrades.length %> expert trader(s)</p></div>
+          <div><h2><i class="fas fa-chart-line" style="color:#2563eb"></i> Active Copy Positions</h2><p>Currently copying <%= activeTrades.length %> expert trader(s)</p></div>
           <div class="ct-live"><span class="ct-live-dot"></span>Live</div>
         </div>
         <div class="ct-panel-body">
@@ -217,7 +217,7 @@ body[data-theme="dark"] .ct-modal-head{border-color:#374151}
                 <div class="ct-card-actions">
                   <form action="/dashboard/copy-trading/stop/<%= trade.id %>" method="POST" style="display:flex;flex:1">
                     <input type="hidden" name="_csrf" value="<%= csrfToken || '' %>">
-                    <button class="ct-action ct-action-stop" type="submit" style="width:100%" onclick="return confirm('Are you sure you want to stop copying <%= String(trade.name || 'this expert').replace(/'/g, '&#39;') %>? Your current balance will be returned to your account.');"><i class="fa-solid fa-stop"></i> Stop Copying</button>
+                    <button class="ct-action ct-action-stop" type="submit" style="width:100%" onclick="return confirm('Are you sure you want to stop copying <%= String(trade.name || 'this expert').replace(/'/g, '&#39;') %>? Your current balance will be returned to your account.');"><i class="fas fa-stop"></i> Stop Copying</button>
                   </form>
                 </div>
               </article>
@@ -229,7 +229,7 @@ body[data-theme="dark"] .ct-modal-head{border-color:#374151}
 
     <% if (stoppedTrades.length > 0) { %>
       <section class="ct-panel">
-        <div class="ct-panel-head"><div><h2><i class="fa-solid fa-clock-rotate-left" style="color:#6b7280"></i> Copy Trading History</h2><p>Previous copy positions and their performance</p></div></div>
+        <div class="ct-panel-head"><div><h2><i class="fas fa-history" style="color:#6b7280"></i> Copy Trading History</h2><p>Previous copy positions and their performance</p></div></div>
         <div class="ct-panel-body">
           <div class="ct-history-mobile">
             <% stoppedTrades.forEach(function(trade) { const profit = Number(trade.total_profit || 0); const invested = Number(trade.price || 0); const percentage = Number(trade.profit_percentage != null ? trade.profit_percentage : (invested > 0 ? profit / invested * 100 : 0)); %>
@@ -258,17 +258,17 @@ body[data-theme="dark"] .ct-modal-head{border-color:#374151}
     <% if (allTrades.length === 0) { %>
       <section class="ct-panel">
         <div class="ct-empty">
-          <div class="ct-empty-icon"><i class="fa-solid fa-copy"></i></div>
+          <div class="ct-empty-icon"><i class="fas fa-copy"></i></div>
           <h2>Start Copy Trading</h2>
           <p>You haven't started copying any traders yet. Browse our expert traders and explore their strategies before deciding whether copy trading is right for you.</p>
           <div class="ct-features">
-            <div class="ct-feature"><div class="ct-feature-icon"><i class="fa-solid fa-users"></i></div><h3>Expert Traders</h3><p>Explore trader profiles and their recorded performance.</p></div>
-            <div class="ct-feature"><div class="ct-feature-icon"><i class="fa-solid fa-chart-line"></i></div><h3>Portfolio Tracking</h3><p>Monitor your copied positions and recorded balances.</p></div>
-            <div class="ct-feature"><div class="ct-feature-icon"><i class="fa-solid fa-shield-halved"></i></div><h3>Risk Awareness</h3><p>Review the risks before committing funds to a strategy.</p></div>
+            <div class="ct-feature"><div class="ct-feature-icon"><i class="fas fa-users"></i></div><h3>Expert Traders</h3><p>Explore trader profiles and their recorded performance.</p></div>
+            <div class="ct-feature"><div class="ct-feature-icon"><i class="fas fa-chart-line"></i></div><h3>Portfolio Tracking</h3><p>Monitor your copied positions and recorded balances.</p></div>
+            <div class="ct-feature"><div class="ct-feature-icon"><i class="fas fa-shield-alt"></i></div><h3>Risk Awareness</h3><p>Review the risks before committing funds to a strategy.</p></div>
           </div>
           <div class="ct-empty-actions">
-            <a href="/dashboard/buy-copytrading" class="ct-btn ct-btn-experts"><i class="fa-solid fa-magnifying-glass"></i> Browse Expert Traders</a>
-            <button type="button" class="ct-btn ct-btn-refresh" onclick="document.getElementById('ctHowModal').classList.add('is-open')"><i class="fa-solid fa-circle-question"></i> How It Works</button>
+            <a href="/dashboard/buy-copytrading" class="ct-btn ct-btn-experts"><i class="fas fa-search"></i> Browse Expert Traders</a>
+            <button type="button" class="ct-btn ct-btn-refresh" onclick="document.getElementById('ctHowModal').classList.add('is-open')"><i class="fas fa-circle-question"></i> How It Works</button>
           </div>
           <p class="ct-risk">Risk Warning: Copy trading involves risk. Past performance is not indicative of future results. Displayed balances are platform records and are not a guarantee of future returns.</p>
         </div>
