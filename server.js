@@ -6,7 +6,6 @@ import helmet from "helmet";
 import engine from "ejs-mate";
 import session from "express-session";
 import MySQLSessionStore from "./services/mysqlSessionStore.js";
-import { getSessionMaxAge } from "./services/sessionLifetime.js";
 import methodOverride from "method-override";
 import publicRoutes from "./routes/public.js";
 import authRoutes from "./routes/auth.js";
@@ -56,7 +55,7 @@ app.use("/uploads", async (req, res, next) => {
   }
 });
 app.use(express.static(path.join(__dirname, "public")));
-app.use(session({ store: new MySQLSessionStore(), secret: process.env.SESSION_SECRET || "replace-before-deployment", resave: false, saveUninitialized: false, rolling: true, cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: getSessionMaxAge(false) } }));
+app.use(session({ store: new MySQLSessionStore(), secret: process.env.SESSION_SECRET || "replace-before-deployment", resave: false, saveUninitialized: false, rolling: true, cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" } }));
 app.use(blockBlacklistedIp);
 app.use((req, res, next) => {
   if (req.session?.userId) {
