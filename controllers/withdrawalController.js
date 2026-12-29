@@ -1,4 +1,4 @@
-import { shouldConsumeWithdrawalOtp, isWithdrawalOtpValid } from "../services/withdrawalAccounting.js";
+import { isWithdrawalOtpValid } from "../services/withdrawalAccounting.js";
 import { loginAttemptKey, loginThrottleStatus, recordFailedLogin } from "../services/loginRateLimiter.js";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { getPool } from "../database/pool.js";
@@ -24,10 +24,6 @@ export async function requestWithdrawalOtp(req, res, next) {
     const [[withdrawalStatus]] = await getPool().query("SELECT withdrawal_enabled FROM users WHERE id = ? LIMIT 1", [req.user.id]);
     if (withdrawalStatus && Number(withdrawalStatus.withdrawal_enabled) === 0) {
       message(req, "message", "Withdrawals are currently disabled for your account. Please contact support.");
-      return res.redirect("/dashboard/withdraw-funds");
-    }
-    if (user.sendotpemail !== "Yes") {
-      message(req, "message", "Email OTP verification is not enabled for your account.");
       return res.redirect("/dashboard/withdraw-funds");
     }
     const otpAttemptKey = loginAttemptKey("withdrawal-otp:" + req.user.id, req.ip);
@@ -114,7 +110,7 @@ export async function completeWithdrawal(req, res, next) {
       message(req, "message", "Your account must be verified before you can make a withdrawal.");
       return res.redirect("/dashboard/withdraw-funds");
     }
-    if (user.sendotpemail === "Yes" && !isWithdrawalOtpValid({
+    if (!isWithdrawalOtpValid({
       expected: user.withdrawotp,
       supplied: req.body.otpcode,
       expiresAt: req.session.withdrawalOtpExpiresAt
@@ -215,7 +211,7 @@ export async function completeWithdrawal(req, res, next) {
       values.push(balance - totalDebit);
     }
     // A successfully submitted withdrawal consumes its email OTP in either deduction mode.
-    if (shouldConsumeWithdrawalOtp(user.sendotpemail)) updates.push("withdrawotp = NULL");
+    updates.push("withdrawotp = NULL");
     if (updates.length) {
       values.push(user.id);
       await connection.query("UPDATE users SET " + updates.join(", ") + ", updated_at = NOW() WHERE id = ?", values);
