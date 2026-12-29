@@ -31,6 +31,10 @@ export function protectCrossOriginRequests(req, res, next) {
   if (SAFE_METHODS.has(method) && !stateChangingGet) return next();
   if (EXEMPT_PREFIXES.some(function (prefix) { return path === prefix || path.startsWith(prefix + "/"); })) return next();
 
+  // Allow login submissions from visitors using different network paths/origins.
+  // Keep origin protection enabled for all other state-changing requests.
+  if (method === "POST" && path === "/login") return next();
+
   const fetchSite = String(req.get ? req.get("sec-fetch-site") || "" : req.headers?.["sec-fetch-site"] || "").toLowerCase();
   const origin = req.get ? req.get("origin") : req.headers?.origin;
   const referer = req.get ? req.get("referer") : req.headers?.referer;
