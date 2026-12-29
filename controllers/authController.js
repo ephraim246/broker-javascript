@@ -1,3 +1,4 @@
+import { validRegistrationPassword } from "../public/js/registrationPolicy.js";
 import bcrypt from "bcryptjs";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { getPool } from "../database/pool.js";
@@ -139,8 +140,8 @@ export async function register(req, res, next) {
 
     if (!normalizedName || !normalizedUsername || !normalizedEmail || !normalizedPhone ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) ||
-        !isValidFortifyPassword(password) || password !== password_confirmation || !req.body.agree) {
-      req.session.flash = { message: "Complete all required fields, enter a valid email, accept the terms, and enter matching passwords of at least 8 characters with uppercase, lowercase, and a number." };
+        !validRegistrationPassword(password, password_confirmation) || !req.body.agree) {
+      req.session.flash = { message: "Complete all required fields, enter a valid email, accept the terms, and enter matching passwords of at least 12 characters (max 72 bytes) with uppercase, lowercase, a number and a special character." };
       return res.redirect("/register");
     }
 

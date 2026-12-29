@@ -39,9 +39,45 @@ button.primary{background:#235fda;color:white;flex:1;border:0}
 .pass button{position:absolute;bottom:1px;right:1px;min-height:47px;font-size:14px;border:none;color:#8acaff;background:transparent}
 .notice{color:#ffbdba;background:#3d1b25;padding:12px;border-radius:10px;margin-top:14px}
 .captcha{display:grid;justify-content:center}
+
+.art{position:fixed;inset:0;pointer-events:none;z-index:-1;background:#071324 url(/images/meridian.svg) center/cover no-repeat;overflow:hidden}
+.art svg{width:100%;height:100%;opacity:.12}
+article{box-shadow:0 22px 80px #0008;border-color:#30455e}
+.pass input:focus{border-color:#7abaef}
+.pass input[aria-invalid=true]{border-color:#f68d91}
+.pass input.valid{border-color:#45cdb0}
+button:disabled{color:#a2b2ca;background:#263449;cursor:not-allowed;filter:none}
+.rules{border:1px solid #28394e;border-radius:12px;background:#101b2b;padding:15px}
+.rules strong{font-size:14px}
+#progress{font-size:13px;color:#adc6e2;font-variant-numeric:tabular-nums}
+.rules ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,188px),1fr));list-style:none;padding:0;margin:12px 0 0;gap:8px 14px}
+.rules li{display:flex;align-items:center;gap:9px;color:#b9c7d9;font-size:13px}
+.rules li::before{content:"";width:15px;height:15px;border:1px solid #73869f;border-radius:50%;box-sizing:border-box;flex:none}
+.rules li.met{color:#70eac9}
+.rules li.met::before{content:"✓";background:#70eac9;border-color:#70eac9;color:#06332f;font:bold 12px/13px system-ui;text-align:center}
+.rules li.mismatch,#limit{color:#ffaba8}
+@media(max-width:600px){
+ main{padding-block:56px}
+ .art{background-position:12% center}
+ .art svg{opacity:.19}
+ .rules{padding:12px}
+ .rules ul{grid-template-columns:1fr}
+}
 </style>
 </head>
-<body><main id="main-content"><article>
+<body>
+<div class="art" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="brandmark" width="284" height="102" patternUnits="userSpaceOnUse" patternTransform="translate(14 14) rotate(-10)">
+      <text x="10" y="35" fill="#daeaff" font-size="19" font-weight="700" letter-spacing="1"
+        <% if(brand.length>18){ %>textLength="250" lengthAdjust="spacingAndGlyphs"<% } %>><%= brand %></text>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#brandmark)"/>
+</svg>
+</div>
+<main id="main-content"><article>
 <header>
 <a href="/">
 <% if(logo){ %><img src="<%= logo.startsWith('photos/') ? '/uploads/'+logo : logo %>" alt="" onerror="this.hidden=true"><% } %>
@@ -74,11 +110,22 @@ button.primary{background:#235fda;color:white;flex:1;border:0}
 <% } %>
 <% for(const field of signup?['password','password_confirmation']:['password']){ %>
 <div class="<%= signup?'':'wide' %>"><label for="<%= field %>"><%= field==='password'?'Password':'Confirm password' %></label>
-<div class="pass"><input id="<%= field %>" name="<%= field %>" type="password" required autocomplete="<%= signup?'new':'current' %>-password" <%= signup?'minlength=8':'' %>>
-<button type="button" aria-controls="<%= field %>" aria-pressed="false">Show</button></div></div>
+<div class="pass"><input id="<%= field %>" name="<%= field %>" type="password" required autocomplete="<%= signup?'new':'current' %>-password" <% if(signup){ %>minlength="12" aria-describedby="requirements"<% } %>>
+<button type="button" aria-label="Show <%= field==='password'?'password':'confirmation' %>" aria-controls="<%= field %>" aria-pressed="false">Show</button></div></div>
 <% } %>
 <% if(signup){ %>
-<small class="wide">Use at least 8 characters with uppercase and lowercase letters and a number.</small>
+<div id="requirements" class="wide rules">
+  <div class="row"><strong>Password requirements</strong><span id="progress" role="status"></span></div>
+  <ul>
+    <li data-check="length">At least 12 characters</li>
+    <li data-check="uppercase">Uppercase letter (A–Z)</li>
+    <li data-check="lowercase">Lowercase letter (a–z)</li>
+    <li data-check="digit">Number (0–9)</li>
+    <li data-check="special">Special character (! @ #)</li>
+    <li id="match">Passwords match</li>
+  </ul>
+  <p id="limit" role="alert" hidden>Shorten your password to 72 bytes or fewer.</p>
+</div>
 <label class="wide check"><input type="checkbox" name="agree" required><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
 <% }else{ %>
 <div class="wide row"><label class="check"><input type="checkbox" name="remember">Remember me</label><a href="/forgot-password">Forgot password?</a></div>
@@ -92,22 +139,63 @@ button.primary{background:#235fda;color:white;flex:1;border:0}
 <% } %>
 </section>
 <div class="actions"><button type="button" hidden id="back">Back</button>
-<button type="submit" class="primary"><%= signup?'Create account':'Sign in' %></button></div>
+<button type="submit" class="primary" <%= signup?"disabled":"" %>><%= signup?'Create account':'Sign in' %></button></div>
 </form>
 <footer><%= signup?'Already registered?':'New here?' %> <a href="<%= signup?'/login':'/register' %>"><%= signup?'Sign in':'Create an account' %></a></footer>
 </article></main>
-<script>
+<script type="module">
+<% if(signup){ %>import { passwordChecks } from "/js/registrationPolicy.js";<% } %>
 const form=document.querySelector('#account'), pages=[...form.querySelectorAll('section')];
 const back=document.querySelector('#back'), submit=form.querySelector('.primary'), finish=submit.textContent;
 const challenge=document.querySelector('#challenge'), statusText=document.querySelector('#status');
 let step=0, widget;
+const captchaRequired=<%= Boolean(captchaRequired) %>;
+let verified=!captchaRequired;
+function update(){
+  const confirmation=form.elements.password_confirmation;
+  if(!confirmation || step!==pages.length-1){submit.disabled=false;return;}
+  const password=form.elements.password;
+  const checks=passwordChecks(password.value);
+  const rules=form.querySelectorAll('[data-check]');
+  let count=0;
+  for(const item of rules){
+    const met=checks[item.dataset.check];
+    item.classList.toggle('met',met);
+    if(met)count++;
+  }
+  const matches=!!password.value && password.value===confirmation.value;
+  const valid=count===rules.length && checks.withinLimit;
+  const match=document.getElementById('match');
+  const mismatch=!!confirmation.value && !matches;
+  match.classList.toggle('met',matches);
+  match.classList.toggle('mismatch',mismatch);
+  match.textContent=mismatch?'Passwords do not match':'Passwords match';
+  document.getElementById('limit').hidden=checks.withinLimit;
+  const progress=count+' of '+rules.length+(matches?' · Matched':mismatch?' · Mismatch':'');
+  const counter=document.getElementById('progress');
+  if(counter.textContent!==progress)counter.textContent=progress;
+  password.classList.toggle('valid',valid);
+  confirmation.classList.toggle('valid',matches && valid);
+  confirmation.setAttribute('aria-invalid',String(mismatch));
+  password.setCustomValidity(valid?'':'Meet all password requirements.');
+  confirmation.setCustomValidity(matches?'':'Passwords must match.');
+  submit.disabled=!(valid && matches && form.elements.agree.checked && verified);
+}
+form.addEventListener('input',update);
+form.addEventListener('change',update);
+window.addEventListener('pageshow',update);
+function verification(passed,message){
+  verified=passed;
+  statusText.textContent=message;
+  update();
+}
 function renderChallenge(){
   if(!challenge || challenge.closest('section').hidden || widget!==undefined || !window.grecaptcha?.render) return;
   widget=window.grecaptcha.render(challenge,{
     sitekey:challenge.dataset.key,theme:'dark',size:form.clientWidth<330?'compact':'normal',
-    callback:()=>statusText.textContent='',
-    'expired-callback':()=>statusText.textContent='Verification expired. Please try again.',
-    'error-callback':()=>statusText.textContent='Verification failed. Refresh to retry.'
+    callback:()=>verification(true,''),
+    'expired-callback':()=>verification(false,'Verification expired. Please try again.'),
+    'error-callback':()=>verification(false,'Verification failed. Refresh to retry.')
   });
   statusText.textContent='';
 }
@@ -120,6 +208,7 @@ function show(i){
   });
   back.hidden=!i;
   submit.textContent=i===pages.length-1?finish:'Continue';
+  update();
   renderChallenge();
 }
 if(form.querySelector('nav')) form.querySelector('nav').hidden=false;
@@ -135,11 +224,8 @@ for(const btn of form.querySelectorAll('.pass button')){
   };
 }
 form.onsubmit=event=>{
-  const password=form.elements.password, confirmation=form.elements.password_confirmation;
-  if(confirmation){
-    password.setCustomValidity(/[A-Z]/.test(password.value)&&/[a-z]/.test(password.value)&&/\d/.test(password.value)?'':'Include uppercase, lowercase and a number.');
-    confirmation.setCustomValidity(confirmation.value===password.value?'':'Passwords must match.');
-  }
+  update();
+  if(submit.disabled){event.preventDefault();return;}
   for(let i=0;i<=step;i++){
     for(const field of pages[i].querySelectorAll('input,select')){
       if(field.type==='text' && !field.closest('.pass'))field.value=field.value.trim();
@@ -147,13 +233,17 @@ form.onsubmit=event=>{
     }
   }
   if(step<pages.length-1){event.preventDefault();show(step+1);pages[step].querySelector('select,input').focus();return;}
-  if(<%= Boolean(captchaRequired) %> && (widget===undefined || !window.grecaptcha.getResponse(widget))){
+  if(captchaRequired && (widget===undefined || !window.grecaptcha.getResponse(widget))){
     event.preventDefault();
-    if(statusText)statusText.textContent='Complete Google reCAPTCHA to continue.';
+    if(statusText)verification(false,'Complete Google reCAPTCHA to continue.');
   }
 };
+if(challenge){
+  window.renderChallenge=renderChallenge;
+  const api=document.createElement('script');
+  api.src='https://www.google.com/recaptcha/api.js?onload=renderChallenge&render=explicit';
+  api.onerror=()=>verification(false,'Google reCAPTCHA could not load. Refresh to retry.');
+  document.head.append(api);
+}
 </script>
-<% if(captchaRequired && captchaSiteKey){ %>
-<script src="https://www.google.com/recaptcha/api.js?onload=renderChallenge&amp;render=explicit" async defer onerror="statusText.textContent='Google reCAPTCHA could not load. Refresh to retry.'"></script>
-<% } %>
 </body></html>
