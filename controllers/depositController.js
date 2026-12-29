@@ -26,13 +26,6 @@ export const uploadDepositProof = multer({
 
 function flash(req, type, text) { req.session.flash = { [type]: text }; }
 
-function saveSessionAndRedirect(req, res, next, url) {
-  return req.session.save(function (sessionError) {
-    if (sessionError) return next(sessionError);
-    return res.redirect(url);
-  });
-}
-
 function setDepositResult(req, result) {
   req.session.depositResult = {
     status: result.status,
@@ -97,11 +90,6 @@ export async function startDeposit(req, res, next) {
     }
     const [rows] = await getPool().query("SELECT * FROM wdmethods WHERE name = ? AND (type = 'deposit' OR type = 'both') AND status = 'enabled' LIMIT 1", [name]);
     const method = rows[0];
-    const temporarilyDisabledOnlineMethod = ["paypal", "credit card", "stripe"].includes(String(method?.name || "").trim().toLowerCase());
-    if (temporarilyDisabledOnlineMethod) {
-      flash(req, "message", "PayPal and card payments are temporarily unavailable. Please choose another deposit method.");
-      return res.redirect("/dashboard/deposits");
-    }
     if (!method) {
       flash(req, "message", "That payment method is not available.");
       return res.redirect("/dashboard/deposits");
@@ -188,7 +176,7 @@ export async function startDeposit(req, res, next) {
         paypalReference: randomBytes(12).toString("hex"),
         paypalCurrency: String(settings.s_currency || settings.currency || "USD").toUpperCase()
       };
-      return saveSessionAndRedirect(req, res, next, "/dashboard/payment");
+      return res.redirect("/dashboard/payment");
     }
     if (name === "Credit Card") {
       const [[settings]] = await getPool().query(
@@ -218,10 +206,10 @@ export async function startDeposit(req, res, next) {
         stripeClientSecret: intent.client_secret,
         stripeCurrency: currency
       };
-      return saveSessionAndRedirect(req, res, next, "/dashboard/payment");
+      return res.redirect("/dashboard/payment");
     }
     req.session.deposit = { amount, paymentMode: method.name, asset: req.body.asset || "", memPlanId: req.body.mem_plan_id || null };
-    return saveSessionAndRedirect(req, res, next, "/dashboard/payment");
+    return res.redirect("/dashboard/payment");
   } catch (error) { next(error); }
 }
 
