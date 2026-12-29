@@ -1,0 +1,31 @@
+<style>
+.af{color:var(--ink);padding:6px 0 28px;font-size:14px;overflow-wrap:anywhere}
+.af [hidden]{display:none!important}
+.af :is(h1,h2,h3,p){color:inherit;margin:0;line-height:1.35}
+.af h1{font-size:clamp(22px,3vw,29px);font-weight:750;letter-spacing:-.7px}
+.af h2{font-size:18px;font-weight:700}
+.af h3{font-size:16px;font-weight:700}
+.af .line,.af .links{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.af .line{justify-content:space-between;margin:0 0 16px}
+.af .links{gap:7px}
+.af .group{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:20px}
+.af .panel{border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,22px);background:var(--paper);min-width:0;box-shadow:var(--shadow)}
+.af .stack{display:flex;flex-direction:column;gap:15px;min-width:0}
+.af .stack>.links:last-child{margin-top:auto}
+.af :is(small,.hint){font-size:13px;color:var(--muted);line-height:1.55}
+.af :is(button,a.control){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;font:650 13px/1.4 Inter,sans-serif;cursor:pointer;border-radius:9px;padding:9px 14px;color:var(--ink);background:var(--paper);border:1px solid var(--line);text-decoration:none}
+.af :is(button,a.control):hover{border-color:var(--teal);background:var(--mint)}
+.af :is(button.primary,a.control.primary,button[aria-pressed=true]){background:var(--teal);color:#fff;border-color:var(--teal)}
+body[data-theme=dark] .af :is(button.primary,a.control.primary,button[aria-pressed=true]){color:#061d21}
+.af button:disabled{opacity:.55;cursor:default}
+.af label{display:grid;gap:7px;font-weight:600;font-size:13px;min-width:0}
+.af :is(input:not([type=checkbox]),select,textarea){width:100%;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:9px;padding:12px;background:var(--soft);color:var(--ink);font:400 16px/1.45 Inter,sans-serif}
+.af :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.af .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.af .note{padding:14px;background:var(--soft);border-radius:10px;font-size:13px;line-height:1.6}
+.af .value{font-size:clamp(17px,2vw,22px);letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.af .icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--mint);color:var(--teal);font-size:18px}
+.af .empty{padding:38px 18px;text-align:center}
+.af .empty p{margin-top:8px}
+@media(max-width:560px){.af .pair{grid-template-columns:minmax(0,1fr)}.af .links{width:100%}.af .links>*{flex:auto}.af .links button{padding:9px 11px}}
+</style>
