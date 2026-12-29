@@ -47,6 +47,31 @@ export function depositSuccessPage(req, res) {
   });
 }
 
+export async function coinPaymentsDepositStatus(req, res, next) {
+  try {
+    const transactionId = String(req.params.transactionId || "").trim();
+    const [[deposit]] = await getPool().query(
+      "SELECT id, amount, status, txn_id FROM deposits WHERE txn_id = ? AND user = ? AND payment_mode = 'CoinPayments' LIMIT 1",
+      [transactionId, req.user.id]
+    );
+    if (!deposit) return res.status(404).json({ error: "Deposit transaction not found." });
+    if (String(deposit.status || "").toLowerCase() === "processed") {
+      req.session.depositResult = {
+        status: "Successful",
+        amount: Number(deposit.amount),
+        currency: req.user.currency || "",
+        reference: deposit.txn_id,
+        message: "Your CoinPayments transaction was verified and credited to your account."
+      };
+      return req.session.save(function (sessionError) {
+        if (sessionError) return next(sessionError);
+        return res.json({ status: "Successful", redirect: "/dashboard/deposit-success" });
+      });
+    }
+    return res.json({ status: deposit.status || "Pending" });
+  } catch (error) { next(error); }
+}
+
 export async function getDepositMethod(req, res, next) {
   try {
     const [rows] = await getPool().query("SELECT name FROM wdmethods WHERE id = ? LIMIT 1", [req.params.id]);
