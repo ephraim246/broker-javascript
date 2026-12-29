@@ -1,0 +1,245 @@
+﻿<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+
+<style>
+.admin-deposits-mobile {
+    display: none;
+}
+
+.admin-deposits-desktop {
+    display: block;
+}
+
+.admin-deposit-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    min-width: 0;
+}
+
+.admin-deposit-card .deposit-client {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+}
+
+.admin-deposit-card .deposit-email {
+    color: #6b7280;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    margin-bottom: 12px;
+}
+
+.admin-deposit-card .deposit-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 0;
+    border-top: 1px solid #f0f0f0;
+    font-size: 13px;
+}
+
+.admin-deposit-card .deposit-detail strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.admin-deposit-card .deposit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+}
+
+.admin-deposit-card .deposit-actions form {
+    display: inline-flex;
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .admin-deposits-desktop {
+        display: none !important;
+    }
+
+    .admin-deposits-mobile {
+        display: block !important;
+    }
+
+    .main-panel .content { padding-left: 15px !important; padding-right: 15px !important; }
+    .main-panel .page-inner { padding-left: 0 !important; padding-right: 0 !important; }
+    .admin-deposits-mobile .admin-deposit-card {
+        width: 100%;
+    }
+
+    .main-panel,
+    .main-panel .content,
+    .main-panel .page-inner {
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+</style>
+
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+
+      <div class="mt-2 mb-4">
+        <h1 class="title1">Manage client deposits</h1>
+      </div>
+
+      <% if (flash?.success) { %>
+        <div class="alert alert-success"><%= flash.success %></div>
+      <% } %>
+
+      <% if (flash?.message) { %>
+        <div class="alert alert-info"><%= flash.message %></div>
+      <% } %>
+
+      <!-- DESKTOP TABLE: original desktop layout -->
+      <div class="mb-5 row admin-deposits-desktop">
+        <div class="col-12 card shadow p-4">
+          <div class="table-responsive">
+            <table id="ShipTable" class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Client name</th>
+                  <th>Client email</th>
+                  <th>Amount</th>
+                  <th>Payment Method</th>
+                  <th>Deposit type</th>
+                  <th>Status</th>
+                  <th>Date created</th>
+                  <th>Options</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% for (const deposit of (deposits || [])) { %>
+                  <tr>
+                    <td><%= deposit.user_name || "User deleted" %></td>
+                    <td><%= deposit.user_email || "N/A" %></td>
+                    <td><%= settings?.currency || "" %><%= number_format(deposit.amount) %></td>
+                    <td><%= deposit.payment_mode || "N/A" %></td>
+                    <td><%= deposit.signals == null ? "Deposit Payment" : "Signal Payment" %></td>
+                    <td>
+                      <span class="badge badge-<%= String(deposit.status || "").toLowerCase() === "processed" ? "success" : String(deposit.status || "").toLowerCase() === "rejected" ? "danger" : "warning" %>">
+                        <%= deposit.status || "Pending" %>
+                      </span>
+                    </td>
+                    <td><%= deposit.created_at ? new Date(deposit.created_at).toLocaleString() : "" %></td>
+                    <td>
+                      <% if (String(deposit.payment_mode || "").toLowerCase() === "stripe" && deposit.proof === "Credit Card") { %>
+                        <span class="badge badge-info">Stripe verification</span>
+                        <small class="d-block text-muted"><%= deposit.txn_id || "" %></small>
+                      <% } else { %>
+                        <a href="/admin/dashboard/viewimage/<%= deposit.id %>" class="btn btn-info btn-sm m-1" title="View payment screenshot">
+                          <i class="fa fa-eye"></i>
+                        </a>
+                      <% } %>
+
+                      <% if (String(deposit.status || "").toLowerCase() !== "processed" && !(String(deposit.payment_mode || "").toLowerCase() === "stripe" && deposit.proof === "Credit Card" && String(deposit.status || "").toLowerCase() === "pending")) { %>
+                        <form method="post" action="/admin/dashboard/deldeposit/<%= deposit.id %>" class="d-inline" onsubmit="return confirm('Delete this deposit?')">
+                          <button type="submit" class="btn btn-danger btn-sm m-1">Delete</button>
+                        </form>
+                      <% } %>
+
+                      <% if (deposit.status !== "Processed" && !(String(deposit.payment_mode || "").toLowerCase() === "stripe" && deposit.proof === "Credit Card")) { %>
+                        <form method="post" action="/admin/dashboard/pdeposit/<%= deposit.id %>" class="d-inline">
+                          <button type="submit" class="btn btn-primary btn-sm">Approve Payment</button>
+                        </form>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOBILE CARDS -->
+      <div class="admin-deposits-mobile mb-4">
+        <% for (const deposit of (deposits || [])) { %>
+          <div class="admin-deposit-card">
+
+            <div class="deposit-client">
+              <%= deposit.user_name || "User deleted" %>
+            </div>
+
+            <div class="deposit-email">
+              <%= deposit.user_email || "N/A" %>
+            </div>
+
+            <div class="deposit-detail">
+              <span>Amount</span>
+              <strong><%= settings?.currency || "" %><%= number_format(deposit.amount) %></strong>
+            </div>
+
+            <div class="deposit-detail">
+              <span>Payment method</span>
+              <strong><%= deposit.payment_mode || "N/A" %></strong>
+            </div>
+
+            <div class="deposit-detail">
+              <span>Deposit type</span>
+              <strong><%= deposit.signals == null ? "Deposit Payment" : "Signal Payment" %></strong>
+            </div>
+
+            <div class="deposit-detail">
+              <span>Status</span>
+              <strong>
+                <span class="badge badge-<%= String(deposit.status || "").toLowerCase() === "processed" ? "success" : String(deposit.status || "").toLowerCase() === "rejected" ? "danger" : "warning" %>">
+                  <%= deposit.status || "Pending" %>
+                </span>
+              </strong>
+            </div>
+
+            <div class="deposit-detail">
+              <span>Date created</span>
+              <strong><%= deposit.created_at ? new Date(deposit.created_at).toLocaleString() : "" %></strong>
+            </div>
+
+            <div class="deposit-actions">
+              <% if (String(deposit.payment_mode || "").toLowerCase() === "stripe" && deposit.proof === "Credit Card") { %>
+                <span class="badge badge-info">Stripe verification</span>
+                <small class="text-muted"><%= deposit.txn_id || "" %></small>
+              <% } else { %>
+                <a href="/admin/dashboard/viewimage/<%= deposit.id %>" class="btn btn-info btn-sm" title="View payment screenshot">
+                  <i class="fa fa-eye"></i> View
+                </a>
+              <% } %>
+
+              <% if (String(deposit.status || "").toLowerCase() !== "processed" && !(String(deposit.payment_mode || "").toLowerCase() === "stripe" && deposit.proof === "Credit Card" && String(deposit.status || "").toLowerCase() === "pending")) { %>
+                <form method="post" action="/admin/dashboard/deldeposit/<%= deposit.id %>" onsubmit="return confirm('Delete this deposit?')">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              <% } %>
+
+              <% if (deposit.status !== "Processed" && !(String(deposit.payment_mode || "").toLowerCase() === "stripe" && deposit.proof === "Credit Card")) { %>
+                <form method="post" action="/admin/dashboard/pdeposit/<%= deposit.id %>">
+                  <button type="submit" class="btn btn-primary btn-sm">Approve Payment</button>
+                </form>
+              <% } %>
+            </div>
+
+          </div>
+        <% } %>
+
+        <% if (!(deposits || []).length) { %>
+          <div class="alert alert-info">No deposits found.</div>
+        <% } %>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+

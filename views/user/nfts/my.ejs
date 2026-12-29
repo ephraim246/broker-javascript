@@ -1,0 +1,15 @@
+<% layout("layouts/dasht") -%>
+<main class="mx-auto max-w-7xl px-4 py-8">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4"><div><h1 class="text-3xl font-bold text-gray-900 dark:text-white">My NFTs</h1><p class="mt-1 text-gray-500 dark:text-gray-400">Manage the NFTs in your collection.</p></div><a href="/dashboard/nfts/create" class="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white">Mint NFT</a></div>
+  <% if (flash?.success) { %><div class="mb-5 rounded-lg bg-green-100 p-4 text-green-800"><%= flash.success %></div><% } %>
+  <% if (flash?.message || flash?.error) { %><div class="mb-5 rounded-lg bg-red-100 p-4 text-red-800"><%= flash.message || flash.error %></div><% } %>
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <% for (const nft of (nfts || [])) { %>
+      <article class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <a href="/dashboard/nfts/<%= nft.id %>"><img src="/<%= nft.image %>" alt="<%= nft.name %>" class="h-56 w-full object-cover"></a>
+        <div class="p-4"><h2 class="font-semibold text-gray-900 dark:text-white"><%= nft.name %></h2><p class="mt-1 text-sm text-gray-500"><%= nft.category || "Collectible" %></p><div class="mt-3 flex items-center justify-between"><strong><%= Number(nft.price || 0).toFixed(4) %> ETH</strong><span class="rounded-full bg-gray-100 px-2 py-1 text-xs dark:bg-gray-700"><%= nft.status %></span></div><a href="/dashboard/nfts/<%= nft.id %>" class="mt-4 inline-block text-sm font-semibold text-blue-600">Manage NFT</a></div>
+      </article>
+    <% } %>
+  </div>
+  <% if (!nfts || nfts.length === 0) { %><div class="rounded-xl border border-gray-200 p-10 text-center text-gray-500 dark:border-gray-700">You haven't minted any NFTs yet.</div><% } %>
+</main>

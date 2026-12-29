@@ -1,0 +1,24 @@
+<% layout("layouts/app") -%>
+<main class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><div><h1 class="h3 mb-1">Trading signals</h1><p class="text-muted mb-0">Manage signals through the connected signal provider.</p></div><a href="/admin/signal-settings" class="btn btn-outline-primary">Signal settings</a></div>
+  <% if (flash?.message) { %><div class="alert alert-warning"><%= flash.message %></div><% } %>
+  <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <section class="card card-body mb-4"><h2 class="h5">Post a signal</h2>
+    <form action="/admin/post-signals" method="POST" class="row g-3">
+      <input type="hidden" name="_csrf" value="<%= csrfToken||'' %>">
+      <div class="col-md-3"><label class="form-label">Direction</label><select name="direction" class="form-select" required><option value="Buy">Buy</option><option value="Sell">Sell</option></select></div>
+      <div class="col-md-3"><label class="form-label">Trading pair</label><input name="pair" class="form-control" required></div>
+      <div class="col-md-3"><label class="form-label">Entry price</label><input name="price" type="number" step="any" class="form-control" required></div>
+      <div class="col-md-3"><label class="form-label">Stop loss</label><input name="sl1" type="number" step="any" class="form-control"></div>
+      <div class="col-md-3"><label class="form-label">Take profit 1</label><input name="tp1" type="number" step="any" class="form-control"></div>
+      <div class="col-md-3"><label class="form-label">Take profit 2</label><input name="tp2" type="number" step="any" class="form-control"></div>
+      <div class="col-12"><button class="btn btn-primary" type="submit">Post signal</button></div>
+    </form>
+  </section>
+  <section class="card"><div class="card-header fw-semibold">Published and pending signals</div><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Pair</th><th>Direction</th><th>Entry</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    <% if (!signals || !signals.length) { %><tr><td colspan="5" class="text-center py-4 text-muted">No signals returned by the provider.</td></tr><% } else { %>
+    <% for (const signal of signals) { %><tr><td><%= signal.pair||signal.symbol||"—" %></td><td><%= signal.direction||"—" %></td><td><%= signal.price??signal.entry_price??"—" %></td><td><%= signal.status||"—" %></td><td class="d-flex gap-2">
+      <% if (signal.id) { %><form action="/admin/publish-signals/<%= encodeURIComponent(signal.id) %>" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken||'' %>"><button class="btn btn-sm btn-success" type="submit">Publish</button></form><form action="/admin/delete-signal/<%= encodeURIComponent(signal.id) %>" method="POST" onsubmit="return confirm('Delete this signal?')"><input type="hidden" name="_csrf" value="<%= csrfToken||'' %>"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form><% } %>
+    </td></tr><% } %><% } %>
+  </tbody></table></div></section>
+</main>

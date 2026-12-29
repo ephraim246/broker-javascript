@@ -1,0 +1,30 @@
+<% layout("layouts/app") -%>
+<%- include("../../topmenu") %>
+<%- include("../../sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="mt-2 mb-4"><h1 class="title1">Payment Settings</h1></div>
+      <% if (flash?.message) { %><div class="alert alert-danger"><%= flash.message %></div><% } %>
+      <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+      <div class="mb-5 row"><div class="col-12">
+        <div class="card p-md-5 p-2 shadow-lg">
+          <ul class="nav nav-pills">
+            <li class="nav-item"><a href="#dep" class="nav-link active" data-toggle="tab">Payment Methods</a></li>
+            <li class="nav-item"><a href="#with" class="nav-link" data-toggle="tab">Payment Preference</a></li>
+            <li class="nav-item"><a href="#coin" class="nav-link" data-toggle="tab">Coinpayment</a></li>
+            <li class="nav-item"><a href="#gate" class="nav-link" data-toggle="tab">Gateways</a></li>
+            <li class="nav-item"><a href="#trans" class="nav-link" data-toggle="tab">Transfer</a></li>
+          </ul>
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="dep"><%- include("deposit") %></div>
+            <div class="tab-pane fade" id="with"><%- include("withdrawal") %></div>
+            <div class="tab-pane fade" id="coin"><%- include("coinpayment") %></div>
+            <div class="tab-pane fade" id="gate"><%- include("gateway") %></div>
+            <div class="tab-pane fade" id="trans"><%- include("transfers") %></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</div>

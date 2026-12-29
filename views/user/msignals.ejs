@@ -1,0 +1,30 @@
+<% layout("layouts/dasht") -%>
+<div class="container-fluid py-4">
+  <div class="mb-4"><h1 class="h3">My trading signals</h1><p class="text-muted">Review your signal subscriptions and activity.</p></div>
+  <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <% if (flash?.message) { %><div class="alert alert-warning"><%= flash.message %></div><% } %>
+  <div class="card">
+    <div class="card-header"><strong>Your signal records</strong></div>
+    <div class="card-body">
+      <% if (signals && signals.length) { %>
+        <div class="table-responsive"><table class="table table-striped">
+          <thead><tr><th>Signal</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            <% for (const signal of signals) { %>
+              <tr>
+                <td><%= signal.name || signal.symbol || ("Signal #" + signal.id) %></td>
+                <td><%= signal.type || "—" %></td>
+                <td><%= signal.amount == null ? "—" : Number(signal.amount).toFixed(2) %></td>
+                <td><span class="badge bg-secondary"><%= signal.active || signal.status || "—" %></span></td>
+                <td><%= signal.created_at ? new Date(signal.created_at).toLocaleString() : "—" %></td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table></div>
+      <% } else { %>
+        <p class="text-muted mb-0">You do not have any signal records.</p>
+      <% } %>
+    </div>
+  </div>
+  <div class="mt-3"><a href="/dashboard/signal" class="btn btn-outline-primary">Browse signals</a> <a href="/dashboard" class="btn btn-outline-secondary">Dashboard</a></div>
+</div>

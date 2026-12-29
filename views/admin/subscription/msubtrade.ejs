@@ -1,0 +1,69 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="mt-2 mb-4">
+        <h1 class="title1">Submitted MT4 accounts</h1>
+        <p>Review customer-submitted investor accounts. Passwords are encrypted at rest and are only decrypted on the server when an administrator processes a pending request.</p>
+      </div>
+      <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+      <% if (flash?.message || flash?.error) { %><div class="alert alert-info"><%= flash.message || flash.error %></div><% } %>
+      <div class="card p-3">
+        <ul class="nav nav-pills mb-3">
+          <li class="nav-item"><a href="/admin/dashboard/msubtrade" class="nav-link active">Submitted Accounts</a></li>
+          <li class="nav-item"><a href="/admin/trading-accounts" class="nav-link">Connected Accounts</a></li>
+        </ul>
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead><tr><th>User</th><th>Account ID</th><th>Account name</th><th>Type</th><th>Currency</th><th>Leverage</th><th>Server</th><th>Duration</th><th>Submitted</th><th>Start</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <% for (const sub of (subscriptions || [])) { %>
+                <tr>
+                  <td><%= sub.user_name || "Unknown user" %><small class="d-block text-muted"><%= sub.user_email || "" %></small></td>
+                  <td><%= sub.mt4_id %></td>
+                  <td><%= sub.account_name || "—" %></td>
+                  <td><%= sub.account_type || "—" %></td>
+                  <td><%= sub.currency || "—" %></td>
+                  <td><%= sub.leverage || "—" %></td>
+                  <td><%= sub.server || "—" %></td>
+                  <td><%= sub.duration || "—" %></td>
+                  <td><%= sub.created_at ? new Date(sub.created_at).toLocaleString() : "—" %></td>
+                  <td><%= sub.start_date ? new Date(sub.start_date).toLocaleDateString() : "Not started" %></td>
+                  <td><%= sub.end_date ? new Date(sub.end_date).toLocaleDateString() : "Not set" %></td>
+                  <td><span class="badge badge-<%= sub.status === "Active" ? "success" : sub.status === "Pending" ? "warning" : "secondary" %>"><%= sub.status || "Pending" %></span></td>
+                  <td class="text-nowrap">
+                    <% if (sub.status === "Pending") { %>
+                      <form action="/admin/create-sub-account/<%= sub.id %>" method="post" class="d-inline" onsubmit="return confirm('Send this encrypted investor account to the configured trading provider?')">
+                        <button type="submit" class="btn btn-primary btn-sm">Process</button>
+                      </form>
+                    <% } %>
+                    <% if (sub.status === "Processing") { %>
+                      <form action="/admin/dashboard/mt4/<%= sub.id %>/confirm" method="post" class="d-inline" onsubmit="return confirm('Have you confirmed this account exists at the trading provider?')">
+                        <button type="submit" class="btn btn-warning btn-sm">Confirm provider setup</button>
+                      </form>
+                    <% } %>
+                    <form action="/admin/dashboard/delsub/<%= sub.id %>" method="post" class="d-inline" onsubmit="return confirm('Delete this submitted account?')">
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              <% } %>
+              <% if (!subscriptions || !subscriptions.length) { %><tr><td colspan="13" class="text-center text-muted">No MT4 submissions found.</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (pageCount > 1) { %>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <small class="text-muted">Page <%= page %> of <%= pageCount %> · <%= total %> accounts</small>
+            <div class="btn-group">
+              <a class="btn btn-outline-secondary btn-sm <%= page <= 1 ? 'disabled' : '' %>" href="?page=<%= Math.max(1, page - 1) %>">Previous</a>
+              <a class="btn btn-outline-secondary btn-sm <%= page >= pageCount ? 'disabled' : '' %>" href="?page=<%= Math.min(pageCount, page + 1) %>">Next</a>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,54 @@
+<div class="sidebar sidebar-style-2" data-background-color="<%= admin?.dashboard_style || 'light' %>">
+  <div class="sidebar-wrapper scrollbar scrollbar-inner">
+    <div class="sidebar-content">
+      <div class="user">
+        <div class="info">
+          <span>
+            <strong><%= admin ? [admin.firstName, admin.lastName].filter(Boolean).join(" ") : "Administrator" %></strong>
+            <span class="user-level"><%= admin?.type || "Admin" %></span>
+          </span>
+        </div>
+      </div>
+      <ul class="nav nav-primary">
+        <li class="nav-item"><a href="/admin/dashboard"><i class="fas fa-home"></i><p>Dashboard</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/manageusers"><i class="fas fa-users"></i><p>Manage Users</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/adduser"><i class="fas fa-user-plus"></i><p>Add User</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/leads"><i class="fas fa-user-tag"></i><p>Leads</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/leadsassign"><i class="fas fa-user-check"></i><p>My Assigned Leads</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/customer"><i class="fas fa-user-group"></i><p>Customers</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/agents"><i class="fas fa-users-gear"></i><p>Agents</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/mdeposits"><i class="fas fa-wallet"></i><p>Manage Deposits</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/mwithdrawals"><i class="fas fa-money-bill-transfer"></i><p>Manage Withdrawals</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/plans"><i class="fas fa-layer-group"></i><p>Legacy Plans</p></a></li>
+        <li class="nav-item"><a href="/admin/plans"><i class="fas fa-list-check"></i><p>Investment Plan Management</p></a></li>
+        <li class="nav-item"><a href="/admin/user-plans"><i class="fas fa-chart-pie"></i><p>User Investments</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/activesignals"><i class="fas fa-signal"></i><p>Active Signals</p></a></li>
+        <li class="nav-item"><a href="/admin/trading-signals"><i class="fas fa-chart-area"></i><p>Trading Signals</p></a></li>
+        <li class="nav-item"><a href="/admin/trading-accounts"><i class="fas fa-server"></i><p>Trading Accounts</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/kyc-applications"><i class="fas fa-id-card"></i><p>KYC Applications</p></a></li>
+        <li class="nav-item"><a href="/admin/nfts"><i class="fas fa-gem"></i><p>NFT Management</p></a></li>
+        <li class="nav-item"><a href="/admin/properties"><i class="fas fa-building"></i><p>Property Management</p></a></li>
+        <li class="nav-item"><a href="/admin/courses"><i class="fas fa-graduation-cap"></i><p>Courses</p></a></li>
+        <li class="nav-item"><a href="/admin/ip-addresses"><i class="fas fa-shield-alt"></i><p>IP Access Control</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/active-investments"><i class="fas fa-chart-line"></i><p>Active Investments</p></a></li>
+        <li class="nav-item"><a href="/admin/bots"><i class="fas fa-robot"></i><p>Trading Bots</p></a></li>
+        <li class="nav-item"><a href="/admin/copy"><i class="fas fa-copy"></i><p>Copy Trading Experts</p></a></li>
+        <li class="nav-item"><a href="/admin/copy/active-trades"><i class="fas fa-chart-area"></i><p>Active Copy Trades</p></a></li>
+        <li class="nav-item"><a href="/admin/bids"><i class="fas fa-gem"></i><p>NFT Bids</p></a></li>
+        <li class="nav-item"><a href="/admin/notifications"><i class="fas fa-bell"></i><p>Notifications</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/frontpage"><i class="fas fa-edit"></i><p>Front Page Editor</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/settings/app-settings"><i class="fas fa-cog"></i><p>Website Settings</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/settings/referral-settings"><i class="fas fa-share-alt"></i><p>Referral Settings</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/settings/subscription-settings"><i class="fas fa-calendar-check"></i><p>Subscription Settings</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/membership-settings"><i class="fas fa-id-card"></i><p>Membership Settings</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/madmin"><i class="fas fa-users-cog"></i><p>Manage Managers</p></a></li>
+        <li class="nav-item"><a href="/admin/managers/create"><i class="fas fa-user-shield"></i><p>Add Manager</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/email-services"><i class="fas fa-envelope"></i><p>Email Services</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/manage-crypto-assets"><i class="fas fa-coins"></i><p>Crypto Settings</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/settings/payment-settings"><i class="fas fa-credit-card"></i><p>Payment Settings</p></a></li>
+        <li class="nav-item"><a href="/admin/dashboard/adminprofile"><i class="fas fa-user-cog"></i><p>Admin Profile</p></a></li>
+        <li class="nav-item"><form method="post" action="/adminlogin/logout"><button type="submit" class="btn btn-link text-left"><i class="fas fa-sign-out-alt"></i><p>Logout</p></button></form></li>
+      </ul>
+    </div>
+  </div>
+</div>

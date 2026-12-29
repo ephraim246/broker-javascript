@@ -1,0 +1,44 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="mt-2 mb-4"><h1 class="title1">Active trading signals</h1></div>
+      <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+      <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
+      <div class="col-12 card shadow p-4">
+        <div class="table-responsive">
+          <table id="ShipTable" class="table table-hover">
+            <thead><tr><th>Client</th><th>Asset</th><th>Signal</th><th>Direction</th><th>Status</th><th>Amount invested</th><th>Expiration</th><th>Start date</th><th>Actions</th></tr></thead>
+            <tbody>
+              <% for (const signal of (signals || [])) { %>
+                <tr>
+                  <td><%= signal.user_name || "User deleted" %></td>
+                  <td><%= signal.asset || "N/A" %></td>
+                  <td><%= signal.signal_name || "N/A" %></td>
+                  <td><%= signal.order_type || signal.type || "N/A" %></td>
+                  <td><span class="badge badge-<%= signal.status === "ongoing" ? "success" : "secondary" %>"><%= signal.status || "N/A" %></span></td>
+                  <td><%= signal.user_currency || "" %><%= number_format(signal.amount) %></td>
+                  <td><%= signal.expiration || "N/A" %></td>
+                  <td><%= signal.created_at ? new Date(signal.created_at).toLocaleString() : "N/A" %></td>
+                  <td>
+                    <div class="d-flex flex-wrap gap-1">
+                      <form method="post" action="/admin/dashboard/trashsignal/<%= signal.id %>" onsubmit="return confirm('Delete this signal record?')"><button class="btn btn-danger btn-sm" type="submit">Delete</button></form>
+                      <% if (signal.status === "ongoing") { %>
+                        <form method="post" action="/admin/dashboard/signalmarkas/expired/<%= signal.id %>" class="d-inline"><button class="btn btn-outline-danger btn-sm" type="submit">Mark expired</button></form>
+                      <% } else { %>
+                        <form method="post" action="/admin/dashboard/signalmarkas/ongoing/<%= signal.id %>" class="d-inline"><button class="btn btn-outline-success btn-sm" type="submit">Mark active</button></form>
+                      <% } %>
+                    </div>
+                  </td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (!signals || signals.length === 0) { %><p class="text-muted text-center py-4">No active signal records found.</p><% } %>
+      </div>
+    </div>
+  </div>
+</div>

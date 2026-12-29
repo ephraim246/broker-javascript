@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= title %></title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#0b0f13;color:#f9fafb;font-family:Inter,Arial,sans-serif}
+    main{width:min(100%,520px);padding:42px 32px;border:1px solid #374151;border-radius:18px;background:#111827;text-align:center;box-shadow:0 20px 50px #0005}
+    .code{margin:0;color:#ef4444;font-size:clamp(3rem,12vw,5rem);font-weight:800;line-height:1}
+    h1{margin:18px 0 10px;font-size:1.5rem}p{color:#9ca3af;line-height:1.7}
+    a{display:inline-block;margin-top:18px;padding:12px 20px;border-radius:9px;background:#dc2626;color:#fff;text-decoration:none;font-weight:700}
+    a:hover{background:#b91c1c}
+  </style>
+</head>
+<body><main><p class="code"><%= statusCode %></p><h1><%= title %></h1><p>The request could not be completed. Please return to the site and try again.</p><a href="/">Return home</a></main></body>
+</html>

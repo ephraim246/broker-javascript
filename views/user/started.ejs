@@ -1,0 +1,16 @@
+<% layout("layouts/authUser") -%>
+<!-- Page Header -->
+    <div class="page-header">
+        <div class="row align-items-center">
+            <div class="col-sm mb-2 mb-sm-0">
+                <h1 class="page-header-title">good</h1>
+            </div>
+            <!-- End Col -->
+        </div>
+    </div>
+    <!-- End Page Header -->
+    <!-- End Page Header -->
+    <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+    <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+
+

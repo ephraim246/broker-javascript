@@ -1,0 +1,16 @@
+<div class="row">
+  <div class="col-12">
+    <h3>Dashboard appearance</h3>
+    <p>Choose the administrator dashboard appearance.</p>
+    <form method="post" action="/admin/update-theme">
+      <div class="form-group">
+        <label for="admin-style">Appearance</label>
+        <select id="admin-style" name="style" class="form-control">
+          <option value="true">Dark mode</option>
+          <option value="false">Light mode</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Save appearance</button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,41 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <h1 class="title1">Send email to users</h1>
+  <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
+  <div class="card p-4">
+    <form method="post" action="/admin/dashboard/sendmailtoall">
+      <div class="form-group"><label>Recipient group</label><select class="form-control" name="category" id="bulk-email-category" required><option value="All">All users</option><option value="No active plans">Users without active investment plans</option><option value="No deposit">Users without deposits</option><option value="Select Users">Choose specific users</option></select></div>
+      <div class="form-group" id="bulk-email-users" hidden><label>Select users</label><select class="form-control" id="bulk-email-user-list" name="users" multiple size="8"></select><small>Hold Ctrl (Windows) to select multiple users.</small></div>
+      <div class="form-group"><label>Greeting</label><input class="form-control" name="greet" value="Hello"></div>
+      <div class="form-group"><label>Recipient title</label><input class="form-control" name="title" value="Investor"></div>
+      <div class="form-group"><label>Subject</label><input class="form-control" name="subject" maxlength="255" required></div>
+      <div class="form-group"><label>Message</label><textarea class="form-control" name="message" rows="8" maxlength="10000" required></textarea></div>
+      <p class="text-muted">Limited to 2,000 recipients per request. Check the recipient group and message before sending.</p>
+      <button class="btn btn-primary" type="submit" onclick="return confirm('Send this email to the selected recipients?')">Send email</button>
+    </form>
+  </div>
+</div></div></div>
+<script>
+(function () {
+  var category = document.getElementById("bulk-email-category");
+  var wrapper = document.getElementById("bulk-email-users");
+  var list = document.getElementById("bulk-email-user-list");
+  var loaded = false;
+  category.addEventListener("change", function () {
+    wrapper.hidden = category.value !== "Select Users";
+    if (category.value !== "Select Users" || loaded) return;
+    fetch("/admin/dashboard/fetchusers").then(function (response) { return response.json(); }).then(function (result) {
+      (result.data || []).forEach(function (user) {
+        var option = document.createElement("option");
+        option.value = user.id;
+        option.textContent = (user.name || "User") + " — " + user.email;
+        list.appendChild(option);
+      });
+      loaded = true;
+    }).catch(function () { wrapper.insertAdjacentHTML("beforeend", '<p class="text-danger">Could not load users. Refresh and try again.</p>'); });
+  });
+})();
+</script>

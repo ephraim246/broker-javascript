@@ -1,0 +1,55 @@
+<% layout("layouts/dasht") -%>
+
+<style>
+.lw-page{min-height:100vh;padding:28px 18px 48px;background:linear-gradient(135deg,#f8fafc,#eef2f7);color:#111827}
+body[data-theme="dark"] .lw-page{background:linear-gradient(135deg,#111827,#1f2937);color:#f9fafb}
+.lw-wrap{max-width:1100px;margin:auto}.lw-head{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:24px}
+.lw-title{margin:0;font-size:clamp(1.8rem,4vw,2.5rem);font-weight:800;letter-spacing:-.04em;background:linear-gradient(90deg,#2563eb,#4f46e5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lw-sub{margin:7px 0 0;color:#64748b}.lw-back{display:inline-flex;gap:9px;align-items:center;padding:11px 18px;border:1px solid #dbe2ea;border-radius:12px;background:#fff;color:#334155;text-decoration:none;font-weight:600}
+body[data-theme="dark"] .lw-sub{color:#9ca3af}body[data-theme="dark"] .lw-back{background:#1f2937;border-color:#374151;color:#e5e7eb}
+.lw-crumb{display:flex;gap:10px;margin:0 0 22px;color:#64748b;font-size:14px}.lw-crumb a{color:inherit;text-decoration:none}
+.lw-panel{max-width:940px;margin:0 auto 22px;border:1px solid rgba(148,163,184,.24);border-radius:18px;background:#fff;box-shadow:0 18px 45px rgba(15,23,42,.09);overflow:hidden}
+body[data-theme="dark"] .lw-panel{background:#111827;border-color:#374151;box-shadow:0 18px 45px rgba(0,0,0,.22)}
+.lw-panel-head{display:flex;align-items:center;gap:16px;padding:24px 28px;border-bottom:1px solid #e5e7eb}
+body[data-theme="dark"] .lw-panel-head{border-color:#374151}
+.lw-icon{width:58px;height:58px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,rgba(59,130,246,.18),rgba(99,102,241,.2));color:#60a5fa;font-size:25px;flex:none}
+.lw-panel-head h2{font-size:22px;font-weight:750;margin:0;color:#111827}body[data-theme="dark"] .lw-panel-head h2{color:#fff}
+.lw-panel-head p{margin:5px 0 0;color:#64748b}body[data-theme="dark"] .lw-panel-head p{color:#cbd5e1}
+.lw-panel-body{padding:27px 30px 30px}.lw-label{display:block;margin:0 0 9px;font-weight:650;font-size:14px;color:#334155}
+body[data-theme="dark"] .lw-label{color:#e5e7eb}
+.lw-input,.lw-select,.lw-textarea{display:block;width:100%;min-height:50px;padding:12px 15px;border:1px solid #cbd5e1;border-radius:11px;background:#f8fafc;color:#111827;font-size:15px;outline:none;box-shadow:none}
+.lw-textarea{min-height:105px;resize:vertical}.lw-input:focus,.lw-select:focus,.lw-textarea:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.18)}
+body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-select,body[data-theme="dark"] .lw-textarea{background:#1f2937;border-color:#4b5563;color:#fff}
+.lw-field{margin-bottom:19px}.lw-btn{display:inline-flex;justify-content:center;align-items:center;gap:9px;padding:13px 20px;border:1px solid #2563eb;border-radius:11px;background:linear-gradient(90deg,#2563eb,#1d4ed8);color:#fff;font-weight:700;text-decoration:none}
+.lw-btn:hover{color:#fff;filter:brightness(1.08)}.lw-btn-outline{background:transparent;color:#2563eb}body[data-theme="dark"] .lw-btn-outline{color:#93c5fd}
+.lw-btn-wide{width:100%;padding:14px}.lw-pill{display:inline-block;margin-top:10px;padding:7px 12px;border:1px solid rgba(59,130,246,.3);border-radius:999px;background:rgba(59,130,246,.08);color:#2563eb;font-size:13px;font-weight:650}
+.lw-note{margin-top:18px;color:#64748b;font-size:13px}body[data-theme="dark"] .lw-note{color:#9ca3af}
+@media(max-width:640px){.lw-page{padding:22px 12px 36px}.lw-head{align-items:stretch;flex-direction:column}.lw-back{align-self:flex-start}.lw-panel-head{padding:19px;align-items:flex-start}.lw-panel-head h2{font-size:19px}.lw-panel-body{padding:20px}.lw-icon{width:50px;height:50px}.lw-btn{width:100%}}
+</style>
+
+<main class="lw-page"><div class="lw-wrap">
+<header class="lw-head"><div><h1 class="lw-title">Complete Withdrawal</h1><p class="lw-sub">Securely complete your withdrawal request using your selected payment method.</p><span class="lw-pill">Selected method: <%= payment_mode %></span></div><a class="lw-back" href="/dashboard/withdrawals">← Back to Withdrawals</a></header>
+<nav class="lw-crumb" aria-label="Breadcrumb"><a href="/dashboard">⌂ &nbsp;Home</a><span>›</span><a href="/dashboard/withdrawals">Withdrawals</a><span>›</span><span>Complete Withdrawal</span></nav>
+<% if (typeof flash !== "undefined" && flash && flash.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+<% if (typeof flash !== "undefined" && flash && flash.message) { %><div class="alert alert-warning"><%= flash.message %></div><% } %>
+<% if (user && user.withdrawal_code === "on") { %>
+<section class="lw-panel"><div class="lw-panel-head"><div class="lw-icon">♧</div><div><h2>Verify Withdrawal Code</h2><p>Enter your withdrawal security code to continue</p></div></div><div class="lw-panel-body">
+<form method="post" action="/dashboard/userwithdrawal"><div class="lw-field"><label class="lw-label" for="withdrawalCode">Withdrawal code</label><input class="lw-input" id="withdrawalCode" name="withdrawal_code" type="password" autocomplete="off" required></div><button class="lw-btn lw-btn-outline" type="submit">Verify Code</button></form>
+</div></section><% } %>
+<% if (user && user.sendotpemail === "Yes") { %>
+<section class="lw-panel"><div class="lw-panel-head"><div class="lw-icon">✉</div><div><h2>Email Verification</h2><p>Request a one-time password sent to your registered email address</p></div></div><div class="lw-panel-body"><form method="post" action="/dashboard/getotp"><button class="lw-btn lw-btn-outline" type="submit">Request Email OTP</button></form></div></section><% } %>
+<section class="lw-panel"><div class="lw-panel-head"><div class="lw-icon">▣</div><div><h2>Withdrawal Details</h2><p>Enter the amount and receiving details for your withdrawal</p></div></div><div class="lw-panel-body">
+<form method="post" action="/dashboard/completewithdrawal"><input type="hidden" name="method" value="<%= payment_mode %>">
+<div class="lw-field"><label class="lw-label" for="withdrawAmount">Amount</label><input class="lw-input" id="withdrawAmount" type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" required></div>
+<% if (payment_mode === "Bitcoin" || payment_mode === "Ethereum" || payment_mode === "Litecoin" || payment_mode === "USDT") { %>
+<div class="lw-field"><label class="lw-label" for="walletAddress">Destination wallet address</label><input class="lw-input" id="walletAddress" name="details" required></div>
+<% } else if (payment_mode === "Bank Transfer") { %>
+<div class="lw-field"><label class="lw-label" for="bankName">Bank name</label><input class="lw-input" id="bankName" name="bank_name" required></div>
+<div class="lw-field"><label class="lw-label" for="accountName">Account name</label><input class="lw-input" id="accountName" name="account_name" required></div>
+<div class="lw-field"><label class="lw-label" for="accountNumber">Account number</label><input class="lw-input" id="accountNumber" name="account_no" inputmode="numeric" required></div>
+<div class="lw-field"><label class="lw-label" for="swiftCode">SWIFT code (if required)</label><input class="lw-input" id="swiftCode" name="swiftcode"></div>
+<% } else { %><div class="lw-field"><label class="lw-label" for="paymentDetails">Payment details</label><textarea class="lw-textarea" id="paymentDetails" name="details" rows="3" required></textarea></div><% } %>
+<% if (user && user.sendotpemail === "Yes") { %><div class="lw-field"><label class="lw-label" for="otpCode">Email OTP</label><input class="lw-input" id="otpCode" name="otpcode" autocomplete="one-time-code" required></div><% } %>
+<button class="lw-btn lw-btn-wide" type="submit">Submit Withdrawal Request →</button></form>
+<p class="lw-note">Fees, minimums, maximums and verification requirements are checked by the server before a request is recorded.</p>
+</div></section></div></main>

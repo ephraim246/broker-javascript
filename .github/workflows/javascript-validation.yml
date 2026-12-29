@@ -1,0 +1,307 @@
+name: JavaScript validation
+
+permissions:
+  contents: write
+
+on:
+  push:
+    branches: [main, laravel-parity-refresh]
+  pull_request:
+    branches: [main]
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Commit refreshed dependency lockfile
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh dependency lockfile [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+      - name: Report dependency audit findings
+        run: |
+          npm audit --json > npm-audit.json || true
+          node --input-type=module -e 'import fs from "node:fs"; const audit=JSON.parse(fs.readFileSync("npm-audit.json","utf8")); console.log(JSON.stringify({metadata:audit.metadata?.vulnerabilities, advisories:Object.entries(audit.vulnerabilities||{}).map(([name,item])=>({name,severity:item.severity,range:item.range,fixAvailable:item.fixAvailable,via:item.via.map(v=>typeof v==="string"?v:{title:v.title,url:v.url,range:v.range})}))},null,2));'
+      - name: Check JavaScript syntax
+        run: find . -path './node_modules' -prune -o -name '*.js' -type f -print0 | xargs -0 -n1 node --check
+      - name: Verify route modules and controller exports load
+        run: |
+          node --input-type=module -e '
+            for (const route of ["./routes/api.js", "./routes/auth.js", "./routes/public.js", "./routes/user.js", "./routes/admin.js", "./routes/cron.js"]) {
+              await import(route);
+              console.log("Loaded " + route);
+            }
+          '
+      - name: Check EJS template syntax
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import path from "node:path";
+            import ejs from "ejs";
+            function walk(directory) {
+              for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+                const fullPath = path.join(directory, entry.name);
+                if (entry.isDirectory()) walk(fullPath);
+                else if (entry.isFile() && fullPath.endsWith(".ejs")) {
+                  ejs.compile(fs.readFileSync(fullPath, "utf8"), { filename: fullPath });
+                  console.log("Checked " + fullPath);
+                }
+              }
+            }
+            walk("views");
+          '
+      - name: Run automated tests
+        run: npm test
+
+  database-smoke:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: broker
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: broker
+      DB_USER: root
+      DB_PASSWORD: root
+      APP_URL: http://127.0.0.1:3000
+      SITE_NAME: Broker Local
+      SESSION_SECRET: local-ci-session-secret-32-characters-long
+      LOCAL_ADMIN_FIRST_NAME: Local
+      LOCAL_ADMIN_LAST_NAME: Admin
+      LOCAL_ADMIN_EMAIL: admin@localhost.test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Import schema-only MySQL database
+        run: mysql --host 127.0.0.1 --port 3306 --user root --password=root broker < database/schema/laravel-base-schema.sql
+      - name: Apply all schema migrations safely
+        run: npm run db:migrate
+      - name: Verify migrations can be safely repeated
+        run: npm run db:migrate
+      - name: Check local database schema
+        run: npm run db:check
+      - name: Seed local settings and test payment methods
+        run: npm run seed:local
+      - name: Create local administrator
+        run: |
+          PASSWORD="$(openssl rand -hex 16)"
+          echo "LOCAL_ADMIN_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+          LOCAL_ADMIN_PASSWORD="$PASSWORD" npm run admin:create
+      - name: Start application and verify admin login
+        run: |
+          npm start > server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            STATUS="$(curl -sS -o admin-login.html -w "%{http_code}" http://127.0.0.1:3000/adminlogin/remedy || true)"
+            if [ "$STATUS" = "200" ]; then
+              break
+            fi
+            sleep 1
+          done
+          if [ "$STATUS" != "200" ]; then
+            echo "Admin login page returned HTTP $STATUS"
+            cat server.log
+            cat admin-login.html || true
+            exit 1
+          fi
+          test -s admin-login.html
+          for path in / /login /register; do
+            PAGE_STATUS="$(curl -sS -o /tmp/page-smoke.html -w "%{http_code}" "http://127.0.0.1:3000$path")"
+            if [ "$PAGE_STATUS" != "200" ]; then
+              echo "Public page $path returned HTTP $PAGE_STATUS"
+              cat server.log
+              cat /tmp/page-smoke.html || true
+              exit 1
+            fi
+          done
+          LOGIN_STATUS="$(curl -sS -D login-headers -o login-response.html -w "%{http_code}" -c cookies.txt -b cookies.txt \
+            -H "Origin: http://127.0.0.1:3000" \
+            -H "Content-Type: application/x-www-form-urlencoded" \
+            --data-urlencode "email=admin@localhost.test" \
+            --data-urlencode "password=$LOCAL_ADMIN_PASSWORD" \
+            http://127.0.0.1:3000/adminlogin/login)"
+          if [ "$LOGIN_STATUS" != "302" ]; then
+            echo "Admin login returned HTTP $LOGIN_STATUS"
+            cat server.log
+            cat login-response.html || true
+            exit 1
+          fi
+          grep -qi "Location: /admin/dashboard" login-headers
+          DASHBOARD_STATUS="$(curl -sS -o admin-dashboard.html -w "%{http_code}" -b cookies.txt http://127.0.0.1:3000/admin/dashboard)"
+          if [ "$DASHBOARD_STATUS" != "200" ]; then
+            echo "Admin dashboard returned HTTP $DASHBOARD_STATUS"
+            cat server.log
+            cat admin-dashboard.html || true
+            exit 1
+          fi
+          test -s admin-dashboard.html
+          for path in /admin/dashboard/leads /admin/dashboard/leadsassign /admin/dashboard/customer /admin/dashboard/agents /admin/dashboard/madmin /admin/dashboard/adminprofile /admin/dashboard/adminchangepassword /admin/dashboard/email-services /admin/dashboard/manage-crypto-assets /admin/dashboard/investments /admin/dashboard/settings/payment-settings /admin/dashboard/mwalletconnect /admin/dashboard/mwalletsettings /admin/dashboard/plans /admin/dashboard/active-investments /admin/dashboard/signals /admin/dashboard/activesignals /admin/dashboard/mwithdrawals /admin/dashboard/mdeposits /admin/dashboard/manageusers /admin/dashboard/kyc-applications /admin/dashboard/task /admin/dashboard/mtask /admin/dashboard/viewtask /admin/dashboard/frontpage /admin/dashboard/settings/app-settings /admin/dashboard/settings/referral-settings /admin/dashboard/settings/subscription-settings /admin/dashboard/membership-settings /admin/dashboard/memberships /admin/dashboard/msubtrade /admin/plans /admin/user-plans /admin/copy /admin/bots /admin/nfts /admin/ip-addresses /admin/notifications /admin/notifications/send /admin/bids /admin/trading-signals /admin/signal-settings /admin/signal-subscribers /admin/trading-settings /admin/trading-accounts /admin/courses /admin/categories /admin/properties; do
+            PAGE_STATUS="$(curl -sS -o /tmp/admin-page.html -w "%{http_code}" -b cookies.txt "http://127.0.0.1:3000$path")"
+            if [ "$PAGE_STATUS" != "200" ]; then
+              echo "Admin page $path returned HTTP $PAGE_STATUS"
+              cat server.log
+              cat /tmp/admin-page.html || true
+              exit 1
+            fi
+          done
+          METHOD_ADD_STATUS="$(curl -sS -D method-add-headers -o method-add-response.html -w "%{http_code}" -b cookies.txt -c cookies.txt \
+            -H "Origin: http://127.0.0.1:3000" \
+            -H "Referer: http://127.0.0.1:3000/admin/dashboard/settings/payment-settings" \
+            -H "Content-Type: application/x-www-form-urlencoded" \
+            --data-urlencode "name=CI Test Method" \
+            --data-urlencode "minimum=1" \
+            --data-urlencode "maximum=100" \
+            --data-urlencode "charges=0" \
+            --data-urlencode "chargetype=fixed" \
+            --data-urlencode "methodtype=currency" \
+            --data-urlencode "typefor=deposit" \
+            --data-urlencode "status=enabled" \
+            http://127.0.0.1:3000/admin/dashboard/addwdmethod)"
+          if [ "$METHOD_ADD_STATUS" != "302" ]; then
+            echo "Adding a payment method returned HTTP $METHOD_ADD_STATUS"
+            cat server.log
+            cat method-add-response.html || true
+            exit 1
+          fi
+          METHOD_ID="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT id FROM wdmethods WHERE name='CI Test Method' ORDER BY id DESC LIMIT 1")"
+          EDIT_METHOD_STATUS="$(curl -sS -o edit-method.html -w "%{http_code}" -b cookies.txt "http://127.0.0.1:3000/admin/dashboard/edit-method/$METHOD_ID")"
+          if [ "$EDIT_METHOD_STATUS" != "200" ]; then
+            echo "Editing payment method returned HTTP $EDIT_METHOD_STATUS"
+            cat server.log
+            cat edit-method.html || true
+            exit 1
+          fi
+          TOGGLE_METHOD_STATUS="$(curl -sS -o toggle-method-response.html -w "%{http_code}" -b cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Referer: http://127.0.0.1:3000/admin/dashboard/settings/payment-settings" -X POST "http://127.0.0.1:3000/admin/dashboard/toggle-method-status/$METHOD_ID")"
+          if [ "$TOGGLE_METHOD_STATUS" != "302" ]; then
+            echo "Toggling payment method returned HTTP $TOGGLE_METHOD_STATUS"
+            cat server.log
+            exit 1
+          fi
+          DELETE_METHOD_STATUS="$(curl -sS -o delete-method-response.html -w "%{http_code}" -b cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Referer: http://127.0.0.1:3000/admin/dashboard/settings/payment-settings" -X POST "http://127.0.0.1:3000/admin/dashboard/delete-method/$METHOD_ID")"
+          if [ "$DELETE_METHOD_STATUS" != "302" ]; then
+            echo "Deleting payment method returned HTTP $DELETE_METHOD_STATUS"
+            cat server.log
+            exit 1
+          fi
+          USER_PASSWORD="LocalUserPassword!2026"
+          USER_HASH="$(USER_PASSWORD="$USER_PASSWORD" node --input-type=module -e 'import bcrypt from "bcryptjs"; console.log(await bcrypt.hash(process.env.USER_PASSWORD, 12))')"
+          mysql --host 127.0.0.1 --port 3306 --user root --password=root broker -e "INSERT INTO users (name,email,username,password,email_verified_at,status,created_at,updated_at) VALUES ('Local Test User','user@localhost.test','localtest','$USER_HASH',NOW(),'active',NOW(),NOW())"
+          USER_LOGIN_STATUS="$(curl -sS -D user-login-headers -o user-login.html -w "%{http_code}" -c user-cookies.txt -b user-cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Content-Type: application/x-www-form-urlencoded" --data-urlencode "email=user@localhost.test" --data-urlencode "password=$USER_PASSWORD" http://127.0.0.1:3000/login)"
+          if [ "$USER_LOGIN_STATUS" != "302" ]; then
+            echo "Local user login returned HTTP $USER_LOGIN_STATUS"
+            cat server.log
+            cat user-login.html || true
+            exit 1
+          fi
+          USER_ID="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT id FROM users WHERE email='user@localhost.test' LIMIT 1")"
+          mysql --host 127.0.0.1 --port 3306 --user root --password=root broker -e "INSERT INTO user_plans (plan,user,amount,active,assets,leverage,inv_duration,type,expire_date,activated_at,last_growth,created_at,updated_at) VALUES (1,$USER_ID,'100','yes','BTC',50,'1 Day','Buy',DATE_ADD(NOW(), INTERVAL 1 DAY),NOW(),NOW(),NOW(),NOW())"
+          USER_PLAN_ID="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT id FROM user_plans WHERE user=$USER_ID ORDER BY id DESC LIMIT 1")"
+          USER_PLANS_PAGE_STATUS="$(curl -sS -o user-plans.html -w "%{http_code}" -b cookies.txt "http://127.0.0.1:3000/admin/dashboard/user-plans/$USER_ID")"
+          if [ "$USER_PLANS_PAGE_STATUS" != "200" ]; then
+            echo "Admin user trades page returned HTTP $USER_PLANS_PAGE_STATUS"
+            cat server.log
+            cat user-plans.html || true
+            exit 1
+          fi
+          MARK_PROFIT_STATUS="$(curl -sS -o mark-profit.html -w "%{http_code}" -b cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Referer: http://127.0.0.1:3000/admin/dashboard/user-plans/$USER_ID" -X POST "http://127.0.0.1:3000/admin/dashboard/markprofit/$USER_PLAN_ID")"
+          if [ "$MARK_PROFIT_STATUS" != "302" ]; then
+            echo "Marking a legacy trade as profit returned HTTP $MARK_PROFIT_STATUS"
+            cat server.log
+            cat mark-profit.html || true
+            exit 1
+          fi
+          curl -sS -o mark-profit-repeat.html -w "%{http_code}" -b cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Referer: http://127.0.0.1:3000/admin/dashboard/user-plans/$USER_ID" -X POST "http://127.0.0.1:3000/admin/dashboard/markprofit/$USER_PLAN_ID" > /tmp/mark-profit-repeat-status
+          BALANCE_AFTER_REPEAT="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT CAST(ROUND(account_bal,2) AS DECIMAL(20,2)) FROM users WHERE id=$USER_ID")"
+          PROFIT_AFTER_REPEAT="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT CAST(ROUND(profit_earned,2) AS DECIMAL(20,2)) FROM user_plans WHERE id=$USER_PLAN_ID")"
+          if [ "$(cat /tmp/mark-profit-repeat-status)" != "302" ] || [ "$BALANCE_AFTER_REPEAT" != "100.00" ] || [ "$PROFIT_AFTER_REPEAT" != "50.00" ]; then
+            echo "Legacy trade profit settlement was not idempotent."
+            cat server.log
+            exit 1
+          fi
+          mysql --host 127.0.0.1 --port 3306 --user root --password=root broker -e "INSERT INTO user_plans (plan,user,amount,active,assets,leverage,inv_duration,type,expire_date,activated_at,last_growth,created_at,updated_at) VALUES (1,$USER_ID,'100','yes','ETH',50,'1 Day','Sell',DATE_ADD(NOW(), INTERVAL 1 DAY),NOW(),NOW(),NOW(),NOW())"
+          LOSS_PLAN_ID="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT id FROM user_plans WHERE user=$USER_ID ORDER BY id DESC LIMIT 1")"
+          MARK_LOSS_STATUS="$(curl -sS -o mark-loss.html -w "%{http_code}" -b cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Referer: http://127.0.0.1:3000/admin/dashboard/user-plans/$USER_ID" -X POST "http://127.0.0.1:3000/admin/dashboard/markloss/$LOSS_PLAN_ID")"
+          BALANCE_AFTER_LOSS="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT CAST(ROUND(account_bal,2) AS DECIMAL(20,2)) FROM users WHERE id=$USER_ID")"
+          LOSS_PROFIT="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT CAST(ROUND(profit_earned,2) AS DECIMAL(20,2)) FROM user_plans WHERE id=$LOSS_PLAN_ID")"
+          if [ "$MARK_LOSS_STATUS" != "302" ] || [ "$BALANCE_AFTER_LOSS" != "150.00" ] || [ "$LOSS_PROFIT" != "-50.00" ]; then
+            echo "Legacy trade loss settlement returned unexpected balances."
+            cat server.log
+            cat mark-loss.html || true
+            exit 1
+          fi
+          for path in /dashboard /dashboard/account-settings /dashboard/deposits /dashboard/tradinghistory /dashboard/accounthistory /dashboard/withdrawals /dashboard/notification /dashboard/loan /dashboard/referuser /dashboard/nfts /dashboard/trade /dashboard/asset-balance /dashboard/swap-history /dashboard/bot-trading /dashboard/properties /dashboard/connect-wallet /dashboard/transfer-funds; do
+            USER_PAGE_STATUS="$(curl -sS -o /tmp/user-page.html -w "%{http_code}" -b user-cookies.txt "http://127.0.0.1:3000$path")"
+            if [ "$USER_PAGE_STATUS" != "200" ]; then
+              echo "User page $path returned HTTP $USER_PAGE_STATUS"
+              cat server.log
+              cat /tmp/user-page.html || true
+              exit 1
+            fi
+          done
+          TOKEN_PAGE_STATUS="$(curl -sS -o api-tokens.html -w "%{http_code}" -b user-cookies.txt http://127.0.0.1:3000/dashboard/api-tokens)"
+          if [ "$TOKEN_PAGE_STATUS" != "200" ]; then
+            echo "API token page returned HTTP $TOKEN_PAGE_STATUS"
+            cat server.log
+            cat api-tokens.html || true
+            exit 1
+          fi
+          TOKEN_CREATE_STATUS="$(curl -sS -o api-token-create.html -w "%{http_code}" -b user-cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Content-Type: application/x-www-form-urlencoded" --data-urlencode "name=CI API token" http://127.0.0.1:3000/dashboard/api-tokens)"
+          if [ "$TOKEN_CREATE_STATUS" != "200" ]; then
+            echo "Creating an API token returned HTTP $TOKEN_CREATE_STATUS"
+            cat server.log
+            cat api-token-create.html || true
+            exit 1
+          fi
+          TOKEN_ID="$(mysql --host 127.0.0.1 --port 3306 --user root --password=root --batch --skip-column-names broker -e "SELECT id FROM personal_access_tokens WHERE name='CI API token' ORDER BY id DESC LIMIT 1")"
+          if [ -z "$TOKEN_ID" ]; then
+            echo "API token was not saved."
+            exit 1
+          fi
+          TOKEN_VALUE="$(grep -oE '[0-9]+\|[a-f0-9]{64}' api-token-create.html | head -n 1)"
+          if [ -z "$TOKEN_VALUE" ]; then
+            echo "The one-time API token was not displayed."
+            exit 1
+          fi
+          API_AUTH_STATUS="$(curl -sS -o api-user.json -w "%{http_code}" -H "Authorization: Bearer $TOKEN_VALUE" http://127.0.0.1:3000/api/user)"
+          if [ "$API_AUTH_STATUS" != "200" ]; then
+            echo "Authenticating with the API token returned HTTP $API_AUTH_STATUS"
+            cat server.log
+            cat api-user.json || true
+            exit 1
+          fi
+          TOKEN_REVOKE_STATUS="$(curl -sS -o api-token-revoke.html -w "%{http_code}" -b user-cookies.txt -H "Origin: http://127.0.0.1:3000" -H "Content-Type: application/x-www-form-urlencoded" --data-urlencode "_method=POST" -X POST "http://127.0.0.1:3000/dashboard/api-tokens/$TOKEN_ID/revoke")"
+          if [ "$TOKEN_REVOKE_STATUS" != "302" ]; then
+            echo "Revoking an API token returned HTTP $TOKEN_REVOKE_STATUS"
+            cat server.log
+            cat api-token-revoke.html || true
+            exit 1
+          fi
+          echo "MySQL schema, local seed, administrator login, session cookie, dashboard, admin pages, payment-method CRUD, and API-token CRUD smoke tests passed."
+          cat server.log

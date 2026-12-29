@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title || "Admin" %> | <%= settings?.site_name || "Broker" %></title>
+  <link rel="icon" href="<%= settings?.favicon || "" %>">
+  <link rel="stylesheet" href="/dash/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/dash/css/atlantis.min.css">
+  <link rel="stylesheet" href="/dash/css/fonts.min.css">
+  <link rel="stylesheet" href="/dash/css/demo.css">
+  <link rel="stylesheet" href="/dash/css/customs.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    body{background:#f4f6f9}
+    .main-panel{min-height:100vh}
+    .main-header .logo-header{background:#172033!important}
+    .main-header .navbar-header{background:#172033!important}
+    .main-header .navbar-header .nav-link{opacity:.9}
+    .main-header .navbar-header .nav-link:hover{opacity:1}
+    .sidebar{background:#172033}
+    .sidebar .nav-primary>.nav-item>a{color:#d7deea}
+    .content{padding-bottom:2rem}
+    .page-inner{padding-top:1.5rem}
+    @media(max-width:768px){.main-header .navbar-header .container-fluid{flex-wrap:wrap;gap:.5rem}}
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <%- body %>
+  </div>
+  <script src="/dash/js/core/jquery.3.2.1.min.js"></script>
+  <script src="/dash/js/core/popper.min.js"></script>
+  <script src="/dash/js/core/bootstrap.min.js"></script>
+  <script src="/dash/js/plugin/jquery-scrollbar/jquery.scrollbar.min.js"></script>
+  <script src="/dash/js/plugin/sweetalert/sweetalert.min.js"></script>
+  <script src="/dash/js/plugin/webfont/webfont.min.js"></script>
+  <script src="/dash/js/atlantis.min.js"></script>
+  <script>
+    if (window.WebFont) {
+      WebFont.load({google:{families:["Lato:300,400,700,900"]},active:function(){document.documentElement.classList.add("fonts-loaded");}});
+    }
+  </script>
+</body>
+</html>

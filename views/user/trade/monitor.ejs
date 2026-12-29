@@ -1,0 +1,32 @@
+<% layout("layouts/dasht") -%>
+<div class="container-fluid py-4">
+  <a href="/dashboard/trade" class="btn btn-outline-secondary mb-4">Back to markets</a>
+  <div class="card mb-4"><div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-start">
+      <div><h1 class="h3"><%= trade.type || "Trade" %> <%= trade.assets || "" %></h1><p class="text-muted">Trade #<%= trade.id %></p></div>
+      <span class="badge bg-secondary"><%= trade.active === "yes" ? "Active" : "Completed" %></span>
+    </div>
+    <div class="row g-3 mt-2">
+      <div class="col-md-3"><div class="text-muted">Initial amount</div><div class="h5"><%= Number(trade.amount || 0).toFixed(2) %></div></div>
+      <div class="col-md-3"><div class="text-muted">Entry price</div><div class="h5"><%= Number(trade.entry_price || 0).toFixed(6) %></div></div>
+      <div class="col-md-3"><div class="text-muted">Latest price</div><div class="h5"><%= Number(instrument && instrument.price || 0).toFixed(6) %></div></div>
+      <div class="col-md-3"><div class="text-muted">Time remaining</div><div class="h5"><%= timeLeft || "—" %></div></div>
+    </div>
+  </div></div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card"><div class="card-body"><div class="text-muted">Estimated value</div><div class="h4"><%= Number(pnl.current_value || 0).toFixed(2) %></div></div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body"><div class="text-muted">Estimated profit or loss</div><div class="h4"><%= Number(pnl.profit_loss || 0).toFixed(2) %></div></div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body"><div class="text-muted">Estimated return</div><div class="h4"><%= Number(pnl.return_percentage || 0).toFixed(2) %>%</div></div></div></div>
+  </div>
+  <p class="small text-muted">These figures are calculated from the latest stored instrument price and the application's trade record. They are estimates, not confirmation of an executed order or a guaranteed return.</p>
+  <div class="card"><div class="card-header"><strong>Other trades for this market</strong></div><div class="card-body">
+    <% if (relatedTrades && relatedTrades.length) { %>
+      <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Trade</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+        <% for (const related of relatedTrades) { %><tr>
+          <td><a href="/dashboard/trade/monitor/<%= related.id %>">#<%= related.id %></a></td>
+          <td><%= related.type || "—" %></td><td><%= Number(related.amount || 0).toFixed(2) %></td><td><%= related.active || "—" %></td>
+        </tr><% } %>
+      </tbody></table></div>
+    <% } else { %><p class="text-muted mb-0">No other trades for this market.</p><% } %>
+  </div></div>
+</div>

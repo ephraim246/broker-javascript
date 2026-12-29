@@ -1,0 +1,35 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title">Create trading bot</h1>
+        <a class="btn btn-outline-secondary" href="/admin/bots">Back to bots</a>
+      </div>
+      <% if (flash?.message) { %><div class="alert alert-danger"><%= flash.message %></div><% } %>
+      <div class="card">
+        <div class="card-header"><div class="card-title">New bot details</div></div>
+        <form action="/admin/bots/create" method="post">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6 form-group"><label>Bot name</label><input class="form-control" name="name" maxlength="150" required></div>
+              <div class="col-md-6 form-group"><label>Trading market</label><select class="form-control" name="bot_type" required><option value="">Select market</option><% for (const type of (botTypes || [])) { %><option value="<%= type %>"><%= type[0].toUpperCase() + type.slice(1) %></option><% } %></select></div>
+              <div class="col-md-12 form-group"><label>Description (at least 50 characters)</label><textarea class="form-control" name="description" rows="4" minlength="50" required></textarea></div>
+              <div class="col-md-6 form-group"><label>Minimum investment</label><input class="form-control" type="number" name="min_investment" min="0.01" step="0.01" value="100" required></div>
+              <div class="col-md-6 form-group"><label>Maximum investment</label><input class="form-control" type="number" name="max_investment" min="0.01" step="0.01" value="10000" required></div>
+              <div class="col-md-6 form-group"><label>Daily profit minimum (%)</label><input class="form-control" type="number" name="daily_profit_min" min="0.01" max="100" step="0.01" value="0.5" required></div>
+              <div class="col-md-6 form-group"><label>Daily profit maximum (%)</label><input class="form-control" type="number" name="daily_profit_max" min="0.01" max="100" step="0.01" value="3" required></div>
+              <div class="col-md-6 form-group"><label>Success rate (%)</label><input class="form-control" type="number" name="success_rate" min="50" max="99" value="85" required></div>
+              <div class="col-md-6 form-group"><label>Duration (days)</label><input class="form-control" type="number" name="duration_days" min="1" max="365" value="30" required></div>
+              <div class="col-md-6 form-group"><label>Status</label><select class="form-control" name="status" required><option value="active">Active</option><option value="inactive">Inactive</option><option value="maintenance">Maintenance</option></select></div>
+              <div class="col-md-12 form-group"><label>Trading pairs</label><input class="form-control" name="trading_pairs" placeholder="EUR/USD" required><small class="form-text text-muted">Enter one pair, for example EUR/USD. Additional pairs can be added later.</small></div>
+            </div>
+          </div>
+          <div class="card-action"><button type="submit" class="btn btn-success">Create bot</button><a href="/admin/bots" class="btn btn-secondary">Cancel</a></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

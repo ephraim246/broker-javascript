@@ -1,0 +1,96 @@
+import multer from "multer";
+import path from "node:path";
+import fs from "node:fs";
+import { randomBytes } from "node:crypto";
+import { getPool } from "../database/pool.js";
+import { sendUserNotificationEmail } from "../services/mailer.js";
+
+const uploadDir = path.resolve("storage/private/kyc");
+fs.mkdirSync(uploadDir, { recursive: true });
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, uploadDir),
+  filename: (_req, file, cb) => cb(null, randomBytes(18).toString("hex") + (file.mimetype === "image/png" ? ".png" : ".jpg"))
+});
+export const uploadKycDocuments = multer({
+  storage,
+  limits: { fileSize: 5_000_000 },
+  fileFilter: (_req, file, cb) => {
+    const allowed = ["image/jpeg", "image/png"];
+    cb(allowed.includes(file.mimetype) ? null : new Error("Only JPEG, JPG, and PNG documents are accepted."), allowed.includes(file.mimetype));
+  }
+}).fields([{ name: "frontimg", maxCount: 1 }, { name: "backimg", maxCount: 1 }]);
+
+export async function submitKyc(req, res, next) {
+  const front = req.files?.frontimg?.[0];
+  const back = req.files?.backimg?.[0];
+  const cleanup = () => [front, back].filter(Boolean).forEach(file => fs.unlink(path.join(uploadDir, file.filename), () => {}));
+  let connection;
+  let transactionStarted = false;
+  try {
+    const fields = ["first_name", "last_name", "email", "phone_number", "dob", "address", "city", "state", "country", "document_type"];
+    for (const field of fields) {
+      if (!String(req.body[field] || "").trim()) {
+        cleanup();
+        req.session.flash = { message: "Please complete all required identity-verification fields." };
+        return res.redirect("/dashboard/kyc-form");
+      }
+    }
+    if (String(req.body.first_name || "").trim().length > 255) {
+      cleanup();
+      req.session.flash = { message: "First name must not exceed 255 characters." };
+      return res.redirect("/dashboard/kyc-form");
+    }
+    if (!front || !back) {
+      cleanup();
+      req.session.flash = { message: "Upload both the front and back of your identity document." };
+      return res.redirect("/dashboard/kyc-form");
+    }
+    connection = await getPool().getConnection();
+    try {
+      await connection.beginTransaction();
+      transactionStarted = true;
+      const [[existing]] = await connection.query("SELECT id FROM kycs WHERE email = ? LIMIT 1 FOR UPDATE", [req.body.email.trim()]);
+      if (existing) throw new Error("This email address has already been used for a KYC application.");
+      const [created] = await connection.query(
+        "INSERT INTO kycs (user_id, first_name, last_name, email, phone_number, dob, social_media, address, city, state, country, document_type, frontimg, backimg, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Under review', NOW(), NOW())",
+        [req.user.id, req.body.first_name.trim(), req.body.last_name.trim(), req.body.email.trim(), req.body.phone_number.trim(), req.body.dob.trim(), req.body.social_media?.trim() || "Not provided", req.body.address.trim(), req.body.city.trim(), req.body.state.trim(), req.body.country.trim(), req.body.document_type.trim(), "kyc/" + front.filename, "kyc/" + back.filename]
+      );
+      await connection.query("UPDATE users SET kyc_id = ?, account_verify = 'Under review', updated_at = NOW() WHERE id = ?", [created.insertId, req.user.id]);
+      await connection.commit();
+      transactionStarted = false;
+    } catch (error) {
+      if (transactionStarted) {
+        await connection.rollback();
+        transactionStarted = false;
+      }
+      cleanup();
+      if (error.code === "ER_DUP_ENTRY") {
+        req.session.flash = { message: "This email address has already been used for a KYC application." };
+        return res.redirect("/dashboard/kyc-form");
+      }
+      throw error;
+    }
+    try {
+      const [[settings]] = await getPool().query("SELECT site_name, contact_email, site_address FROM settings WHERE id = 1 LIMIT 1");
+      if (settings?.contact_email) {
+        await sendUserNotificationEmail({
+          to: settings.contact_email,
+          name: "Administrator",
+          subject: "Identity Verification Request from " + req.user.name,
+          message: req.user.name + " (" + req.user.email + ") submitted a KYC application. Review it in the admin dashboard: " + String(settings.site_address || "").replace(/\/$/, "") + "/admin/dashboard/kyc-applications"
+        });
+      }
+    } catch (mailError) {
+      console.error("KYC admin notification email failed:", mailError.message);
+    }
+    req.session.flash = { success: "Your identity-verification application was submitted and is under review." };
+    return res.redirect("/dashboard/kyc-form");
+  } catch (error) {
+    if (connection && transactionStarted) {
+      try { await connection.rollback(); } catch (rollbackError) { error.rollbackError = rollbackError; }
+    }
+    next(error);
+  } finally {
+    if (connection) connection.release();
+  }
+}

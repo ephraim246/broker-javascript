@@ -1,0 +1,211 @@
+﻿<%
+layout("layouts/dasht");
+const money = function(value) { return Number(value || 0).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}); };
+const currency = user?.currency || settings?.currency || "$";
+const history = Array.isArray(t_history) ? t_history : [];
+%>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">Welcome back, <%= user?.name || user?.username || "User" %></h2>
+    <p class="muted mb-0">Your investment dashboard overview</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="/dashboard/deposits" class="btn btn-accent"><i class="fa-solid fa-plus me-1"></i> Deposit</a>
+    <a href="/dashboard/withdrawals" class="btn btn-outline-light"><i class="fa-solid fa-arrow-up-from-bracket me-1"></i> Withdraw</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon"><i class="fa-solid fa-wallet"></i></div>
+      <div class="stat-label">Account Balance</div>
+      <div class="stat-value"><%= currency %><%= money(user?.account_bal) %></div>
+      <div class="small muted mt-2">Available account balance</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon"><i class="fa-solid fa-arrow-down"></i></div>
+      <div class="stat-label">Total Deposits</div>
+      <div class="stat-value"><%= currency %><%= money(deposited) %></div>
+      <div class="small muted mt-2">Processed deposits</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon"><i class="fa-solid fa-arrow-up"></i></div>
+      <div class="stat-label">Total Withdrawals</div>
+      <div class="stat-value"><%= currency %><%= money(total_withdrawal) %></div>
+      <div class="small muted mt-2">Processed withdrawals</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+      <div class="stat-label">Trading Accounts</div>
+      <div class="stat-value"><%= Number(trading_accounts || 0) %></div>
+      <div class="small muted mt-2">Your trading accounts</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-8">
+    <div class="panel h-100">
+      <div class="panel-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h5 class="fw-bold mb-1">Investment Overview</h5>
+            <div class="small muted">Your account at a glance</div>
+          </div>
+          <span class="badge text-bg-success">Account active</span>
+        </div>
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="p-3 rounded-3" style="background:#17243a">
+              <div class="small muted">Bitcoin equivalent</div>
+              <div class="fw-bold fs-5 mt-2"><%= typeof btcBalance !== "undefined" && btcBalance !== null ? Number(btcBalance).toFixed(8) + " BTC" : "Unavailable" %></div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-3 rounded-3" style="background:#17243a">
+              <div class="small muted">Membership plan</div>
+              <div class="fw-bold fs-5 mt-2"><%= mem_plan?.name || mem_plan?.title || "No active plan" %></div>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a href="/dashboard/buy-plan" class="btn btn-accent">Explore investment plans</a>
+          <a href="/dashboard/myplans/All" class="btn btn-outline-light">My investments</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="panel h-100">
+      <div class="panel-body">
+        <h5 class="fw-bold mb-3">Quick Actions</h5>
+        <a href="/dashboard/deposits" class="side-link"><i class="fa-solid fa-circle-plus"></i> Make a deposit</a>
+        <a href="/dashboard/withdrawals" class="side-link"><i class="fa-solid fa-money-bill-transfer"></i> Withdraw funds</a>
+        <a href="/dashboard/asset-balance" class="side-link"><i class="fa-brands fa-bitcoin"></i> Exchange crypto</a>
+        <a href="/dashboard/accounthistory" class="side-link"><i class="fa-solid fa-clock-rotate-left"></i> Account history</a>
+        <a href="/dashboard/account-settings" class="side-link"><i class="fa-solid fa-gear"></i> Account settings</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel mb-4">
+  <div class="panel-body">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <div>
+        <h5 class="fw-bold mb-1">Market Overview</h5>
+        <div class="small muted">Live market information</div>
+      </div>
+      <a href="/dashboard/trade" class="btn btn-sm btn-outline-light">Open trading</a>
+    </div>
+    <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js" async>
+      {
+        "width":"100%",
+        "height":350,
+        "symbolsGroups":[
+          {"name":"Crypto","symbols":[{"name":"BINANCE:BTCUSDT","displayName":"Bitcoin"},{"name":"BINANCE:ETHUSDT","displayName":"Ethereum"},{"name":"BINANCE:BNBUSDT","displayName":"BNB"}]},
+          {"name":"Forex","symbols":[{"name":"FX:EURUSD","displayName":"EUR/USD"},{"name":"FX:GBPUSD","displayName":"GBP/USD"},{"name":"FX:USDJPY","displayName":"USD/JPY"}]}
+        ],
+        "showSymbolLogo":true,
+        "colorTheme":"dark",
+        "isTransparent":true,
+        "locale":"en"
+      }
+      </script>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="panel p-3">
+      <div class="small muted mb-2">Bitcoin</div>
+      <div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>{"symbol":"BINANCE:BTCUSDT","width":"100%","height":"180","locale":"en","dateRange":"1D","colorTheme":"dark","isTransparent":true,"autosize":true}</script></div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="panel p-3">
+      <div class="small muted mb-2">Ethereum</div>
+      <div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>{"symbol":"BINANCE:ETHUSDT","width":"100%","height":"180","locale":"en","dateRange":"1D","colorTheme":"dark","isTransparent":true,"autosize":true}</script></div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="panel p-3">
+      <div class="small muted mb-2">EUR/USD</div>
+      <div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>{"symbol":"FX:EURUSD","width":"100%","height":"180","locale":"en","dateRange":"1D","colorTheme":"dark","isTransparent":true,"autosize":true}</script></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-body">
+        <h5 class="fw-bold mb-3">Latest Trades</h5>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead><tr><th>Trade</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+            <% if (history.length) { %>
+              <% for (const trade of history) { %>
+                <tr>
+                  <td><span class="fw-semibold"><%= trade.plan || trade.type || "Trade" %></span></td>
+                  <td><%= currency %><%= money(trade.amount) %></td>
+                  <td>
+                    <% if (trade.type === "WIN") { %><span class="badge text-bg-success">WIN</span>
+                    <% } else if (trade.type === "LOSE") { %><span class="badge text-bg-danger">LOSE</span>
+                    <% } else { %><span class="badge text-bg-primary"><%= trade.type || "Trade" %></span><% } %>
+                  </td>
+                  <td class="small muted"><%= trade.created_at ? new Date(trade.created_at).toLocaleDateString() : "—" %></td>
+                </tr>
+              <% } %>
+            <% } else { %>
+              <tr><td colspan="4" class="text-center muted py-4">No recent trades found.</td></tr>
+            <% } %>
+            </tbody>
+          </table>
+        </div>
+        <a href="/dashboard/tradinghistory" class="btn btn-sm btn-outline-light">View trading history</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-body">
+        <h5 class="fw-bold mb-2">Referrals</h5>
+        <p class="muted small">Share your referral link with your network.</p>
+        <a href="/dashboard/referuser" class="btn btn-accent mb-3">Referral information</a>
+        <label class="small muted mb-2" for="referralLink">Your referral link</label>
+        <div class="input-group">
+          <input id="referralLink" class="form-control" value="<%= user?.ref_link || "" %>" readonly>
+          <button class="btn btn-outline-light" type="button" onclick="navigator.clipboard.writeText(document.getElementById('referralLink').value)">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-body">
+    <h5 class="fw-bold mb-3">Market News</h5>
+    <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" async>
+      {"feedMode":"all_symbols","colorTheme":"dark","isTransparent":true,"displayMode":"compact","width":"100%","height":"400","locale":"en"}
+      </script>
+    </div>
+  </div>
+</div>

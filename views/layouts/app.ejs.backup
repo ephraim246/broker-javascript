@@ -1,0 +1,230 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title || "Admin" %> | <%= settings?.site_name || "Broker" %></title>
+  <link rel="icon" href="<%= settings?.favicon || "" %>">
+  <link rel="stylesheet" href="/dash/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/dash/css/atlantis.min.css">
+  <link rel="stylesheet" href="/dash/css/fonts.min.css">
+  <link rel="stylesheet" href="/dash/css/demo.css">
+  <link rel="stylesheet" href="/dash/css/customs.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    body{background:#f4f6f9}
+    .main-panel{min-height:100vh}
+    .main-header .logo-header{background:#172033!important}
+    .main-header .navbar-header{background:#172033!important}
+    .main-header .navbar-header .nav-link{opacity:.9}
+    .main-header .navbar-header .nav-link:hover{opacity:1}
+    .sidebar{background:#172033}
+    .sidebar .nav-primary>.nav-item>a{color:#d7deea}
+    .content{padding-bottom:2rem}
+    .page-inner{padding-top:1.5rem}
+    @media(max-width:768px){.main-header .navbar-header .container-fluid{flex-wrap:wrap;gap:.5rem}}
+  
+/* MOBILE RESPONSIVE SIDEBAR AND CONTENT */
+@media (max-width: 991px) {
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden !important;
+  }
+
+  .wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .main-panel {
+    width: 100% !important;
+    min-height: 100vh;
+    margin-left: 0 !important;
+    overflow-x: clip;
+  }
+
+  .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: min(280px, 85vw) !important;
+    z-index: 1100 !important;
+    transform: translateX(-105%);
+    transition: transform .25s ease;
+    overflow-y: auto !important;
+    visibility: visible !important;
+  }
+
+  body.admin-sidebar-open .sidebar {
+    transform: translateX(0);
+  }
+
+  .admin-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.55);
+    z-index: 1090;
+  }
+
+  body.admin-sidebar-open .admin-sidebar-backdrop {
+    display: block;
+  }
+
+  .main-header,
+  .main-panel,
+  .content,
+  .page-inner {
+    max-width: 100%;
+  }
+
+  .content {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  .page-inner {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .main-header .navbar-header .container-fluid {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .main-header .navbar-header .container-fluid > .d-flex {
+    display: none !important;
+  }
+
+  .main-header .navbar-header .navbar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+
+  .main-header .logo-header .sidenav-toggler {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .table-responsive {
+    max-width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .content img,
+  .content video,
+  .content iframe {
+    max-width: 100%;
+  }
+
+  .row > [class*="col-"] {
+    min-width: 0;
+  }
+}
+@media (max-width: 768px) {
+    .main-panel .content {
+        padding-left: 18px !important;
+        padding-right: 18px !important;
+    }
+
+    .main-panel .page-inner {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .admin-deposits-mobile {
+        padding: 0 3px;
+        box-sizing: border-box;
+    }
+
+    .admin-deposit-card {
+        padding: 22px !important;
+        margin-bottom: 20px !important;
+        box-sizing: border-box;
+    }
+
+    .admin-deposit-card .deposit-detail {
+        padding: 11px 0;
+        gap: 14px;
+    }
+
+    .admin-deposit-card .deposit-actions {
+        gap: 10px;
+        padding-top: 15px;
+    }
+}
+</style>
+</head>
+<body>
+  <div class="wrapper">
+    <%- body %>
+  </div>
+  <script src="/dash/js/core/jquery.3.2.1.min.js"></script>
+  <script src="/dash/js/core/popper.min.js"></script>
+  <script src="/dash/js/core/bootstrap.min.js"></script>
+  <script src="/dash/js/plugin/jquery-scrollbar/jquery.scrollbar.min.js"></script>
+  <script src="/dash/js/plugin/sweetalert/sweetalert.min.js"></script>
+  <script src="/dash/js/plugin/webfont/webfont.min.js"></script>
+  <script src="/dash/js/atlantis.min.js"></script>
+  <script>
+    if (window.WebFont) {
+      WebFont.load({google:{families:["Lato:300,400,700,900"]},active:function(){document.documentElement.classList.add("fonts-loaded");}});
+    }
+  </script>
+<script>
+(function () {
+    var button = document.querySelector(".admin-mobile-menu-toggle");
+    var sidebar = document.querySelector(".sidebar");
+
+    if (!button || !sidebar) return;
+
+    var backdrop = document.querySelector(".admin-sidebar-backdrop");
+
+    if (!backdrop) {
+        backdrop = document.createElement("div");
+        backdrop.className = "admin-sidebar-backdrop";
+        document.body.appendChild(backdrop);
+    }
+
+    function closeSidebar() {
+        document.body.classList.remove("admin-sidebar-open");
+        button.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleSidebar() {
+        var isOpen = document.body.classList.toggle("admin-sidebar-open");
+        button.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    button.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        toggleSidebar();
+    });
+
+    backdrop.addEventListener("click", closeSidebar);
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeSidebar();
+    });
+
+    sidebar.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", closeSidebar);
+    });
+
+    window.addEventListener("resize", function () {
+        if (window.innerWidth > 991) closeSidebar();
+    });
+})();
+</script>
+</body>
+</html>
+
+

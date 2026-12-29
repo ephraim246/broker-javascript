@@ -1,0 +1,247 @@
+import { shouldConsumeWithdrawalOtp, isWithdrawalOtpValid } from "../services/withdrawalAccounting.js";
+import { loginAttemptKey, loginThrottleStatus, recordFailedLogin } from "../services/loginRateLimiter.js";
+import { randomBytes, randomInt } from "node:crypto";
+import { getPool } from "../database/pool.js";
+import { createCoinPaymentsWithdrawal } from "../services/coinpayments.js";
+import { sendUserNotificationEmail } from "../services/mailer.js";
+
+
+function message(req, key, value) {
+  req.session.flash = { [key]: value };
+}
+
+export async function requestWithdrawalOtp(req, res, next) {
+  try {
+    const [rows] = await getPool().query(
+      "SELECT id, name, email, sendotpemail FROM users WHERE id = ? LIMIT 1",
+      [req.user.id]
+    );
+    const user = rows[0];
+    if (!user) {
+      message(req, "message", "Your account could not be found.");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
+    if (user.sendotpemail !== "Yes") {
+      message(req, "message", "Email OTP verification is not enabled for your account.");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
+    const otpAttemptKey = loginAttemptKey("withdrawal-otp:" + req.user.id, req.ip);
+    const otpThrottle = loginThrottleStatus(otpAttemptKey);
+    if (!otpThrottle.allowed) {
+      message(req, "message", "Too many OTP requests. Please try again in " + otpThrottle.retryAfterSeconds + " seconds.");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
+    recordFailedLogin(otpAttemptKey);
+
+    const code = Array.from({ length: 5 }, () => {
+      const alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      return alphabet[randomInt(alphabet.length)];
+    }).join("");
+
+    await getPool().query(
+      "UPDATE users SET withdrawotp = ?, updated_at = NOW() WHERE id = ?",
+      [code, user.id]
+    );
+    req.session.withdrawalOtpExpiresAt = Date.now() + 10 * 60 * 1000;
+
+    await sendUserNotificationEmail({
+      to: user.email,
+      name: user.name,
+      subject: "OTP Request",
+      message: "You have initiated a withdrawal request. Use this OTP to complete your request: " + code
+    });
+    message(req, "success", "Your withdrawal OTP has been sent to your email.");
+    return res.redirect("/dashboard/withdraw-funds");
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function verifyWithdrawalCode(req, res, next) {
+  try {
+    const [settingsRows] = await getPool().query("SELECT contact_email FROM settings WHERE id = 1 LIMIT 1");
+    const [users] = await getPool().query("SELECT id, user_withdrawalcode FROM users WHERE id = ? LIMIT 1", [req.user.id]);
+    const user = users[0];
+    if (!user || !String(req.body.withdrawal_code || "").trim() || String(req.body.withdrawal_code).trim() !== String(user.user_withdrawalcode || "").trim()) {
+      message(req, "message", "Withdrawal Code is incorrect. Please contact " + (settingsRows[0]?.contact_email || "support") + " for assistance.");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
+    await getPool().query("UPDATE users SET withdrawal_code = 'off' WHERE id = ?", [req.user.id]);
+    message(req, "success", "Withdrawal Code is correct. You can now continue with your withdrawal transaction.");
+    return res.redirect("/dashboard/withdraw-funds");
+  } catch (error) { next(error); }
+}
+
+export async function completeWithdrawal(req, res, next) {
+  const connection = await getPool().getConnection();
+  try {
+    const amount = Number(req.body.amount);
+    const methodName = String(req.body.method || "").trim();
+    if (!Number.isFinite(amount) || amount <= 0 || !methodName) {
+      message(req, "message", "Enter a valid withdrawal amount and payment method.");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
+
+    await connection.beginTransaction();
+    const [[user]] = await connection.query("SELECT * FROM users WHERE id = ? FOR UPDATE", [req.user.id]);
+    const [[settings]] = await connection.query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
+    const [[method]] = await connection.query("SELECT * FROM wdmethods WHERE name = ? AND (type = 'withdrawal' OR type = 'both') AND status = 'enabled' LIMIT 1", [methodName]);
+
+    if (!user || !method || !settings) {
+      await connection.rollback();
+      message(req, "message", "The selected withdrawal method is unavailable.");
+      return res.redirect("/dashboard/withdrawals");
+    }
+
+
+    if (settings.enable_kyc === "yes" && user.account_verify !== "Verified") {
+      await connection.rollback();
+      message(req, "message", "Your account must be verified before you can make a withdrawal.");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
+    if (user.sendotpemail === "Yes" && !isWithdrawalOtpValid({
+      expected: user.withdrawotp,
+      supplied: req.body.otpcode,
+      expiresAt: req.session.withdrawalOtpExpiresAt
+    })) {
+      await connection.rollback();
+      message(req, "message", "OTP is incorrect. Please recheck the code.");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
+
+    const feeValue = Number(method.charges_amount || 0);
+    const charges = method.charges_type === "percentage" ? amount * feeValue / 100 : feeValue;
+    const totalDebit = amount + charges;
+    const balance = Number(user.account_bal || 0);
+    if (balance < totalDebit) {
+      await connection.rollback();
+      message(req, "message", "Sorry, your account balance is insufficient for this request.");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
+    if (amount < Number(method.minimum || 0)) {
+      await connection.rollback();
+      message(req, "message", "The minimum amount you can withdraw is " + (settings.currency || "") + method.minimum + ".");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
+    if (method.maximum && Number(method.maximum) > 0 && amount > Number(method.maximum)) {
+      await connection.rollback();
+      message(req, "message", "The maximum amount you can withdraw using this method is " + (settings.currency || "") + method.maximum + ".");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
+
+    const updates = [];
+    const values = [];
+    let payDetails = "";
+    if (methodName === "Bitcoin" || methodName === "Ethereum" || methodName === "Litecoin" || methodName === "USDT") {
+      const column = { Bitcoin: "btc_address", Ethereum: "eth_address", Litecoin: "ltc_address", USDT: "usdt_address" }[methodName];
+      payDetails = String(req.body.details || "").trim();
+      if (!payDetails) {
+        await connection.rollback();
+        message(req, "message", "Enter your wallet address.");
+        return res.redirect("/dashboard/withdraw-funds");
+      }
+      updates.push(column + " = ?");
+      values.push(payDetails);
+    } else if (methodName === "Bank Transfer") {
+      const bankName = String(req.body.bank_name || "").trim();
+      const accountName = String(req.body.account_name || "").trim();
+      const accountNo = String(req.body.account_no || "").trim();
+      const swiftCode = String(req.body.swiftcode || "").trim();
+      if (!bankName || !accountName || !accountNo) {
+        await connection.rollback();
+        message(req, "message", "Enter your bank name, account name, and account number.");
+        return res.redirect("/dashboard/withdraw-funds");
+      }
+      updates.push("bank_name = ?", "account_name = ?", "account_number = ?", "swift_code = ?");
+      values.push(bankName, accountName, accountNo, swiftCode);
+      payDetails = JSON.stringify({ bank_name: bankName, account_name: accountName, account_number: accountNo, swift_code: swiftCode });
+    } else {
+      payDetails = String(req.body.details || "").trim();
+      if (!payDetails) {
+        await connection.rollback();
+        message(req, "message", "Enter the payment details required by this method.");
+        return res.redirect("/dashboard/withdraw-funds");
+      }
+    }
+
+    const autoCoin = { Bitcoin: "BTC", Ethereum: "ETH", Litecoin: "LTC", USDT: "USDT.TRC20" }[methodName];
+    const automaticCrypto = settings.withdrawal_option === "auto" && method.methodtype === "crypto" && Boolean(autoCoin);
+    let gatewayResult = null;
+
+    if (automaticCrypto) {
+      gatewayResult = await createCoinPaymentsWithdrawal({
+        amount,
+        coin: autoCoin,
+        address: payDetails,
+        currency2: settings.s_currency,
+        addTxFee: true
+      });
+    }
+
+    if (settings.deduction_option === "userRequest") {
+      updates.push("account_bal = ?");
+      values.push(balance - totalDebit);
+    }
+    // A successfully submitted withdrawal consumes its email OTP in either deduction mode.
+    if (shouldConsumeWithdrawalOtp(user.sendotpemail)) updates.push("withdrawotp = NULL");
+    if (updates.length) {
+      values.push(user.id);
+      await connection.query("UPDATE users SET " + updates.join(", ") + ", updated_at = NOW() WHERE id = ?", values);
+    }
+
+    // CoinPayments is created with auto_confirm=0, so submission is not proof of payout.
+    // Keep it pending until an administrator verifies completion in CoinPayments.
+    const withdrawalStatus = "Pending";
+    const withdrawalMode = automaticCrypto ? autoCoin + " CoinPayments" : methodName;
+    const withdrawalTxnId = gatewayResult?.transactionId || randomBytes(12).toString("hex");
+    const [created] = await connection.query(
+      "INSERT INTO withdrawals (txn_id, user, amount, to_deduct, status, payment_mode, paydetails, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())",
+      [withdrawalTxnId, user.id, String(amount), String(totalDebit), withdrawalStatus, withdrawalMode, payDetails]
+    );
+
+    if (automaticCrypto) {
+      await connection.query(
+        "INSERT INTO cp_transactions (txn_id, item_name, type, amount_paid, user_id, status, currency1, currency2, created_at, updated_at) VALUES (?, 'Funds withdrawal', 'Withdrawal', ?, ?, ?, 'USD', ?, NOW(), NOW())",
+        [gatewayResult.transactionId, String(amount), user.id, gatewayResult.status ?? "pending", autoCoin]
+      );
+    }
+
+    const withdrawalId = created.insertId;
+    const userNotification = automaticCrypto
+      ? "Your automatic crypto withdrawal of " + (settings.currency || "") + amount + " was submitted to CoinPayments. Gateway transaction: " + gatewayResult.transactionId
+      : "Your withdrawal request of " + (settings.currency || "") + amount + " has been received and is awaiting processing.";
+    await connection.query(
+      "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) VALUES (?, NULL, 'Withdrawal Request Received', ?, 'withdrawal', 0, ?, ?, NOW(), NOW())",
+      [user.id, userNotification, withdrawalId, "App\\Models\\Withdrawal"]
+    );
+    await connection.query(
+      "INSERT INTO notifications (user_id, admin_id, title, message, type, is_read, source_id, source_type, created_at, updated_at) SELECT NULL, id, 'New Withdrawal Request', ?, 'withdrawal', 0, ?, ?, NOW(), NOW() FROM admins",
+      ["A withdrawal request of " + (settings.currency || "") + amount + " was submitted by " + user.name + ".", withdrawalId, "App\\Models\\Withdrawal"]
+    );
+
+    await connection.commit();
+    delete req.session.withdrawalOtpExpiresAt;
+    const emailText = automaticCrypto
+      ? "Your withdrawal request was submitted to CoinPayments. Transaction ID: " + gatewayResult.transactionId
+      : "Your withdrawal request of " + (settings.currency || "") + amount + " has been received and is awaiting processing.";
+    try {
+      await Promise.all([
+        sendUserNotificationEmail({ to: settings.contact_email, name: "Administrator", subject: "Withdrawal Request", message: user.name + " submitted a withdrawal request for " + (settings.currency || "") + amount + "." }),
+        sendUserNotificationEmail({ to: user.email, name: user.name, subject: "Successful Withdrawal Request", message: emailText })
+      ]);
+    } catch (mailError) {
+      console.error("Withdrawal request email failed:", mailError.message);
+    }
+    message(req, "success", automaticCrypto
+      ? "Your automatic crypto withdrawal was submitted to CoinPayments. Transaction ID: " + gatewayResult.transactionId
+      : "Your withdrawal request #" + withdrawalId + " has been submitted and is pending processing.");
+
+    return req.session.save((sessionError) => {
+      if (sessionError) return next(sessionError);
+      return res.redirect("/dashboard/withdrawals");
+    });
+  } catch (error) {
+    try { await connection.rollback(); } catch {}
+    next(error);
+  } finally { connection.release(); }
+}

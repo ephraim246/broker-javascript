@@ -1,0 +1,53 @@
+<% layout("layouts/app") -%>
+<div class="mt-2"><% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+<% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+<% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %></div>
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h4 class="card-title">User Investment Plans</h4>
+    <a href="/admin/plans" class="btn btn-primary btn-sm">Manage Plans</a>
+  </div>
+  <div class="card-body">
+    <form method="GET" action="/admin/user-plans" class="row g-3 mb-4">
+      <div class="col-md-4">
+        <label class="form-label">Status</label>
+        <select class="form-control" name="status">
+          <option value="all" <%= filters.status === "all" ? "selected" : "" %>>All statuses</option>
+          <% for (const status of ["pending","active","completed","cancelled"]) { %>
+            <option value="<%= status %>" <%= filters.status === status ? "selected" : "" %>><%= status.charAt(0).toUpperCase()+status.slice(1) %></option>
+          <% } %>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">User ID</label>
+        <input class="form-control" type="number" min="1" name="user_id" value="<%= filters.user_id %>" placeholder="User ID">
+      </div>
+      <div class="col-md-4 d-flex align-items-end gap-2">
+        <button class="btn btn-primary" type="submit">Filter</button>
+        <a class="btn btn-light" href="/admin/user-plans">Reset</a>
+      </div>
+    </form>
+    <div class="table-responsive">
+      <table class="table table-striped table-bordered">
+        <thead><tr><th>ID</th><th>User</th><th>Plan</th><th>Invested</th><th>Current value</th><th>Paid out</th><th>Status</th><th>Created</th><th></th></tr></thead>
+        <tbody>
+        <% for (const item of (userPlans || [])) { %>
+          <tr>
+            <td><%= item.id %></td>
+            <td><%= item.user_name || "User #"+item.user_id %><br><small><%= item.user_email || "" %></small></td>
+            <td><%= item.plan_name || "Plan #"+item.plan_id %></td>
+            <td><%= Number(item.invested_amount || item.amount || 0).toFixed(2) %></td>
+            <td><%= Number(item.current_value || 0).toFixed(2) %></td>
+            <td><%= Number(item.total_paid_amount || 0).toFixed(2) %></td>
+            <td><span class="badge <%= item.status === "active" ? "bg-success" : item.status === "pending" ? "bg-warning" : item.status === "completed" ? "bg-info" : "bg-danger" %>"><%= item.status || "unknown" %></span></td>
+            <td><%= item.created_at ? new Date(item.created_at).toLocaleString() : "—" %></td>
+            <td><a class="btn btn-info btn-sm" href="/admin/user-plans/<%= item.id %>">Details</a></td>
+          </tr>
+        <% } %>
+        <% if (!userPlans || !userPlans.length) { %><tr><td colspan="9" class="text-center">No investment plans found.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted mb-0">Showing up to 500 records.</p>
+  </div>
+</div>

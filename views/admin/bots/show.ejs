@@ -1,0 +1,54 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div><h1 class="page-title"><%= bot.name %></h1><p class="text-muted"><%= bot.bot_type %> trading bot</p></div>
+        <div class="d-flex gap-2"><a class="btn btn-outline-primary" href="/admin/bots/<%= bot.id %>/edit">Edit</a><a class="btn btn-outline-secondary" href="/admin/bots">Back to bots</a></div>
+      </div>
+      <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+      <div class="card shadow p-4 mb-4">
+        <p><%= bot.description %></p>
+        <div class="row">
+          <div class="col-md-3"><strong>Status</strong><p><%= bot.status %></p></div>
+          <div class="col-md-3"><strong>Investment range</strong><p><%= number_format(bot.min_investment,2) %> – <%= number_format(bot.max_investment,2) %></p></div>
+          <div class="col-md-3"><strong>Daily profit range</strong><p><%= bot.daily_profit_min %>% – <%= bot.daily_profit_max %>%</p></div>
+          <div class="col-md-3"><strong>Success rate</strong><p><%= bot.success_rate %>%</p></div>
+          <div class="col-md-3"><strong>Duration</strong><p><%= bot.duration_days %> days</p></div>
+          <div class="col-md-3"><strong>Trading pairs</strong><p><%= Array.isArray(bot.trading_pairs) ? bot.trading_pairs.join(", ") : (bot.trading_pairs || "N/A") %></p></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Investors</p><h3><%= Number(stats.investor_count || 0) %></h3></div></div></div>
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Active investments</p><h3><%= Number(stats.active_investments || 0) %></h3></div></div></div>
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Total invested</p><h3><%= number_format(stats.total_investments || 0,2) %></h3></div></div></div>
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Reported profit / loss</p><h3><%= number_format(stats.total_profit || 0,2) %> / <%= number_format(stats.total_loss || 0,2) %></h3></div></div></div>
+      </div>
+      <div class="card shadow p-4">
+        <h2 class="h4 mb-3">Recent investments</h2>
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead><tr><th>User</th><th>Invested</th><th>Current balance</th><th>Profit</th><th>Loss</th><th>Status</th><th>Started</th><th>Expires</th></tr></thead>
+            <tbody>
+              <% for (const investment of (investments || [])) { %>
+                <tr>
+                  <td><%= investment.user_name || "User deleted" %><div class="small text-muted"><%= investment.user_email || "" %></div></td>
+                  <td><%= number_format(investment.investment_amount,2) %></td>
+                  <td><%= number_format(investment.current_balance,2) %></td>
+                  <td><%= number_format(investment.total_profit,2) %></td>
+                  <td><%= number_format(investment.total_loss,2) %></td>
+                  <td><%= investment.status %></td>
+                  <td><%= investment.started_at ? new Date(investment.started_at).toLocaleString() : "N/A" %></td>
+                  <td><%= investment.expires_at ? new Date(investment.expires_at).toLocaleString() : "N/A" %></td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (!investments || investments.length === 0) { %><p class="text-muted text-center py-4">No investments have been made in this bot.</p><% } %>
+      </div>
+    </div>
+  </div>
+</div>

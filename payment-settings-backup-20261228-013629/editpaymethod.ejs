@@ -1,0 +1,27 @@
+<% layout("layouts/app") -%>
+<%- include("../../topmenu") %>
+<%- include("../../sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <h1 class="title1">Edit payment method</h1>
+  <form method="post" action="/admin/dashboard/update-method" enctype="multipart/form-data" class="card p-4">
+    <input type="hidden" name="id" value="<%= method.id %>">
+    <div class="form-group"><label>Name</label><input class="form-control" name="name" value="<%= method.name || '' %>" required></div>
+    <div class="form-group"><label>Minimum</label><input class="form-control" type="number" min="0" step="0.01" name="minimum" value="<%= method.minimum || 0 %>" required></div>
+    <div class="form-group"><label>Maximum</label><input class="form-control" type="number" min="0" step="0.01" name="maximum" value="<%= method.maximum || 0 %>" required></div>
+    <div class="form-group"><label>Charges</label><input class="form-control" type="number" min="0" step="0.01" name="charges" value="<%= method.charges_amount || 0 %>" required></div>
+    <div class="form-group"><label>Charges type</label><select class="form-control" name="chargetype"><option value="fixed" <%= method.charges_type === 'fixed' ? 'selected' : '' %>>Fixed</option><option value="percentage" <%= method.charges_type === 'percentage' ? 'selected' : '' %>>Percentage</option></select></div>
+    <div class="form-group"><label>Method type</label><select class="form-control" name="methodtype"><option value="currency" <%= method.methodtype === 'currency' ? 'selected' : '' %>>Currency</option><option value="crypto" <%= method.methodtype === 'crypto' ? 'selected' : '' %>>Crypto</option></select></div>
+    <div class="form-group"><label>Purpose</label><select class="form-control" name="typefor"><option value="deposit" <%= method.type === 'deposit' ? 'selected' : '' %>>Deposit</option><option value="withdrawal" <%= method.type === 'withdrawal' ? 'selected' : '' %>>Withdrawal</option><option value="both" <%= method.type === 'both' ? 'selected' : '' %>>Both</option></select></div>
+    <div class="form-group"><label>Status</label><select class="form-control" name="status"><option value="enabled" <%= method.status === 'enabled' ? 'selected' : '' %>>Enabled</option><option value="disabled" <%= method.status === 'disabled' ? 'selected' : '' %>>Disabled</option></select></div>
+    <div class="form-group"><label>Note</label><input class="form-control" name="note" value="<%= method.duration || '' %>"></div>
+    <div class="form-group"><label>Logo URL</label><input class="form-control" name="url" value="<%= method.img_url || '' %>"></div>
+    <div class="form-group"><label>Bank name</label><input class="form-control" name="bank" value="<%= method.bankname || '' %>"></div>
+    <div class="form-group"><label>Account name</label><input class="form-control" name="account_name" value="<%= method.account_name || '' %>"></div>
+    <div class="form-group"><label>Account number</label><input class="form-control" name="account_number" value="<%= method.account_number || '' %>"></div>
+    <div class="form-group"><label>Swift code</label><input class="form-control" name="swift" value="<%= method.swift_code || '' %>"></div>
+    <div class="form-group"><label>Wallet address</label><input class="form-control" name="walletaddress" value="<%= method.wallet_address || '' %>"></div>
+    <div class="form-group"><label>Network</label><input class="form-control" name="wallettype" value="<%= method.network || '' %>"></div>
+    <div class="form-group"><label>Replace barcode image (optional)</label><input class="form-control" type="file" name="barcode" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></div>
+    <button class="btn btn-primary">Save changes</button> <a class="btn btn-secondary" href="/admin/dashboard/settings/payment-settings">Cancel</a>
+  </form>
+</div></div></div>

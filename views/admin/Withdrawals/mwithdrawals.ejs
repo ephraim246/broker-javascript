@@ -1,0 +1,34 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="mt-2 mb-4"><h1 class="title1">Manage client withdrawals</h1></div>
+      <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+      <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
+      <div class="col card p-3 shadow">
+        <div class="table-responsive">
+          <table id="ShipTable" class="table table-hover">
+            <thead><tr><th>Client</th><th>Amount requested</th><th>Amount + charges</th><th>Payment method</th><th>Receiver email</th><th>Status</th><th>Date created</th><th>Option</th></tr></thead>
+            <tbody>
+              <% for (const withdrawal of (withdrawals || [])) { %>
+                <tr>
+                  <td><%= withdrawal.user_name || "User deleted" %></td>
+                  <td><%= withdrawal.currency || "" %><%= number_format(withdrawal.amount) %></td>
+                  <td><%= withdrawal.currency || "" %><%= number_format(withdrawal.to_deduct) %></td>
+                  <td><%= withdrawal.payment_mode || "N/A" %></td>
+                  <td><%= withdrawal.user_email || "N/A" %></td>
+                  <td><span class="badge badge-<%= String(withdrawal.status || "").toLowerCase() === "processed" ? "success" : String(withdrawal.status || "").toLowerCase() === "rejected" ? "danger" : "warning" %>"><%= withdrawal.status || "Pending" %></span></td>
+                  <td><%= withdrawal.created_at ? new Date(withdrawal.created_at).toLocaleString() : "N/A" %></td>
+                  <td><a href="/admin/dashboard/process-withdrawal-request/<%= withdrawal.id %>" class="btn btn-info btn-sm"><i class="fa fa-eye"></i> View</a></td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (!withdrawals || withdrawals.length === 0) { %><p class="text-muted text-center py-4">No withdrawal requests found.</p><% } %>
+      </div>
+    </div>
+  </div>
+</div>

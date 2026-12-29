@@ -1,0 +1,27 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="title1">Add users to <%= user.name %>'s referral list</h1>
+    <a class="btn btn-primary btn-sm" href="/admin/dashboard/viewuser/<%= user.id %>">Back to user</a>
+  </div>
+  <div class="card shadow p-4">
+    <% if (!ref.length) { %>
+      <div class="alert alert-info mb-0">There are no users without a referrer available to assign.</div>
+    <% } else { %>
+      <form method="POST" action="/admin/dashboard/add-referral">
+        <input type="hidden" name="user_id" value="<%= user.id %>">
+        <div class="form-group">
+          <label>Select user</label>
+          <select class="form-control" name="ref_id" required>
+            <option value="">Choose a user</option>
+            <% ref.forEach(function(item) { %><option value="<%= item.id %>"><%= item.name %> (<%= item.username || item.id %>)</option><% }) %>
+          </select>
+          <small class="form-text text-muted">The selected user will be assigned <%= user.name %> as their referrer.</small>
+        </div>
+        <button class="btn btn-primary" type="submit">Save referral</button>
+      </form>
+    <% } %>
+  </div>
+</div></div></div>

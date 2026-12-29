@@ -1,0 +1,33 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="mt-2 mb-4 d-flex justify-content-between align-items-center">
+        <div><h1 class="title1"><%= user.name %> investment plans</h1><p class="text-muted"><%= user.email %></p></div>
+        <a class="btn btn-primary btn-sm" href="/admin/dashboard/viewuser/<%= user.id %>">Back to user</a>
+      </div>
+      <div class="card shadow p-4">
+        <div class="table-responsive">
+          <table id="ShipTable" class="table table-hover">
+            <thead><tr><th>Plan</th><th>Amount</th><th>Status</th><th>Duration</th><th>Created</th><th>Expires</th></tr></thead>
+            <tbody>
+              <% for (const plan of (plans || [])) { %>
+                <tr>
+                  <td><%= plan.plan_name || "Plan unavailable" %></td>
+                  <td><%= user.currency || "" %><%= number_format(plan.amount) %></td>
+                  <td><span class="badge badge-<%= plan.active === "yes" ? "success" : "secondary" %>"><%= plan.active || "N/A" %></span></td>
+                  <td><%= plan.inv_duration || "N/A" %></td>
+                  <td><%= plan.created_at ? new Date(plan.created_at).toLocaleString() : "N/A" %></td>
+                  <td><%= plan.expire_date ? new Date(plan.expire_date).toLocaleString() : "N/A" %></td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (!plans || plans.length === 0) { %><p class="text-muted text-center py-4">No investment records found for this user.</p><% } %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,28 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <div class="d-flex justify-content-between align-items-center mb-4"><h1 class="page-title">System Plans</h1><a class="btn btn-primary" href="<%= route('newplan') %>"><i class="fa fa-plus"></i> New plan</a></div>
+  <% if (!(plans || []).length) { %><div class="alert alert-info">No investment plans are available yet.</div><% } %>
+  <div class="row">
+    <% for (const plan of plans || []) { %>
+      <div class="col-lg-4 mb-3"><div class="card h-100"><div class="card-body">
+        <h2 class="h4"><%= plan.name || "Untitled plan" %> <% if (plan.tag) { %><span class="badge badge-success"><%= plan.tag %></span><% } %></h2>
+        <div class="h3 text-primary"><%= settings?.currency || "" %><%= number_format(plan.price, 2) %></div>
+        <dl class="row small">
+          <dt class="col-7">Minimum deposit</dt><dd class="col-5"><%= settings?.currency || "" %><%= number_format(plan.min_price, 2) %></dd>
+          <dt class="col-7">Maximum deposit</dt><dd class="col-5"><%= settings?.currency || "" %><%= number_format(plan.max_price, 2) %></dd>
+          <dt class="col-7">Minimum return</dt><dd class="col-5"><%= number_format(plan.minr, 2) %>%</dd>
+          <dt class="col-7">Maximum return</dt><dd class="col-5"><%= number_format(plan.maxr, 2) %>%</dd>
+          <dt class="col-7">Gift bonus</dt><dd class="col-5"><%= settings?.currency || "" %><%= number_format(plan.gift, 2) %></dd>
+          <dt class="col-7">Duration</dt><dd class="col-5"><%= plan.expiration || "—" %></dd>
+          <dt class="col-7">Top-up</dt><dd class="col-5"><%= plan.increment_amount || "—" %> <%= plan.increment_type || "" %></dd>
+          <dt class="col-7">Interval</dt><dd class="col-5"><%= plan.increment_interval || "—" %></dd>
+        </dl>
+        <div class="d-flex gap-2"><a href="<%= route('editplan', plan.id) %>" class="btn btn-primary btn-sm"><i class="fa fa-pen"></i> Edit</a>
+          <form method="post" action="/admin/dashboard/trashplan/<%= plan.id %>" onsubmit="return confirm('Delete this plan and its legacy subscriptions?')"><button type="submit" class="btn btn-danger btn-sm"><i class="fa fa-trash"></i> Delete</button></form>
+        </div>
+      </div></div></div>
+    <% } %>
+  </div>
+</div></div></div>

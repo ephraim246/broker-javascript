@@ -1,0 +1,190 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+    <%- include("../sidebar") %>
+    <div class="main-panel ">
+        <div class="content ">
+            <div class="page-inner">
+                <div class="mt-2 mb-5">
+                    <h1 class="title1 d-inline ">Process Withdrawal Request</h1>
+                    <div class="d-inline">
+                        <div class="float-right btn-group">
+
+                            <a class="btn btn-primary btn-sm" href="<%= '/admin/dashboard/mwithdrawals' %>"> <i
+                                    class="fa fa-arrow-left"></i> back</a>
+                        </div>
+                    </div>
+                </div>
+                <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+                <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+                <div class="mb-5 row">
+                    <div class="col-lg-8 offset-lg-2 card p-md-4 p-2  shadow">
+                        <div class="mb-3">
+                            <% if (["Pending", "pending"].includes(String(withdrawal.status || ""))) { %>
+                                <h4 class="">Send Funds to <%= withdrawal.user_name || "N/A" %> through his payment details below</h4>
+                            <% } else { %>
+                                <h4 class="text-success">Payment Completed</h4>
+                            <% } %>
+                        </div>
+                        <div class="">
+                            <% if (String(withdrawal.payment_mode || "").includes("CoinPayments")) { %>
+                                <div class="alert alert-warning">
+                                    <strong>CoinPayments withdrawal submitted — payout not yet verified.</strong>
+                                    Confirm its status in the CoinPayments account before marking this request as paid.
+                                </div>
+                                <div class="mb-3 form-group">
+                                    <h5>Gateway transaction ID</h5>
+                                    <input type="text" class="form-control" value="<%= withdrawal.txn_id || '' %>" readonly>
+                                </div>
+                                <div class="mb-3 form-group">
+                                    <h5>Destination wallet address</h5>
+                                    <input type="text" class="form-control" value="<%= withdrawal.paydetails || '' %>" readonly>
+                                </div>
+                            <% } else if (method?.defaultpay == 'yes') { %>
+                                <% if (withdrawal.payment_mode == 'Bitcoin') { %>
+                                    <div class="mb-3 form-group">
+                                        <h5 class="">BTC Address</h5>
+                                        <input type="text" class="form-control readonly  "
+                                            value="<%= withdrawal.btc_address %>" readonly>
+                                    </div>
+                                <% } else if (withdrawal.payment_mode == 'Ethereum') { %>
+                                    <div class="mb-3 form-group">
+                                        <h5 class="">ETH Address</h5>
+                                        <input type="text" class="form-control readonly  "
+                                            value="<%= withdrawal.eth_address %>" readonly>
+                                    </div>
+                                <% } else if (withdrawal.payment_mode == 'Litecoin') { %>
+                                    <div class="mb-3 form-group">
+                                        <h5 class="">LTC Address</h5>
+                                        <input type="text" class="form-control readonly  "
+                                            value="<%= withdrawal.ltc_address %>" readonly>
+                                    </div>
+                                <% } else if (withdrawal.payment_mode == 'USDT') { %>
+                                    <h5 class="">USDT Address</h5>
+                                    <input type="text" class="form-control readonly  "
+                                        value="<%= withdrawal.usdt_address %>" readonly>
+                                <% } else if (withdrawal.payment_mode == 'BUSD') { %>
+                                    <h5 class="">BUSD Address</h5>
+                                    <input type="text" class="form-control readonly  "
+                                        value="<%= withdrawal.paydetails %>" readonly>
+                                <% } else if (withdrawal.payment_mode == 'Bank Transfer') { %>
+                                    <div class="mb-3 form-group">
+                                        <h5 class="">Bank Name</h5>
+                                        <input type="text" class="form-control readonly  "
+                                            value="<%= withdrawal.bank_name %>" readonly>
+                                    </div>
+                                    <div class="mb-3 form-group">
+                                        <h5 class="">Account Name</h5>
+                                        <input type="text" class="form-control readonly  "
+                                            value="<%= withdrawal.account_name %>" readonly>
+                                    </div>
+                                    <div class="mb-3 form-group">
+                                        <h5 class="">Account Number</h5>
+                                        <input type="text" class="form-control readonly  "
+                                            value="<%= withdrawal.account_number %>" readonly>
+                                    </div>
+                                    <% if (withdrawal.swift_code) { %>
+                                        <div class="mb-3 form-group">
+                                            <h5 class="">Swift Code</h5>
+                                            <input type="text" class="form-control readonly  "
+                                                value="<%= withdrawal.swift_code || "" %>" readonly>
+                                        </div>
+                                    <% } %>
+                                <% } %>
+                            <% } else { %>
+                                <% if (method?.methodtype == 'crypto') { %>
+                                    <div class="mb-3 form-group">
+                                        <h5 class=""><%= withdrawal.payment_mode %> Address</h5>
+                                        <input type="text" class="form-control readonly  "
+                                            value="<%= withdrawal.paydetails %>" readonly>
+                                    </div>
+                                <% } else { %>
+                                    <div class="mb-3 form-group">
+                                        <h5 class=""><%= withdrawal.payment_mode %> Payment Details</h5>
+                                        <input type="text" class="form-control readonly  "
+                                            value="<%= withdrawal.paydetails %>" readonly>
+                                    </div>
+                                <% } %>
+                            <% } %>
+                        </div>
+
+                        <% if (["Pending", "pending"].includes(String(withdrawal.status || ""))) { %>
+                            <div class="mt-1">
+                                <form action="<%= '/admin/dashboard/pwithdrawal' %>" method="POST">
+                                    
+                                    <div class="form-row">
+                                        <div class="form-group col-md-12">
+                                            <h6 class="">Action</h6>
+                                            <select name="action" id="action" class="  mb-2 form-control">
+                                                
+                                                <option value="Paid">Paid</option>
+                                                <option value="Reject">Reject</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-row d-none" id="emailcheck">
+                                        <div class="col-md-12 form-group">
+                                            <div class="selectgroup">
+                                                <label class="selectgroup-item">
+                                                    <input type="radio" name="emailsend" id="dontsend" value="false"
+                                                        class="selectgroup-input" checked="">
+                                                    <span class="selectgroup-button">Don't Send Email</span>
+                                                </label>
+                                                <label class="selectgroup-item">
+                                                    <input type="radio" name="emailsend" id="sendemail" value="true"
+                                                        class="selectgroup-input">
+                                                    <span class="selectgroup-button">Send Email</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-row d-none" id="emailtext">
+                                        <div class="form-group col-md-12">
+                                            <h6 class="">Subject</h6>
+                                            <input type="text" name="subject" id="subject" class="  form-control">
+                                        </div>
+                                        <div class="form-group col-md-12">
+                                            <h6 class="">Enter Reasons for rejecting this withdrawal request</h6>
+                                            <textarea class="  form-control" row="3" placeholder="Type in here" name="reason" id="message"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <input type="hidden" name="id" value="<%= withdrawal.id %>">
+                                        <input type="submit" class="px-3 btn btn-primary" value="Proccess">
+                                    </div>
+                                </form>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            let action = document.getElementById('action');
+
+            $('#action').change(function() {
+                if (action.value === "Reject") {
+                    document.getElementById('emailcheck').classList.remove('d-none');
+                } else {
+                    document.getElementById('emailcheck').classList.add('d-none');
+                    document.getElementById('emailtext').classList.add('d-none');
+                    document.getElementById('dontsend').checked = true;
+                    document.getElementById('subject').removeAttribute('required');
+                    document.getElementById('message').removeAttribute('required');
+                }
+            });
+
+            $('#sendemail').click(function() {
+                document.getElementById('emailtext').classList.remove('d-none');
+                document.getElementById('subject').setAttribute('required', '');
+                document.getElementById('message').setAttribute('required', '');
+            });
+
+            $('#dontsend').click(function() {
+                document.getElementById('emailtext').classList.add('d-none');
+                document.getElementById('subject').removeAttribute('required');
+                document.getElementById('message').removeAttribute('required');
+            });
+        </script>
+    

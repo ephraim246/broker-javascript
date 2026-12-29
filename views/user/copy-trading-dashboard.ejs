@@ -1,0 +1,293 @@
+<% layout("layouts/dasht") -%>
+<style>
+/* Copy-trading page styling, scoped to this page only */
+.ct-page{min-height:100vh;background:#f9fafb;color:#111827;padding:18px 0 38px}
+body[data-theme="dark"] .ct-page{background:#111827;color:#f9fafb}
+.ct-wrap{width:100%;max-width:1440px;margin:0 auto;padding:0 24px}
+.ct-header{display:flex;flex-direction:column;gap:16px;justify-content:space-between;margin-bottom:26px}
+.ct-heading h1{margin:0;font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.2;color:#111827}
+body[data-theme="dark"] .ct-heading h1{color:#fff}
+.ct-heading p{margin:9px 0 0;font-size:15px;color:#6b7280}
+body[data-theme="dark"] .ct-heading p{color:#9ca3af}
+.ct-actions{display:flex;flex-direction:column;gap:10px}
+.ct-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:all .2s ease}
+.ct-btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.ct-btn-experts{color:#fff;background:linear-gradient(90deg,#34d399,#059669);border:2px solid #10b981;box-shadow:0 7px 16px rgba(16,185,129,.16)}
+.ct-btn-refresh{color:#374151;background:#e5e7eb}
+body[data-theme="dark"] .ct-btn-refresh{background:#374151;color:#e5e7eb}
+.ct-alert{padding:14px 16px;border-radius:12px;margin-bottom:18px;font-weight:600;border-left:4px solid}
+.ct-alert-success{background:#ecfdf5;color:#047857;border-color:#10b981}
+.ct-alert-error{background:#fef2f2;color:#b91c1c;border-color:#ef4444}
+body[data-theme="dark"] .ct-alert-success{background:rgba(6,95,70,.25);color:#a7f3d0}
+body[data-theme="dark"] .ct-alert-error{background:rgba(127,29,29,.25);color:#fecaca}
+.ct-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-bottom:28px}
+.ct-stat{min-width:0;background:#fff;border:1px solid #e5e7eb;border-radius:17px;padding:22px;box-shadow:0 8px 20px rgba(15,23,42,.06);transition:transform .2s,box-shadow .2s}
+.ct-stat:hover{transform:translateY(-2px);box-shadow:0 13px 26px rgba(15,23,42,.1)}
+body[data-theme="dark"] .ct-stat{background:#1f2937;border-color:#374151;box-shadow:0 8px 20px rgba(0,0,0,.16)}
+.ct-stat-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ct-stat-copy{min-width:0}
+.ct-stat-label{font-size:13px;font-weight:600;color:#6b7280;margin:0 0 8px}
+body[data-theme="dark"] .ct-stat-label{color:#9ca3af}
+.ct-stat-value{font-size:clamp(22px,2.2vw,30px);font-weight:800;line-height:1.2;color:#111827;margin:0 0 5px;overflow-wrap:anywhere}
+body[data-theme="dark"] .ct-stat-value{color:#fff}
+.ct-stat-help{font-size:12px;color:#6b7280;margin:0}
+body[data-theme="dark"] .ct-stat-help{color:#9ca3af}
+.ct-stat-icon{width:52px;height:52px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:22px}
+.ct-blue{background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#2563eb}
+.ct-green{background:linear-gradient(135deg,#dcfce7,#bbf7d0);color:#16a34a}
+.ct-indigo{background:linear-gradient(135deg,#e0e7ff,#c7d2fe);color:#4f46e5}
+.ct-red{background:linear-gradient(135deg,#fee2e2,#fecaca);color:#dc2626}
+body[data-theme="dark"] .ct-blue{background:rgba(30,64,175,.28);color:#93c5fd}
+body[data-theme="dark"] .ct-green{background:rgba(20,83,45,.3);color:#86efac}
+body[data-theme="dark"] .ct-indigo{background:rgba(55,48,163,.3);color:#a5b4fc}
+body[data-theme="dark"] .ct-red{background:rgba(153,27,27,.3);color:#fca5a5}
+.ct-panel{background:#fff;border:1px solid #e5e7eb;border-radius:18px;box-shadow:0 8px 22px rgba(15,23,42,.06);overflow:hidden;margin-bottom:26px}
+body[data-theme="dark"] .ct-panel{background:#1f2937;border-color:#374151;box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.ct-panel-head{padding:19px 24px;border-bottom:1px solid #e5e7eb;background:linear-gradient(90deg,#eff6ff,#eef2ff);display:flex;justify-content:space-between;align-items:center;gap:12px}
+body[data-theme="dark"] .ct-panel-head{border-color:#374151;background:linear-gradient(90deg,rgba(30,58,138,.24),rgba(49,46,129,.24))}
+.ct-panel-head h2{font-size:19px;font-weight:800;margin:0;color:#111827;display:flex;align-items:center;gap:10px}
+body[data-theme="dark"] .ct-panel-head h2{color:#fff}
+.ct-panel-head p{font-size:13px;color:#6b7280;margin:5px 0 0}
+body[data-theme="dark"] .ct-panel-head p{color:#9ca3af}
+.ct-live{display:flex;align-items:center;gap:8px;color:#16a34a;font-size:13px;font-weight:700;white-space:nowrap}
+.ct-live-dot{width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.13)}
+.ct-panel-body{padding:22px}
+.ct-position-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.ct-position{position:relative;overflow:hidden;min-width:0;border:1px solid #e5e7eb;border-radius:15px;padding:20px;background:linear-gradient(135deg,#f9fafb,#f3f4f6)}
+body[data-theme="dark"] .ct-position{background:linear-gradient(135deg,rgba(55,65,81,.55),rgba(31,41,55,.8));border-color:#4b5563}
+.ct-position-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px}
+.ct-expert{display:flex;align-items:center;gap:11px;min-width:0}
+.ct-avatar{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;font-weight:800;font-size:18px;overflow:hidden}
+.ct-avatar img{width:100%;height:100%;object-fit:cover}
+.ct-expert-name{font-size:16px;font-weight:800;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-theme="dark"] .ct-expert-name{color:#fff}
+.ct-expert-tag{font-size:12px;color:#6b7280;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-theme="dark"] .ct-expert-tag{color:#9ca3af}
+.ct-position-status{text-align:right;flex:none}
+.ct-status{display:inline-block;padding:5px 9px;border-radius:8px;background:#dcfce7;color:#15803d;font-size:11px;font-weight:800}
+.ct-status-closed{background:#f3f4f6;color:#6b7280}
+.ct-date{font-size:11px;color:#9ca3af;margin-top:6px}
+.ct-metrics{display:grid;gap:9px;margin-bottom:18px}
+.ct-metric{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;border-radius:9px;border:1px solid #e5e7eb;background:#fff}
+body[data-theme="dark"] .ct-metric{background:#111827;border-color:#374151}
+.ct-metric span{font-size:12px;color:#6b7280;font-weight:600}
+body[data-theme="dark"] .ct-metric span{color:#9ca3af}
+.ct-metric strong{font-size:14px;color:#111827;text-align:right;overflow-wrap:anywhere}
+body[data-theme="dark"] .ct-metric strong{color:#fff}
+.ct-profit-positive{color:#16a34a!important}.ct-profit-negative{color:#dc2626!important}
+.ct-performance{margin:0 0 18px}
+.ct-performance-head{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#6b7280;margin-bottom:8px;font-weight:700}
+body[data-theme="dark"] .ct-performance-head{color:#9ca3af}
+.ct-progress{height:9px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+body[data-theme="dark"] .ct-progress{background:#4b5563}
+.ct-progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#4ade80,#16a34a)}
+.ct-winrate{text-align:center;font-size:11px;color:#6b7280;margin-top:7px}
+body[data-theme="dark"] .ct-winrate{color:#9ca3af}
+.ct-card-actions{display:flex;gap:10px}
+.ct-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 13px;border:0;border-radius:9px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none}
+.ct-action-stop{background:linear-gradient(90deg,#ef4444,#dc2626);flex:1}
+.ct-action-stop:hover{color:#fff;filter:brightness(1.06)}
+.ct-history-mobile{display:grid;gap:13px}
+.ct-history-mobile-card{border:1px solid #e5e7eb;background:#f9fafb;border-radius:12px;padding:15px}
+body[data-theme="dark"] .ct-history-mobile-card{background:#111827;border-color:#374151}
+.ct-history-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:13px}
+.ct-history-cell small{display:block;color:#6b7280;font-size:11px;margin-bottom:3px}
+body[data-theme="dark"] .ct-history-cell small{color:#9ca3af}
+.ct-history-cell strong{font-size:13px;color:#111827;overflow-wrap:anywhere}
+body[data-theme="dark"] .ct-history-cell strong{color:#fff}
+.ct-table-wrap{overflow-x:auto}
+.ct-table{width:100%;border-collapse:collapse;min-width:760px}
+.ct-table th{background:#f9fafb;color:#374151;font-size:12px;text-align:left;font-weight:800;padding:14px 17px;white-space:nowrap}
+.ct-table td{padding:15px 17px;border-top:1px solid #e5e7eb;color:#374151;font-size:13px;white-space:nowrap}
+body[data-theme="dark"] .ct-table th{background:#374151;color:#f3f4f6}
+body[data-theme="dark"] .ct-table td{border-color:#374151;color:#e5e7eb}
+.ct-table tbody tr:hover{background:#f9fafb}
+body[data-theme="dark"] .ct-table tbody tr:hover{background:#273449}
+.ct-empty{text-align:center;padding:50px 24px 56px;position:relative;overflow:hidden}
+.ct-empty-icon{width:82px;height:82px;margin:0 auto 22px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#2563eb;font-size:34px}
+body[data-theme="dark"] .ct-empty-icon{background:rgba(30,64,175,.3);color:#93c5fd}
+.ct-empty h2{font-size:27px;font-weight:800;margin:0 0 12px;color:#111827}
+body[data-theme="dark"] .ct-empty h2{color:#fff}
+.ct-empty>p{max-width:620px;margin:0 auto 28px;color:#6b7280;line-height:1.7}
+body[data-theme="dark"] .ct-empty>p{color:#9ca3af}
+.ct-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:900px;margin:0 auto 28px}
+.ct-feature{padding:19px 15px;border-radius:13px;background:#eff6ff}
+.ct-feature:nth-child(2){background:#f0fdf4}
+.ct-feature:nth-child(3){background:#faf5ff}
+body[data-theme="dark"] .ct-feature{background:rgba(30,64,175,.18)}
+body[data-theme="dark"] .ct-feature:nth-child(2){background:rgba(20,83,45,.18)}
+body[data-theme="dark"] .ct-feature:nth-child(3){background:rgba(107,33,168,.18)}
+.ct-feature-icon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;background:#3b82f6;color:#fff;font-size:17px}
+.ct-feature:nth-child(2) .ct-feature-icon{background:#22c55e}
+.ct-feature:nth-child(3) .ct-feature-icon{background:#a855f7}
+.ct-feature h3{font-size:14px;font-weight:800;margin:0 0 6px;color:#111827}
+body[data-theme="dark"] .ct-feature h3{color:#fff}
+.ct-feature p{font-size:12px;line-height:1.55;margin:0;color:#6b7280}
+body[data-theme="dark"] .ct-feature p{color:#9ca3af}
+.ct-empty-actions{display:flex;flex-direction:column;gap:11px;justify-content:center;max-width:400px;margin:auto}
+.ct-risk{font-size:11px;line-height:1.6;color:#6b7280;margin-top:22px}
+body[data-theme="dark"] .ct-risk{color:#9ca3af}
+.ct-modal-backdrop{display:none;position:fixed;inset:0;z-index:1500;background:rgba(0,0,0,.62);align-items:center;justify-content:center;padding:16px}
+.ct-modal-backdrop.is-open{display:flex}
+.ct-modal{width:min(680px,100%);max-height:90vh;overflow:auto;background:#fff;color:#111827;border-radius:17px;box-shadow:0 25px 70px rgba(0,0,0,.3)}
+body[data-theme="dark"] .ct-modal{background:#1f2937;color:#fff}
+.ct-modal-head{display:flex;align-items:center;justify-content:space-between;padding:17px 20px;border-bottom:1px solid #e5e7eb}
+body[data-theme="dark"] .ct-modal-head{border-color:#374151}
+.ct-modal-head h3{font-size:18px;font-weight:800;margin:0}
+.ct-modal-close{border:0;background:transparent;font-size:24px;color:inherit;cursor:pointer}
+.ct-modal-body{padding:20px;font-size:14px}
+@media(min-width:640px){.ct-header{flex-direction:row;align-items:center}.ct-actions{flex-direction:row}.ct-empty-actions{flex-direction:row;max-width:500px}.ct-empty-actions .ct-btn{flex:1}}
+@media(max-width:1100px){.ct-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ct-position-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.ct-wrap{padding:0 14px}.ct-page{padding-top:15px}.ct-stats{gap:12px}.ct-stat{padding:15px}.ct-stat-icon{width:42px;height:42px;font-size:18px}.ct-panel-head{padding:16px}.ct-panel-body{padding:14px}.ct-position-grid{grid-template-columns:1fr}.ct-features{grid-template-columns:1fr}.ct-empty{padding:38px 16px}.ct-empty h2{font-size:23px}.ct-panel-head h2{font-size:16px}}
+@media(max-width:390px){.ct-stats{grid-template-columns:1fr}.ct-stat-value{font-size:25px}.ct-card-actions{flex-direction:column}}
+</style>
+
+<%
+  const currency = user && user.currency ? user.currency : (settings && settings.currency ? settings.currency : "$");
+  const money = function(value) { return currency + Number(value || 0).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}); };
+  const allTrades = Array.isArray(copyTrades) ? copyTrades : [];
+  const activeTrades = allTrades.filter(function(trade) { return trade.active === "yes"; });
+  const stoppedTrades = allTrades.filter(function(trade) { return trade.active !== "yes"; });
+  const activeCopies = Number(stats && stats.active_copies != null ? stats.active_copies : activeTrades.length);
+  const totalInvested = Number(stats && stats.total_invested || 0);
+  const currentValue = Number(stats && stats.current_balance || 0);
+  const totalProfit = Number(stats && stats.total_profit || 0);
+  const roi = totalInvested > 0 ? (totalProfit / totalInvested) * 100 : 0;
+%>
+
+<main class="ct-page">
+  <div class="ct-wrap">
+    <header class="ct-header">
+      <div class="ct-heading">
+        <h1>Copy Trading Dashboard</h1>
+        <p>Manage your copy trading portfolio and track performance</p>
+      </div>
+      <div class="ct-actions">
+        <a href="/dashboard/buy-copytrading" class="ct-btn ct-btn-experts"><i class="fa-solid fa-users"></i><span>Browse Experts</span></a>
+        <button type="button" class="ct-btn ct-btn-refresh" onclick="window.location.reload()"><i class="fa-solid fa-rotate"></i><span>Refresh</span></button>
+      </div>
+    </header>
+
+    <% if (flash && flash.success) { %><div class="ct-alert ct-alert-success"><i class="fa-solid fa-circle-check"></i> <%= flash.success %></div><% } %>
+    <% if (flash && flash.error) { %><div class="ct-alert ct-alert-error"><i class="fa-solid fa-circle-exclamation"></i> <%= flash.error %></div><% } %>
+
+    <section class="ct-stats" aria-label="Copy trading portfolio summary">
+      <article class="ct-stat"><div class="ct-stat-row"><div class="ct-stat-copy"><p class="ct-stat-label">Active Copies</p><p class="ct-stat-value"><%= activeCopies %></p><p class="ct-stat-help">Experts being copied</p></div><div class="ct-stat-icon ct-blue"><i class="fa-solid fa-users"></i></div></div></article>
+      <article class="ct-stat"><div class="ct-stat-row"><div class="ct-stat-copy"><p class="ct-stat-label">Total Invested</p><p class="ct-stat-value"><%= money(totalInvested) %></p><p class="ct-stat-help">Capital deployed</p></div><div class="ct-stat-icon ct-green"><i class="fa-solid fa-dollar-sign"></i></div></div></article>
+      <article class="ct-stat"><div class="ct-stat-row"><div class="ct-stat-copy"><p class="ct-stat-label">Current Value</p><p class="ct-stat-value"><%= money(currentValue) %></p><p class="ct-stat-help">Portfolio value</p></div><div class="ct-stat-icon ct-indigo"><i class="fa-solid fa-wallet"></i></div></div></article>
+      <article class="ct-stat"><div class="ct-stat-row"><div class="ct-stat-copy"><p class="ct-stat-label">Total P&amp;L</p><p class="ct-stat-value <%= totalProfit >= 0 ? 'ct-profit-positive' : 'ct-profit-negative' %>"><%= totalProfit >= 0 ? "+" : "" %><%= money(totalProfit) %></p><p class="ct-stat-help"><%= roi.toFixed(2) %>% ROI</p></div><div class="ct-stat-icon <%= totalProfit >= 0 ? 'ct-green' : 'ct-red' %>"><i class="fa-solid <%= totalProfit >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down' %>"></i></div></div></article>
+    </section>
+
+    <% if (activeTrades.length > 0) { %>
+      <section class="ct-panel">
+        <div class="ct-panel-head">
+          <div><h2><i class="fa-solid fa-chart-line" style="color:#2563eb"></i> Active Copy Positions</h2><p>Currently copying <%= activeTrades.length %> expert trader(s)</p></div>
+          <div class="ct-live"><span class="ct-live-dot"></span>Live</div>
+        </div>
+        <div class="ct-panel-body">
+          <div class="ct-position-grid">
+            <% activeTrades.forEach(function(trade) {
+              const profit = Number(trade.total_profit || 0);
+              const invested = Number(trade.price || 0);
+              const percentage = Number(trade.profit_percentage != null ? trade.profit_percentage : (invested > 0 ? profit / invested * 100 : 0));
+              const tradesCount = Number(trade.total_trades || 0);
+              const wins = Number(trade.winning_trades || 0);
+              const winRate = tradesCount > 0 ? Math.max(0, Math.min(100, wins / tradesCount * 100)) : 0;
+              const started = trade.started_at ? new Date(trade.started_at) : null;
+            %>
+              <article class="ct-position">
+                <div class="ct-position-top">
+                  <div class="ct-expert">
+                    <div class="ct-avatar"><%= String(trade.name || "E").charAt(0).toUpperCase() %></div>
+                    <div style="min-width:0"><div class="ct-expert-name"><%= trade.name || "Expert Trader" %></div><div class="ct-expert-tag"><%= trade.tag || "Expert Trader" %></div></div>
+                  </div>
+                  <div class="ct-position-status"><span class="ct-status">Active</span><div class="ct-date"><%= started && !isNaN(started.getTime()) ? started.toLocaleDateString() : "Recently" %></div></div>
+                </div>
+                <div class="ct-metrics">
+                  <div class="ct-metric"><span>Investment</span><strong><%= money(invested) %></strong></div>
+                  <div class="ct-metric"><span>Current Value</span><strong><%= money(trade.current_balance) %></strong></div>
+                  <div class="ct-metric"><span>P&amp;L</span><strong class="<%= profit >= 0 ? 'ct-profit-positive' : 'ct-profit-negative' %>"><%= profit >= 0 ? "+" : "" %><%= money(profit) %></strong></div>
+                  <div class="ct-metric"><span>ROI</span><strong class="<%= percentage >= 0 ? 'ct-profit-positive' : 'ct-profit-negative' %>"><%= percentage >= 0 ? "+" : "" %><%= percentage.toFixed(2) %>%</strong></div>
+                </div>
+                <div class="ct-performance">
+                  <div class="ct-performance-head"><span>Performance</span><span><%= tradesCount %> trades</span></div>
+                  <div class="ct-progress"><div class="ct-progress-fill" style="width:<%= winRate %>%"></div></div>
+                  <div class="ct-winrate"><%= winRate.toFixed(1) %>% win rate</div>
+                </div>
+                <div class="ct-card-actions">
+                  <form action="/dashboard/copy-trading/stop/<%= trade.id %>" method="POST" style="display:flex;flex:1">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken || '' %>">
+                    <button class="ct-action ct-action-stop" type="submit" style="width:100%" onclick="return confirm('Are you sure you want to stop copying <%= String(trade.name || 'this expert').replace(/'/g, '&#39;') %>? Your current balance will be returned to your account.');"><i class="fa-solid fa-stop"></i> Stop Copying</button>
+                  </form>
+                </div>
+              </article>
+            <% }); %>
+          </div>
+        </div>
+      </section>
+    <% } %>
+
+    <% if (stoppedTrades.length > 0) { %>
+      <section class="ct-panel">
+        <div class="ct-panel-head"><div><h2><i class="fa-solid fa-clock-rotate-left" style="color:#6b7280"></i> Copy Trading History</h2><p>Previous copy positions and their performance</p></div></div>
+        <div class="ct-panel-body">
+          <div class="ct-history-mobile">
+            <% stoppedTrades.forEach(function(trade) { const profit = Number(trade.total_profit || 0); const invested = Number(trade.price || 0); const percentage = Number(trade.profit_percentage != null ? trade.profit_percentage : (invested > 0 ? profit / invested * 100 : 0)); %>
+              <article class="ct-history-mobile-card">
+                <div class="ct-position-top" style="margin-bottom:0"><div class="ct-expert"><div class="ct-avatar"><%= String(trade.name || "E").charAt(0).toUpperCase() %></div><div style="min-width:0"><div class="ct-expert-name"><%= trade.name || "Expert Trader" %></div><div class="ct-expert-tag"><%= trade.tag || "Expert Trader" %></div></div></div><span class="ct-status ct-status-closed">Stopped</span></div>
+                <div class="ct-history-grid">
+                  <div class="ct-history-cell"><small>Investment</small><strong><%= money(invested) %></strong></div>
+                  <div class="ct-history-cell"><small>Final Value</small><strong><%= money(trade.current_balance) %></strong></div>
+                  <div class="ct-history-cell"><small>P&amp;L</small><strong class="<%= profit >= 0 ? 'ct-profit-positive' : 'ct-profit-negative' %>"><%= profit >= 0 ? "+" : "" %><%= money(profit) %></strong></div>
+                  <div class="ct-history-cell"><small>ROI</small><strong class="<%= percentage >= 0 ? 'ct-profit-positive' : 'ct-profit-negative' %>"><%= percentage >= 0 ? "+" : "" %><%= percentage.toFixed(2) %>%</strong></div>
+                </div>
+              </article>
+            <% }); %>
+          </div>
+          <div class="ct-table-wrap" style="margin-top:18px">
+            <table class="ct-table"><thead><tr><th>Expert</th><th>Investment</th><th>Final Value</th><th>P&amp;L</th><th>ROI</th><th>Status</th></tr></thead><tbody>
+              <% stoppedTrades.forEach(function(trade) { const profit = Number(trade.total_profit || 0); const invested = Number(trade.price || 0); const percentage = Number(trade.profit_percentage != null ? trade.profit_percentage : (invested > 0 ? profit / invested * 100 : 0)); %>
+                <tr><td><strong><%= trade.name || "Expert Trader" %></strong><div style="font-size:11px;color:#9ca3af"><%= trade.tag || "Expert Trader" %></div></td><td><%= money(invested) %></td><td><%= money(trade.current_balance) %></td><td class="<%= profit >= 0 ? 'ct-profit-positive' : 'ct-profit-negative' %>"><strong><%= profit >= 0 ? "+" : "" %><%= money(profit) %></strong></td><td class="<%= percentage >= 0 ? 'ct-profit-positive' : 'ct-profit-negative' %>"><strong><%= percentage >= 0 ? "+" : "" %><%= percentage.toFixed(2) %>%</strong></td><td><span class="ct-status ct-status-closed">Stopped</span></td></tr>
+              <% }); %>
+            </tbody></table>
+          </div>
+        </div>
+      </section>
+    <% } %>
+
+    <% if (allTrades.length === 0) { %>
+      <section class="ct-panel">
+        <div class="ct-empty">
+          <div class="ct-empty-icon"><i class="fa-solid fa-copy"></i></div>
+          <h2>Start Copy Trading</h2>
+          <p>You haven't started copying any traders yet. Browse our expert traders and explore their strategies before deciding whether copy trading is right for you.</p>
+          <div class="ct-features">
+            <div class="ct-feature"><div class="ct-feature-icon"><i class="fa-solid fa-users"></i></div><h3>Expert Traders</h3><p>Explore trader profiles and their recorded performance.</p></div>
+            <div class="ct-feature"><div class="ct-feature-icon"><i class="fa-solid fa-chart-line"></i></div><h3>Portfolio Tracking</h3><p>Monitor your copied positions and recorded balances.</p></div>
+            <div class="ct-feature"><div class="ct-feature-icon"><i class="fa-solid fa-shield-halved"></i></div><h3>Risk Awareness</h3><p>Review the risks before committing funds to a strategy.</p></div>
+          </div>
+          <div class="ct-empty-actions">
+            <a href="/dashboard/buy-copytrading" class="ct-btn ct-btn-experts"><i class="fa-solid fa-magnifying-glass"></i> Browse Expert Traders</a>
+            <button type="button" class="ct-btn ct-btn-refresh" onclick="document.getElementById('ctHowModal').classList.add('is-open')"><i class="fa-solid fa-circle-question"></i> How It Works</button>
+          </div>
+          <p class="ct-risk">Risk Warning: Copy trading involves risk. Past performance is not indicative of future results. Displayed balances are platform records and are not a guarantee of future returns.</p>
+        </div>
+      </section>
+    <% } %>
+
+    <p class="ct-risk">Copy trading involves financial risk. Displayed balances are records stored by this platform and are not a guarantee of profit or future returns.</p>
+  </div>
+</main>
+
+<div class="ct-modal-backdrop" id="ctHowModal" role="dialog" aria-modal="true" aria-labelledby="ctHowTitle" onclick="if(event.target===this)this.classList.remove('is-open')">
+  <div class="ct-modal">
+    <div class="ct-modal-head"><h3 id="ctHowTitle">How Copy Trading Works</h3><button type="button" class="ct-modal-close" aria-label="Close" onclick="document.getElementById('ctHowModal').classList.remove('is-open')">&times;</button></div>
+    <div class="ct-modal-body">
+      <p><strong>1. Explore experts:</strong> Review available trader profiles and their information.</p>
+      <p><strong>2. Choose carefully:</strong> Consider the strategy, investment amount and risks before starting.</p>
+      <p><strong>3. Monitor positions:</strong> Review your active copy positions and recorded performance on this dashboard.</p>
+      <p><strong>4. Manage your position:</strong> Use the stop-copy action when you decide to end a position. Applicable server rules determine how balances are handled.</p>
+      <p class="ct-risk">Copy trading involves risk. Past performance does not guarantee future results.</p>
+    </div>
+  </div>
+</div>

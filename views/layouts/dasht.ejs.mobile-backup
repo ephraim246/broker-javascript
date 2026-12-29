@@ -1,0 +1,277 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title || "Dashboard" %> | <%= settings?.site_name || "Broker" %></title>
+<link rel="icon" href="<%= settings?.favicon || "" %>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    corePlugins: {
+      preflight: false
+    }
+  };
+</script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<style>
+:root{--bg:#080d18;--panel:#111a2b;--panel2:#17243a;--border:#263650;--muted:#9aa9bf;--accent:#6366f1;--green:#10b981}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#e7edf7;font-family:Inter,Arial,sans-serif}
+a{text-decoration:none}
+.dash-top{height:72px;background:#0d1524;border-bottom:1px solid var(--border);position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 25px}
+.brand{font-size:20px;font-weight:800;color:white}
+.brand img{max-height:40px;max-width:170px}
+.top-right{display:flex;align-items:center;gap:22px}
+.top-muted{font-size:11px;color:var(--muted)}
+.sidebar{position:fixed;top:72px;bottom:0;left:0;width:255px;background:#0d1524;border-right:1px solid var(--border);overflow-y:auto;padding:20px 14px;z-index:900}
+.profile-box{padding:14px;background:var(--panel);border:1px solid var(--border);border-radius:13px;margin-bottom:22px}
+.profile-avatar{width:42px;height:42px;border-radius:50%;background:#293b5a;display:grid;place-items:center;font-weight:800;color:#fff}
+.nav-label{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#71839e;padding:15px 12px 7px}
+.side-link{display:flex;align-items:center;gap:12px;color:#b8c6da;padding:11px 12px;border-radius:9px;font-size:13px;margin:2px 0}
+.side-link i{width:18px;text-align:center;color:#91a5c4}
+.side-link:hover,.side-link.active{background:#202d45;color:#fff}
+.side-link.active i{color:#818cf8}
+.dash-content{margin-left:255px;padding:100px 28px 40px;min-height:100vh}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px}
+.panel-body{padding:20px}
+.muted{color:var(--muted)}
+.stat-card{height:100%;padding:20px;background:var(--panel);border:1px solid var(--border);border-radius:14px}
+.stat-icon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:#26375a;color:#a5b4fc;margin-bottom:15px}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-value{font-size:24px;font-weight:800;margin-top:7px;overflow-wrap:anywhere}
+.btn-accent{background:var(--accent);color:white;border:0}
+.btn-accent:hover{background:#4f46e5;color:white}
+.dash-content .card{background:var(--panel);color:#e7edf7;border:1px solid var(--border)}
+.dash-content .text-muted{color:var(--muted)!important}
+.dash-content .table{--bs-table-bg:transparent;--bs-table-color:#e7edf7;--bs-table-border-color:var(--border)}
+.dash-content .form-control,.dash-content .form-select{background:#0b1321;color:white;border-color:var(--border)}
+.dash-content .form-control:focus,.dash-content .form-select:focus{border-color:#818cf8;box-shadow:0 0 0 .2rem #6366f133}
+.dash-flash{padding:13px 16px;border-radius:10px;margin-bottom:15px}
+.dash-flash.success{background:#123524;color:#baf2d1}
+.dash-flash.error,.dash-flash.message{background:#3b2028;color:#ffd0d8}
+.dash-flash.info{background:#172d4a;color:#d4e7ff}
+.mobile-toggle{display:none;background:none;border:0;color:white;font-size:21px}
+.mobile-nav{display:none}
+.dash-footer{margin-left:255px;border-top:1px solid var(--border);padding:18px 28px;color:var(--muted);font-size:12px}
+@media(max-width:900px){
+.sidebar{transform:translateX(-100%);transition:transform .25s}
+.sidebar.open{transform:translateX(0)}
+.dash-content,.dash-footer{margin-left:0}
+.dash-content{padding:95px 15px 30px}
+.mobile-toggle{display:block}
+.top-right .balance-top{display:none}
+.dash-top{padding:0 15px}
+}
+body[data-theme="light"] {
+  --bg: #f3f6fb;
+  --panel: #ffffff;
+  --panel2: #edf2f8;
+  --border: #dce3ed;
+  --muted: #64748b;
+  background: var(--bg);
+  color: #172033;
+}
+
+body[data-theme="light"] .dash-top,
+body[data-theme="light"] .sidebar {
+  background: #ffffff;
+  border-color: var(--border);
+}
+
+body[data-theme="light"] .brand,
+body[data-theme="light"] .mobile-toggle,
+body[data-theme="light"] .profile-box .text-white,
+body[data-theme="light"] .side-link {
+  color: #243047;
+}
+
+body[data-theme="light"] .profile-box,
+body[data-theme="light"] .panel,
+body[data-theme="light"] .stat-card,
+body[data-theme="light"] .dash-content .card {
+  background: #ffffff;
+  color: #172033;
+  border-color: var(--border);
+}
+
+body[data-theme="light"] .side-link i {
+  color: #64748b;
+}
+
+body[data-theme="light"] .side-link:hover,
+body[data-theme="light"] .side-link.active {
+  background: #edf2ff;
+  color: #4338ca;
+}
+
+body[data-theme="light"] .side-link.active i {
+  color: #4f46e5;
+}
+
+body[data-theme="light"] .nav-label {
+  color: #718096;
+}
+
+body[data-theme="light"] .dash-content .text-muted,
+body[data-theme="light"] .muted,
+body[data-theme="light"] .top-muted,
+body[data-theme="light"] .dash-footer {
+  color: #64748b !important;
+}
+
+body[data-theme="light"] .dash-content .table {
+  --bs-table-color: #172033;
+  --bs-table-border-color: #dce3ed;
+}
+
+body[data-theme="light"] .dash-content .form-control,
+body[data-theme="light"] .dash-content .form-select {
+  background: #ffffff;
+  color: #172033;
+  border-color: #cbd5e1;
+}
+
+body[data-theme="light"] .dash-flash.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+body[data-theme="light"] .dash-flash.error,
+body[data-theme="light"] .dash-flash.message {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+body[data-theme="light"] .dash-flash.info {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+body[data-theme="light"] #themeToggle {
+  color: #243047;
+  border-color: #cbd5e1;
+}
+
+</style>
+</head>
+<body>
+<header class="dash-top">
+  <div class="d-flex align-items-center gap-3">
+    <button class="mobile-toggle" type="button" onclick="document.querySelector('.sidebar').classList.toggle('open')"><i class="fa-solid fa-bars"></i></button>
+    <a class="brand" href="/dashboard">
+      <% if (settings?.logo) { %><img src="<%= settings.logo %>" alt="<%= settings?.site_name || 'Broker' %>"><% } else { %><%= settings?.site_name || "Broker" %><% } %>
+    </a>
+  </div>
+  <div class="top-right">
+    <div class="balance-top text-end">
+      <div class="top-muted">ACCOUNT BALANCE</div>
+      <strong><%= user?.currency || settings?.currency || "$" %><%= Number(user?.account_bal || 0).toFixed(2) %></strong>
+    </div>
+    <div class="text-end">
+      <div class="fw-semibold small"><%= user?.name || user?.username || "Account" %></div>
+      <div class="top-muted"><%= user?.email || "" %></div>
+    </div>
+    <button type="button" id="themeToggle" class="btn btn-sm btn-outline-light" aria-label="Switch theme" title="Switch dark/light mode">
+      <i class="fa-solid fa-sun"></i>
+    </button>
+    <form method="post" action="/logout" class="m-0">
+      <button class="btn btn-sm btn-outline-light" type="submit"><i class="fa-solid fa-right-from-bracket"></i></button>
+    </form>
+  </div>
+</header>
+
+<aside class="sidebar">
+  <div class="profile-box">
+    <div class="d-flex align-items-center gap-3">
+      <div class="profile-avatar"><%= String(user?.name || user?.username || "U").charAt(0).toUpperCase() %></div>
+      <div class="overflow-hidden">
+        <div class="fw-bold text-white text-truncate"><%= user?.name || user?.username || "User" %></div>
+        <div class="top-muted text-truncate"><%= user?.email || "" %></div>
+      </div>
+    </div>
+    <div class="mt-3 top-muted">Account balance</div>
+    <div class="fw-bold fs-5"><%= user?.currency || settings?.currency || "$" %><%= Number(user?.account_bal || 0).toFixed(2) %></div>
+  </div>
+
+  <div class="nav-label">MAIN MENU</div>
+  <a class="side-link active" href="/dashboard"><i class="fa-solid fa-house"></i> Dashboard</a>
+  <a class="side-link" href="/dashboard/accounthistory"><i class="fa-solid fa-clock-rotate-left"></i> Account history</a>
+  <a class="side-link" href="/dashboard/deposits"><i class="fa-solid fa-circle-plus"></i> Deposits</a>
+  <a class="side-link" href="/dashboard/withdrawals"><i class="fa-solid fa-money-bill-transfer"></i> Withdrawals</a>
+
+  <div class="nav-label">INVESTMENT</div>
+  <a class="side-link" href="/dashboard/buy-plan"><i class="fa-solid fa-layer-group"></i> Investment plans</a>
+  <a class="side-link" href="/dashboard/myplans/All"><i class="fa-solid fa-chart-pie"></i> My investments</a>
+  <a class="side-link" href="/dashboard/trade"><i class="fa-solid fa-chart-line"></i> Trading</a>
+  <a class="side-link" href="/dashboard/copy-trading-dashboard"><i class="fa-solid fa-users"></i> Copy trading</a>
+  <a class="side-link" href="/dashboard/mysignals/All"><i class="fa-solid fa-signal"></i> Trading signals</a>
+
+  <div class="nav-label">MARKETS & SERVICES</div>
+  <a class="side-link" href="/dashboard/asset-balance"><i class="fa-brands fa-bitcoin"></i> Crypto exchange</a>
+  <a class="side-link" href="/dashboard/courses"><i class="fa-solid fa-graduation-cap"></i> Courses</a>
+  <a class="side-link" href="/dashboard/notifications"><i class="fa-regular fa-bell"></i> Notifications</a>
+
+  <div class="nav-label">ACCOUNT</div>
+  <a class="side-link" href="/dashboard/account-settings"><i class="fa-regular fa-user"></i> Profile settings</a>
+  <a class="side-link" href="/dashboard/support"><i class="fa-regular fa-life-ring"></i> Support</a>
+</aside>
+
+<main class="dash-content">
+  <% if (impersonatingUserId) { %>
+    <div class="dash-flash info d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span>Admin account access: You are viewing the site as a user.</span>
+      <form method="post" action="/admin/dashboard/stop-switchuser"><button class="btn btn-sm btn-outline-light">Return to admin</button></form>
+    </div>
+  <% } %>
+  <% if (flash?.success) { %><div class="dash-flash success"><%= flash.success %></div><% } %>
+  <% if (flash?.error) { %><div class="dash-flash error"><%= flash.error %></div><% } %>
+  <% if (flash?.message) { %><div class="dash-flash message"><%= flash.message %></div><% } %>
+  <% if (flash?.info) { %><div class="dash-flash info"><%= flash.info %></div><% } %>
+  <%- body %>
+</main>
+
+<footer class="dash-footer d-flex flex-wrap justify-content-between gap-2">
+  <span>&copy; <%= new Date().getFullYear() %> <%= settings?.site_name || "Broker" %></span>
+  <span>Trading involves risk. Only trade with funds you can afford to lose.</span>
+</footer>
+<script>
+(function () {
+  var savedTheme = localStorage.getItem("dashboard-theme");
+  var theme = savedTheme === "light" ? "light" : "dark";
+
+  function applyTheme(value) {
+    document.body.setAttribute("data-theme", value);
+
+    var button = document.getElementById("themeToggle");
+    if (button) {
+      button.innerHTML = value === "dark"
+        ? '<i class="fa-solid fa-sun"></i>'
+        : '<i class="fa-solid fa-moon"></i>';
+
+      button.title = value === "dark"
+        ? "Switch to light mode"
+        : "Switch to dark mode";
+    }
+  }
+
+  applyTheme(theme);
+
+  var toggle = document.getElementById("themeToggle");
+  if (toggle) {
+    toggle.addEventListener("click", function () {
+      theme = theme === "dark" ? "light" : "dark";
+      localStorage.setItem("dashboard-theme", theme);
+      applyTheme(theme);
+    });
+  }
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,24 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div><h1 class="page-title">Copy trading statistics</h1><p class="text-muted">Summary from the copy-trading records currently stored in the database.</p></div>
+        <div class="d-flex gap-2"><a href="/admin/copy/active-trades" class="btn btn-outline-success">Active trades</a><a href="/admin/copy" class="btn btn-outline-secondary">Back to experts</a></div>
+      </div>
+      <div class="row">
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Total experts</p><h3><%= Number(stats.total_experts || 0) %></h3><small><%= Number(stats.active_experts || 0) %> active</small></div></div></div>
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Total copy trades</p><h3><%= Number(stats.total_copy_trades || 0) %></h3><small><%= Number(stats.active_copy_trades || 0) %> active</small></div></div></div>
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Total invested volume</p><h3>$<%= number_format(stats.total_invested || 0,2) %></h3></div></div></div>
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Reported total profit</p><h3>$<%= number_format(stats.total_profit || 0,2) %></h3></div></div></div>
+      </div>
+      <div class="card shadow p-4">
+        <h2 class="h4 mb-3">Copy trading overview</h2>
+        <p><strong>Unique users currently copying:</strong> <%= Number(stats.total_users_copying || 0) %></p>
+        <p class="text-muted mb-0">These figures are calculated from the existing copy-trading tables. They are database totals, not a forecast or guarantee of future performance.</p>
+      </div>
+    </div>
+  </div>
+</div>

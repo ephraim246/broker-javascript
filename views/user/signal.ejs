@@ -1,0 +1,22 @@
+<% layout("layouts/dasht") -%>
+<div class="container-fluid py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div><h1 class="h3">Trading signals</h1><p class="text-muted">Review the signal products configured on this platform.</p></div>
+    <a href="/dashboard/trade-signals" class="btn btn-primary">My signal subscription</a>
+  </div>
+  <% if (signals && signals.length) { %>
+    <div class="row g-3">
+      <% for (const signal of signals) { %>
+        <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+          <h2 class="h5"><%= signal.name || "Trading signal" %></h2>
+          <p class="text-muted"><%= signal.description || "Trading signal product" %></p>
+          <p><strong>Price:</strong> <%= user && user.currency ? user.currency : "$" %><%= Number(signal.price || 0).toFixed(2) %></p>
+          <p><strong>Status:</strong> <%= signal.status || "Available" %></p>
+          <a href="/dashboard/trade-signals" class="btn btn-outline-primary">View subscription</a>
+        </div></div></div>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="card"><div class="card-body text-center py-5"><h2 class="h5">No signal products available</h2><p class="text-muted mb-0">Please check again later.</p></div></div>
+  <% } %>
+</div>

@@ -1,0 +1,37 @@
+<% layout("layouts/app") -%>
+<div class="mt-2"><% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+<% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+<% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %></div>
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h4 class="card-title">Create Investment Plan</h4>
+    <a href="/admin/plans" class="btn btn-secondary btn-sm">Back to Plans</a>
+  </div>
+  <div class="card-body">
+    <form action="/admin/plans" method="POST">
+      
+      <div class="form-group"><label>Plan name</label><input class="form-control" name="name" maxlength="255" value="<%= '' %>" required></div>
+      <div class="form-group"><label>Description</label><textarea class="form-control" name="description" rows="4"><%= '' %></textarea></div>
+      <div class="row">
+        <div class="col-md-6 form-group"><label>Minimum investment</label><input class="form-control" type="number" min="0" step="0.01" name="min_price" value="<%= '' %>" required></div>
+        <div class="col-md-6 form-group"><label>Maximum investment</label><input class="form-control" type="number" min="0" step="0.01" name="max_price" value="<%= '' %>" required></div>
+        <div class="col-md-6 form-group"><label>Minimum return</label><input class="form-control" type="number" min="0" step="0.01" name="min_return" value="<%= '' %>" required></div>
+        <div class="col-md-6 form-group"><label>Maximum return</label><input class="form-control" type="number" min="0" step="0.01" name="max_return" value="<%= '' %>" required></div>
+        <div class="col-md-4 form-group"><label>Duration</label><input class="form-control" type="number" min="1" step="1" name="duration" value="<%= '' %>" required></div>
+        <div class="col-md-4 form-group"><label>Duration unit</label><select class="form-control" name="duration_type"><% for (const unit of ['days','weeks','months','years']) { %><option value="<%= unit %>" <%= '' %>><%= unit %></option><% } %></select></div>
+        <div class="col-md-4 form-group"><label>Payout interval</label><select class="form-control" name="payout_interval"><% for (const unit of ['daily','weekly','monthly']) { %><option value="<%= unit %>" <%= '' %>><%= unit %></option><% } %></select></div>
+        <div class="col-md-6 form-group"><label>Return type</label><select class="form-control" name="return_type"><% for (const unit of ['percentage','fixed_amount']) { %><option value="<%= unit %>" <%= '' %>><%= unit %></option><% } %></select></div>
+        <div class="col-md-6 form-group"><label>Profit calculation</label><select class="form-control" name="profit_calculation"><% for (const unit of ['simple','compound']) { %><option value="<%= unit %>" <%= '' %>><%= unit %></option><% } %></select></div>
+      </div>
+      <div class="form-group"><label>Plan categories</label><select class="form-control" name="categories" multiple size="5"><% for (const category of (categories || [])) { %><option value="<%= category.id %>" <%= '' %>><%= category.name %></option><% } %></select><small class="text-muted">Hold Ctrl (Windows) to select more than one.</small></div>
+      <div class="form-group"><label>Badge text</label><input class="form-control" name="badge_text" maxlength="50" value="<%= '' %>"></div>
+      <div class="form-group"><label>Color scheme</label><input class="form-control" name="color_scheme" maxlength="50" value="<%= '' %>"></div>
+      <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="allow_compounding" value="1" id="allow_compounding" <%= '' %>><label class="form-check-label" for="allow_compounding">Allow compounding</label></div>
+      <div class="form-group"><label>Compounding percentage</label><input class="form-control" type="number" min="1" max="100" step="0.01" name="compounding_percentage" value="<%= '' %>"></div>
+      <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="featured" value="1" id="featured" <%= '' %>><label class="form-check-label" for="featured">Featured plan</label></div>
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="active" value="1" id="active" <%= 'checked' %>><label class="form-check-label" for="active">Active</label></div>
+      
+      <button class="btn btn-primary" type="submit">Create Plan</button>
+    </form>
+  </div>
+</div>

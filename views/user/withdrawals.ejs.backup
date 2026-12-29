@@ -1,0 +1,34 @@
+<% layout("layouts/dasht") -%>
+<div class="container-fluid py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div><h1 class="h3">Withdrawals</h1><p class="text-muted">Select a payment method to begin a withdrawal request.</p></div>
+    <a href="/dashboard" class="btn btn-outline-secondary">Back to dashboard</a>
+  </div>
+  <% if (typeof flash !== "undefined" && flash && flash.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <% if (typeof flash !== "undefined" && flash && flash.message) { %><div class="alert alert-warning"><%= flash.message %></div><% } %>
+  <div class="card mb-4"><div class="card-body">
+    <div class="text-muted">Available balance</div>
+    <div class="h3"><%= user && user.currency ? user.currency : "$" %><%= Number(user && user.account_bal || 0).toFixed(2) %></div>
+    <form method="post" action="/dashboard/enter-amount" class="row g-3 mt-2">
+      <div class="col-md-8"><label class="form-label" for="withdrawMethod">Withdrawal method</label>
+        <select class="form-select" id="withdrawMethod" name="method" required>
+          <option value="">Choose a method</option>
+          <% for (const method of (wmethods || [])) { %><option value="<%= method.name %>"><%= method.name %><%= method.minimum ? " — minimum " + method.minimum : "" %></option><% } %>
+        </select>
+      </div>
+      <div class="col-md-4 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit" <%= !wmethods || wmethods.length === 0 ? "disabled" : "" %>>Continue</button></div>
+    </form>
+  </div></div>
+  <div class="card"><div class="card-header"><strong>Withdrawal history</strong></div><div class="card-body">
+    <% if (withdrawals && withdrawals.length) { %>
+      <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Date</th><th>Reference</th><th>Method</th><th>Amount</th><th>Debit total</th><th>Status</th></tr></thead><tbody>
+        <% for (const row of withdrawals) { %><tr>
+          <td><%= row.created_at ? new Date(row.created_at).toLocaleString() : "—" %></td>
+          <td><%= row.txn_id || "—" %></td><td><%= row.payment_mode || "—" %></td>
+          <td><%= Number(row.amount || 0).toFixed(2) %></td><td><%= Number(row.to_deduct || row.amount || 0).toFixed(2) %></td>
+          <td><span class="badge bg-secondary"><%= row.status || "—" %></span></td>
+        </tr><% } %>
+      </tbody></table></div>
+    <% } else { %><p class="text-muted mb-0">No withdrawal requests have been submitted.</p><% } %>
+  </div></div>
+</div>

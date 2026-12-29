@@ -1,0 +1,42 @@
+<% layout("layouts/app") -%>
+<%- include("../../topmenu") %>
+<%- include("../../sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <h1 class="title1">IP address blacklist</h1>
+  <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
+  <div class="card p-4 mb-3"><form id="ipform"><div class="form-group"><label>IP address</label><input class="form-control" type="text" name="ipaddress" id="ipaddress" required></div><button class="btn btn-primary">Blacklist IP</button></form></div>
+  <div class="card p-3"><h4>Blocked addresses</h4><div id="ip-list" class="table-responsive">Loading…</div></div>
+</div></div></div>
+<script>
+(function () {
+  var list = document.getElementById("ip-list");
+  function loadAddresses() {
+    fetch("/admin/ip-addresses/list").then(function (r) { return r.json(); }).then(function (result) {
+      var rows = result.data || [];
+      if (!rows.length) { list.textContent = "No blocked addresses."; return; }
+      var table = document.createElement("table"); table.className = "table table-hover";
+      var head = document.createElement("tr");
+      ["IP address", "Added", "Action"].forEach(function (name) { var th=document.createElement("th"); th.textContent=name; head.appendChild(th); });
+      var thead=document.createElement("thead"); thead.appendChild(head); table.appendChild(thead);
+      var body=document.createElement("tbody");
+      rows.forEach(function (row) {
+        var tr=document.createElement("tr");
+        [row.ipaddress, row.created_at ? new Date(row.created_at).toLocaleString() : "—"].forEach(function (value) { var td=document.createElement("td"); td.textContent=value; tr.appendChild(td); });
+        var td=document.createElement("td"), button=document.createElement("button"); button.className="btn btn-sm btn-danger"; button.textContent="Remove";
+        button.addEventListener("click", function () {
+          fetch("/admin/ip-addresses/"+row.id, {method:"DELETE",headers:{"Content-Type":"application/json"}}).then(function(){loadAddresses();});
+        });
+        td.appendChild(button); tr.appendChild(td); body.appendChild(tr);
+      });
+      table.appendChild(body); list.innerHTML=""; list.appendChild(table);
+    }).catch(function () { list.textContent="Could not load blocked addresses."; });
+  }
+  document.getElementById("ipform").addEventListener("submit", function (event) {
+    event.preventDefault();
+    fetch("/admin/ip-addresses", {method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({ipaddress:document.getElementById("ipaddress").value})})
+      .then(function (r) { return r.json(); }).then(function (result) { if (result.status===200) { document.getElementById("ipaddress").value=""; loadAddresses(); } else { alert(result.message || "Could not add address."); } });
+  });
+  loadAddresses();
+})();
+</script>

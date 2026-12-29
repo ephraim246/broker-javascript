@@ -1,0 +1,233 @@
+﻿<% layout("layouts/app") -%>
+<%- include("../../topmenu") %>
+<%- include("../../sidebar") %>
+
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <h1 class="title1">Payment Settings</h1>
+
+      <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+      <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
+
+      <div class="card shadow-lg p-md-4 p-2">
+        <ul class="nav nav-pills nav-fill mb-4 payment-settings-tabs" role="tablist">
+          <li class="nav-item">
+            <a class="nav-link active" data-toggle="tab" href="#dep" role="tab">Payment Methods</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" href="#with" role="tab">Payment Preference</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" href="#coin" role="tab">Coinpayment</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" href="#gate" role="tab">Gateways</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" href="#trans" role="tab">Transfer</a>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+
+          <!-- PAYMENT METHODS -->
+          <div class="tab-pane fade show active" id="dep" role="tabpanel">
+            <div class="p-3">
+              <h4 class="mb-4">Payment Methods</h4>
+
+              <form method="post" action="/admin/dashboard/addwdmethod" enctype="multipart/form-data" class="row">
+                <div class="form-group col-md-4"><label>Name</label><input class="form-control" name="name" required></div>
+                <div class="form-group col-md-2"><label>Minimum</label><input class="form-control" type="number" min="0" step="0.01" name="minimum" value="0" required></div>
+                <div class="form-group col-md-2"><label>Maximum</label><input class="form-control" type="number" min="0" step="0.01" name="maximum" value="1000000" required></div>
+                <div class="form-group col-md-2"><label>Charge</label><input class="form-control" type="number" min="0" step="0.01" name="charges" value="0" required></div>
+                <div class="form-group col-md-2"><label>Charge type</label><select class="form-control" name="chargetype"><option value="fixed">Fixed</option><option value="percentage">Percentage</option></select></div>
+                <div class="form-group col-md-3"><label>Method type</label><select class="form-control" name="methodtype"><option value="currency">Currency</option><option value="crypto">Crypto</option></select></div>
+                <div class="form-group col-md-3"><label>Used for</label><select class="form-control" name="typefor"><option value="deposit">Deposit</option><option value="withdrawal">Withdrawal</option><option value="both">Both</option></select></div>
+                <div class="form-group col-md-3"><label>Status</label><select class="form-control" name="status"><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div>
+                <div class="form-group col-md-3"><label>Note / duration</label><input class="form-control" name="note"></div>
+                <div class="form-group col-md-4"><label>Bank name</label><input class="form-control" name="bank"></div>
+                <div class="form-group col-md-4"><label>Account name</label><input class="form-control" name="account_name"></div>
+                <div class="form-group col-md-4"><label>Account number</label><input class="form-control" name="account_number"></div>
+                <div class="form-group col-md-4"><label>Swift code</label><input class="form-control" name="swift"></div>
+                <div class="form-group col-md-4"><label>Wallet address</label><input class="form-control" name="walletaddress"></div>
+                <div class="form-group col-md-4"><label>Network</label><input class="form-control" name="wallettype"></div>
+                <div class="form-group col-md-6"><label>Logo URL</label><input class="form-control" name="url"></div>
+                <div class="form-group col-md-6"><label>Barcode image (JPG/PNG, max 500 KB)</label><input class="form-control" type="file" name="barcode" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></div>
+                <div class="col-12"><button class="btn btn-primary">Add payment method</button></div>
+              </form>
+
+              <hr class="my-4">
+
+              <h5 class="mb-3">Existing Payment Methods</h5>
+              <div class="table-responsive">
+                <table class="table table-hover">
+                  <thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Limits</th><th>Status</th><th>Actions</th></tr></thead>
+                  <tbody>
+                    <% for (const method of methods || []) { %>
+                      <tr>
+                        <td><%= method.name %></td>
+                        <td><%= method.methodtype %></td>
+                        <td><%= method.type %></td>
+                        <td><%= method.minimum %> – <%= method.maximum %></td>
+                        <td><%= method.status %></td>
+                        <td>
+                          <a class="btn btn-sm btn-info" href="/admin/dashboard/edit-method/<%= method.id %>">Edit</a>
+                          <form method="post" action="/admin/dashboard/toggle-method-status/<%= method.id %>" class="d-inline"><button class="btn btn-sm btn-warning">Toggle</button></form>
+                          <form method="post" action="/admin/dashboard/delete-method/<%= method.id %>" class="d-inline" onsubmit="return confirm('Delete this payment method?')"><button class="btn btn-sm btn-danger">Delete</button></form>
+                        </td>
+                      </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- PAYMENT PREFERENCES -->
+          <div class="tab-pane fade" id="with" role="tabpanel">
+            <div class="row justify-content-center">
+              <div class="col-lg-8 col-md-10 p-3">
+                <h4 class="mb-4">Payment Preference</h4>
+                <form method="post" action="/admin/dashboard/paypreference">
+                  <div class="form-group"><label>Withdrawal option</label><select class="form-control" name="withdrawal_option"><option value="manual" <%= settings.withdrawal_option === 'manual' ? 'selected' : '' %>>Manual</option><option value="auto" <%= settings.withdrawal_option === 'auto' ? 'selected' : '' %>>Automatic</option></select></div>
+                  <div class="form-group"><label>Deposit option</label><select class="form-control" name="deposit_option"><option value="manual" <%= settings.deposit_option === 'manual' ? 'selected' : '' %>>Manual</option><option value="auto" <%= settings.deposit_option === 'auto' ? 'selected' : '' %>>Automatic</option></select></div>
+                  <div class="form-group"><label>Automatic merchant</label><select class="form-control" name="merchat"><option value="<%= settings.auto_merchant_option || '' %>"><%= settings.auto_merchant_option || '' %> (Current)</option><option value="Coinpayment">Coinpayment</option><option value="Binance">Binance</option></select></div>
+                  <div class="form-group"><label>Deduction option</label><select class="form-control" name="deduction_option"><option value="<%= settings.deduction_option || '' %>"><%= settings.deduction_option || '' %> (Current)</option><option value="userRequest">Deduct on user request</option><option value="AdminApprove">Deduct when admin approves</option></select></div>
+                  <div class="form-group"><label>Card provider</label><select class="form-control" name="credit_card_provider"><option value="<%= settings.credit_card_provider || '' %>"><%= settings.credit_card_provider || '' %> (Current)</option><option value="Paystack">Paystack</option><option value="Flutterwave">Flutterwave</option><option value="Stripe">Stripe</option></select></div>
+                  <div class="form-group"><label>Minimum transaction amount</label><input class="form-control" type="number" min="0" name="minamt" value="<%= moreSettings.minamt ?? 0 %>"></div>
+                  <button class="btn btn-primary">Save preferences</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- COINPAYMENTS -->
+          <div class="tab-pane fade" id="coin" role="tabpanel">
+            <div class="row justify-content-center">
+              <div class="col-lg-8 col-md-10 p-3">
+                <h4 class="mb-4">CoinPayments Credentials</h4>
+                <form method="post" action="/admin/dashboard/updatecpd">
+                  <div class="form-group"><label>Public key</label><input class="form-control" name="cp_p_key" value="<%= cpd.cp_p_key || '' %>" required></div>
+                  <div class="form-group"><label>Private key</label><input class="form-control" type="text" name="cp_pv_key" value="<%= cpd.cp_pv_key || '' %>" required></div>
+                  <div class="form-group"><label>Merchant ID</label><input class="form-control" name="cp_m_id" value="<%= cpd.cp_m_id || '' %>" required></div>
+                  <div class="form-group"><label>IPN secret</label><input class="form-control" type="text" name="cp_ipn_secret" value="<%= cpd.cp_ipn_secret || '' %>" required></div>
+                  <div class="form-group"><label>Debug email</label><input class="form-control" type="email" name="cp_debug_email" value="<%= cpd.cp_debug_email || '' %>" required></div>
+                  <button class="btn btn-primary">Save CoinPayments settings</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- GATEWAYS -->
+          <div class="tab-pane fade" id="gate" role="tabpanel">
+            <div class="p-3">
+              <h4 class="mb-4">Payment Gateway Credentials</h4>
+              <form method="post" action="/admin/dashboard/updategateway">
+                <h5 class="mt-3 mb-3">Stripe</h5>
+                <div class="row">
+                  <div class="form-group col-md-6"><label>Stripe secret key</label><input class="form-control" type="text" name="s_s_k" value="<%= settings.s_s_k || '' %>"></div>
+                  <div class="form-group col-md-6"><label>Stripe publishable key</label><input class="form-control" name="s_p_k" value="<%= settings.s_p_k || '' %>"></div>
+                </div>
+                <hr>
+                <h5 class="mb-3">PayPal</h5>
+                <div class="row">
+                  <div class="form-group col-md-6"><label>PayPal client ID</label><input class="form-control" name="pp_ci" value="<%= settings.pp_ci || '' %>"></div>
+                  <div class="form-group col-md-6"><label>PayPal client secret</label><input class="form-control" type="text" name="pp_cs" value="<%= settings.pp_cs || '' %>"></div>
+                </div>
+                <hr>
+                <h5 class="mb-3">Paystack</h5>
+                <div class="row">
+                  <div class="form-group col-md-6"><label>Paystack public key</label><input class="form-control" name="paystack_public_key" value="<%= paystack.paystack_public_key || '' %>"></div>
+                  <div class="form-group col-md-6"><label>Paystack secret key</label><input class="form-control" type="text" name="paystack_secret_key" value="<%= paystack.paystack_secret_key || '' %>"></div>
+                  <div class="form-group col-md-6"><label>Paystack callback URL</label><input class="form-control" name="paystack_url" value="<%= paystack.paystack_url || '' %>"></div>
+                  <div class="form-group col-md-6"><label>Paystack email</label><input class="form-control" type="email" name="paystack_email" value="<%= paystack.paystack_email || '' %>"></div>
+                </div>
+                <hr>
+                <h5 class="mb-3">Flutterwave</h5>
+                <div class="row">
+                  <div class="form-group col-md-6"><label>Flutterwave public key</label><input class="form-control" name="flw_public_key" value="<%= moreSettings.flw_public_key || '' %>"></div>
+                  <div class="form-group col-md-6"><label>Flutterwave secret key</label><input class="form-control" type="text" name="flw_secret_key" value="<%= moreSettings.flw_secret_key || '' %>"></div>
+                  <div class="form-group col-md-6"><label>Flutterwave secret hash</label><input class="form-control" type="text" name="flw_secret_hash" value="<%= moreSettings.flw_secret_hash || '' %>"></div>
+                </div>
+                <hr>
+                <h5 class="mb-3">Binance</h5>
+                <div class="row">
+                  <div class="form-group col-md-6"><label>Binance API key</label><input class="form-control" name="bnc_api_key" value="<%= moreSettings.bnc_api_key || '' %>"></div>
+                  <div class="form-group col-md-6"><label>Binance secret key</label><input class="form-control" type="text" name="bnc_secret_key" value="<%= moreSettings.bnc_secret_key || '' %>"></div>
+                </div>
+                <button class="btn btn-primary mt-3">Save gateway credentials</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- TRANSFERS -->
+          <div class="tab-pane fade" id="trans" role="tabpanel">
+            <div class="row justify-content-center">
+              <div class="col-lg-8 col-md-10 p-3">
+                <h4 class="mb-4">User Transfers</h4>
+                <form method="post" action="/admin/dashboard/update-transfer-settings">
+                  <div class="form-group">
+                    <div class="selectgroup">
+                      <label class="selectgroup-item">
+                        <input type="radio" name="usertransfer" value="1" class="selectgroup-input" <%= moreSettings.use_transfer ? 'checked' : '' %>>
+                        <span class="selectgroup-button">On</span>
+                      </label>
+                      <label class="selectgroup-item">
+                        <input type="radio" name="usertransfer" value="0" class="selectgroup-input" <%= moreSettings.use_transfer ? '' : 'checked' %>>
+                        <span class="selectgroup-button">Off</span>
+                      </label>
+                    </div>
+                    <small class="d-block">Turn on if you want to use this feature, otherwise turn it off.</small>
+                  </div>
+                  <div class="form-group"><h5>Minimum Transfer Amount (<%= settings.currency || '' %>)</h5><input type="number" name="min_transfer" class="form-control" value="<%= moreSettings.min_transfer ?? 0 %>"></div>
+                  <div class="form-group"><h5>Charges(%)</h5><input type="number" name="charges" class="form-control" value="<%= moreSettings.transfer_charges ?? 0 %>"><small>Enter 0 if you don't want any charges</small></div>
+                  <button class="btn btn-primary">Save Settings</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <style>
+        .payment-settings-tabs {
+          border-bottom: 1px solid rgba(0,0,0,.1);
+          padding-bottom: 12px;
+          gap: 8px;
+        }
+        .payment-settings-tabs .nav-link {
+          border-radius: 6px;
+          font-weight: 600;
+          padding: 12px 16px;
+          white-space: nowrap;
+        }
+        .payment-settings-tabs .nav-link:not(.active) {
+          background: rgba(128,128,128,.08);
+        }
+        .payment-settings-tabs .nav-link.active {
+          box-shadow: 0 3px 10px rgba(0,0,0,.12);
+        }
+        .payment-settings-tabs + .tab-content {
+          min-height: 300px;
+        }
+        @media (max-width: 767px) {
+          .payment-settings-tabs {
+            display: flex;
+            flex-wrap: wrap;
+          }
+          .payment-settings-tabs .nav-item {
+            flex: 1 1 45%;
+          }
+          .payment-settings-tabs .nav-link {
+            text-align: center;
+            padding: 10px 8px;
+            font-size: 13px;
+          }
+        }
+      </style>
+
+    </div>
+  </div>
+</div>

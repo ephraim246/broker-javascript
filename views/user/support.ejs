@@ -1,0 +1,186 @@
+<% layout("layouts/dasht") -%>
+<style>
+.support-page{min-height:100vh;padding:30px 18px 48px;background:#f9fafb;color:#111827}
+body[data-theme="dark"] .support-page{background:#111827;color:#f9fafb}
+.support-wrap{max-width:1050px;margin:0 auto}
+.support-heading{display:flex;align-items:center;gap:18px;margin-bottom:30px}
+.support-heading-icon{width:68px;height:68px;flex:none;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(59,130,246,.13),rgba(99,102,241,.13));color:#2563eb;font-size:29px}
+body[data-theme="dark"] .support-heading-icon{color:#60a5fa;background:linear-gradient(135deg,rgba(59,130,246,.18),rgba(99,102,241,.18))}
+.support-heading h1{font-size:clamp(28px,4vw,40px);font-weight:400;letter-spacing:-.035em;margin:0 0 7px;color:#1f2937}
+body[data-theme="dark"] .support-heading h1{color:#fff}
+.support-heading p{font-size:17px;font-weight:300;color:#6b7280;margin:0}
+body[data-theme="dark"] .support-heading p{color:#9ca3af}
+.support-alert{padding:14px 17px;border-radius:12px;margin:0 0 18px}
+.support-email-card,.support-form-card{background:#fff;border:1px solid #e5e7eb;box-shadow:0 3px 12px rgba(15,23,42,.035)}
+body[data-theme="dark"] .support-email-card,body[data-theme="dark"] .support-form-card{background:#111827;border-color:#374151;box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.support-email-card{padding:25px;border-radius:19px;margin-bottom:27px;transition:transform .2s,box-shadow .2s}
+.support-email-card:hover{transform:translateY(-2px);box-shadow:0 12px 25px rgba(15,23,42,.09)}
+.support-email-top{display:flex;align-items:center;gap:15px;margin-bottom:17px}
+.support-email-icon{width:50px;height:50px;flex:none;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(59,130,246,.12),rgba(37,99,235,.08));color:#2563eb;font-size:21px}
+body[data-theme="dark"] .support-email-icon{color:#60a5fa;background:rgba(37,99,235,.18)}
+.support-email-top h2{font-size:18px;font-weight:700;margin:0 0 4px;color:#1f2937}
+body[data-theme="dark"] .support-email-top h2{color:#fff}
+.support-email-top p{font-size:13px;color:#6b7280;margin:0}
+body[data-theme="dark"] .support-email-top p{color:#9ca3af}
+.support-email-description{font-size:14px;color:#4b5563;line-height:1.65;margin:0 0 17px}
+body[data-theme="dark"] .support-email-description{color:#d1d5db}
+.support-email-link{display:inline-flex;align-items:center;gap:9px;color:#2563eb;text-decoration:none;font-size:14px;font-weight:650;overflow-wrap:anywhere}
+.support-email-link:hover{color:#1d4ed8;text-decoration:underline}
+body[data-theme="dark"] .support-email-link{color:#60a5fa}
+.support-email-unconfigured{color:#9ca3af;font-size:14px}
+.support-form-card{padding:clamp(20px,4vw,34px);border-radius:24px}
+.support-form-heading{text-align:center;margin-bottom:30px}
+.support-form-heading h2{font-size:clamp(25px,3vw,32px);font-weight:400;color:#1f2937;margin:0 0 12px}
+body[data-theme="dark"] .support-form-heading h2{color:#fff}
+.support-form-heading p{max-width:700px;margin:0 auto;color:#6b7280;font-size:14px;line-height:1.75}
+body[data-theme="dark"] .support-form-heading p{color:#9ca3af}
+.support-form-inner{max-width:760px;margin:0 auto}
+.support-user-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin-bottom:25px}
+.support-user-card{padding:16px;border:1px solid #e5e7eb;border-radius:13px;background:#f9fafb;min-width:0}
+body[data-theme="dark"] .support-user-card{background:#1f2937;border-color:#374151}
+.support-user-label{display:block;font-size:12px;font-weight:650;color:#6b7280;margin-bottom:11px}
+body[data-theme="dark"] .support-user-label{color:#9ca3af}
+.support-user-value{display:flex;align-items:center;gap:11px;min-width:0;color:#1f2937;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+body[data-theme="dark"] .support-user-value{color:#f9fafb}
+.support-user-avatar{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:#3b82f6;color:white;font-weight:750}
+.support-user-value .fa-envelope{color:#6b7280}
+.support-field{margin-bottom:21px}
+.support-label{display:block;font-size:14px;font-weight:650;color:#374151;margin-bottom:9px}
+body[data-theme="dark"] .support-label{color:#d1d5db}
+.support-input,.support-textarea{display:block;width:100%;padding:13px 15px;border:1px solid #d1d5db;border-radius:12px;background:#f9fafb;color:#1f2937;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+.support-input{min-height:49px}
+.support-textarea{min-height:155px;resize:vertical;line-height:1.6}
+.support-input:focus,.support-textarea:focus{border-color:#3b82f6;background:#fff;box-shadow:0 0 0 3px rgba(59,130,246,.13)}
+body[data-theme="dark"] .support-input,body[data-theme="dark"] .support-textarea{background:#1f2937;border-color:#4b5563;color:#f9fafb}
+body[data-theme="dark"] .support-input:focus,body[data-theme="dark"] .support-textarea:focus{background:#111827;border-color:#3b82f6}
+.support-field-help{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:8px;color:#9ca3af;font-size:12px;line-height:1.5}
+.support-submit-row{text-align:center;margin-top:26px}
+.support-submit{display:inline-flex;align-items:center;justify-content:center;gap:11px;padding:14px 30px;border:0;border-radius:12px;background:linear-gradient(100deg,#2563eb,#4f46e5);color:#fff;font-size:14px;font-weight:700;box-shadow:0 8px 18px rgba(37,99,235,.2);cursor:pointer;transition:transform .2s,box-shadow .2s,opacity .2s}
+.support-submit:hover{transform:translateY(-2px);box-shadow:0 12px 23px rgba(37,99,235,.25)}
+.support-submit:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.support-response-note{font-size:12px;color:#9ca3af;margin:14px 0 0}
+@media(max-width:640px){.support-page{padding:22px 13px 35px}.support-heading{align-items:flex-start;gap:13px;margin-bottom:24px}.support-heading-icon{width:54px;height:54px;border-radius:18px;font-size:23px}.support-heading p{font-size:14px}.support-email-card{padding:19px;border-radius:16px}.support-user-grid{grid-template-columns:1fr;gap:12px}.support-form-card{border-radius:18px}.support-form-heading{margin-bottom:23px}.support-submit{width:100%}.support-field-help{font-size:11px}}
+</style>
+
+<main class="support-page">
+  <div class="support-wrap">
+    <header class="support-heading">
+      <div class="support-heading-icon"><i class="fa-solid fa-headset" aria-hidden="true"></i></div>
+      <div>
+        <h1>Support Center</h1>
+        <p>We're here to help you with any questions or concerns</p>
+      </div>
+    </header>
+
+    <% if (typeof flash !== "undefined" && flash && flash.success) { %>
+      <div class="alert alert-success support-alert"><%= flash.success %></div>
+    <% } %>
+    <% if (typeof flash !== "undefined" && flash && flash.message) { %>
+      <div class="alert alert-warning support-alert"><%= flash.message %></div>
+    <% } %>
+
+    <section class="support-email-card">
+      <div class="support-email-top">
+        <div class="support-email-icon"><i class="fa-regular fa-envelope" aria-hidden="true"></i></div>
+        <div>
+          <h2>Email Support</h2>
+          <p>Get help via email</p>
+        </div>
+      </div>
+      <p class="support-email-description">Direct email communication for detailed inquiries and support requests.</p>
+      <% if (settings && settings.contact_email) { %>
+        <a class="support-email-link" href="mailto:<%= settings.contact_email %>">
+          <span><%= settings.contact_email %></span>
+          <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+        </a>
+      <% } else { %>
+        <p class="support-email-unconfigured">Support email is not configured yet.</p>
+      <% } %>
+    </section>
+
+    <section class="support-form-card">
+      <div class="support-form-heading">
+        <h2>Send us a Message</h2>
+        <p>Have a specific question or need assistance? Fill out the form below and our support team will get back to you as soon as possible.</p>
+      </div>
+
+      <div class="support-form-inner">
+        <form method="post" action="/contact" id="supportContactForm">
+          <div class="support-user-grid">
+            <div class="support-user-card">
+              <span class="support-user-label">Your Name</span>
+              <div class="support-user-value">
+                <span class="support-user-avatar"><%= user && user.name ? String(user.name).charAt(0).toUpperCase() : "U" %></span>
+                <span><%= user && user.name ? user.name : "Account user" %></span>
+              </div>
+            </div>
+            <div class="support-user-card">
+              <span class="support-user-label">Your Email</span>
+              <div class="support-user-value">
+                <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                <span><%= user && user.email ? user.email : "" %></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="support-field">
+            <label class="support-label" for="supportName">Name</label>
+            <input class="support-input" id="supportName" name="name" value="<%= user ? user.name : '' %>" maxlength="255" autocomplete="name">
+          </div>
+          <div class="support-field">
+            <label class="support-label" for="supportEmail">Email</label>
+            <input class="support-input" id="supportEmail" type="email" name="email" value="<%= user ? user.email : '' %>" required autocomplete="email">
+          </div>
+          <div class="support-field">
+            <label class="support-label" for="supportSubject">Subject <span style="color:#ef4444">*</span></label>
+            <input class="support-input" id="supportSubject" name="subject" maxlength="255" required placeholder="What do you need help with?">
+          </div>
+          <div class="support-field">
+            <label class="support-label" for="supportMessage">Message <span style="color:#ef4444">*</span></label>
+            <textarea class="support-textarea" id="supportMessage" name="message" rows="6" maxlength="10000" required placeholder="Please describe your issue or question in detail..."></textarea>
+            <div class="support-field-help">
+              <span>Please provide as much detail as possible to help us assist you better.</span>
+              <span id="supportMessageCount">0/10000</span>
+            </div>
+          </div>
+
+          <div class="support-submit-row">
+            <button class="support-submit" id="supportSubmitButton" type="submit">
+              <span id="supportSubmitText">Send Message</span>
+              <i class="fa-solid fa-paper-plane" id="supportSubmitIcon" aria-hidden="true"></i>
+            </button>
+            <p class="support-response-note">We typically respond within 24 hours during business days.</p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  var form = document.getElementById("supportContactForm");
+  var message = document.getElementById("supportMessage");
+  var counter = document.getElementById("supportMessageCount");
+  var button = document.getElementById("supportSubmitButton");
+  var buttonText = document.getElementById("supportSubmitText");
+  var buttonIcon = document.getElementById("supportSubmitIcon");
+
+  if (message && counter) {
+    message.addEventListener("input", function () {
+      counter.textContent = message.value.length + "/10000";
+    });
+  }
+
+  if (form && button) {
+    form.addEventListener("submit", function () {
+      if (!form.checkValidity()) return;
+      button.disabled = true;
+      if (buttonText) buttonText.textContent = "Sending...";
+      if (buttonIcon) {
+        buttonIcon.className = "fa-solid fa-spinner fa-spin";
+      }
+    });
+  }
+}());
+</script>

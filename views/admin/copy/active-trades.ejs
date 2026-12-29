@@ -1,0 +1,40 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div><h1 class="page-title">Active copy trades</h1><p class="text-muted">Monitor current copy-trading positions.</p></div>
+        <div class="d-flex gap-2"><a href="/admin/copy/statistics" class="btn btn-outline-primary">Statistics</a><a href="/admin/copy" class="btn btn-outline-secondary">Back to experts</a></div>
+      </div>
+      <div class="row">
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Active positions</p><h3><%= Number(stats?.total_positions || 0) %></h3></div></div></div>
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Total volume</p><h3>$<%= number_format(stats?.total_volume || 0,2) %></h3></div></div></div>
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Total profit / loss</p><h3>$<%= number_format(stats?.total_profit || 0,2) %></h3></div></div></div>
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Average ROI</p><h3><%= number_format(stats?.average_roi || 0,2) %>%</h3></div></div></div>
+      </div>
+      <div class="card shadow p-4">
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead><tr><th>User</th><th>Expert</th><th>Amount</th><th>Profit / Loss</th><th>ROI</th><th>Started</th><th>Status</th></tr></thead>
+            <tbody>
+              <% for (const trade of (copyTrades || [])) { %>
+                <tr>
+                  <td><strong><%= trade.user_name || "Unknown user" %></strong><div class="small text-muted"><%= trade.user_email || "" %></div></td>
+                  <td><%= trade.expert_name || "Unknown expert" %></td>
+                  <td>$<%= number_format(trade.amount,2) %></td>
+                  <td class="<%= Number(trade.profit) >= 0 ? 'text-success' : 'text-danger' %>">$<%= number_format(trade.profit,2) %></td>
+                  <td><%= Number(trade.amount) > 0 ? number_format(Number(trade.profit || 0) / Number(trade.amount) * 100,2) : "0.00" %>%</td>
+                  <td><%= trade.created_at ? new Date(trade.created_at).toLocaleString() : "N/A" %></td>
+                  <td><span class="badge badge-success">Active</span></td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (!copyTrades || copyTrades.length === 0) { %><p class="text-muted text-center py-4">There are no active copy-trading positions.</p><% } %>
+      </div>
+    </div>
+  </div>
+</div>

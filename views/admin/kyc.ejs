@@ -1,0 +1,11 @@
+<% layout("layouts/app") -%>
+<%- include("topmenu") %>
+<%- include("sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <h1 class="title1">KYC applications</h1>
+  <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+  <div class="card p-3"><div class="table-responsive"><table class="table table-hover"><thead><tr><th>User</th><th>Email</th><th>Status</th><th>Submitted</th><th></th></tr></thead><tbody>
+  <% for (const item of kycs || []) { %><tr><td><%= item.user_name || "Unknown user" %></td><td><%= item.user_email || "—" %></td><td><%= item.status || "Pending" %></td><td><%= item.created_at ? new Date(item.created_at).toLocaleString() : "—" %></td><td><a class="btn btn-sm btn-primary" href="/admin/dashboard/kyc-application/<%= item.id %>">Review</a></td></tr><% } %>
+  </tbody></table></div><% if (!(kycs || []).length) { %><p class="text-muted">No KYC applications found.</p><% } %></div>
+</div></div></div>

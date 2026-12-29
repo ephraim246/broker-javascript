@@ -1,0 +1,39 @@
+{
+  "name": "broker-javascript",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "JavaScript migration of the Broker Laravel application",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "db:check": "node scripts/checkDatabase.js",
+    "admin:create": "node scripts/createLocalAdmin.js",
+    "seed:local": "node scripts/seedLocalDefaults.js",
+    "db:migrate": "node scripts/migrateDatabase.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "ejs-mate": "^4.0.0",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "method-override": "^3.0.0",
+    "multer": "^2.0.2",
+    "mysql2": "^3.12.0",
+    "nodemailer": "^10.6.7",
+    "qrcode": "^1.5.4",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^3.4.19"
+  }
+}

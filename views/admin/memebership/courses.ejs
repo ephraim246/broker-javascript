@@ -1,0 +1,15 @@
+<% layout("layouts/app") -%>
+<main class="container-fluid py-4">
+ <div class="d-flex justify-content-between align-items-center mb-4"><div><h1 class="h3">Membership courses</h1><p class="text-muted">Create and manage courses hosted by the membership provider.</p></div><a class="btn btn-outline-primary" href="/admin/categories">Categories</a></div>
+ <% if(flash?.message){ %><div class="alert alert-warning"><%= flash.message %></div><% } %><% if(flash?.success){ %><div class="alert alert-success"><%= flash.success %></div><% } %>
+ <section class="card card-body mb-4"><h2 class="h5">Add a course</h2><form action="/admin/add-course" method="POST" enctype="multipart/form-data" class="row g-3">
+  <div class="col-md-4"><label class="form-label">Title</label><input name="title" class="form-control" required></div>
+  <div class="col-md-4"><label class="form-label">Category</label><select name="category" class="form-select"><option value="Null">None</option><% for(const c of categories||[]){ %><option value="<%= c.category %>"><%= c.category %></option><% } %></select></div>
+  <div class="col-md-4"><label class="form-label">Price (leave blank for free)</label><input name="amount" type="number" min="0" step="0.01" class="form-control"></div>
+  <div class="col-md-6"><label class="form-label">Image file</label><input name="image" type="file" accept="image/jpeg,image/png" class="form-control"></div><div class="col-md-6"><label class="form-label">Or image URL</label><input name="image_url" type="url" class="form-control"></div>
+  <div class="col-12"><label class="form-label">Description</label><textarea name="desc" class="form-control" rows="3" required></textarea></div><div class="col-12"><button class="btn btn-primary">Create course</button></div>
+ </form></section>
+ <div class="row g-4"><% const rows=Array.isArray(courses)?courses:[]; if(!rows.length){ %><div class="col-12"><div class="alert alert-light">No courses were returned by the membership provider.</div></div><% } for(const item of rows){ const course=item.course||item; const lessons=item.lessons||[]; %>
+ <div class="col-md-6 col-xl-4"><article class="card h-100"><% if(course.course_image){ %><img src="<%= /^https?:/i.test(course.course_image)?course.course_image:'/uploads/'+String(course.course_image).replace(/^uploads\//,'') %>" class="card-img-top" style="height:180px;object-fit:cover" alt=""><% } %><div class="card-body"><h2 class="h5"><%= course.course_title||course.title||"Untitled course" %></h2><p class="text-muted small"><%= course.description||course.desc||"" %></p><p class="fw-semibold"><%= course.amount?((settings.currency||"")+" "+course.amount):"Free" %></p><div class="d-flex justify-content-between align-items-center"><a class="btn btn-sm btn-outline-primary" href="/admin/courses-lessons/<%= course.id %>">Lessons (<%= lessons.length %>)</a><form action="/admin/delete-course/<%= course.id %>" method="POST" onsubmit="return confirm('Delete this course?')"><button class="btn btn-sm btn-outline-danger">Delete</button></form></div></div></article></div>
+ <% } %></div>
+</main>

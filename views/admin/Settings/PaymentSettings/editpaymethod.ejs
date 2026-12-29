@@ -1,0 +1,63 @@
+<% layout("layouts/app") -%>
+<%- include("../../topmenu") %>
+<%- include("../../sidebar") %>
+<div class="main-panel">
+  <div class="content"><div class="page-inner">
+    <div class="mt-2 mb-4">
+      <h1 class="title1 d-inline">Update Payment method</h1>
+      <div class="d-inline"><div class="float-right btn-group"><a class="btn btn-primary btn-sm" href="/admin/dashboard/settings/payment-settings"><i class="fa fa-arrow-left"></i> back</a></div></div>
+    </div>
+    <% if (flash?.message) { %><div class="alert alert-danger"><%= flash.message %></div><% } %>
+    <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+    <div class="mb-5 row"><div class="col-md-8 offset-md-2">
+      <% if (method.name === 'USDT') { %><p class="text-dark">For your users to be able to withdraw via USDT when you use Binance as your merchant and you set withdrawal to automatic, you need to whitelist their IP address. Check users' login activities from Manage Users, collect their IP address and whitelist it on your Binance merchant dashboard.</p><% } %>
+      <form method="POST" action="/admin/dashboard/update-method" enctype="multipart/form-data">
+        <div class="form-row">
+          <div class="form-group col-md-12"><h6>Name</h6>
+            <% if (method.defaultpay === 'yes') { %><input type="text" class="form-control" name="name" placeholder="Payment method name" value="<%= method.name %>" readonly><% } else { %><input type="text" class="form-control" name="name" placeholder="Payment method name" value="<%= method.name %>" required><% } %>
+            <% if (method.name === 'Credit Card') { %><small>Please ensure you have selected a credit card provider from the payment preference tab. Please delete Paystack and Stripe payment options as this method already makes use of them.</small><% } %>
+          </div>
+          <div class="form-group col-md-6"><h6>Minimum Amount</h6><input type="number" value="<%= method.minimum %>" class="form-control" name="minimum" id="minamount" required><small>Required but only applies to withdrawal</small></div>
+          <div class="form-group col-md-6"><h6>Maximum Amount</h6><input type="number" value="<%= method.maximum %>" class="form-control" name="maximum" id="maxamount" required><small>Required but only applies to withdrawal</small></div>
+          <div class="form-group col-md-6"><h6>Charges</h6><input type="number" value="<%= method.charges_amount %>" class="form-control" name="charges" id="charges" required><small>Required but only applies to withdrawal</small></div>
+          <div class="form-group col-md-6"><h6>Charges Type</h6><select name="chargetype" class="form-control" required><option value="<%= method.charges_type %>"><%= method.charges_type %></option><option value="percentage">Percentage(%)</option><option value="fixed">Fixed(<%= settings.currency || '' %>)</option></select><small>Required but only applies to withdrawal</small></div>
+          <div class="form-group col-md-6"><h6>Type</h6><select name="methodtype" id="methodtype" class="form-control" required><option value="<%= method.methodtype %>"><%= method.methodtype %></option><option value="currency">Currency</option><option value="crypto">Crypto</option></select></div>
+          <div class="form-group col-md-6"><h6>Image url</h6><input type="text" value="<%= method.img_url || '' %>" class="form-control" name="url" id="url"></div>
+          <div class="form-group col-md-6 currency"><h6>Bank Name</h6><input type="text" value="<%= method.bankname || '' %>" class="form-control currinput" name="bank" id="bank"></div>
+          <div class="form-group col-md-6 currency"><h6>Account Name</h6><input type="text" value="<%= method.account_name || '' %>" class="form-control currinput" name="account_name" id="acnt_name"></div>
+          <div class="form-group col-md-6 currency"><h6>Account Number</h6><input type="number" value="<%= method.account_number || '' %>" class="form-control currinput" name="account_number" id="acnt_number"></div>
+          <div class="form-group col-md-6 currency"><h6>Swift/Other Code</h6><input type="text" value="<%= method.swift_code || '' %>" class="form-control currinput" name="swift" id="swift"></div>
+          <div class="form-group col-md-6 d-none crypto"><h6>Wallet Address</h6><input type="text" value="<%= method.wallet_address || '' %>" class="form-control cryptoinput" name="walletaddress" id="walletaddress"></div>
+          <div class="form-group col-md-6 d-none crypto"><h6>Barcode</h6><input type="file" name="barcode" class="form-control cryptoinput" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></div>
+          <div class="form-group col-md-6 d-none crypto"><h6>Wallet Address Network Type</h6><input type="text" value="<%= method.network || '' %>" class="form-control cryptoinput" name="wallettype" id="wallettype">
+            <% if (['USDT','BUSD'].includes(method.name)) { %><small>Ensure your network for USDT payment is always TRC20 and BUSD payment is ERC20 if you set payment option to automatic and are using CoinPayments. For manual payment, you can use your preferred network.</small><% } %>
+          </div>
+          <div class="form-group col-md-6"><h6>Status</h6><select name="status" id="status" class="form-control" required><option value="<%= method.status %>"><%= method.status %></option><option value="enabled">Enable</option><option value="disabled">Disable</option></select></div>
+          <div class="form-group col-md-6"><h6>Type for</h6><select name="typefor" class="form-control" required><option value="<%= method.type %>"><%= method.type %></option><option value="withdrawal">Withdrawal</option><option value="deposit">Deposit</option><option value="both">Both</option></select></div>
+          <div class="form-group col-md-6"><h6>Optional Note</h6><input type="text" value="<%= method.duration || '' %>" class="form-control" name="note" placeholder="Payment may take up to 24 hours"></div>
+          <input type="hidden" name="id" value="<%= method.id %>">
+          <div class="form-group col-md-12"><button type="submit" class="px-4 btn btn-primary">Save Changes</button></div>
+        </div>
+      </form>
+    </div></div>
+  </div></div>
+</div>
+<script>
+(function () {
+  var methodtype = document.getElementById('methodtype');
+  if (!methodtype) return;
+  var currtype = document.querySelectorAll('.currency');
+  var currinput = document.querySelectorAll('.currinput');
+  var cryptotype = document.querySelectorAll('.crypto');
+  var cryptoinput = document.querySelectorAll('.cryptoinput');
+  function sortfields() {
+    var currency = methodtype.value === 'currency';
+    currtype.forEach(function (el) { el.classList.toggle('d-none', !currency); });
+    cryptotype.forEach(function (el) { el.classList.toggle('d-none', currency); });
+    currinput.forEach(function (el) { if (currency) el.setAttribute('required', ''); else el.removeAttribute('required'); });
+    cryptoinput.forEach(function (el) { if (!currency && (el.name === 'walletaddress' || el.name === 'wallettype')) el.setAttribute('required', ''); else el.removeAttribute('required'); });
+  }
+  methodtype.addEventListener('change', sortfields);
+  sortfields();
+}());
+</script>

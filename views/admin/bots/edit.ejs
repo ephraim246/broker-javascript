@@ -1,0 +1,35 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title">Edit trading bot</h1>
+        <a class="btn btn-outline-secondary" href="/admin/bots">Back to bots</a>
+      </div>
+      <% if (flash?.message) { %><div class="alert alert-danger"><%= flash.message %></div><% } %>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Update bot details</div></div>
+        <form action="/admin/bots/<%= bot.id %>/edit" method="post">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6 form-group"><label>Bot name</label><input class="form-control" name="name" maxlength="150" value="<%= bot.name || '' %>" required></div>
+              <div class="col-md-6 form-group"><label>Trading market</label><select class="form-control" name="bot_type" required><% for (const type of (botTypes || [])) { %><option value="<%= type %>" <%= bot.bot_type === type ? "selected" : "" %>><%= type[0].toUpperCase() + type.slice(1) %></option><% } %></select></div>
+              <div class="col-md-12 form-group"><label>Description (at least 50 characters)</label><textarea class="form-control" name="description" rows="4" minlength="50" required><%= bot.description || '' %></textarea></div>
+              <div class="col-md-6 form-group"><label>Minimum investment</label><input class="form-control" type="number" name="min_investment" min="0.01" step="0.01" value="<%= bot.min_investment %>" required></div>
+              <div class="col-md-6 form-group"><label>Maximum investment</label><input class="form-control" type="number" name="max_investment" min="0.01" step="0.01" value="<%= bot.max_investment %>" required></div>
+              <div class="col-md-6 form-group"><label>Daily profit minimum (%)</label><input class="form-control" type="number" name="daily_profit_min" min="0.01" max="100" step="0.01" value="<%= bot.daily_profit_min %>" required></div>
+              <div class="col-md-6 form-group"><label>Daily profit maximum (%)</label><input class="form-control" type="number" name="daily_profit_max" min="0.01" max="100" step="0.01" value="<%= bot.daily_profit_max %>" required></div>
+              <div class="col-md-6 form-group"><label>Success rate (%)</label><input class="form-control" type="number" name="success_rate" min="50" max="99" value="<%= bot.success_rate %>" required></div>
+              <div class="col-md-6 form-group"><label>Duration (days)</label><input class="form-control" type="number" name="duration_days" min="1" max="365" value="<%= bot.duration_days %>" required></div>
+              <div class="col-md-6 form-group"><label>Status</label><select class="form-control" name="status" required><% for (const status of ["active","inactive","maintenance"]) { %><option value="<%= status %>" <%= bot.status === status ? "selected" : "" %>><%= status %></option><% } %></select></div>
+              <div class="col-md-12 form-group"><label>Trading pairs (comma-separated)</label><input class="form-control" name="trading_pairs" value="<%= (bot.trading_pairs || []).join(', ') %>" required></div>
+            </div>
+          </div>
+          <div class="card-action"><button type="submit" class="btn btn-success">Save changes</button><a href="/admin/bots" class="btn btn-secondary">Cancel</a></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

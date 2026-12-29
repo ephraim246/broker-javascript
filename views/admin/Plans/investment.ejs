@@ -1,0 +1,30 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="mt-2 mb-4"><h1 class="title1">Active client trades</h1></div>
+      <div class="col-12 card shadow p-4">
+        <div class="table-responsive">
+          <table id="ShipTable" class="table table-hover">
+            <thead><tr><th>Client name</th><th>Asset</th><th>Amount invested</th><th>Duration</th><th>ROI</th><th>Start date</th><th>Expiration date</th></tr></thead>
+            <tbody>
+              <% for (const plan of (plans || [])) { %>
+                <tr>
+                  <td><%= plan.user_name || "User deleted" %></td>
+                  <td><%= plan.assets || plan.plan_name || "N/A" %></td>
+                  <td><%= plan.user_currency || "" %><%= number_format(plan.amount) %></td>
+                  <td><%= plan.inv_duration || "N/A" %></td>
+                  <td><%= plan.user_currency || "" %><%= number_format(plan.profit_earned || 0) %></td>
+                  <td><%= plan.created_at ? new Date(plan.created_at).toLocaleString() : "N/A" %></td>
+                  <td><%= plan.expire_date ? new Date(plan.expire_date).toLocaleString() : "N/A" %></td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

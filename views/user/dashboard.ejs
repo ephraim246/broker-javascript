@@ -1,0 +1,173 @@
+<%
+layout("layouts/dasht");
+const money = function(value) { return Number(value || 0).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}); };
+const currency = user?.currency || settings?.currency || "$";
+const history = Array.isArray(t_history) ? t_history : [];
+const displayName = user?.name || user?.username || "User";
+const referralLink = user?.ref_link || "";
+%>
+<style>
+.orion-dashboard{--od-line:var(--line);--od-muted:var(--muted);color:var(--ink)}
+.od-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px}
+.od-eyebrow{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;font-weight:800;color:var(--teal-dark);margin-bottom:6px}
+.od-head h1{font-size:clamp(25px,3vw,34px);font-weight:800;letter-spacing:-1.3px;margin:0}
+.od-sub{color:var(--muted);font-size:13px;margin-top:5px}
+.od-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:0 14px;border-radius:9px;font-size:12px;font-weight:750;text-decoration:none}
+.od-btn-primary{background:var(--teal-dark);color:#fff;border:1px solid var(--teal-dark)}
+.od-btn-primary:hover{background:var(--teal);color:#fff}
+.od-btn-outline{background:var(--paper);border:1px solid var(--line);color:var(--ink)}
+.od-btn-outline:hover{background:var(--soft);color:var(--ink)}
+.od-summary{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,1.2fr);gap:14px;margin-bottom:17px}
+.od-balance{position:relative;overflow:hidden;isolation:isolate;min-height:205px;border-radius:15px;background:#112b42;color:#fff;padding:21px;display:flex;flex-direction:column;justify-content:space-between}
+.od-balance:after{content:"";position:absolute;width:240px;height:240px;border:1px solid rgba(117,190,176,.28);border-radius:50%;right:-100px;top:-100px;box-shadow:0 0 0 16px rgba(117,190,176,.06),0 0 0 34px rgba(117,190,176,.05),0 0 0 54px rgba(117,190,176,.04);z-index:-1}
+.od-balance-label{font-size:12px;color:#c7d7e4;font-weight:700}
+.od-balance-amount{font-size:clamp(27px,3vw,42px);font-weight:800;letter-spacing:-1.8px;line-height:1.2;margin:8px 0 4px;overflow-wrap:anywhere}
+.od-balance-note{font-size:11px;color:#b6cbd9}
+.od-balance-actions{display:flex;gap:8px;margin-top:15px}
+.od-balance .od-btn-light{background:#fff;color:#112b42}
+.od-balance .od-btn-ghost{border:1px solid #7890a4;color:#fff}
+.od-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.od-metric{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.od-metric-label{font-size:11px;color:var(--muted);font-weight:700}
+.od-metric-value{font-size:clamp(17px,2vw,23px);font-weight:800;letter-spacing:-.6px;margin-top:5px;overflow-wrap:anywhere}
+.od-metric-icon{width:36px;height:36px;border-radius:10px;background:var(--mint);color:var(--teal-dark);display:grid;place-items:center;flex:none}
+.od-metric-icon.blue{background:#eaf0fa;color:#41649b}
+.od-metric-icon.amber{background:#fbf1df;color:#956323}
+.od-metric-icon.gray{background:#eef1f6;color:#56677f}
+.od-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(260px,.85fr);gap:14px;margin-bottom:17px;align-items:stretch}
+.od-panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.od-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.od-panel h2{font-size:17px;font-weight:800;letter-spacing:-.4px;margin:0}
+.od-panel-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.od-preview{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:20px;background:var(--mint);color:var(--teal-dark);font-size:10px;font-weight:800}
+.od-preview span{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.od-market-scroll{display:block;width:100%;max-width:100%;min-width:0;overflow:hidden}.od-market-frame{display:block;width:100%;height:440px;min-height:360px;min-width:0;overflow:hidden}.od-market-desktop{display:block;width:100%;height:100%;min-width:0;max-width:100%}.od-market-desktop .tradingview-widget-container__widget{width:100%;min-width:0}.od-market-desktop iframe{width:100%!important;max-width:100%!important}.od-market-desktop tv-advanced-chart{display:block;width:100%!important;height:100%!important;min-height:360px}
+.od-trade-action{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--soft);margin-bottom:12px}
+.od-trade-action p{font-size:12px;color:var(--muted);margin:6px 0 12px}
+.od-link-list{display:grid;gap:7px}
+.od-link-list a{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;color:var(--ink);font-size:12px;font-weight:650}
+.od-link-list a:hover{background:var(--soft)}
+.od-link-list i{width:18px;color:var(--teal-dark);text-align:center}
+.od-table-wrap{overflow-x:auto}
+.od-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
+.od-table th{text-align:left;color:var(--muted);font-size:10px;letter-spacing:.6px;text-transform:uppercase;background:var(--soft);padding:9px 8px;border-bottom:1px solid var(--line)}
+.od-table td{padding:11px 8px;border-bottom:1px solid var(--line);color:var(--ink)}
+.od-table tr:last-child td{border-bottom:0}
+.od-pill{display:inline-flex;padding:4px 8px;border-radius:20px;background:var(--mint);color:var(--teal-dark);font-size:10px;font-weight:800}
+.od-pill.loss{background:#fce8e8;color:#b94349}
+.od-pill.neutral{background:#eaf0f7;color:#48617f}
+.od-status{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)}
+.od-status:last-child{border-bottom:0}
+.od-status-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:9px;background:var(--soft);color:var(--muted)}
+.od-status-text{flex:1;min-width:0}
+.od-status-text strong{font-size:11px;display:block}
+.od-status-text span{font-size:10px;color:var(--muted)}
+.od-referral{display:flex;align-items:center;gap:8px;min-width:0}
+.od-referral input{min-width:0;flex:1;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);padding:9px;font-size:11px}
+.od-market-news{min-height:90px;display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px}
+.od-empty{padding:24px 8px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:1050px){.od-summary{grid-template-columns:1fr}.od-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.od-market-scroll{width:100%;max-width:100%;overflow:hidden}.od-market-frame{height:360px;min-height:320px}.od-market-desktop{width:100%!important;min-width:0!important;max-width:100%!important}.od-market-desktop tv-advanced-chart{width:100%!important;height:100%!important;min-height:320px}.od-head{align-items:flex-start;flex-direction:column}.od-head .od-actions{width:100%;display:flex}.od-head .od-btn{flex:1}.od-metrics{gap:8px}.od-metric{padding:12px}.od-panel{padding:14px}.od-balance{min-height:185px}.od-market-frame{min-height:260px}}
+body[data-theme="dark"] .od-metric-icon.blue{background:#1b3150;color:#b8ccff}
+body[data-theme="dark"] .od-metric-icon.amber{background:#3c3020;color:#f0c879}
+body[data-theme="dark"] .od-metric-icon.gray{background:#273448;color:#c4d0df}
+body[data-theme="dark"] .od-pill.loss{background:#42252c;color:#ffb7bf}
+body[data-theme="dark"] .od-pill.neutral{background:#26364b;color:#c4d4e8}
+</style>
+<div class="orion-dashboard">
+ <section class="od-head">
+  <div><div class="od-eyebrow">Client workspace</div><h1>Account overview</h1><p class="od-sub">Welcome back, <%= displayName %>. Here’s your account at a glance.</p></div>
+  <div class="od-actions d-flex gap-2"><a class="od-btn od-btn-outline" href="/dashboard/buy-plan"><i class="fa-solid fa-award"></i> Explore plans</a><a class="od-btn od-btn-primary" href="/dashboard/deposits"><i class="fa-solid fa-plus"></i> Deposit</a></div>
+ </section>
+ <section class="od-summary">
+  <div class="od-balance">
+   <div><div class="od-balance-label"><i class="fa-solid fa-wallet me-1"></i> Account balance · <%= currency %></div><div class="od-balance-amount"><%= currency %><%= money(user?.account_bal) %></div><div class="od-balance-note">Your available account balance</div></div>
+   <div class="od-balance-actions"><a class="od-btn od-btn-light" href="/dashboard/deposits"><i class="fa-solid fa-arrow-down"></i> Deposit</a><a class="od-btn od-btn-ghost" href="/dashboard/withdrawals"><i class="fa-solid fa-arrow-up"></i> Withdraw</a></div>
+  </div>
+  <div class="od-metrics">
+   <div class="od-metric"><div><div class="od-metric-label">Total deposits</div><div class="od-metric-value"><%= currency %><%= money(deposited) %></div></div><span class="od-metric-icon blue"><i class="fa-solid fa-arrow-down"></i></span></div>
+   <div class="od-metric"><div><div class="od-metric-label">Total withdrawals</div><div class="od-metric-value"><%= currency %><%= money(total_withdrawal) %></div></div><span class="od-metric-icon gray"><i class="fa-solid fa-arrow-up"></i></span></div>
+   <div class="od-metric"><div><div class="od-metric-label">Trading accounts</div><div class="od-metric-value"><%= Number(trading_accounts || 0) %></div></div><span class="od-metric-icon amber"><i class="fa-solid fa-chart-line"></i></span></div>
+   <div class="od-metric"><div><div class="od-metric-label">Membership plan</div><div class="od-metric-value" style="font-size:16px"><%= mem_plan?.name || mem_plan?.title || "No active plan" %></div></div><span class="od-metric-icon"><i class="fa-solid fa-award"></i></span></div>
+  </div>
+ </section>
+ <section class="od-grid">
+  <div class="od-panel">
+   <div class="od-panel-head">
+    <div><h2>Live Trading Chart</h2><p class="od-panel-sub">Interactive real-time market price chart</p>
+    </div><span class="od-preview"><span></span> Live market</span>
+    </div>
+    <div class="od-market-scroll">
+      <div class="od-market-desktop od-market-frame tradingview-widget-container" style="width:100%;height:100%;">
+  <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%;"></div>
+  <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+  {
+    "autosize": true,
+    "symbol": "CRYPTO:BTCUSD",
+    "interval": "60",
+    "timezone": "Etc/UTC",
+    "theme": "dark",
+    "style": "1",
+    "locale": "en",
+    "allow_symbol_change": true,
+    "calendar": false,
+    "support_host": "https://www.tradingview.com"
+  }
+  </script>
+</div>
+    </div>
+  </div>
+  <div class="od-panel">
+   <div class="od-panel-head"><div><h2>Trade ticket</h2><p class="od-panel-sub">Set up a new order</p></div><i class="fa-solid fa-arrow-right-arrow-left" style="color:var(--muted)"></i></div>
+   <div class="od-trade-action"><strong>Ready to trade?</strong><p>Open your trading workspace to select an asset, configure your trade and review available options.</p><a class="od-btn od-btn-primary w-100" href="/dashboard/trade"><i class="fa-solid fa-chart-line"></i> Open trade ticket</a></div>
+   <div class="od-link-list">
+    <a href="/dashboard/myplans/All"><i class="fa-solid fa-layer-group"></i> My investments</a>
+    <a href="/dashboard/copy-trading-dashboard"><i class="fa-solid fa-users"></i> Copy trading</a>
+    <a href="/dashboard/mysignals/All"><i class="fa-solid fa-signal"></i> Trading signals</a>
+    <a href="/dashboard/asset-balance"><i class="fa-brands fa-bitcoin"></i> Crypto wallet</a>
+   </div>
+  </div>
+ </section>
+ <section class="od-grid">
+  <div class="od-panel">
+   <div class="od-panel-head"><div><h2>Recent trades</h2><p class="od-panel-sub">Your latest trade records</p></div><a class="od-btn od-btn-outline" href="/dashboard/accounthistory">View account history</a></div>
+   <div class="od-table-wrap"><table class="od-table"><thead><tr><th>Trade / date</th><th>Amount</th><th>Result</th></tr></thead><tbody>
+   <% if (history.length) { %>
+    <% for (const trade of history.slice(0,5)) { %>
+     <tr><td><strong><%= trade.plan || trade.asset || trade.type || "Trade" %></strong><span class="d-block" style="font-size:10px;color:var(--muted)"><%= trade.created_at ? new Date(trade.created_at).toLocaleString() : "Date unavailable" %></span></td><td><%= currency %><%= money(trade.amount) %></td><td><% if (String(trade.type || "").toUpperCase()==="WIN") { %><span class="od-pill">Win</span><% } else if (["LOSE","LOSS"].includes(String(trade.type || "").toUpperCase())) { %><span class="od-pill loss">Loss</span><% } else { %><span class="od-pill neutral"><%= trade.type || "Recorded" %></span><% } %></td></tr>
+    <% } %>
+   <% } else { %><tr><td colspan="3" class="od-empty">No recent trades found.</td></tr><% } %>
+   </tbody></table></div>
+  </div>
+  <div class="od-panel">
+   <div class="od-panel-head"><div><h2>Account status</h2><p class="od-panel-sub">Account and membership overview</p></div></div>
+   <div class="od-status"><span class="od-status-icon"><i class="fa-solid fa-user-check"></i></span><div class="od-status-text"><strong>Account</strong><span>Account access</span></div><span class="od-pill">Active</span></div>
+   <div class="od-status"><span class="od-status-icon"><i class="fa-solid fa-award"></i></span><div class="od-status-text"><strong>Membership</strong><span>Current plan</span></div><span class="od-pill neutral"><%= mem_plan?.name || mem_plan?.title || "None" %></span></div>
+   <div class="od-status"><span class="od-status-icon"><i class="fa-solid fa-wallet"></i></span><div class="od-status-text"><strong>Wallet balance</strong><span>Account funds</span></div><span class="od-pill">Available</span></div>
+   <div class="od-link-list mt-3"><a href="/dashboard/account-settings"><i class="fa-solid fa-gear"></i> Account settings</a><a href="/dashboard/support"><i class="fa-regular fa-life-ring"></i> Contact support</a></div>
+  </div>
+ </section>
+ <section class="od-grid">
+  <div class="od-panel">
+   <div class="od-panel-head"><div><h2>Referrals</h2><p class="od-panel-sub">Share your personal referral link.</p></div><i class="fa-solid fa-users" style="color:var(--teal-dark)"></i></div>
+   <div class="od-referral"><input id="odReferralLink" value="<%= referralLink %>" readonly aria-label="Your referral link"><button class="od-btn od-btn-outline" type="button" id="odCopyReferral"><i class="fa-regular fa-copy"></i> Copy</button></div>
+   <a class="od-btn od-btn-primary mt-3" href="/dashboard/referuser">Referral information</a>
+  </div>
+  <div class="od-panel">
+   <div class="od-panel-head"><div><h2>Market news</h2><p class="od-panel-sub">Market news feed</p></div></div>
+   <div class="od-market-news"><i class="fa-regular fa-newspaper fa-lg"></i><span>Latest market headlines and financial updates.</span></div>
+   <a class="od-btn od-btn-outline mt-2" href="/dashboard/trade">Visit trading workspace</a>
+  </div>
+ </section>
+</div>
+<script>
+(function(){
+ var copyButton=document.getElementById("odCopyReferral");
+ if(copyButton){copyButton.addEventListener("click",function(){
+  var field=document.getElementById("odReferralLink");
+  if(!field||!field.value){return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(field.value).then(function(){copyButton.innerHTML='<i class="fa-solid fa-check"></i> Copied';setTimeout(function(){copyButton.innerHTML='<i class="fa-regular fa-copy"></i> Copy';},1800);}).catch(function(){field.select();document.execCommand("copy");});}
+  else{field.select();document.execCommand("copy");}
+ });}
+})();
+</script>

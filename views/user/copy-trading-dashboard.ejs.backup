@@ -1,0 +1,15 @@
+<% layout("layouts/dasht") -%>
+<div class="mx-auto max-w-6xl px-4 py-8">
+  <header class="mb-8 flex flex-wrap items-center justify-between gap-4"><div><p class="text-sm font-semibold uppercase tracking-wider text-blue-500">Portfolio</p><h1 class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">My Copy Trading</h1></div><a href="/dashboard/buy-copytrading" class="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white">Explore experts</a></header>
+  <% if (flash?.success) { %><p class="mb-5 rounded-lg bg-emerald-100 p-4 text-emerald-800"><%= flash.success %></p><% } %>
+  <% if (flash?.error) { %><p class="mb-5 rounded-lg bg-red-100 p-4 text-red-800"><%= flash.error %></p><% } %>
+  <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <% for (const item of [{label:"Active copies",value:stats.active_copies},{label:"Total invested",value:"$"+Number(stats.total_invested).toFixed(2)},{label:"Current balance",value:"$"+Number(stats.current_balance).toFixed(2)},{label:"Recorded profit",value:"$"+Number(stats.total_profit).toFixed(2)}]) { %><div class="rounded-xl bg-gray-900 p-5"><p class="text-sm text-gray-400"><%= item.label %></p><p class="mt-2 text-2xl font-bold text-white"><%= item.value %></p></div><% } %>
+  </div>
+  <section class="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700"><div class="border-b border-gray-200 p-5 dark:border-gray-700"><h2 class="font-semibold text-gray-900 dark:text-white">Your copy trades</h2></div>
+    <% if (!copyTrades.length) { %><p class="p-8 text-center text-gray-500">You are not copying any traders yet.</p><% } else { %><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 dark:bg-gray-900"><tr><th class="p-4">Expert</th><th class="p-4">Invested</th><th class="p-4">Current balance</th><th class="p-4">Status</th><th class="p-4">Action</th></tr></thead><tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+      <% for (const trade of copyTrades) { %><tr class="text-gray-700 dark:text-gray-200"><td class="p-4 font-semibold"><%= trade.name %></td><td class="p-4">$<%= Number(trade.price||0).toFixed(2) %></td><td class="p-4">$<%= Number(trade.current_balance||0).toFixed(2) %></td><td class="p-4"><%= trade.active==="yes"?"Active":"Stopped" %></td><td class="p-4"><% if (trade.active==="yes") { %><form action="/dashboard/copy-trading/stop/<%= trade.id %>" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken||'' %>"><button class="rounded-lg bg-red-600 px-3 py-2 text-white" type="submit">Stop and return balance</button></form><% } else { %>—<% } %></td></tr><% } %>
+    </tbody></table></div><% } %>
+  </section>
+  <p class="mt-5 text-xs leading-5 text-gray-500">Copy trading involves financial risk. Displayed balances are the records stored by this platform and are not a guarantee of profit or future returns.</p>
+</div>

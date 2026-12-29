@@ -1,0 +1,34 @@
+<% layout("layouts/app") -%>
+<div class="mt-2"><% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+<% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+<% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %></div>
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h4 class="card-title">Investment Plans</h4>
+    <div><a href="/admin/plans/categories" class="btn btn-outline-primary btn-sm">Categories</a> <a href="/admin/plans/create" class="btn btn-success btn-sm">Add New Plan</a></div>
+  </div>
+  <div class="card-body table-responsive">
+    <table class="table table-bordered table-striped">
+      <thead><tr><th>Name</th><th>Investment range</th><th>Return range</th><th>Duration</th><th>Users</th><th>Status</th><th>Featured</th><th>Actions</th></tr></thead>
+      <tbody>
+      <% for (const plan of (plans || [])) { %>
+        <tr>
+          <td><strong><%= plan.name %></strong><% if (plan.badge_text) { %><br><small><%= plan.badge_text %></small><% } %></td>
+          <td><%= Number(plan.min_price).toFixed(2) %> – <%= Number(plan.max_price).toFixed(2) %></td>
+          <td><%= Number(plan.min_return).toFixed(2) %> – <%= Number(plan.max_return).toFixed(2) %> <%= plan.return_type === 'percentage' ? '%' : '' %> / <%= plan.payout_interval %></td>
+          <td><%= plan.duration %> <%= plan.duration_type %></td>
+          <td><%= plan.user_plans_count || 0 %></td>
+          <td><span class="badge <%= plan.active ? 'bg-success' : 'bg-secondary' %>"><%= plan.active ? 'Active' : 'Inactive' %></span></td>
+          <td><%= plan.featured ? 'Yes' : 'No' %></td>
+          <td class="text-nowrap">
+            <a class="btn btn-primary btn-sm" href="/admin/plans/<%= plan.id %>/edit">Edit</a>
+            <form action="/admin/plans/<%= plan.id %>/toggle" method="POST" class="d-inline"><button class="btn btn-warning btn-sm" type="submit">Toggle</button></form>
+            <form action="/admin/plans/<%= plan.id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Delete this plan?')"><button class="btn btn-danger btn-sm" type="submit">Delete</button></form>
+          </td>
+        </tr>
+      <% } %>
+      <% if (!plans || plans.length === 0) { %><tr><td colspan="8" class="text-center">No investment plans found.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,27 @@
+<% layout("layouts/dasht") -%>
+<div class="container-fluid py-4">
+  <div class="mb-4"><h1 class="h3">Identity verification</h1><p class="text-muted">Complete the form and upload both sides of your identity document.</p></div>
+  <% if (typeof flash !== "undefined" && flash && flash.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <% if (typeof flash !== "undefined" && flash && flash.message) { %><div class="alert alert-warning"><%= flash.message %></div><% } %>
+  <div class="alert alert-info">Accepted files are JPEG or PNG images up to 5 MB each. Your application will remain under review until an administrator checks it.</div>
+  <div class="card"><div class="card-body">
+    <form method="post" action="/dashboard/verifyaccount" enctype="multipart/form-data">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="firstName">First name</label><input class="form-control" id="firstName" name="first_name" required></div>
+        <div class="col-md-6"><label class="form-label" for="lastName">Last name</label><input class="form-control" id="lastName" name="last_name" required></div>
+        <div class="col-md-6"><label class="form-label" for="kycEmail">Email</label><input class="form-control" id="kycEmail" type="email" name="email" value="<%= user ? user.email : '' %>" required></div>
+        <div class="col-md-6"><label class="form-label" for="phoneNumber">Phone number</label><input class="form-control" id="phoneNumber" name="phone_number" required></div>
+        <div class="col-md-6"><label class="form-label" for="dob">Date of birth</label><input class="form-control" id="dob" type="date" name="dob" required></div>
+        <div class="col-md-6"><label class="form-label" for="documentType">Document type</label><select class="form-select" id="documentType" name="document_type" required><option value="">Choose a document</option><option value="passport">Passport</option><option value="national_id">National ID</option><option value="drivers_license">Driver's licence</option></select></div>
+        <div class="col-12"><label class="form-label" for="address">Street address</label><input class="form-control" id="address" name="address" required></div>
+        <div class="col-md-4"><label class="form-label" for="city">City</label><input class="form-control" id="city" name="city" required></div>
+        <div class="col-md-4"><label class="form-label" for="state">State or region</label><input class="form-control" id="state" name="state" required></div>
+        <div class="col-md-4"><label class="form-label" for="country">Country</label><input class="form-control" id="country" name="country" required></div>
+        <div class="col-12"><label class="form-label" for="socialMedia">Social media profile (optional)</label><input class="form-control" id="socialMedia" name="social_media"></div>
+        <div class="col-md-6"><label class="form-label" for="frontImage">Document front image</label><input class="form-control" id="frontImage" type="file" name="frontimg" accept="image/jpeg,image/png" required></div>
+        <div class="col-md-6"><label class="form-label" for="backImage">Document back image</label><input class="form-control" id="backImage" type="file" name="backimg" accept="image/jpeg,image/png" required></div>
+      </div>
+      <button class="btn btn-primary mt-4" type="submit">Submit for review</button>
+    </form>
+  </div></div>
+</div>

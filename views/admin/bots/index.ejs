@@ -1,0 +1,48 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title">Trading bots management</h1>
+        <a href="/admin/bots/create" class="btn btn-primary">Create bot</a>
+      </div>
+      <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+      <% if (flash?.message) { %><div class="alert alert-warning"><%= flash.message %></div><% } %>
+      <div class="row">
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Total bots</p><h3><%= Number(stats?.total_bots || 0) %></h3></div></div></div>
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Active bots</p><h3><%= Number(stats?.active_bots || 0) %></h3></div></div></div>
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Total investments</p><h3><%= number_format(stats?.total_investments || 0, 2) %></h3></div></div></div>
+        <div class="col-md-3"><div class="card card-stats"><div class="card-body"><p>Total profits</p><h3><%= number_format(stats?.total_profits || 0, 2) %></h3></div></div></div>
+      </div>
+      <div class="card shadow p-4">
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead><tr><th>Name</th><th>Market</th><th>Investment range</th><th>Daily return range</th><th>Pairs</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <% for (const bot of (bots || [])) { %>
+                <tr>
+                  <td><strong><a href="/admin/bots/<%= bot.id %>"><%= bot.name %></a></strong><div class="small text-muted"><%= bot.description || "" %></div></td>
+                  <td><%= bot.bot_type %></td>
+                  <td><%= number_format(bot.min_investment, 2) %> – <%= number_format(bot.max_investment, 2) %></td>
+                  <td><%= bot.daily_profit_min %>% – <%= bot.daily_profit_max %>%</td>
+                  <td><%= Array.isArray(bot.trading_pairs) ? bot.trading_pairs.join(", ") : (bot.trading_pairs || "N/A") %></td>
+                  <td><span class="badge badge-<%= bot.status === "active" ? "success" : "secondary" %>"><%= bot.status %></span></td>
+                  <td>
+                    <div class="d-flex flex-wrap gap-1">
+                      <a href="/admin/bots/<%= bot.id %>/edit" class="btn btn-sm btn-outline-primary">Edit</a>
+                      <form method="post" action="/admin/bots/<%= bot.id %>/toggle"><button type="submit" class="btn btn-sm btn-outline-secondary"><%= bot.status === "active" ? "Deactivate" : "Activate" %></button></form>
+                      <form method="post" action="/admin/bots/<%= bot.id %>/delete" onsubmit="return confirm('Delete this bot?')"><button type="submit" class="btn btn-sm btn-outline-danger">Delete</button></form>
+                    </div>
+                  </td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (!bots || bots.length === 0) { %><p class="text-muted text-center py-4">No trading bots have been created.</p><% } %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,12 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel"><div class="content"><div class="page-inner">
+  <h1 class="title1">Manage NFTs</h1>
+  <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
+  <p><a href="/admin/nfts/create" class="btn btn-primary">Add NFT</a> <a href="/admin/bids" class="btn btn-secondary">Bids</a> <a href="/admin/nfts/sold" class="btn btn-secondary">Sold NFTs</a></p>
+  <div class="card p-3"><div class="table-responsive"><table class="table table-hover"><thead><tr><th>ID</th><th>Image</th><th>Name</th><th>Owner</th><th>Category</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  <% for (const nft of nfts || []) { %><tr><td><%= nft.id %></td><td><% if (nft.image) { %><img src="<%= asset('uploads/' + nft.image) %>" width="50" alt="NFT image"><% } %></td><td><%= nft.name %></td><td><%= nft.owner_name || "Platform" %></td><td><%= nft.category %></td><td><%= nft.price %></td><td><%= nft.status %></td><td><a class="btn btn-sm btn-info" href="/admin/nfts/<%= nft.id %>/edit">Edit</a><form method="post" action="/admin/nfts/<%= nft.id %>/delete" class="d-inline" onsubmit="return confirm('Delete this NFT?')"><button class="btn btn-sm btn-danger">Delete</button></form></td></tr><% } %>
+  </tbody></table></div><% if (!(nfts || []).length) { %><p class="text-muted">No NFTs found.</p><% } %></div>
+</div></div></div>

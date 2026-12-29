@@ -1,0 +1,53 @@
+﻿<header class="main-header">
+  <div class="logo-header" data-background-color="dark">
+<button type="button" class="admin-sidebar-button" aria-label="Toggle sidebar" aria-expanded="false"><i class="icon-menu"></i></button>
+    <a href="/admin/dashboard" class="logo" style="font-size:15px;color:#fff;font-weight:700">
+      <%= settings?.site_name || "Broker Admin" %>
+    </a>
+    <button class="admin-mobile-menu-toggle" type="button"
+            aria-label="Open Admin sidebar" aria-expanded="false"
+            style="display:none;background:transparent;border:0;color:white;font-size:22px;padding:8px;cursor:pointer">
+      <i class="icon-menu"></i>
+    </button>
+  </div>
+  <nav class="navbar navbar-header navbar-expand-lg" data-background-color="dark">
+    <div class="container-fluid">
+      <div class="d-flex align-items-center">
+        <a class="nav-link text-white" href="/admin/dashboard"><i class="fas fa-gauge-high mr-2"></i>Dashboard</a>
+        <a class="nav-link text-white" href="/admin/dashboard/manageusers"><i class="fas fa-users mr-2"></i>Users</a>
+        <a class="nav-link text-white" href="/admin/notifications"><i class="fas fa-bell mr-2"></i>Notifications</a>
+      </div>
+      <ul class="navbar-nav topbar-nav ml-auto align-items-center">
+        <li class="nav-item dropdown hidden-caret mr-3">
+          <a class="nav-link position-relative text-white" data-toggle="dropdown" href="#" aria-label="Admin notifications" aria-expanded="false">
+            <i class="fas fa-bell"></i>
+            <% if (adminUnreadCount > 0) { %><span class="notification"><%= adminUnreadCount > 99 ? "99+" : adminUnreadCount %></span><% } %>
+          </a>
+          <ul class="dropdown-menu messages-notif-box animated fadeIn" aria-labelledby="notificationDropdown">
+            <li><div class="dropdown-title">You have <%= adminUnreadCount %> unread notifications</div></li>
+            <% if ((adminNotifications || []).length) { for (const notification of adminNotifications) { %>
+              <li><a class="see-all" href="/admin/notifications/show/<%= notification.id %>">
+                <div class="notif-icon notif-primary"><i class="fa fa-bell"></i></div>
+                <div class="notif-content"><span class="block"><%= notification.title || "Notification" %></span><span class="time"><%= notification.created_at ? new Date(notification.created_at).toLocaleString() : "" %></span></div>
+              </a></li>
+            <% } } else { %><li><div class="dropdown-title">No notifications yet.</div></li><% } %>
+            <li><a class="see-all" href="/admin/notifications">View all notifications</a></li>
+          </ul>
+        </li>
+        <li class="nav-item mr-3 text-white">
+          <span class="d-block font-weight-bold"><%= [admin?.firstName, admin?.lastName].filter(Boolean).join(" ") || admin?.name || "Administrator" %></span>
+          <small class="text-light"><%= admin?.type || admin?.email || "Admin" %></small>
+        </li>
+        <li class="nav-item">
+          <form method="post" action="/adminlogin/logout" class="m-0">
+            <button type="submit" class="btn btn-sm btn-outline-light"><i class="fas fa-sign-out-alt mr-1"></i>Logout</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+
+
+

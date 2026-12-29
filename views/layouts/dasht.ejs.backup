@@ -1,0 +1,237 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title || "Dashboard" %> | <%= settings?.site_name || "Broker" %></title>
+<link rel="icon" href="<%= settings?.favicon || "" %>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="/css/profile-tailwind.css" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f5f8;--paper:#fff;--ink:#14253a;--muted:#64758a;--line:#e0e7ee;--teal:#00796d;--teal-dark:#00695f;--mint:#e0f3ed;--navy:#112b42;--soft:#f7f9fb;--red:#b94349;--shadow:0 8px 24px rgba(18,42,65,.05)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;width:100%;max-width:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{text-decoration:none}
+button,input,select{font:inherit}
+.dash-top{height:68px;background:var(--paper);border-bottom:1px solid var(--line);position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:16px}
+.brand{font-size:19px;font-weight:800;letter-spacing:.4px;color:var(--ink);display:flex;align-items:center;gap:10px}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:15px}
+.top-right{display:flex;align-items:center;gap:16px}
+.balance-top{text-align:right}
+.top-muted{font-size:11px;color:var(--muted)}
+.top-right strong{font-size:14px}
+.top-profile{display:flex;align-items:center;gap:9px;padding-left:14px;border-left:1px solid var(--line)}
+.profile-avatar{width:35px;height:35px;border-radius:50%;background:var(--mint);color:var(--teal-dark);display:grid;place-items:center;font-weight:800}
+.theme-toggle,.mobile-toggle{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);display:grid;place-items:center}
+.mobile-toggle{display:none}
+.sidebar{position:fixed;top:68px;bottom:0;left:0;width:230px;background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:20px 14px;z-index:900;display:flex;flex-direction:column}
+.profile-box{padding:13px;background:var(--soft);border:1px solid var(--line);border-radius:13px;margin-bottom:18px}
+.profile-avatar-large{width:40px;height:40px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font-weight:800;color:var(--teal-dark)}
+.nav-label{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#738399;padding:14px 12px 7px}
+.side-link{display:flex;align-items:center;gap:11px;color:#52647a;padding:10px 12px;border-radius:9px;font-size:12px;font-weight:650;margin:2px 0}
+.side-link i{width:18px;text-align:center;color:#71849a}
+.side-link:hover,.side-link.active{background:var(--mint);color:var(--teal-dark)}
+.side-link.active{box-shadow:inset 3px 0 0 var(--teal)}
+.dash-content{margin-left:230px;padding:96px 30px 35px;min-height:100vh;max-width:calc(100% - 230px)}
+.dash-footer{margin-left:230px;border-top:1px solid var(--line);padding:16px 30px;color:var(--muted);font-size:11px;background:var(--paper)}
+.muted,.dash-content .text-muted{color:var(--muted)!important}
+.panel,.stat-card{background:var(--paper);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+.panel-body{padding:20px}
+.stat-card{height:100%;padding:17px}
+.stat-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#e9f3f1;color:var(--teal-dark);margin-bottom:13px}
+.stat-label{font-size:12px;color:var(--muted);font-weight:600}
+.stat-value{font-size:22px;font-weight:800;margin-top:5px;overflow-wrap:anywhere;color:var(--ink)}
+.btn-accent{background:var(--teal-dark);color:#fff;border:1px solid var(--teal-dark);border-radius:9px;font-weight:700}
+.btn-accent:hover{background:var(--teal);color:#fff}
+.btn-outline-light{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:9px}
+.btn-outline-light:hover{background:var(--soft);color:var(--ink);border-color:var(--muted)}
+.side-link i{flex:none}
+.dash-content .table{--bs-table-bg:transparent;--bs-table-color:var(--ink);--bs-table-border-color:var(--line)}
+.dash-content .form-control,.dash-content .form-select{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.dash-flash{padding:12px 15px;border-radius:10px;margin-bottom:15px}
+.dash-flash.success{background:#dcfce7;color:#166534}
+.dash-flash.error,.dash-flash.message{background:#fee2e2;color:#991b1b}
+.dash-flash.info{background:#dbeafe;color:#1e40af}
+.mobile-sidebar-backdrop{display:none}
+.mobile-bottom{display:none}
+body[data-theme="dark"]{color-scheme:dark;--bg:#0b1422;--paper:#111d2e;--ink:#e7edf7;--muted:#9aabc0;--line:#263850;--teal:#38b2a2;--teal-dark:#269889;--mint:#173b3b;--navy:#132a40;--soft:#17263a;--shadow:0 8px 24px rgba(0,0,0,.12)}
+body[data-theme="dark"] .dash-top,body[data-theme="dark"] .sidebar,body[data-theme="dark"] .dash-footer{background:var(--paper)}
+body[data-theme="dark"] .profile-box{background:var(--soft)}
+body[data-theme="dark"] .side-link{color:#c1cede}
+body[data-theme="dark"] .side-link:hover,body[data-theme="dark"] .side-link.active{background:#1b3a47;color:#8de0d2}
+body[data-theme="dark"] .side-link i{color:#9aabc0}
+body[data-theme="dark"] .stat-icon{background:#203b5c;color:#b8c9ff}
+body[data-theme="dark"] .btn-outline-light{color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .dash-content .form-control,body[data-theme="dark"] .dash-content .form-select{background:#0c1726;color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .dash-content .table{--bs-table-color:var(--ink);--bs-table-border-color:var(--line)}
+body[data-theme="dark"] .dash-flash.success{background:#123524;color:#baf2d1}
+body[data-theme="dark"] .dash-flash.error,body[data-theme="dark"] .dash-flash.message{background:#3b2028;color:#ffd0d8}
+body[data-theme="dark"] .dash-flash.info{background:#172d4a;color:#d4e7ff}
+
+/* Dark-mode coverage for every page using the shared user dashboard layout */
+body[data-theme="dark"] .dash-content .card,
+body[data-theme="dark"] .dash-content .card-header,
+body[data-theme="dark"] .dash-content .card-body,
+body[data-theme="dark"] .dash-content .card-footer,
+body[data-theme="dark"] .dash-content .list-group-item,
+body[data-theme="dark"] .dash-content .modal-content,
+body[data-theme="dark"] .dash-content .dropdown-menu,
+body[data-theme="dark"] .dash-content .accordion-item,
+body[data-theme="dark"] .dash-content .accordion-button,
+body[data-theme="dark"] .dash-content .bg-white,
+body[data-theme="dark"] .dash-content .bg-light {
+ background-color:var(--paper)!important;
+ color:var(--ink)!important;
+ border-color:var(--line)!important;
+}
+body[data-theme="dark"] .dash-content .table,
+body[data-theme="dark"] .dash-content table.table {
+ --bs-table-bg:transparent;
+ --bs-table-color:var(--ink);
+ --bs-table-border-color:var(--line);
+ --bs-table-striped-bg:#17263a;
+ --bs-table-striped-color:var(--ink);
+ --bs-table-hover-bg:#1a3046;
+ --bs-table-hover-color:var(--ink);
+ color:var(--ink)!important;
+ background-color:transparent!important;
+}
+body[data-theme="dark"] .dash-content .table > :not(caption) > * > *,
+body[data-theme="dark"] .dash-content table > :not(caption) > * > * {
+ background-color:transparent!important;
+ color:var(--ink)!important;
+ border-color:var(--line)!important;
+ box-shadow:none!important;
+}
+body[data-theme="dark"] .dash-content .table thead th,
+body[data-theme="dark"] .dash-content .table-light,
+body[data-theme="dark"] .dash-content thead.table-light th {
+ background-color:#1a2a40!important;
+ color:#dce7f5!important;
+}
+body[data-theme="dark"] .dash-content .text-dark,
+body[data-theme="dark"] .dash-content .text-body,
+body[data-theme="dark"] .dash-content label,
+body[data-theme="dark"] .dash-content .form-label {
+ color:var(--ink)!important;
+}
+body[data-theme="dark"] .dash-content .border,
+body[data-theme="dark"] .dash-content .border-top,
+body[data-theme="dark"] .dash-content .border-bottom {
+ border-color:var(--line)!important;
+}
+@media(max-width:900px){
+ .dash-top{height:64px;padding:0 13px}
+ .brand{font-size:16px}
+ .mobile-toggle{display:grid}
+ .top-right{gap:8px}
+ .balance-top,.top-profile .profile-details{display:none}
+ .sidebar{top:64px;width:min(285px,85vw);transform:translateX(-105%);transition:transform .25s ease;box-shadow:8px 0 25px rgba(0,0,0,.18)}
+ .sidebar.open{transform:translateX(0)}
+ .mobile-sidebar-backdrop{position:fixed;inset:64px 0 0;background:rgba(0,0,0,.45);z-index:850}
+ body.mobile-sidebar-open .mobile-sidebar-backdrop{display:block}
+ .dash-content{margin-left:0;max-width:100%;width:100%;padding:84px 13px 28px}
+ .dash-footer{margin-left:0;padding:14px}
+ .mobile-bottom{position:fixed;display:flex;left:0;right:0;bottom:0;z-index:800;background:var(--paper);border-top:1px solid var(--line);justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+ .mobile-bottom a{font-size:10px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+ .mobile-bottom i{font-size:17px}
+ .dash-footer{padding-bottom:70px}
+}
+</style>
+<script>
+(function(){
+ try {
+  var saved=localStorage.getItem("dashboard-theme");
+  document.documentElement.setAttribute("data-theme", saved==="light"?"light":"dark");
+  document.documentElement.classList.toggle("dark", saved!=="light");
+ } catch(e) {}
+})();
+</script>
+</head>
+<body data-theme="dark">
+<header class="dash-top">
+ <div class="d-flex align-items-center gap-3">
+  <button class="mobile-toggle" type="button" id="mobileMenuToggle" aria-label="Open navigation"><i class="fa-solid fa-bars"></i></button>
+  <a class="brand" href="/dashboard"><span class="brand-mark"><i class="fa-solid fa-chart-line"></i></span><span><%= settings?.site_name || "Broker" %></span></a>
+ </div>
+ <div class="top-right">
+  <div class="balance-top"><div class="top-muted">ACCOUNT BALANCE</div><strong><%= user?.currency || settings?.currency || "$" %><%= Number(user?.account_bal || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) %></strong></div>
+  <div class="top-profile">
+   <div class="profile-avatar"><%= String(user?.name || user?.username || "U").charAt(0).toUpperCase() %></div>
+   <div class="profile-details"><div class="fw-bold small"><%= user?.name || user?.username || "Account" %></div><div class="top-muted"><%= user?.email || "" %></div></div>
+  </div>
+  <button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch theme" title="Switch dark/light mode"><i class="fa-solid fa-sun"></i></button>
+  <form method="post" action="/logout" class="m-0"><button class="theme-toggle" type="submit" aria-label="Sign out"><i class="fa-solid fa-right-from-bracket"></i></button></form>
+ </div>
+</header>
+<aside class="sidebar" id="dashboardSidebar">
+ <div class="profile-box">
+  <div class="d-flex align-items-center gap-3">
+   <div class="profile-avatar-large"><%= String(user?.name || user?.username || "U").charAt(0).toUpperCase() %></div>
+   <div class="overflow-hidden"><div class="fw-bold text-truncate"><%= user?.name || user?.username || "User" %></div><div class="top-muted text-truncate"><%= user?.email || "" %></div></div>
+  </div>
+  <div class="top-muted mt-3">Account balance</div>
+  <div class="fw-bold fs-5"><%= user?.currency || settings?.currency || "$" %><%= Number(user?.account_bal || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) %></div>
+ </div>
+ <div class="nav-label">OVERVIEW</div>
+ <a class="side-link active" href="/dashboard"><i class="fa-solid fa-house"></i>Dashboard</a>
+ <a class="side-link" href="/dashboard/accounthistory"><i class="fa-solid fa-clock-rotate-left"></i>Account history</a>
+ <div class="nav-label">PORTFOLIO & INVESTMENTS</div>
+ <a class="side-link" href="/dashboard/buy-plan"><i class="fa-solid fa-layer-group"></i>Investment plans</a>
+ <a class="side-link" href="/dashboard/myplans/All"><i class="fa-solid fa-chart-pie"></i>My investments</a>
+ <a class="side-link" href="/dashboard/trade"><i class="fa-solid fa-chart-line"></i>Trading</a>
+ <a class="side-link" href="/dashboard/copy-trading-dashboard"><i class="fa-solid fa-users"></i>Copy trading</a>
+ <a class="side-link" href="/dashboard/mysignals/All"><i class="fa-solid fa-signal"></i>Trading signals</a>
+ <div class="nav-label">WALLET & FUNDS</div>
+ <a class="side-link" href="/dashboard/deposits"><i class="fa-solid fa-circle-plus"></i>Deposit funds</a>
+ <a class="side-link" href="/dashboard/withdrawals"><i class="fa-solid fa-money-bill-transfer"></i>Withdraw funds</a>
+ <a class="side-link" href="/dashboard/asset-balance"><i class="fa-brands fa-bitcoin"></i>Crypto wallet</a>
+ <div class="nav-label">ACCOUNT & SUPPORT</div>
+ <a class="side-link" href="/dashboard/account-settings"><i class="fa-regular fa-user"></i>Profile settings</a>
+ <a class="side-link" href="/dashboard/notifications"><i class="fa-regular fa-bell"></i>Notifications</a>
+ <a class="side-link" href="/dashboard/support"><i class="fa-regular fa-life-ring"></i>Support center</a>
+</aside>
+<div class="mobile-sidebar-backdrop" id="sidebarBackdrop"></div>
+<main class="dash-content">
+ <% if (impersonatingUserId) { %><div class="dash-flash info d-flex justify-content-between align-items-center flex-wrap gap-2"><span>Admin account access: You are viewing the site as a user.</span><form method="post" action="/admin/dashboard/stop-switchuser"><button class="btn btn-sm btn-outline-light">Return to admin</button></form></div><% } %>
+ <% if (currentPath !== "/dashboard/deposits") { %>
+ <% if (flash?.success) { %><div class="dash-flash success"><%= flash.success %></div><% } %>
+ <% if (flash?.error) { %><div class="dash-flash error"><%= flash.error %></div><% } %>
+ <% if (flash?.message) { %><div class="dash-flash message"><%= flash.message %></div><% } %>
+ <% if (flash?.info) { %><div class="dash-flash info"><%= flash.info %></div><% } %>
+ <% } %>
+ <%- body %>
+</main>
+<footer class="dash-footer d-flex flex-wrap justify-content-between gap-2"><span>&copy; <%= new Date().getFullYear() %> <%= settings?.site_name || "Broker" %></span><span>Trading involves risk. Only trade with funds you can afford to lose.</span></footer>
+<nav class="mobile-bottom" aria-label="Dashboard navigation">
+ <a href="/dashboard"><i class="fa-solid fa-house"></i>Home</a><a href="/dashboard/trade"><i class="fa-solid fa-chart-line"></i>Trade</a><a href="/dashboard/deposits"><i class="fa-solid fa-plus-circle"></i>Deposit</a><a href="/dashboard/accounthistory"><i class="fa-solid fa-list"></i>Activity</a><a href="/dashboard/support"><i class="fa-regular fa-life-ring"></i>Support</a>
+</nav>
+<script>
+(function(){
+ var button=document.getElementById("themeToggle");
+ function applyTheme(theme){
+  document.body.setAttribute("data-theme",theme);
+  document.documentElement.setAttribute("data-theme",theme);
+  document.documentElement.classList.toggle("dark", theme==="dark");
+  document.body.classList.toggle("dark", theme==="dark");
+  if(button){button.innerHTML=theme==="dark"?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>';button.title=theme==="dark"?"Switch to light mode":"Switch to dark mode";}
+ }
+ var theme="dark";
+ try{theme=localStorage.getItem("dashboard-theme")==="light"?"light":"dark";}catch(e){}
+ applyTheme(theme);
+ if(button){button.addEventListener("click",function(){theme=theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-theme",theme);}catch(e){}applyTheme(theme);});}
+ var sidebar=document.getElementById("dashboardSidebar"),backdrop=document.getElementById("sidebarBackdrop"),toggle=document.getElementById("mobileMenuToggle");
+ function closeSidebar(){sidebar.classList.remove("open");document.body.classList.remove("mobile-sidebar-open");}
+ if(toggle){toggle.addEventListener("click",function(){sidebar.classList.toggle("open");document.body.classList.toggle("mobile-sidebar-open",sidebar.classList.contains("open"));});}
+ if(backdrop){backdrop.addEventListener("click",closeSidebar);}
+ if(sidebar){sidebar.querySelectorAll("a").forEach(function(link){link.addEventListener("click",closeSidebar);});}
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,42 @@
+<% layout("layouts/app") -%>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel">
+  <div class="content">
+    <div class="page-inner">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div><h1 class="page-title">Expert traders</h1><p class="text-muted">Manage copy-trading expert profiles.</p></div>
+        <div class="d-flex gap-2"><a href="/admin/copy/statistics" class="btn btn-outline-primary">Statistics</a><a href="/admin/copy/active-trades" class="btn btn-outline-success">Active trades</a><a href="/admin/copy/create" class="btn btn-primary">Add expert</a></div>
+      </div>
+      <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+      <% if (flash?.message) { %><div class="alert alert-warning"><%= flash.message %></div><% } %>
+      <div class="card shadow p-4">
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead><tr><th>Expert</th><th>Performance</th><th>Followers</th><th>Minimum investment</th><th>Copiers</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <% for (const expert of (experts || [])) { %>
+                <tr>
+                  <td><div class="d-flex align-items-center gap-3">
+                    <% if (expert.photo) { %><img src="/<%= expert.photo %>" alt="<%= expert.name %>" style="width:44px;height:44px;object-fit:cover;border-radius:50%"><% } %>
+                    <div><strong><%= expert.name %></strong><div class="small text-muted"><%= expert.tag || "" %></div></div>
+                  </div></td>
+                  <td><div><%= expert.win_rate %>% win rate</div><div class="small text-muted"><%= expert.total_profit %>% total profit · <%= expert.total_trades %> trades</div></td>
+                  <td><%= Number(expert.followers || 0) %></td>
+                  <td>$<%= number_format(expert.price,2) %></td>
+                  <td><%= Number(expert.copiers || 0) %> (<%= Number(expert.active_copiers_count || 0) %> active)</td>
+                  <td><span class="badge badge-<%= expert.status === "active" ? "success" : "secondary" %>"><%= expert.status %></span></td>
+                  <td><div class="d-flex gap-2">
+                    <a href="/admin/copy/<%= expert.id %>/edit" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <form method="post" action="/admin/copy/<%= expert.id %>/delete" onsubmit="return confirm('Delete this expert?')"><button type="submit" class="btn btn-sm btn-outline-danger">Delete</button></form>
+                  </div></td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (!experts || experts.length === 0) { %><p class="text-muted text-center py-4">No expert traders have been added.</p><% } %>
+      </div>
+    </div>
+  </div>
+</div>

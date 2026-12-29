@@ -1,0 +1,42 @@
+<% layout("layouts/dasht") -%>
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h1 class="h3">Notifications</h1><p class="text-muted">Updates about your account and activity.</p></div>
+    <form method="post" action="/dashboard/notifications/mark-all-read"><button class="btn btn-outline-primary" type="submit">Mark all as read</button></form>
+  </div>
+  <% if (typeof flash !== "undefined" && flash && flash.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
+  <% if (typeof flash !== "undefined" && flash && flash.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+  <div class="card">
+    <div class="card-body">
+      <% if (notifications && notifications.length > 0) { %>
+        <% for (const notification of notifications) { %>
+          <div class="border-bottom py-3">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+              <div>
+                <h2 class="h6 mb-1"><a href="/dashboard/notifications/<%= notification.id %>"><%= notification.title || "Notification" %></a></h2>
+                <p class="mb-1"><%= notification.message || "" %></p>
+                <small class="text-muted"><%= notification.created_at ? new Date(notification.created_at).toLocaleString() : "" %></small>
+                <% if (!notification.is_read) { %><span class="badge bg-primary ms-2">New</span><% } %>
+              </div>
+              <div class="d-flex gap-2">
+                <% if (!notification.is_read) { %>
+                  <form method="post" action="/dashboard/notifications/mark-read"><input type="hidden" name="notification_id" value="<%= notification.id %>"><button class="btn btn-sm btn-outline-primary" type="submit">Mark read</button></form>
+                <% } %>
+                <form method="post" action="/dashboard/notifications/delete"><input type="hidden" name="notification_id" value="<%= notification.id %>"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+              </div>
+            </div>
+          </div>
+        <% } %>
+      <% } else { %>
+        <p class="text-muted text-center py-4 mb-0">You do not have any notifications yet.</p>
+      <% } %>
+    </div>
+    <% if (pageCount > 1) { %>
+      <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Notification pages">
+        <a class="btn btn-outline-secondary btn-sm <%= page <= 1 ? 'disabled' : '' %>" href="/dashboard/notifications?page=<%= Math.max(1, page - 1) %>">Previous</a>
+        <span class="small text-muted">Page <%= page %> of <%= pageCount %> · <%= total %> notifications</span>
+        <a class="btn btn-outline-secondary btn-sm <%= page >= pageCount ? 'disabled' : '' %>" href="/dashboard/notifications?page=<%= Math.min(pageCount, page + 1) %>">Next</a>
+      </nav>
+    <% } %>
+  </div>
+</div>

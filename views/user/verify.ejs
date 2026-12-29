@@ -1,0 +1,12 @@
+<% layout("layouts/dasht") -%>
+<div class="container py-4">
+  <h1 class="h3">Identity verification</h1>
+  <% if (user && user.account_verify === "Verified") { %>
+    <div class="alert alert-success">Your identity has been verified.</div>
+  <% } else if (user && user.account_verify === "Under review") { %>
+    <div class="alert alert-info">Your identity documents are under review.</div>
+  <% } else { %>
+    <div class="alert alert-warning">Identity verification is required for some account features.</div>
+    <a href="/dashboard/kyc-form" class="btn btn-primary">Complete verification</a>
+  <% } %>
+</div>

@@ -1,0 +1,57 @@
+<% layout("layouts/dasht") -%>
+<div class="container-fluid py-4">
+  <div class="mb-4">
+    <h1 class="h3">Welcome back, <%= user?.name || user?.username || "User" %></h1>
+    <p class="text-muted">Your account overview.</p>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Available balance</div><div class="h3 mb-0"><%= user?.currency || settings?.currency || "$" %><%= Number(user?.account_bal || 0).toFixed(2) %></div></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Processed deposits</div><div class="h3 mb-0"><%= Number(deposited || 0).toFixed(2) %></div></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Processed withdrawals</div><div class="h3 mb-0"><%= Number(total_withdrawal || 0).toFixed(2) %></div></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Trading accounts</div><div class="h3 mb-0"><%= Number(trading_accounts || 0) %></div></div></div></div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <h2 class="h5 mb-3">Quick actions</h2>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="/dashboard/deposits">Make a deposit</a>
+        <a class="btn btn-outline-primary" href="/dashboard/withdrawals">Withdraw funds</a>
+        <a class="btn btn-outline-primary" href="/dashboard/asset-balance">Exchange crypto</a>
+        <a class="btn btn-outline-primary" href="/dashboard/accounthistory">Account history</a>
+        <a class="btn btn-outline-primary" href="/dashboard/account-settings">Account settings</a>
+      </div>
+    </div>
+  </div>
+
+  <% if (mem_plan) { %>
+    <div class="card mb-4"><div class="card-body">
+      <h2 class="h5">Membership</h2>
+      <p class="mb-0"><%= mem_plan.name || mem_plan.title || "Your current membership" %></p>
+    </div></div>
+  <% } %>
+
+  <div class="card">
+    <div class="card-header"><strong>Recent trading activity</strong></div>
+    <div class="card-body">
+      <% if (t_history && t_history.length) { %>
+        <div class="table-responsive"><table class="table table-striped">
+          <thead><tr><th>Type</th><th>Amount</th><th>Date</th></tr></thead>
+          <tbody>
+            <% for (const transaction of t_history) { %>
+              <tr>
+                <td><%= transaction.type || "—" %></td>
+                <td><%= Number(transaction.amount || 0).toFixed(2) %></td>
+                <td><%= transaction.created_at ? new Date(transaction.created_at).toLocaleString() : "—" %></td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table></div>
+      <% } else { %>
+        <p class="text-muted mb-0">No recent trading activity.</p>
+      <% } %>
+      <a href="/dashboard/tradinghistory" class="btn btn-sm btn-outline-secondary mt-3">View trading history</a>
+    </div>
+  </div>
+</div>

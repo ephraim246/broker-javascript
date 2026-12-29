@@ -1,0 +1,19 @@
+<% layout("layouts/dasht") -%>
+<main class="mx-auto max-w-3xl px-4 py-8">
+  <a href="/dashboard/notifications" class="mb-5 inline-block text-sm font-semibold text-blue-600">← Back to notifications</a>
+  <article class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+    <div class="border-b border-gray-200 p-6 dark:border-gray-700">
+      <div class="mb-3 flex items-center justify-between"><span class="rounded-full px-3 py-1 text-xs font-semibold <%= notification.type === 'success' ? 'bg-green-100 text-green-800' : notification.type === 'warning' ? 'bg-yellow-100 text-yellow-800' : notification.type === 'danger' ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800' %>"><%= notification.type || "info" %></span><span class="text-xs text-gray-500"><%= notification.is_read ? "Read" : "Unread" %></span></div>
+      <h1 class="text-2xl font-bold text-gray-900 dark:text-white"><%= notification.title || "Notification" %></h1>
+      <p class="mt-2 text-sm text-gray-500"><%= notification.created_at ? new Date(notification.created_at).toLocaleString() : "" %></p>
+    </div>
+    <div class="p-6">
+      <p class="whitespace-pre-line text-gray-700 dark:text-gray-300"><%= notification.message || "" %></p>
+      <% if (notification.source_id && notification.source_type) { %><div class="mt-6 rounded-lg bg-gray-50 p-4 text-sm text-gray-600 dark:bg-gray-900 dark:text-gray-400"><strong>Related record:</strong> <%= notification.source_type %> #<%= notification.source_id %></div><% } %>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <% if (!notification.is_read) { %><form method="post" action="/dashboard/notifications/mark-read"><input type="hidden" name="notification_id" value="<%= notification.id %>"><button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Mark as read</button></form><% } %>
+        <form method="post" action="/dashboard/notifications/delete" onsubmit="return confirm('Delete this notification?')"><input type="hidden" name="notification_id" value="<%= notification.id %>"><button type="submit" class="rounded-lg border border-red-300 px-4 py-2 text-sm text-red-700">Delete</button></form>
+      </div>
+    </div>
+  </article>
+</main>
