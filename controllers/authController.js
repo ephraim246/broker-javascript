@@ -15,7 +15,6 @@ const REGISTRATION_CURRENCIES = {
 import { createEmailVerificationUrl, emailVerificationEnabled, isValidEmailVerificationLink } from "../services/emailVerification.js";
 import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail } from "../services/mailer.js";
 import { isValidFortifyPassword } from "./profileController.js";
-import { getSessionMaxAge } from "../services/sessionLifetime.js";
 import { loginAttemptKey, loginThrottleStatus, recordFailedLogin, clearLoginAttempts } from "../services/loginRateLimiter.js";
 import { verifyRecaptchaToken } from "../services/recaptcha.js";
 
@@ -99,7 +98,6 @@ export async function login(req, res, next) {
     req.session.regenerate(error => {
       if (error) return next(error);
       req.session.userId = user.id;
-      req.session.cookie.maxAge = getSessionMaxAge(remember);
       if (mustVerifyEmail) {
         req.session.flash = { message: "Please verify your email address before opening your dashboard." };
         return req.session.save(saveError => {
