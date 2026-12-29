@@ -136,14 +136,20 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
         body: new URLSearchParams(new FormData(form))
       });
 
+      if (response.redirected) {
+        var finalPath = new URL(response.url).pathname;
+        if (finalPath === "/dashboard/withdraw-funds" || finalPath === "/dashboard/withdrawals") {
+          window.location.assign(response.url);
+          return;
+        }
+      }
+
       var responseText = await response.text();
       var result;
       try {
         result = JSON.parse(responseText);
       } catch (error) {
-        throw new Error(response.redirected
-          ? "Your login session could not be verified. Please refresh the page and sign in again if needed."
-          : "The server returned an unexpected response (HTTP " + response.status + ").");
+        throw new Error("The server returned an unexpected response (HTTP " + response.status + ").");
       }
 
       if (!response.ok || !result.success) {
