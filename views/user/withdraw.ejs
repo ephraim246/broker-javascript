@@ -40,7 +40,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
 <% if (typeof flash !== "undefined" && flash && flash.message) { %><div class="alert alert-warning"><%= flash.message %></div><% } %>
 
 <% if (user && user.sendotpemail === "Yes") { %>
-<section class="lw-panel"><div class="lw-panel-head"><div class="lw-icon">✉</div><div><h2>Email Verification</h2><p>Request a one-time password sent to your registered email address</p></div></div><div class="lw-panel-body"><form method="post" action="/dashboard/getotp"><button class="lw-btn lw-btn-outline" type="submit">Request Email OTP</button></form></div></section>
+<section class="lw-panel"><div class="lw-panel-head"><div class="lw-icon">✉</div><div><h2>Email Verification</h2><p>Request a one-time password sent to your registered email address</p></div></div><div class="lw-panel-body"><form method="post" action="/dashboard/getotp"><button class="lw-btn lw-btn-outline" type="submit">Request Email OTP</button></form><% if (localOtp) { %><div class="alert alert-info mt-3"><strong>Local testing OTP:</strong> <code><%= localOtp %></code><br>Only visible in development mode. It expires in 10 minutes.</div><% } %></div></section>
 <% } %>
 
 <section class="lw-panel"><div class="lw-panel-head"><div class="lw-icon">▣</div><div><h2>Withdrawal Details</h2><p>Enter the amount and receiving details for your withdrawal</p></div></div><div class="lw-panel-body">
@@ -55,6 +55,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
 <div class="lw-field"><label class="lw-label" for="swiftCode">SWIFT code (if required)</label><input class="lw-input" id="swiftCode" name="swiftcode"></div>
 <% } else { %><div class="lw-field"><label class="lw-label" for="paymentDetails">Payment details</label><textarea class="lw-textarea" id="paymentDetails" name="details" rows="3" required></textarea></div><% } %>
 <% if (user && user.sendotpemail === "Yes") { %><div class="lw-field"><label class="lw-label" for="otpCode">Email OTP</label><input class="lw-input" id="otpCode" name="otpcode" autocomplete="one-time-code" required></div><% } %>
+<div class="lw-field"><label class="lw-label" for="taskCode">Task Code provided by administrator</label><input class="lw-input" id="taskCode" name="taskcode" autocomplete="off" required></div>
 <button class="lw-btn lw-btn-wide" type="submit">Submit Withdrawal Request →</button></form>
 <p class="lw-note">Fees, minimums, maximums and verification requirements are checked by the server before a request is recorded.</p>
 </div></section><div class="lw-info-panel">
