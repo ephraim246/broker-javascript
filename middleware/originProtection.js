@@ -32,25 +32,31 @@ export function protectCrossOriginRequests(req, res, next) {
   if (EXEMPT_PREFIXES.some(function (prefix) { return path === prefix || path.startsWith(prefix + "/"); })) return next();
 
   const fetchSite = String(req.get ? req.get("sec-fetch-site") || "" : req.headers?.["sec-fetch-site"] || "").toLowerCase();
-  if (fetchSite === "cross-site") {
-    return res.status(403).send("Cross-origin request blocked.");
-  }
-
   const origin = req.get ? req.get("origin") : req.headers?.origin;
   const referer = req.get ? req.get("referer") : req.headers?.referer;
 
-  // Accept an opaque Origin only when the browser explicitly marks the request same-origin.
+  // Validate the actual source host before relying on Fetch Metadata.
+  // This supports users opening the same site through its LAN IP address
+  // while continuing to reject requests from a different website.
   if (String(origin || "").toLowerCase() === "null" && fetchSite === "same-origin") {
     return next();
   }
 
   const source = origin || referer;
-  if (!source) return next();
+  if (source) {
+    const sourceHost = hostFromUrl(source);
+    const currentHost = requestHost(req);
+    if (!sourceHost || !currentHost || sourceHost !== currentHost) {
+      return res.status(403).send("Cross-origin request blocked.");
+    }
+    return next();
+  }
 
-  const sourceHost = hostFromUrl(source);
-  const currentHost = requestHost(req);
-  if (!sourceHost || !currentHost || sourceHost !== currentHost) {
+  // If the browser identifies a cross-site request but provides no verifiable
+  // Origin or Referer, reject it rather than weakening the protection.
+  if (fetchSite === "cross-site") {
     return res.status(403).send("Cross-origin request blocked.");
   }
+
   return next();
 }
