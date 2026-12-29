@@ -274,7 +274,7 @@
                 <!-- Logo -->
                 <div class="flex-shrink-0">
                     <a href="/" class="flex items-center">
-                        <img class="h-8 w-auto" src="<%= settings.logo || "" %>" alt="<%= settings.site_name ?? "" %>">
+                        <img class="h-8 w-auto" src="<%= settings.logo || "" %>" alt="<%= settings.site_name ?? "" %>" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"><span style="display:none"><%= settings.site_name ?? "" %></span>
                     </a>
                 </div>
 
@@ -588,7 +588,7 @@ transition duration-200">
                     <div>
                         <div class="flex items-center mb-6">
                             <a href="/" class="flex items-center">
-                                <img class="h-8 w-auto" src="<%= settings.logo || "" %>" alt="<%= settings.site_name ?? "" %>">
+                                <img class="h-8 w-auto" src="<%= settings.logo || "" %>" alt="<%= settings.site_name ?? "" %>" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"><span style="display:none"><%= settings.site_name ?? "" %></span>
                             </a>
                         </div>
                         <p class="text-sm text-gray-400 mb-6">
