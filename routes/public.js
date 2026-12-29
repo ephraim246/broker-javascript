@@ -39,6 +39,7 @@ router.get("/etfs", staticPage("etfs", "ETFs"));
 router.get("/forex", staticPage("forex", "Forex"));
 router.get("/for-traders", staticPage("fortrader", "For Traders"));
 router.get("/cryptocurrencies", staticPage("cryptocurrencies", "Cryptocurrencies"));
+router.get("/commodities", staticPage("trading-conditions", "Commodities & Energies"));
 router.get("/trading-conditions", staticPage("trading-conditions", "Trading Conditions"));
 router.get("/indices", staticPage("indices", "Indices"));
 router.get("/shares", staticPage("shares", "Shares"));
