@@ -97,6 +97,11 @@ export async function startDeposit(req, res, next) {
     }
     const [rows] = await getPool().query("SELECT * FROM wdmethods WHERE name = ? AND (type = 'deposit' OR type = 'both') AND status = 'enabled' LIMIT 1", [name]);
     const method = rows[0];
+    const temporarilyDisabledOnlineMethod = ["paypal", "credit card", "stripe"].includes(String(method?.name || "").trim().toLowerCase());
+    if (temporarilyDisabledOnlineMethod) {
+      flash(req, "message", "PayPal and card payments are temporarily unavailable. Please choose another deposit method.");
+      return res.redirect("/dashboard/deposits");
+    }
     if (!method) {
       flash(req, "message", "That payment method is not available.");
       return res.redirect("/dashboard/deposits");
