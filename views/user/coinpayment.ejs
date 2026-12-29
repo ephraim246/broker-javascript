@@ -25,3 +25,41 @@
     <a href="/dashboard/deposits" class="mt-6 inline-block rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white">Return to deposits</a>
   </section>
 </main>
+
+<script>
+(function () {
+  var statusMessage = document.createElement("p");
+  statusMessage.className = "mt-4 text-sm text-center text-gray-500 dark:text-gray-400";
+  statusMessage.textContent = "Waiting for payment confirmation...";
+  var section = document.querySelector("main section");
+  if (section) section.appendChild(statusMessage);
+
+  var statusUrl = "/dashboard/deposit-status/" + encodeURIComponent(<%- JSON.stringify(transactionId) %>);
+  var checking = false;
+  function checkDepositStatus() {
+    if (checking) return;
+    checking = true;
+    fetch(statusUrl, { credentials: "same-origin", headers: { "Accept": "application/json" } })
+      .then(function (response) {
+        if (!response.ok) throw new Error("Status check failed");
+        return response.json();
+      })
+      .then(function (data) {
+        if (data.status === "Successful" && data.redirect) {
+          statusMessage.textContent = "Payment confirmed. Opening your deposit result...";
+          window.location.assign(data.redirect);
+          return;
+        }
+        statusMessage.textContent = "Deposit Status: " + String(data.status || "Pending").toUpperCase() + ". Waiting for payment confirmation...";
+      })
+      .catch(function () {
+        statusMessage.textContent = "Waiting for payment confirmation...";
+      })
+      .finally(function () {
+        checking = false;
+      });
+  }
+  checkDepositStatus();
+  window.setInterval(checkDepositStatus, 10000);
+})();
+</script>
