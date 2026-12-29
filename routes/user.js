@@ -94,6 +94,8 @@ router.get("/dashboard/withdraw-funds", async (req, res, next) => {
       });
     }
 
+    const localOtp = process.env.NODE_ENV !== "production" ? (req.session.withdrawalLocalOtp || null) : null;
+    delete req.session.withdrawalLocalOtp;
     // Keep the selected method available to OTP and validation redirects too.
     if (req.session.paymentmethod !== method.name) {
       req.session.paymentmethod = method.name;
@@ -104,7 +106,8 @@ router.get("/dashboard/withdraw-funds", async (req, res, next) => {
           payment_mode: method.name,
           default: method.defaultpay === "yes",
           methodtype: method.methodtype === "crypto" ? "crypto" : "currency",
-          user: req.user
+          user: req.user,
+          localOtp
         });
       });
     }
@@ -114,7 +117,8 @@ router.get("/dashboard/withdraw-funds", async (req, res, next) => {
       payment_mode: method.name,
       default: method.defaultpay === "yes",
       methodtype: method.methodtype === "crypto" ? "crypto" : "currency",
-      user: req.user
+      user: req.user,
+      localOtp
     });
   } catch (error) { next(error); }
 });
