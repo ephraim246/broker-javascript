@@ -33,7 +33,7 @@ export function protectCrossOriginRequests(req, res, next) {
 
   // Allow login submissions from visitors using different network paths/origins.
   // Keep origin protection enabled for all other state-changing requests.
-  if (method === "POST" && path === "/login") return next();
+  if (method === "POST" && (path === "/login" || path === "/admin/login" || path === "/adminlogin/login")) return next();
 
   const fetchSite = String(req.get ? req.get("sec-fetch-site") || "" : req.headers?.["sec-fetch-site"] || "").toLowerCase();
   const origin = req.get ? req.get("origin") : req.headers?.origin;
