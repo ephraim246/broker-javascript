@@ -50,7 +50,7 @@ export default class MySQLSessionStore extends session.Store {
       await this.ensureReady();
       const expires = sess.cookie?.expires
         ? new Date(sess.cookie.expires).getTime()
-        : Date.now() + Number(sess.cookie?.maxAge || 7200000);
+        : Date.now() + Number(sess.cookie?.maxAge || 315360000000);
       const userId = sess.userId == null ? null : sess.userId;
       const ip = sess._clientIp || null;
       const agent = sess._userAgent || null;
@@ -72,7 +72,7 @@ export default class MySQLSessionStore extends session.Store {
       await this.ensureReady();
       const expires = sess.cookie?.expires
         ? new Date(sess.cookie.expires).getTime()
-        : Date.now() + Number(sess.cookie?.maxAge || 7200000);
+        : Date.now() + Number(sess.cookie?.maxAge || 315360000000);
       await getPool().query(
         "UPDATE javascript_sessions SET expires = ?, last_activity = ? WHERE sid = ?",
         [expires, Math.floor(Date.now() / 1000), sid]
