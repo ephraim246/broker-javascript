@@ -1,14 +1,6 @@
 /* Compatibility icons for Font Awesome 5.2 local font files.
    Keep this file after the Font Awesome stylesheet in each shared layout. */
-.fa-tools:before {
-  content: "\\f0ad";
-}
-.fa-landmark:before {
-  content: "\\f19c";
-}
-.fa-search-dollar:before {
-  content: "\\f002";
-}
-.fa-warning:before {
-  content: "\\f071";
-}
+.fa-tools:before { content: "\f0ad"; }
+.fa-landmark:before { content: "\f19c"; }
+.fa-search-dollar:before { content: "\f002"; }
+.fa-warning:before { content: "\f071"; }
