@@ -70,140 +70,43 @@
                 </div>
             </div>
         </div>
-        <script>
-            $('.select2').select2();
-            document.getElementById("themeForm").addEventListener('submit', function(){
-                document.getElementById("themeBtn").disabled = true;
-                var element = document.getElementById("loadingTheme");
-                element.classList.remove("d-none");
-            });
-            
-            function changecurr() {
-                var e = document.getElementById("select_c");
-                var selected = e.options[e.selectedIndex].id;
-                document.getElementById("s_c").value = selected;
-                console.log(selected);
-            }
-            
-            
-
-            $('#updatepreference').on('submit', function(event) {
-                event.preventDefault();
-                //alert('love');
-                $.ajax({
-                    url: "/admin/dashboard/updatepreference",
-                    type: 'POST',
-                    data: $('#updatepreference').serialize(),
-                    success: function(response) {
-                        if (response.status === 200) {
-                            $.notify({
-                                // options
-                                icon: 'flaticon-alarm-1',
-                                title: 'Success',
-                                message: response.success,
-                            }, {
-                                // settings
-                                type: 'success',
-                                allow_dismiss: true,
-                                newest_on_top: false,
-                                placement: {
-                                    from: "top",
-                                    align: "right"
-                                },
-                                offset: 20,
-                                spacing: 10,
-                                z_index: 1031,
-                                delay: 5000,
-                                timer: 1000,
-                                animate: {
-                                    enter: 'animated fadeInDown',
-                                    exit: 'animated fadeOutUp'
-                                },
-
-                            });
-                        } else {
-
-                        }
-                    },
-                    error: function(error) {
-                        console.log(error);
-                    },
-
-                });
-            });
-
-            let sendmail = document.querySelector('#sendmailserver');
-            let smtp = document.querySelector('#smtpserver');
-            let smtptext = document.querySelectorAll('.smtp');
-            //console.log(sendmail);
-            sendmail.addEventListener('click', sortform);
-            smtp.addEventListener('click', sortform);
-
-            if (smtp.checked) {
-                smtptext.forEach(smtps => {
-                    smtps.classList.remove('d-none');
-                    smtps.setAttribute('required', '');
-                });
-            }
-
-            function sortform() {
-                if (sendmail.checked) {
-                    smtptext.forEach(element => {
-                        element.classList.add('d-none');
-                        element.removeAttribute('required', '');
-                    });
-                }
-                if (smtp.checked) {
-                    smtptext.forEach(smtps => {
-                        smtps.classList.remove('d-none');
-                        smtps.setAttribute('required', '');
-                    });
-                }
-            }
-
-            // Submit email preference form
-            $('#emailform').on('submit', function(event) {
-                event.preventDefault();
-                //alert('love');
-                $.ajax({
-                    url: "/admin/dashboard/updateemail",
-                    type: 'POST',
-                    data: $('#emailform').serialize(),
-                    success: function(response) {
-                        if (response.status === 200) {
-                            $.notify({
-                                // options
-                                icon: 'flaticon-alarm-1',
-                                title: 'Success',
-                                message: response.success,
-                            }, {
-                                // settings
-                                type: 'success',
-                                allow_dismiss: true,
-                                newest_on_top: false,
-                                placement: {
-                                    from: "top",
-                                    align: "right"
-                                },
-                                offset: 20,
-                                spacing: 10,
-                                z_index: 1031,
-                                delay: 5000,
-                                timer: 1000,
-                                animate: {
-                                    enter: 'animated fadeInDown',
-                                    exit: 'animated fadeOutUp'
-                                },
-
-                            });
-                        } else {
-
-                        }
-                    },
-                    error: function(error) {
-                        console.log(error);
-                    },
-                });
-            });
-        </script>
-    
+<script>
+(()=>{
+  const smtp=document.getElementById('smtpserver');
+  function toggleFields(){
+    for(const group of document.querySelectorAll('#emailform .smtp')) group.classList.toggle('d-none',!smtp.checked);
+  }
+  document.querySelectorAll('#emailform [name=server]').forEach(option=>option.addEventListener('change',toggleFields));
+  toggleFields();
+  for(const form of document.querySelectorAll('#emailform,#updatepreference')){
+    const status=document.createElement('p');
+    status.setAttribute('role','status');
+    form.append(status);
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const submit=form.querySelector('[type=submit]');
+      if(submit) submit.disabled=true;
+      status.textContent='Saving…';
+      try{
+        const response=await fetch(form.action,{
+          method:'POST',headers:{Accept:'application/json'},body:new URLSearchParams(new FormData(form))
+        });
+        const result=await response.json();
+        if(!response.ok || !result.success){
+          status.textContent=result.message || 'Unable to save settings.';
+          return;
+        }
+        for(const field of form.querySelectorAll('input[type=password]')){
+          if(field.value)field.placeholder='Saved • leave blank to keep';
+          field.value='';
+        }
+        status.textContent=result.success;
+      }catch{
+        status.textContent='Could not confirm the save. Refresh and check your settings.';
+      }finally{
+        if(submit)submit.disabled=false;
+      }
+    });
+  }
+})();
+</script>
