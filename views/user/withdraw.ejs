@@ -85,6 +85,12 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
     messageBox.textContent = message;
   }
 
+  async function readJsonResponse(response) {
+    var responseText = await response.text();
+    try { return JSON.parse(responseText); }
+    catch (error) { throw new Error("The server returned an unexpected page (HTTP " + response.status + "). Check the server terminal for the error, then try again."); }
+  }
+
   startButton.addEventListener("click", async function () {
     if (!form.reportValidity()) return;
     startButton.disabled = true;
@@ -95,7 +101,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
         headers: { "Accept": "application/json" },
         credentials: "same-origin"
       });
-      var result = await response.json();
+      var result = await readJsonResponse(response);
       if (!response.ok || !result.success) throw new Error(result.message || "Could not send OTP.");
       otpStep.style.display = "block";
       startButton.style.display = "none";
@@ -131,7 +137,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
         credentials: "same-origin",
         body: new URLSearchParams({ otpcode: otpInput.value.trim() })
       });
-      var result = await response.json();
+      var result = await readJsonResponse(response);
       if (!response.ok || !result.success) throw new Error(result.message || "OTP verification failed.");
       hiddenOtp.value = otpInput.value.trim();
       otpStep.style.display = "none";
