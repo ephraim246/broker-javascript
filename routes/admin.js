@@ -11,7 +11,7 @@ import { listLoanApplications, updateLoanStatus, deleteLoanApplication } from ".
 import { showCourses, addCourse, updateCourse, deleteCourse, showLessons, addLesson, updateLesson, deleteLesson, showCategories, addCategory, deleteCategory, lessonsWithoutCourse, uploadCourseImage } from "../controllers/adminMembershipController.js";
 import { adminNotifications, sendAdminNotification, adminMarkAllRead, adminUnreadCount, markAdminNotificationRead, deleteAdminNotification, adminShowNotification } from "../controllers/notificationController.js";
 import { listKycApplications, showKycApplication, viewKycDocument, processKyc } from "../controllers/adminKycController.js";
-import { sendBulkUserEmail, fetchUsers, listManagedUsers, showManagedUser, showReferralPage, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, addUserPlanHistory, addUserSignalHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus, showUserInvestments, showUserPlansForUserAdmin, markUserPlanProfit, markUserPlanLoss, deleteManagedUser, sendManagedUserPasswordReset, switchManagedUser, stopManagedUserImpersonation, addManualTradeHistory, sendManagedUserEmail, updateManagedTradingProgress } from "../controllers/adminUserManagementController.js";
+import { sendBulkUserEmail, fetchUsers, listManagedUsers, showManagedUser, showReferralPage, loginActivity, clearActivity, addReferral, updateUser, setUserFlag, verifyUserEmail, clearUserAccount, setRelatedStatus, updateUserFields, updateUserTradeMode, createUserWithdrawalTaskCode, addUserPlanHistory, addUserSignalHistory, createManagedUser, notifyManagedUser, deleteManagedRecord, updateManagedUpgradeStatus, showUserInvestments, showUserPlansForUserAdmin, markUserPlanProfit, markUserPlanLoss, deleteManagedUser, sendManagedUserPasswordReset, switchManagedUser, stopManagedUserImpersonation, addManualTradeHistory, sendManagedUserEmail, updateManagedTradingProgress } from "../controllers/adminUserManagementController.js";
 import { listBots, createBotPage, createBot, toggleBot, deleteBot, editBotPage, updateBot, showBotPage } from "../controllers/adminBotController.js";
 import { createTask, updateTask, deleteTask, completeTask, assignUser, convertLead, newTaskPage, listTasks, myTasks, listLeads, listAssignedLeads, listCustomers, listAgents } from "../controllers/adminCrmController.js";
 import { createFaq, updateFaq, deleteFaq, createTestimony, updateTestimony, deleteTestimony, saveContent, updateContent, showFrontpageEditor, saveImage, updateImage } from "../controllers/adminFrontendController.js";
@@ -69,6 +69,7 @@ router.post("/admin/dashboard/tradingprogress", updateManagedTradingProgress);
 router.post("/admin/dashboard/AddSignalHistory", addUserSignalHistory);
 router.post("/admin/dashboard/addsignalhistory", addUserSignalHistory);
 router.post("/admin/dashboard/withdrawalcode", updateUserFields);
+router.post("/admin/dashboard/users/:id/withdrawal-task-code", createUserWithdrawalTaskCode);
 router.post("/admin/dashboard/usertax", updateUserFields);
 router.post("/admin/dashboard/numberoftrades", updateUserFields);
 router.post("/admin/dashboard/upgradesignalstatus", (req, res, next) => { req.params.kind = "signal"; return updateManagedUpgradeStatus(req, res, next); });
@@ -136,6 +137,20 @@ router.post("/admin/dashboard/off_mem_plan_status/:id", (req, res, next) => { re
 router.post("/admin/dashboard/on_mem_plan_status/:id", (req, res, next) => { req.params.field = "mem_plan_status"; req.params.value = "on"; return setUserFlag(req, res, next); });
 router.post("/admin/dashboard/off_upgrade_fee_lock/:id", (req, res, next) => { req.params.field = "upgrade_fee_lock"; req.params.value = "off"; return setUserFlag(req, res, next); });
 router.post("/admin/dashboard/on_upgrade_fee_lock/:id", (req, res, next) => { req.params.field = "upgrade_fee_lock"; req.params.value = "on"; return setUserFlag(req, res, next); });
+router.post("/admin/dashboard/off_withdrawal/:id", async (req, res, next) => {
+  try {
+    const [result] = await getPool().query("UPDATE users SET withdrawal_enabled = 0, updated_at = NOW() WHERE id = ?", [req.params.id]);
+    req.session.flash = { [result.affectedRows ? "success" : "message"]: result.affectedRows ? "Withdrawals disabled for this user." : "User not found." };
+    return res.redirect("back");
+  } catch (error) { next(error); }
+});
+router.post("/admin/dashboard/on_withdrawal/:id", async (req, res, next) => {
+  try {
+    const [result] = await getPool().query("UPDATE users SET withdrawal_enabled = 1, updated_at = NOW() WHERE id = ?", [req.params.id]);
+    req.session.flash = { [result.affectedRows ? "success" : "message"]: result.affectedRows ? "Withdrawals enabled for this user." : "User not found." };
+    return res.redirect("back");
+  } catch (error) { next(error); }
+});
 router.post("/admin/dashboard/off_withdrawal_fee_lock/:id", (req, res, next) => { req.params.field = "withdrawal_fee_lock"; req.params.value = "off"; return setUserFlag(req, res, next); });
 router.post("/admin/dashboard/on_withdrawal_fee_lock/:id", (req, res, next) => { req.params.field = "withdrawal_fee_lock"; req.params.value = "on"; return setUserFlag(req, res, next); });
 router.post("/admin/dashboard/off_commision_fee_lock/:id", (req, res, next) => { req.params.field = "commision_fee_lock"; req.params.value = "off"; return setUserFlag(req, res, next); });
