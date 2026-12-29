@@ -3,13 +3,21 @@ import { emailVerificationEnabled } from "../services/emailVerification.js";
 export async function requireUser(req, res, next) {
   try {
     const userId = req.session?.userId;
-    if (!userId) return res.redirect("/login");
+    if (!userId) {
+      if (req.get("accept")?.includes("application/json")) {
+        return res.status(401).json({ success: false, message: "Your login session has expired. Refresh the page and sign in again." });
+      }
+      return res.redirect("/login");
+    }
 
     const { getPool } = await import("../database/pool.js");
     const [rows] = await getPool().query("SELECT * FROM users WHERE id = ? LIMIT 1", [userId]);
     const user = rows[0];
     if (!user || user.status !== "active") {
       req.session.destroy(() => {});
+      if (req.get("accept")?.includes("application/json")) {
+        return res.status(401).json({ success: false, message: "This account is no longer active. Please contact support." });
+      }
       return res.redirect("/login");
     }
 
