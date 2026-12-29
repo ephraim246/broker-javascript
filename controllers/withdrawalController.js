@@ -49,6 +49,7 @@ export async function requestWithdrawalOtp(req, res, next) {
 
     if (process.env.NODE_ENV !== "production") {
       req.session.withdrawalLocalOtp = code;
+      console.log("[LOCAL WITHDRAWAL OTP] User ID:", user.id, "| Email:", user.email, "| OTP:", code, "| Expires in: 10 minutes");
       message(req, "success", "Local testing OTP generated.");
     } else {
       await sendUserNotificationEmail({
