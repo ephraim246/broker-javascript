@@ -174,27 +174,27 @@ body[data-theme="dark"] .notification-dropdown-footer{color:#8de0d2}
 <body data-theme="dark">
 <header class="dash-top">
  <div class="d-flex align-items-center gap-3">
-  <button class="mobile-toggle" type="button" id="mobileMenuToggle" aria-label="Open navigation"><i class="fa-solid fa-bars"></i></button>
-  <a class="brand" href="/dashboard"><span class="brand-mark"><i class="fa-solid fa-chart-line"></i></span><span><%= settings?.site_name || "Broker" %></span></a>
+  <button class="mobile-toggle" type="button" id="mobileMenuToggle" aria-label="Open navigation"><i class="fas fa-bars"></i></button>
+  <a class="brand" href="/dashboard"><span class="brand-mark"><i class="fas fa-chart-line"></i></span><span><%= settings?.site_name || "Broker" %></span></a>
  </div>
  <div class="top-right">
   <div class="balance-top"><div class="top-muted">ACCOUNT BALANCE</div><strong><%= user?.currency || settings?.currency || "$" %><%= Number(user?.account_bal || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) %></strong></div>
   <div class="notification-wrap" id="userNotificationWrap">
    <button type="button" class="notification-toggle" id="userNotificationToggle" aria-label="Notifications" aria-expanded="false" aria-controls="userNotificationDropdown" title="Notifications">
-    <i class="fa-regular fa-bell"></i><span class="notification-badge" id="userNotificationBadge"></span>
+    <i class="far fa-bell"></i><span class="notification-badge" id="userNotificationBadge"></span>
    </button>
    <section class="notification-dropdown" id="userNotificationDropdown" aria-label="Notifications menu">
     <div class="notification-dropdown-head"><span>Notifications</span><span class="notification-dropdown-count" id="userNotificationSummary">Checking updates...</span></div>
     <div class="notification-dropdown-body" id="userNotificationMessage">Your latest account notifications are available in the notifications centre.</div>
-    <a class="notification-dropdown-footer" href="/dashboard/notifications">View all notifications <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    <a class="notification-dropdown-footer" href="/dashboard/notifications">View all notifications <i class="fas fa-arrow-right ms-1"></i></a>
    </section>
   </div>
   <div class="top-profile">
    <div class="profile-avatar"><%= String(user?.name || user?.username || "U").charAt(0).toUpperCase() %></div>
    <div class="profile-details"><div class="fw-bold small"><%= user?.name || user?.username || "Account" %></div><div class="top-muted"><%= user?.email || "" %></div></div>
   </div>
-  <button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch theme" title="Switch dark/light mode"><i class="fa-solid fa-sun"></i></button>
-  <form method="post" action="/logout" class="m-0"><button class="theme-toggle" type="submit" aria-label="Sign out"><i class="fa-solid fa-right-from-bracket"></i></button></form>
+  <button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch theme" title="Switch dark/light mode"><i class="fas fa-sun"></i></button>
+  <form method="post" action="/logout" class="m-0"><button class="theme-toggle" type="submit" aria-label="Sign out"><i class="fas fa-sign-out-alt"></i></button></form>
  </div>
 </header>
 <aside class="sidebar" id="dashboardSidebar">
@@ -207,22 +207,22 @@ body[data-theme="dark"] .notification-dropdown-footer{color:#8de0d2}
   <div class="fw-bold fs-5"><%= user?.currency || settings?.currency || "$" %><%= Number(user?.account_bal || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) %></div>
  </div>
  <div class="nav-label">OVERVIEW</div>
- <a class="side-link active" href="/dashboard"><i class="fa-solid fa-house"></i>Dashboard</a>
- <a class="side-link" href="/dashboard/accounthistory"><i class="fa-solid fa-clock-rotate-left"></i>Account history</a>
+ <a class="side-link active" href="/dashboard"><i class="fas fa-home"></i>Dashboard</a>
+ <a class="side-link" href="/dashboard/accounthistory"><i class="fas fa-history"></i>Account history</a>
  <div class="nav-label">PORTFOLIO & INVESTMENTS</div>
- <a class="side-link" href="/dashboard/buy-plan"><i class="fa-solid fa-layer-group"></i>Investment plans</a>
- <a class="side-link" href="/dashboard/myplans/All"><i class="fa-solid fa-chart-pie"></i>My investments</a>
- <a class="side-link" href="/dashboard/trade"><i class="fa-solid fa-chart-line"></i>Trading</a>
- <a class="side-link" href="/dashboard/copy-trading-dashboard"><i class="fa-solid fa-users"></i>Copy trading</a>
- <a class="side-link" href="/dashboard/mysignals/All"><i class="fa-solid fa-signal"></i>Trading signals</a>
+ <a class="side-link" href="/dashboard/buy-plan"><i class="fas fa-layer-group"></i>Investment plans</a>
+ <a class="side-link" href="/dashboard/myplans/All"><i class="fas fa-chart-pie"></i>My investments</a>
+ <a class="side-link" href="/dashboard/trade"><i class="fas fa-chart-line"></i>Trading</a>
+ <a class="side-link" href="/dashboard/copy-trading-dashboard"><i class="fas fa-users"></i>Copy trading</a>
+ <a class="side-link" href="/dashboard/mysignals/All"><i class="fas fa-signal"></i>Trading signals</a>
  <div class="nav-label">WALLET & FUNDS</div>
- <a class="side-link" href="/dashboard/deposits"><i class="fa-solid fa-circle-plus"></i>Deposit funds</a>
- <a class="side-link" href="/dashboard/withdrawals"><i class="fa-solid fa-money-bill-transfer"></i>Withdraw funds</a>
- <a class="side-link" href="/dashboard/asset-balance"><i class="fa-brands fa-bitcoin"></i>Crypto wallet</a>
+ <a class="side-link" href="/dashboard/deposits"><i class="fas fa-plus-circle"></i>Deposit funds</a>
+ <a class="side-link" href="/dashboard/withdrawals"><i class="fas fa-exchange-alt"></i>Withdraw funds</a>
+ <a class="side-link" href="/dashboard/asset-balance"><i class="fab fa-bitcoin"></i>Crypto wallet</a>
  <div class="nav-label">ACCOUNT & SUPPORT</div>
- <a class="side-link" href="/dashboard/account-settings"><i class="fa-regular fa-user"></i>Profile settings</a>
- <a class="side-link" href="/dashboard/notifications"><i class="fa-regular fa-bell"></i>Notifications</a>
- <a class="side-link" href="/dashboard/support"><i class="fa-regular fa-life-ring"></i>Support center</a>
+ <a class="side-link" href="/dashboard/account-settings"><i class="far fa-user"></i>Profile settings</a>
+ <a class="side-link" href="/dashboard/notifications"><i class="far fa-bell"></i>Notifications</a>
+ <a class="side-link" href="/dashboard/support"><i class="far fa-life-ring"></i>Support center</a>
 </aside>
 <div class="mobile-sidebar-backdrop" id="sidebarBackdrop"></div>
 <main class="dash-content">
@@ -237,7 +237,7 @@ body[data-theme="dark"] .notification-dropdown-footer{color:#8de0d2}
 </main>
 <footer class="dash-footer d-flex flex-wrap justify-content-between gap-2"><span>&copy; <%= new Date().getFullYear() %> <%= settings?.site_name || "Broker" %></span><span>Trading involves risk. Only trade with funds you can afford to lose.</span></footer>
 <nav class="mobile-bottom" aria-label="Dashboard navigation">
- <a href="/dashboard"><i class="fa-solid fa-house"></i>Home</a><a href="/dashboard/trade"><i class="fa-solid fa-chart-line"></i>Trade</a><a href="/dashboard/deposits"><i class="fa-solid fa-plus-circle"></i>Deposit</a><a href="/dashboard/accounthistory"><i class="fa-solid fa-list"></i>Activity</a><a href="/dashboard/support"><i class="fa-regular fa-life-ring"></i>Support</a>
+ <a href="/dashboard"><i class="fas fa-home"></i>Home</a><a href="/dashboard/trade"><i class="fas fa-chart-line"></i>Trade</a><a href="/dashboard/deposits"><i class="fas fa-plus-circle"></i>Deposit</a><a href="/dashboard/accounthistory"><i class="fas fa-list"></i>Activity</a><a href="/dashboard/support"><i class="far fa-life-ring"></i>Support</a>
 </nav>
 <script>
 (function(){
@@ -294,7 +294,7 @@ body[data-theme="dark"] .notification-dropdown-footer{color:#8de0d2}
   document.documentElement.setAttribute("data-theme",theme);
   document.documentElement.classList.toggle("dark", theme==="dark");
   document.body.classList.toggle("dark", theme==="dark");
-  if(button){button.innerHTML=theme==="dark"?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>';button.title=theme==="dark"?"Switch to light mode":"Switch to dark mode";}
+  if(button){button.innerHTML=theme==="dark"?'<i class="fas fa-sun"></i>':'<i class="fas fa-moon"></i>';button.title=theme==="dark"?"Switch to light mode":"Switch to dark mode";}
  }
  var theme="dark";
  try{theme=localStorage.getItem("dashboard-theme")==="light"?"light":"dark";}catch(e){}
