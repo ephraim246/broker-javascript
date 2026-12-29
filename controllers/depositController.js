@@ -26,6 +26,13 @@ export const uploadDepositProof = multer({
 
 function flash(req, type, text) { req.session.flash = { [type]: text }; }
 
+function redirectAfterSessionSave(req, res, next, destination) {
+  req.session.save(function (sessionError) {
+    if (sessionError) return next(sessionError);
+    return res.redirect(destination);
+  });
+}
+
 function setDepositResult(req, result) {
   req.session.depositResult = {
     status: result.status,
@@ -176,7 +183,7 @@ export async function startDeposit(req, res, next) {
         paypalReference: randomBytes(12).toString("hex"),
         paypalCurrency: String(settings.s_currency || settings.currency || "USD").toUpperCase()
       };
-      return res.redirect("/dashboard/payment");
+      return redirectAfterSessionSave(req, res, next, "/dashboard/payment");
     }
     if (name === "Credit Card") {
       const [[settings]] = await getPool().query(
@@ -206,7 +213,7 @@ export async function startDeposit(req, res, next) {
         stripeClientSecret: intent.client_secret,
         stripeCurrency: currency
       };
-      return res.redirect("/dashboard/payment");
+      return redirectAfterSessionSave(req, res, next, "/dashboard/payment");
     }
     req.session.deposit = { amount, paymentMode: method.name, asset: req.body.asset || "", memPlanId: req.body.mem_plan_id || null };
     return res.redirect("/dashboard/payment");
