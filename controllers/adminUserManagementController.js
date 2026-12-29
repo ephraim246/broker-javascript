@@ -722,7 +722,20 @@ export async function createUserWithdrawalTaskCode(req, res, next) {
       "INSERT INTO withdrawal_task_codes (user_id, code_hash, expires_at, created_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? HOUR), NOW())",
       [userId, codeHash, expiresHours]
     );
-    req.session.flash = { success: "Task Code for " + user.name + ": " + code + " (expires in " + expiresHours + " hours). Give this code to the user. It can be used once." };
-    return res.redirect("/admin/dashboard/viewuser/" + userId);
-  } catch (error) { next(error); }
+    const taskCodeNotice = "Task Code for " + user.name + ": " + code + " (expires in " + expiresHours + " hours). Give this code to the user. It can be used once.";
+    req.session.flash = { success: taskCodeNotice };
+    if (process.env.NODE_ENV !== "production") {
+      console.log("[LOCAL WITHDRAWAL TASK CODE] User ID:", userId, "| Name:", user.name, "| Code:", code, "| Expires in:", expiresHours, "hours");
+    }
+    return req.session.save(function (saveError) {
+      if (saveError) return next(saveError);
+      return res.redirect("/admin/dashboard/viewuser/" + userId);
+    });
+  } catch (error) {
+    console.error("Withdrawal Task Code generation failed:", error);
+    req.session.flash = { message: process.env.NODE_ENV === "production" ? "Task Code could not be generated. Please contact support." : "Task Code could not be generated: " + error.message };
+    return req.session.save(function () {
+      return res.redirect("/admin/dashboard/viewuser/" + userId);
+    });
+  }
 }
