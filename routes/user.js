@@ -10,7 +10,7 @@ import { logoutOtherBrowserSessions } from "../controllers/browserSessionControl
 import { beginUserTwoFactorSetup, confirmUserTwoFactorSetup, disableUserTwoFactor, showUserTwoFactorRecoveryCodes, regenerateUserTwoFactorRecoveryCodes } from "../controllers/userTwoFactorController.js";
 import { getPool } from "../database/pool.js";
 import { requestWithdrawalOtp, verifyWithdrawalCode, completeWithdrawal } from "../controllers/withdrawalController.js";
-import { getDepositMethod, startDeposit, showPayment, saveDeposit, uploadDepositProof, completeStripeDeposit, stripeWebhook, legacyCoinPaymentsStart, createPaypalDepositOrder, capturePaypalDeposit, rejectLegacyPayPalVerification, depositSuccessPage } from "../controllers/depositController.js";
+import { getDepositMethod, startDeposit, showPayment, saveDeposit, uploadDepositProof, completeStripeDeposit, stripeWebhook, legacyCoinPaymentsStart, createPaypalDepositOrder, capturePaypalDeposit, rejectLegacyPayPalVerification, depositSuccessPage, coinPaymentsDepositStatus } from "../controllers/depositController.js";
 import { startPaystackPayment, handlePaystackCallback } from "../controllers/paystackController.js";
 import { startFlutterwavePayment, handleFlutterwaveCallback } from "../controllers/flutterwaveController.js";
 import { joinTrade, joinInvestmentPlan, cancelInvestment } from "../controllers/investmentController.js";
@@ -48,6 +48,7 @@ router.get("/dashboard/kyc-form", page("user/verification", "KYC Application"));
 router.post("/dashboard/verifyaccount", uploadKycDocuments, submitKyc);
 router.get("/dashboard/deposits", depositsPage);
 router.get("/dashboard/deposit-success", depositSuccessPage);
+router.get("/dashboard/deposit-status/:transactionId", coinPaymentsDepositStatus);
 router.get("/dashboard/tradinghistory", tradingHistoryPage);
 router.get("/dashboard/accounthistory", accountHistoryPage);
 router.get("/dashboard/withdrawals", async (req, res, next) => {
