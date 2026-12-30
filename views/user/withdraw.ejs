@@ -113,7 +113,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
       otpStep.style.display = "block";
       startButton.style.display = "none";
       otpInput.required = true;
-      showMessage("Check your email for the verification code. Enter it below. The code expires in 5 minutes. Your withdrawal details are now locked.", false);
+      showMessage("Check your email for the verification code. Enter it below. The code expires in 5 minutes.", false);
       otpDigits[0].focus();
     } catch (error) {
       showMessage(error.message, true);
