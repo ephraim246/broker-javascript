@@ -247,7 +247,7 @@
 <!-- Switch user -->
 <div class="modal fade" id="switchUserModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Login as <%= user.name %></h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><p>You are about to open this user's account.</p><form method="post" action="/admin/dashboard/switchuser/<%= user.id %>"><button class="btn btn-success" type="submit">Proceed</button></form></div>
+  <div class="modal-body"><p>You are about to open this user's account in a new tab. Your admin page stays open.</p><form method="post" action="/admin/dashboard/switchuser/<%= user.id %>" target="_blank" rel="noopener"><button class="btn btn-success" type="submit">Proceed</button></form></div>
 </div></div></div>
 
 <!-- Clear account -->
