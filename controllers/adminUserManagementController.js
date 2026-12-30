@@ -561,8 +561,7 @@ export async function showManagedUser(req, res, next) {
     const [[user]] = await getPool().query("SELECT * FROM users WHERE id=? LIMIT 1", [req.params.id]);
     if (!user) return res.status(404).render("errors/404", { title: "User not found" });
     const [pl] = await getPool().query("SELECT id, name FROM plans ORDER BY id DESC");
-    const [[profileVerification]] = await getPool().query("SELECT id, status FROM kycs WHERE user_id = ? ORDER BY id DESC LIMIT 1", [user.id]);
-    res.render("admin/Users/userdetails", { title: "Manage " + user.name, user, pl, profileVerification });
+    res.render("admin/Users/userdetails", { title: "Manage " + user.name, user, pl });
   } catch (error) { next(error); }
 }
 

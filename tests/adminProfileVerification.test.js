@@ -5,7 +5,7 @@ import { getPool } from "../database/pool.js";
 import { verifyUserProfile } from "../controllers/adminProfileVerificationController.js";
 import { readFileSync } from "node:fs";
 
-test("profile verification requires the latest approved identity record",async t=>{
+test("manual profile verification updates only the selected user without changing KYC or email",async t=>{
   const db=new DatabaseSync(":memory:");
   t.after(()=>db.close());
   db.exec(`
@@ -18,16 +18,17 @@ test("profile verification requires the latest approved identity record",async t
     const s=db.prepare(sql.replaceAll("NOW()","CURRENT_TIMESTAMP"));
     return [sql.startsWith("SELECT")?s.all(...params):s.run(...params)];
   });
-  for(const id of [1,2,3,4,1]){
+  for(const id of [1,2,4,1]){
     const req={params:{id:String(id)},session:{}};
     await verifyUserProfile(req,{redirect(code,url){
       assert.equal(code,303);
       assert.equal(url,"/admin/dashboard/viewuser/"+id);
     }},err=>{throw err});
-    assert.equal(!!req.session.flash.success,id===1);
+    assert.equal(!!req.session.flash.success,true);
   }
-  assert.deepEqual(db.prepare("SELECT account_verify FROM users ORDER BY id").all().map(r=>r.account_verify),["Verified",null,null,null]);
+  assert.deepEqual(db.prepare("SELECT account_verify FROM users ORDER BY id").all().map(r=>r.account_verify),["Verified","Verified",null,"Verified"]);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM users WHERE email_verified_at IS NOT NULL").get().n,0);
+  assert.deepEqual(db.prepare("SELECT status FROM kycs ORDER BY id").all().map(r=>r.status),["Verified","Pending","Verified","Pending"]);
 });
 
 test("profile verification is exposed only through the authenticated admin POST",()=>{
