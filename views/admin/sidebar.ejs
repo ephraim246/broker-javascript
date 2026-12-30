@@ -2,29 +2,6 @@
 const appSettings = '/admin/settings/app';
 const payments = '/admin/dashboard/settings/payment-settings';
 const menuGroups = [
-  ['Settings','cog',[
-    ['App Settings', [
-      ['Site details & logo', appSettings+'?tab=info'],
-      ['Preferences & verification', appSettings+'?tab=pref'],
-      ['SMTP, Google & reCAPTCHA', appSettings+'?tab=email'],
-      ['Theme & display', appSettings+'?tab=display']
-    ]],
-    ['Referral & bonus settings','/admin/dashboard/settings/referral-settings'],
-    ['Payment Settings', [
-      ['Payment methods',payments+'?tab=dep'],
-      ['Payment preferences',payments+'?tab=with'],
-      ['CoinPayments',payments+'?tab=coin'],
-      ['Payment gateways',payments+'?tab=gate'],
-      ['Transfers',payments+'?tab=trans']
-    ]],
-    ['Swap & crypto assets','/admin/dashboard/manage-crypto-assets'],
-    ['Terms & privacy','/admin/dashboard/privacy-policy'],
-    ['IP address control','/admin/ip-addresses'],
-    ['Membership settings','/admin/dashboard/membership-settings'],
-    ['MT4 subscriptions','/admin/dashboard/settings/subscription-settings'],
-    ['Trading fees','/admin/trading-settings'],
-    ['Signal settings','/admin/signal-settings']
-  ]],
   ['Users & leads','users',[
     ['Manage users','/admin/dashboard/manageusers'],['Add user','/admin/dashboard/adduser'],
     ['KYC applications','/admin/dashboard/kyc-applications'],['Customers','/admin/dashboard/customer'],
@@ -63,8 +40,31 @@ const menuGroups = [
     ['Manage managers','/admin/dashboard/madmin'],['Add manager','/admin/managers/create'],
     ['Create task','/admin/dashboard/task'],['Manage tasks','/admin/dashboard/mtask'],['My tasks','/admin/dashboard/viewtask']
   ]],
-  ['My account','user-circle',[
+  ['Admin Profiles','user-circle',[
     ['Admin profile','/admin/dashboard/adminprofile'],['Change password','/admin/dashboard/adminchangepassword']
+  ]],
+  ['Settings','cog',[
+    ['App Settings', [
+      ['Site details & logo', appSettings+'?tab=info'],
+      ['Preferences & verification', appSettings+'?tab=pref'],
+      ['SMTP, Google & reCAPTCHA', appSettings+'?tab=email'],
+      ['Theme & display', appSettings+'?tab=display']
+    ]],
+    ['Referral & bonus settings','/admin/dashboard/settings/referral-settings'],
+    ['Payment Settings', [
+      ['Payment methods',payments+'?tab=dep'],
+      ['Payment preferences',payments+'?tab=with'],
+      ['CoinPayments',payments+'?tab=coin'],
+      ['Payment gateways',payments+'?tab=gate'],
+      ['Transfers',payments+'?tab=trans']
+    ]],
+    ['Swap & crypto assets','/admin/dashboard/manage-crypto-assets'],
+    ['Terms & privacy','/admin/dashboard/privacy-policy'],
+    ['IP address control','/admin/ip-addresses'],
+    ['Membership settings','/admin/dashboard/membership-settings'],
+    ['MT4 subscriptions','/admin/dashboard/settings/subscription-settings'],
+    ['Trading fees','/admin/trading-settings'],
+    ['Signal settings','/admin/signal-settings']
   ]]
 ];
 %>
