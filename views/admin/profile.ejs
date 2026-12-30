@@ -15,6 +15,21 @@
       <button class="btn btn-primary">Save profile</button>
     </form>
   </div>
+  <div class="card p-4 mb-4">
+    <h5>Admin email</h5>
+    <form method="post" action="/admin/profile/email">
+      <div class="form-group">
+        <label for="admin-email">Email address</label>
+        <input id="admin-email" class="form-control" type="email" name="email" value="<%= admin?.email || '' %>" maxlength="185" autocomplete="email" required>
+        <small class="form-text text-muted">Used for admin sign-in, account recovery and email verification codes.</small>
+      </div>
+      <div class="form-group">
+        <label for="admin-email-password">Current password</label>
+        <input id="admin-email-password" class="form-control" type="password" name="current_password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-primary" type="submit">Update email</button>
+    </form>
+  </div>
   <div class="card p-4">
     <h5>Change password</h5>
     <form method="post" action="/admin/dashboard/adminupdatepass">
