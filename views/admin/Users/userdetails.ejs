@@ -12,8 +12,55 @@
   .user-details-page dl dt, .user-details-page dl dd { float: none; width: auto; max-width: none; margin: 0; min-width: 0; overflow-wrap: anywhere; line-height: 1.5; }
   .user-details-page dl dt { color: #596579; font-weight: 700; }
   .user-details-page dl dd { color: #172033; }
-  .user-details-page .dropdown-menu { max-width: min(320px, calc(100vw - 24px)); }
-  .user-details-page .dropdown-item { white-space: normal; padding: 10px 16px; line-height: 1.4; }
+  /* Compact only the Actions menu. Leave dialog forms and other controls untouched. */
+  .user-details-page .user-actions-menu {
+    width: min(290px, calc(100vw - 24px));
+    min-width: 0;
+    max-height: 70vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .user-details-page .user-actions-menu :is(.dropdown-item, .dropdown-header, .dropdown-divider, form, button) {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .user-details-page .user-actions-menu :is(.dropdown-item, .dropdown-header) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 22px;
+    min-height: 22px;
+  }
+  .user-details-page .user-actions-menu :is(.dropdown-item, .dropdown-header) {
+    border-inline: 8px solid transparent;
+  }
+  .user-details-page .user-actions-menu .dropdown-header {
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .user-details-page .user-actions-menu .dropdown-divider { border-top-width: 1px; }
+  .user-details-page .user-actions-menu form button.btn {
+    min-height: 22px;
+    line-height: 22px;
+    font-size: 13px;
+    border: 0;
+    border-radius: 0;
+  }
+  .user-details-page .user-actions-menu :is(a, button):focus-visible {
+    outline: 2px solid #176bd0;
+    outline-offset: -2px;
+  }
+  @media (max-width: 767.98px), (pointer: coarse) {
+    .user-details-page .user-actions-menu .dropdown-item,
+    .user-details-page .user-details-actions .user-actions-menu form button.btn {
+      display: flex;
+      align-items: center;
+      min-height: 40px;
+      line-height: 1.35;
+    }
+    .user-details-page .user-actions-menu form button.btn { justify-content: center; }
+  }
   .user-details-page .modal-dialog { max-width: 620px; }
   .user-details-page .modal-content { border: 0; border-radius: 12px; }
   .user-details-page .modal-header { align-items: flex-start; gap: 12px; }
@@ -55,6 +102,7 @@
   }
 </style>
 <div class="main-panel"><div class="content"><div class="page-inner user-details-page">
+  <% if (flash?.error) { %><div class="alert alert-danger" role="alert"><%= flash.error %></div><% } %>
   <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
   <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 user-details-heading">
@@ -62,12 +110,13 @@
     <div class="btn-group user-details-actions">
       <a class="btn btn-outline-secondary btn-sm" href="/admin/dashboard/manageusers">Back to users</a>
       <button type="button" class="btn btn-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Actions</button>
-      <div class="dropdown-menu dropdown-menu-right" style="max-height:70vh;overflow-y:auto;min-width:250px">
+      <div class="dropdown-menu dropdown-menu-right user-actions-menu">
         <h6 class="dropdown-header">Account</h6>
         <a class="dropdown-item" href="/admin/dashboard/loginactivity/<%= user.id %>">Login activity</a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#editUserModal">Edit user details</a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#accountStatusModal"><%= (user.status == null || user.status === "blocked") ? "Unblock user" : "Block user" %></a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#verifyEmailModal">Verify email</a>
+        <a class="dropdown-item" href="#" data-toggle="modal" data-target="#verifyProfileModal">Verify profile</a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#resetPasswordModal">Reset password</a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#switchUserModal">Login as <%= user.name %></a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#clearAccountModal">Clear account</a>
@@ -76,7 +125,7 @@
         <div class="dropdown-divider"></div>
         <h6 class="dropdown-header">Withdrawals</h6>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#withdrawalTaskCodeModal">Add Task Code</a>
-        <form method="post" action="/admin/dashboard/<%= Number(user.withdrawal_enabled) === 0 ? 'on_withdrawal' : 'off_withdrawal' %>/<%= user.id %>" class="px-3 py-1"><button class="btn btn-sm <%= Number(user.withdrawal_enabled) === 0 ? 'btn-success' : 'btn-danger' %> btn-block" type="submit"><%= Number(user.withdrawal_enabled) === 0 ? 'Turn On Withdrawal' : 'Turn Off Withdrawal' %></button></form>
+        <form method="post" action="/admin/dashboard/<%= Number(user.withdrawal_enabled) === 0 ? 'on_withdrawal' : 'off_withdrawal' %>/<%= user.id %>"><input type="hidden" name="return_user_id" value="<%= user.id %>"><button class="btn btn-sm <%= Number(user.withdrawal_enabled) === 0 ? 'btn-success' : 'btn-danger' %> btn-block" type="submit"><%= Number(user.withdrawal_enabled) === 0 ? 'Turn On Withdrawal' : 'Turn Off Withdrawal' %></button></form>
         <div class="dropdown-divider"></div>
         <h6 class="dropdown-header">Balance</h6>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#balanceModal">Credit / Debit account</a>
@@ -115,6 +164,7 @@
         <dt>Phone</dt><dd><%= user.phone || "—" %></dd>
         <dt>Country</dt><dd><%= user.country || "—" %></dd>
         <dt>Status</dt><dd><%= user.status || "unknown" %></dd>
+        <dt>Profile verification</dt><dd><%= user.account_verify === "Verified" ? "Verified" : user.account_verify === "Rejected" ? "Rejected" : "Unverified" %></dd>
         <dt>Registered</dt><dd><%= user.created_at ? new Date(user.created_at).toLocaleString() : "—" %></dd>
       </dl>
     </div></div>
@@ -144,7 +194,7 @@
 <!-- Edit user -->
 <div class="modal fade" id="editUserModal" tabindex="-1" role="dialog" aria-labelledby="editUserTitle" aria-hidden="true"><div class="modal-dialog modal-lg" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title" id="editUserTitle">Edit <%= user.name %></h5><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span>&times;</span></button></div>
-  <div class="modal-body"><form method="post" action="/admin/dashboard/edituser">
+  <div class="modal-body"><form method="post" action="/admin/dashboard/edituser"><input type="hidden" name="return_user_id" value="<%= user.id %>">
     <input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-row">
       <div class="form-group col-md-6"><label>Full name</label><input class="form-control" name="name" value="<%= user.name || '' %>" required></div>
       <div class="form-group col-md-6"><label>Username</label><input class="form-control" name="username" value="<%= user.username || '' %>" required></div>
@@ -162,20 +212,36 @@
 <div class="modal fade" id="accountStatusModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title"><%= (user.status == null || user.status === "blocked") ? "Unblock user" : "Block user" %></h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
   <div class="modal-body"><p>Are you sure you want to <%= (user.status == null || user.status === "blocked") ? "unblock" : "block" %> <strong><%= user.name %></strong>?</p>
-    <form method="post" action="/admin/dashboard/<%= (user.status == null || user.status === "blocked") ? "uunblock" : "uublock" %>/<%= user.id %>"><button class="btn <%= (user.status == null || user.status === "blocked") ? "btn-success" : "btn-danger" %>" type="submit">Confirm</button></form>
+    <form method="post" action="/admin/dashboard/<%= (user.status == null || user.status === "blocked") ? "uunblock" : "uublock" %>/<%= user.id %>"><input type="hidden" name="return_user_id" value="<%= user.id %>"><button class="btn <%= (user.status == null || user.status === "blocked") ? "btn-success" : "btn-danger" %>" type="submit">Confirm</button></form>
   </div>
 </div></div></div>
 
 <!-- Verify email -->
 <div class="modal fade" id="verifyEmailModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Verify user email</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><p>Mark <strong><%= user.email %></strong> as verified?</p><form method="post" action="/admin/dashboard/email-verify/<%= user.id %>"><button class="btn btn-success" type="submit">Verify email</button></form></div>
+  <div class="modal-body"><p>Mark <strong><%= user.email %></strong> as verified?</p><form method="post" action="/admin/dashboard/email-verify/<%= user.id %>"><input type="hidden" name="return_user_id" value="<%= user.id %>"><button class="btn btn-success" type="submit">Verify email</button></form></div>
+</div></div></div>
+
+<!-- Profile verification -->
+<div class="modal fade" id="verifyProfileModal" tabindex="-1" role="dialog" aria-labelledby="verifyProfileTitle"><div class="modal-dialog" role="document"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title" id="verifyProfileTitle">Verify user profile</h5><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span>&times;</span></button></div>
+  <div class="modal-body">
+    <% if (user.account_verify === "Verified") { %>
+      <p><strong><%= user.name %></strong> already has a verified profile.</p>
+      <button class="btn btn-secondary" type="button" data-dismiss="modal">Close</button>
+    <% } else { %>
+      <p>Confirm that you have reviewed and verified the profile of <strong><%= user.name %></strong>.</p>
+      <form method="post" action="/admin/dashboard/profile-verify/<%= user.id %>">
+        <button class="btn btn-success" type="submit">Verify profile</button>
+      </form>
+    <% } %>
+  </div>
 </div></div></div>
 
 <!-- Reset password -->
 <div class="modal fade" id="resetPasswordModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Reset password</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><p>Send a password reset link for <strong><%= user.name %></strong>?</p><form method="post" action="/admin/dashboard/resetpswd/<%= user.id %>"><button class="btn btn-warning" type="submit">Continue</button></form></div>
+  <div class="modal-body"><p>Send a password reset link for <strong><%= user.name %></strong>?</p><form method="post" action="/admin/dashboard/resetpswd/<%= user.id %>"><input type="hidden" name="return_user_id" value="<%= user.id %>"><button class="btn btn-warning" type="submit">Continue</button></form></div>
 </div></div></div>
 
 <!-- Switch user -->
@@ -187,13 +253,13 @@
 <!-- Clear account -->
 <div class="modal fade" id="clearAccountModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Clear account</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><p class="text-danger">This operation clears account balances and deposit/withdrawal records. Continue only after checking the user.</p><form method="post" action="/admin/dashboard/clearacct/<%= user.id %>"><button class="btn btn-danger" type="submit">Confirm clear account</button></form></div>
+  <div class="modal-body"><p class="text-danger">This operation clears account balances and deposit/withdrawal records. Continue only after checking the user.</p><form method="post" action="/admin/dashboard/clearacct/<%= user.id %>"><input type="hidden" name="return_user_id" value="<%= user.id %>"><button class="btn btn-danger" type="submit">Confirm clear account</button></form></div>
 </div></div></div>
 
 <!-- Clear activity -->
 <div class="modal fade" id="clearActivityModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Clear activity history</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><p>Clear activity history for <strong><%= user.name %></strong>?</p><form method="post" action="/admin/dashboard/clearactivity/<%= user.id %>"><button class="btn btn-warning" type="submit">Clear activity</button></form></div>
+  <div class="modal-body"><p>Clear activity history for <strong><%= user.name %></strong>?</p><form method="post" action="/admin/dashboard/clearactivity/<%= user.id %>"><input type="hidden" name="return_user_id" value="<%= user.id %>"><button class="btn btn-warning" type="submit">Clear activity</button></form></div>
 </div></div></div>
 
 <!-- Delete user -->
@@ -205,7 +271,7 @@
 <!-- Credit/debit -->
 <div class="modal fade" id="balanceModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Credit / Debit account</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><form method="post" action="/admin/topup">
+  <div class="modal-body"><form method="post" action="/admin/topup"><input type="hidden" name="return_user_id" value="<%= user.id %>">
     <input type="hidden" name="user_id" value="<%= user.id %>">
     <div class="form-group"><label>Amount</label><input class="form-control" type="number" name="amount" min="0.01" step="0.01" required></div>
     <div class="form-group"><label>Balance type</label><select class="form-control" name="type" required><option value="balance">Account balance</option><option value="Bonus">Bonus</option><option value="Profit">Profit / ROI</option><option value="Ref_Bonus">Referral bonus</option><option value="Deposit">Record deposit</option></select></div>
@@ -217,7 +283,7 @@
 <!-- Manual trade -->
 <div class="modal fade" id="manualTradeModal" tabindex="-1" role="dialog"><div class="modal-dialog modal-lg" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Trade for <%= user.name %></h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><form method="post" action="/admin/dashboard/addhistory">
+  <div class="modal-body"><form method="post" action="/admin/dashboard/addhistory"><input type="hidden" name="return_user_id" value="<%= user.id %>">
     <input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-row">
       <div class="form-group col-md-4"><label>Amount</label><input class="form-control" type="number" name="amount" min="0.01" step="0.01" required></div>
       <div class="form-group col-md-4"><label>Asset</label><select class="form-control" name="plan" required>
@@ -239,7 +305,7 @@
 <!-- Signal trade -->
 <div class="modal fade" id="signalTradeModal" tabindex="-1" role="dialog"><div class="modal-dialog modal-lg" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Create signal trade</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><form method="post" action="/admin/dashboard/addsignalhistory">
+  <div class="modal-body"><form method="post" action="/admin/dashboard/addsignalhistory"><input type="hidden" name="return_user_id" value="<%= user.id %>">
     <input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-row">
       <div class="form-group col-md-12"><label>Asset</label><select class="form-control" name="asset" required>
         <option value="" selected disabled>Select Asset</option>
@@ -261,7 +327,7 @@
 <!-- Trading progress -->
 <div class="modal fade" id="tradingProgressModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Signal strength / trading progress</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><form method="post" action="/admin/dashboard/tradingprogress"><input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-group"><label>Progress (0–100%)</label><input class="form-control" type="number" name="progress" min="0" max="100" value="<%= user.progress ?? 0 %>" required></div><button class="btn btn-primary" type="submit">Update progress</button></form></div>
+  <div class="modal-body"><form method="post" action="/admin/dashboard/tradingprogress"><input type="hidden" name="return_user_id" value="<%= user.id %>"><input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-group"><label>Progress (0–100%)</label><input class="form-control" type="number" name="progress" min="0" max="100" value="<%= user.progress ?? 0 %>" required></div><button class="btn btn-primary" type="submit">Update progress</button></form></div>
 </div></div></div>
 
 <!-- Trade settings -->
@@ -269,55 +335,55 @@
   <div class="modal-header"><h5 class="modal-title">Trading mode and account locks</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
   <div class="modal-body">
     <div class="mb-3"><strong>Trading mode</strong><div class="d-flex flex-wrap mt-2">
-      <form method="post" action="/admin/dashboard/usertrademode/<%= user.id %>/on" class="mr-2 mb-2"><button class="btn btn-outline-success" type="submit">Profit mode</button></form>
-      <form method="post" action="/admin/dashboard/usertrademode/<%= user.id %>/off" class="mb-2"><button class="btn btn-outline-danger" type="submit">Loss mode</button></form>
+      <form method="post" action="/admin/dashboard/usertrademode/<%= user.id %>/on" class="mr-2 mb-2"><input type="hidden" name="return_user_id" value="<%= user.id %>"><button class="btn btn-outline-success" type="submit">Profit mode</button></form>
+      <form method="post" action="/admin/dashboard/usertrademode/<%= user.id %>/off" class="mb-2"><input type="hidden" name="return_user_id" value="<%= user.id %>"><button class="btn btn-outline-danger" type="submit">Loss mode</button></form>
     </div></div><hr>
     <% const lockActions = [{title:"Membership billing",on:"/admin/dashboard/on_mem_plan_status/"+user.id,off:"/admin/dashboard/off_mem_plan_status/"+user.id},{title:"Upgrade fee lock",on:"/admin/dashboard/on_upgrade_fee_lock/"+user.id,off:"/admin/dashboard/off_upgrade_fee_lock/"+user.id},{title:"Withdrawal fee lock",on:"/admin/dashboard/on_withdrawal_fee_lock/"+user.id,off:"/admin/dashboard/off_withdrawal_fee_lock/"+user.id},{title:"Commission fee lock",on:"/admin/dashboard/on_commision_fee_lock/"+user.id,off:"/admin/dashboard/off_commision_fee_lock/"+user.id}]; %>
-    <% lockActions.forEach(function(item) { %><div class="d-flex justify-content-between align-items-center border-bottom py-2"><strong><%= item.title %></strong><div><form method="post" action="<%= item.on %>" class="d-inline"><button class="btn btn-sm btn-outline-success" type="submit">On</button></form> <form method="post" action="<%= item.off %>" class="d-inline"><button class="btn btn-sm btn-outline-secondary" type="submit">Off</button></form></div></div><% }) %>
+    <% lockActions.forEach(function(item) { %><div class="d-flex justify-content-between align-items-center border-bottom py-2"><strong><%= item.title %></strong><div><form method="post" action="<%= item.on %>" class="d-inline"><input type="hidden" name="return_user_id" value="<%= user.id %>"><button class="btn btn-sm btn-outline-success" type="submit">On</button></form> <form method="post" action="<%= item.off %>" class="d-inline"><input type="hidden" name="return_user_id" value="<%= user.id %>"><button class="btn btn-sm btn-outline-secondary" type="submit">Off</button></form></div></div><% }) %>
   </div>
 </div></div></div>
 
 <!-- Trade count -->
 <div class="modal fade" id="tradeCountModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Number of trades before withdrawal</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><form method="post" action="/admin/dashboard/update-user-fields"><input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-group"><label>Required trades</label><input class="form-control" type="number" min="0" name="numberoftrades" value="<%= user.numberoftrades ?? 0 %>" required></div><input type="hidden" name="taxtype" value="<%= user.taxtype || '' %>"><input type="hidden" name="taxamount" value="<%= user.taxamount ?? 0 %>"><input type="hidden" name="withdrawal_code" value="<%= user.withdrawal_code || '' %>"><input type="hidden" name="user_withdrawalcode" value="<%= user.user_withdrawalcode || '' %>"><button class="btn btn-primary" type="submit">Save trade requirement</button></form></div>
+  <div class="modal-body"><form method="post" action="/admin/dashboard/update-user-fields"><input type="hidden" name="return_user_id" value="<%= user.id %>"><input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-group"><label>Required trades</label><input class="form-control" type="number" min="0" name="numberoftrades" value="<%= user.numberoftrades ?? 0 %>" required></div><input type="hidden" name="taxtype" value="<%= user.taxtype || '' %>"><input type="hidden" name="taxamount" value="<%= user.taxamount ?? 0 %>"><input type="hidden" name="withdrawal_code" value="<%= user.withdrawal_code || '' %>"><input type="hidden" name="user_withdrawalcode" value="<%= user.user_withdrawalcode || '' %>"><button class="btn btn-primary" type="submit">Save trade requirement</button></form></div>
 </div></div></div>
 
 <!-- Plan history -->
 <div class="modal fade" id="planHistoryModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Add plan history</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><form method="post" action="/admin/dashboard/addplanhistory"><input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-group"><label>Investment plan</label><select class="form-control" name="plan" required><option value="" selected disabled>Select Plan</option><% (pl || []).forEach(function(item) { %><option value="<%= item.name %>"><%= item.name %></option><% }) %></select></div><div class="form-group"><label>Amount</label><input class="form-control" type="number" name="amount" min="0" step="0.01" required></div><div class="form-group"><label>Type</label><select class="form-control" name="type"><option value="ROI">ROI</option><option value="Bonus">Bonus</option></select></div><button class="btn btn-primary" type="submit">Add history</button></form></div>
+  <div class="modal-body"><form method="post" action="/admin/dashboard/addplanhistory"><input type="hidden" name="return_user_id" value="<%= user.id %>"><input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-group"><label>Investment plan</label><select class="form-control" name="plan" required><option value="" selected disabled>Select Plan</option><% (pl || []).forEach(function(item) { %><option value="<%= item.name %>"><%= item.name %></option><% }) %></select></div><div class="form-group"><label>Amount</label><input class="form-control" type="number" name="amount" min="0" step="0.01" required></div><div class="form-group"><label>Type</label><select class="form-control" name="type"><option value="ROI">ROI</option><option value="Bonus">Bonus</option></select></div><button class="btn btn-primary" type="submit">Add history</button></form></div>
 </div></div></div>
 
 <!-- Plan upgrade -->
 <div class="modal fade" id="planUpgradeModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Upgrade plan status</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><form method="post" action="/admin/dashboard/upgradeplanstatus"><input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-group"><label>Status</label><select class="form-control" name="planstatus"><option value="on">On</option><option value="off">Off</option></select></div><div class="form-group"><label>Selected plan</label><input class="form-control" name="user_plan" value="<%= user.user_plan_upgade || '' %>" required></div><button class="btn btn-primary" type="submit">Save plan status</button></form></div>
+  <div class="modal-body"><form method="post" action="/admin/dashboard/upgradeplanstatus"><input type="hidden" name="return_user_id" value="<%= user.id %>"><input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-group"><label>Status</label><select class="form-control" name="planstatus"><option value="on">On</option><option value="off">Off</option></select></div><div class="form-group"><label>Selected plan</label><input class="form-control" name="user_plan" value="<%= user.user_plan_upgade || '' %>" required></div><button class="btn btn-primary" type="submit">Save plan status</button></form></div>
 </div></div></div>
 
 <!-- Signal upgrade -->
 <div class="modal fade" id="signalUpgradeModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Upgrade signal status</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><form method="post" action="/admin/dashboard/upgradesignalstatus"><input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-group"><label>Status</label><select class="form-control" name="signal_status"><option value="on">On</option><option value="off">Off</option></select></div><div class="form-group"><label>Selected signal</label><input class="form-control" name="user_signal" value="<%= user.user_signal || '' %>" required></div><button class="btn btn-primary" type="submit">Save signal status</button></form></div>
+  <div class="modal-body"><form method="post" action="/admin/dashboard/upgradesignalstatus"><input type="hidden" name="return_user_id" value="<%= user.id %>"><input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-group"><label>Status</label><select class="form-control" name="signal_status"><option value="on">On</option><option value="off">Off</option></select></div><div class="form-group"><label>Selected signal</label><input class="form-control" name="user_signal" value="<%= user.user_signal || '' %>" required></div><button class="btn btn-primary" type="submit">Save signal status</button></form></div>
 </div></div></div>
 
 <!-- Notify user -->
 <div class="modal fade" id="notifyUserModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Notify user dashboard</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><form method="post" action="/admin/dashboard/notifyuser"><input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-group"><label>Notification</label><textarea class="form-control" name="notify" rows="4" maxlength="5000" required><%= user.notify || '' %></textarea></div><div class="form-group"><label>Status</label><select class="form-control" name="notifystatus"><option value="on">On</option><option value="off">Off</option></select></div><button class="btn btn-primary" type="submit">Save notification</button></form></div>
+  <div class="modal-body"><form method="post" action="/admin/dashboard/notifyuser"><input type="hidden" name="return_user_id" value="<%= user.id %>"><input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-group"><label>Notification</label><textarea class="form-control" name="notify" rows="4" maxlength="5000" required><%= user.notify || '' %></textarea></div><div class="form-group"><label>Status</label><select class="form-control" name="notifystatus"><option value="on">On</option><option value="off">Off</option></select></div><button class="btn btn-primary" type="submit">Save notification</button></form></div>
 </div></div></div>
 
 <!-- Send email -->
 <div class="modal fade" id="sendEmailModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Send email to <%= user.name %></h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><form method="post" action="/admin/dashboard/sendmailtooneuser"><input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-group"><label>Subject</label><input class="form-control" name="subject" maxlength="255" required></div><div class="form-group"><label>Message</label><textarea class="form-control" name="message" rows="5" maxlength="10000" required></textarea></div><button class="btn btn-primary" type="submit">Send email</button></form></div>
+  <div class="modal-body"><form method="post" action="/admin/dashboard/sendmailtooneuser"><input type="hidden" name="return_user_id" value="<%= user.id %>"><input type="hidden" name="user_id" value="<%= user.id %>"><div class="form-group"><label>Subject</label><input class="form-control" name="subject" maxlength="255" required></div><div class="form-group"><label>Message</label><textarea class="form-control" name="message" rows="5" maxlength="10000" required></textarea></div><button class="btn btn-primary" type="submit">Send email</button></form></div>
 </div></div></div>
 
 <!-- Generate one-time withdrawal Task Code -->
-<div class="modal fade" id="withdrawalTaskCodeModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Generate withdrawal Task Code</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div><div class="modal-body"><p>Generate a code specifically for <strong><%= user.name %></strong>. It can be used once and expires automatically.</p><form method="post" action="/admin/dashboard/users/<%= user.id %>/withdrawal-task-code"><div class="form-group"><label>Code validity</label><select class="form-control" name="expires_hours"><option value="1">1 hour</option><option value="6">6 hours</option><option value="24" selected>24 hours</option><option value="72">3 days</option><option value="168">7 days</option></select></div><button class="btn btn-primary" type="submit">Generate Task Code</button></form></div></div></div></div>
+<div class="modal fade" id="withdrawalTaskCodeModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Generate withdrawal Task Code</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div><div class="modal-body"><p>Generate a code specifically for <strong><%= user.name %></strong>. It can be used once and expires automatically.</p><form method="post" action="/admin/dashboard/users/<%= user.id %>/withdrawal-task-code"><input type="hidden" name="return_user_id" value="<%= user.id %>"><div class="form-group"><label>Code validity</label><select class="form-control" name="expires_hours"><option value="1">1 hour</option><option value="6">6 hours</option><option value="24" selected>24 hours</option><option value="72">3 days</option><option value="168">7 days</option></select></div><button class="btn btn-primary" type="submit">Generate Task Code</button></form></div></div></div></div>
 
 <!-- User settings -->
 <div class="modal fade" id="userSettingsModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Tax and withdrawal code settings</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
-  <div class="modal-body"><form method="post" action="/admin/dashboard/update-user-fields"><input type="hidden" name="user_id" value="<%= user.id %>"><input type="hidden" name="numberoftrades" value="<%= user.numberoftrades ?? 0 %>"><div class="form-group"><label>Tax type</label><input class="form-control" name="taxtype" value="<%= user.taxtype || '' %>"></div><div class="form-group"><label>Tax amount</label><input class="form-control" type="number" min="0" step="0.01" name="taxamount" value="<%= user.taxamount ?? 0 %>"></div><div class="form-group"><label>Withdrawal code</label><input class="form-control" name="withdrawal_code" value="<%= user.withdrawal_code || '' %>"></div><div class="form-group"><label>User withdrawal code</label><input class="form-control" name="user_withdrawalcode" value="<%= user.user_withdrawalcode || '' %>"></div><button class="btn btn-primary" type="submit">Save settings</button></form></div>
+  <div class="modal-body"><form method="post" action="/admin/dashboard/update-user-fields"><input type="hidden" name="return_user_id" value="<%= user.id %>"><input type="hidden" name="user_id" value="<%= user.id %>"><input type="hidden" name="numberoftrades" value="<%= user.numberoftrades ?? 0 %>"><div class="form-group"><label>Tax type</label><input class="form-control" name="taxtype" value="<%= user.taxtype || '' %>"></div><div class="form-group"><label>Tax amount</label><input class="form-control" type="number" min="0" step="0.01" name="taxamount" value="<%= user.taxamount ?? 0 %>"></div><div class="form-group"><label>Withdrawal code</label><input class="form-control" name="withdrawal_code" value="<%= user.withdrawal_code || '' %>"></div><div class="form-group"><label>User withdrawal code</label><input class="form-control" name="user_withdrawalcode" value="<%= user.user_withdrawalcode || '' %>"></div><button class="btn btn-primary" type="submit">Save settings</button></form></div>
 </div></div></div>

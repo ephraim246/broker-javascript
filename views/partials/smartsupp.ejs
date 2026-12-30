@@ -1,0 +1,23 @@
+<% if (typeof smartsuppKey !== "undefined" && smartsuppKey && typeof chatMode !== "undefined" && chatMode === "widget") { %>
+<script>
+(function () {
+  if (window.smartsupp) return;
+  window._smartsupp = window._smartsupp || {};
+  window._smartsupp.key = "<%= smartsuppKey %>";
+  window.smartsupp = function () { window.smartsupp._.push(arguments); };
+  window.smartsupp._ = [];
+  <% if (typeof dashboardChat !== "undefined" && dashboardChat) { %>
+  const smallScreen = window.matchMedia("(max-width: 900px)");
+  const positionChat = function () {
+    window.smartsupp("chat:position", { bottom: smallScreen.matches ? 90 : 20, right: 16 });
+  };
+  positionChat();
+  smallScreen.addEventListener("change", positionChat);
+  <% } %>
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = "https://www.smartsuppchat.com/loader.js?";
+  document.head.appendChild(script);
+})();
+</script>
+<% } %>

@@ -1,0 +1,1 @@
+ALTER TABLE settings ADD COLUMN smartsupp_key VARCHAR(128) DEFAULT NULL;

@@ -1,2 +1,61 @@
 <% layout("layouts/app") -%>
-<main class="container-fluid py-4"><div class="d-flex justify-content-between align-items-center mb-4"><div><h1 class="h3">Properties</h1><p class="text-muted">Manage properties listed in the marketplace.</p></div><a href="/admin/add-property" class="btn btn-primary">Add property</a></div><% if(flash?.success){ %><div class="alert alert-success"><%= flash.success %></div><% } %><% if(flash?.message){ %><div class="alert alert-warning"><%= flash.message %></div><% } %><div class="row g-4"><% if(!(properties||[]).length){ %><div class="col-12"><div class="card card-body text-center">No properties have been added.</div></div><% } for(const p of properties||[]){ %><div class="col-md-6 col-xl-4"><article class="card h-100"><% if(p.image){ %><img src="/uploads/photos/<%= encodeURIComponent(p.image) %>" class="card-img-top" style="height:190px;object-fit:cover" alt=""><% } %><div class="card-body"><h2 class="h5"><%= p.name %></h2><p class="text-muted"><%= p.description %></p><p class="fw-bold"><%= p.price %></p><div class="d-flex gap-2"><a href="/admin/edit-property/<%= p.id %>" class="btn btn-outline-primary btn-sm">Edit</a><form action="/admin/delete-property/<%= p.id %>" method="POST" onsubmit="return confirm('Delete this property?')"><button class="btn btn-outline-danger btn-sm">Delete</button></form></div></div></article></div><% } %></div></main>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel">
+<div class="content">
+<main class="container-fluid py-4">
+<div class="d-flex justify-content-between align-items-center mb-4">
+<div>
+<h1 class="h3">Tesla Marketplace</h1>
+<p class="text-muted">Manage cars and properties listed in the marketplace.</p>
+</div>
+<a href="/admin/add-property" class="btn btn-primary">Add listing</a>
+</div>
+<% if(flash?.success){ %>
+<div class="alert alert-success">
+<%= flash.success %>
+</div>
+<% } %>
+<% if(flash?.message){ %>
+<div class="alert alert-warning">
+<%= flash.message %>
+</div>
+<% } %>
+<div class="row g-4">
+<% if(!(properties||[]).length){ %>
+<div class="col-12">
+<div class="card card-body text-center">No listings have been added.</div>
+</div>
+<% } for(const p of properties||[]){ %>
+<div class="col-md-6 col-xl-4">
+<article class="card h-100">
+<% if(p.image){ %>
+<img src="/uploads/photos/<%= encodeURIComponent(p.image) %>" class="card-img-top" style="height:190px;object-fit:cover" alt="">
+<% } %>
+<div class="card-body">
+<small>
+<%= p.category==="car"?"Car":"Property" %> · <%= p.sold_at?"Sold":"Available" %>
+</small>
+<h2 class="h5">
+<%= p.name %>
+</h2>
+<p class="text-muted">
+<%= p.description %>
+</p>
+<p class="fw-bold">$<%= p.price %>
+</p>
+<div class="d-flex gap-2">
+<a href="/admin/edit-property/<%= p.id %>" class="btn btn-outline-primary btn-sm">Edit</a>
+<form action="/admin/delete-property/<%= p.id %>" method="POST" onsubmit="return confirm('Delete this listing?')">
+<button class="btn btn-outline-danger btn-sm">Delete</button>
+</form>
+</div>
+</div>
+</article>
+</div>
+<% } %>
+</div>
+</main>
+</div>
+</div>
+

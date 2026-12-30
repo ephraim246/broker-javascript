@@ -1,0 +1,258 @@
+<% const brand=settings.site_name || "Broker", logo=settings.logo || ""; %>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title %> | <%= brand %></title>
+<style>
+:root{color-scheme:dark;--surface:#101820;--field:#19242e;--line:#35434f;--text:#f1f5f7;--muted:#aab8c3;--accent:#52c3b0;--button:#14776d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--text);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased}
+.auth-layout{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr)}
+.art{position:sticky;top:0;align-self:start;height:100vh;height:100svh;overflow:hidden;background:#242623 url("/images/auth-architecture.webp") center/cover no-repeat}
+.art-mark{position:absolute;left:clamp(22px,4vw,64px);bottom:clamp(20px,5vh,52px);max-width:calc(100% - 44px);font-size:clamp(22px,4vw,48px);font-weight:700;letter-spacing:.02em;color:#fff;text-shadow:0 2px 10px #0009;overflow-wrap:anywhere}
+.auth-pane{min-width:0;display:grid;place-items:center;padding:clamp(28px,5vw,76px) clamp(24px,5vw,72px);min-height:100vh;min-height:100svh}
+article{width:100%;min-width:0;max-width:<%= signup?620:432 %>px;overflow-wrap:anywhere}
+header{text-align:left}
+a{color:var(--accent);text-underline-offset:3px}
+header a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;text-decoration:none;font-weight:700;font-size:20px;color:var(--text)}
+.brand-logo{max-width:200px;max-height:52px;object-fit:contain;width:auto;height:auto;display:block}
+h1{font-weight:730;letter-spacing:-.035em;font-size:clamp(28px,3vw,38px);line-height:1.15;margin:24px 0 10px}
+p,footer,small{color:var(--muted);margin:0;font-size:14px}
+header p{font-size:15px}
+form{margin-top:30px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:18px}
+section + section, nav + section{margin-top:20px}
+[hidden]{display:none!important}
+label{font-size:14px;font-weight:600;display:block;min-width:0}
+input,select,button{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;color:inherit;background:var(--field);min-height:50px;padding:11px 14px}
+input,select{width:100%;font-weight:400;margin-top:7px}
+input::placeholder{color:#899ba9}
+input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 1000px var(--field) inset}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=checkbox]{width:17px;height:17px;min-height:0;margin:0;accent-color:var(--button);flex:none}
+.row,.check,nav,.actions{display:flex;align-items:center;gap:10px}
+.row{justify-content:space-between;flex-wrap:wrap;font-size:14px}
+.check{font-weight:400;line-height:1.5}
+.wide{grid-column:1/-1;min-width:0}
+nav{margin:0 0 22px}
+nav span{flex:1;text-align:center;color:var(--muted);font-size:13px;padding:9px 0;border-bottom:2px solid var(--line)}
+nav [aria-current]{color:var(--accent);border-color:var(--accent);font-weight:700}
+button{cursor:pointer;font-weight:600}
+button:hover:not(:disabled){filter:brightness(1.13)}
+button.primary{background:var(--button);color:#fff;flex:1;border:1px solid transparent}
+.actions{margin-top:24px;align-items:stretch}
+.pass{display:block;position:relative}
+.pass input{padding-right:74px}
+.pass button{position:absolute;bottom:1px;right:1px;min-height:48px;font-size:14px;border:none;color:var(--accent);background:transparent}
+.notice{color:#ffceca;background:#3d2529;border:1px solid #70434a;padding:12px;border-radius:8px;margin-top:16px}
+.captcha{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px;min-width:0;width:100%;overflow-x:auto}
+#challenge{width:100%;min-width:0;line-height:0}
+#status{font-size:13px;line-height:1.45}
+#status:empty{display:none}
+footer{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);text-align:center}
+.pass input:focus{border-color:var(--accent)}
+.pass input[aria-invalid=true]{border-color:#f68d91}
+.pass input.valid{border-color:var(--accent)}
+button:disabled,button.primary:disabled{color:#aab8c3;background:#293640;border-color:#35434f;cursor:not-allowed;filter:none}
+.rules{border:1px solid var(--line);border-radius:8px;background:var(--field);padding:15px}
+.rules strong{font-size:14px}
+#progress{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rules ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,188px),1fr));list-style:none;padding:0;margin:12px 0 0;gap:8px 14px}
+.rules li{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px}
+.rules li::before{content:"";width:15px;height:15px;border:1px solid #73869f;border-radius:50%;box-sizing:border-box;flex:none}
+.rules li.met{color:var(--accent)}
+.rules li.met::before{content:"✓";background:var(--accent);border-color:var(--accent);color:#06332f;font:bold 12px/13px system-ui;text-align:center}
+.rules li.mismatch,#limit{color:#ffaba8}
+@media(max-width:900px){
+  .auth-layout{display:block}
+  .art{position:relative;height:clamp(120px,23vw,220px);background-position:center 44%}
+  .art-mark{left:22px;bottom:16px;font-size:24px}
+  .auth-pane{min-height:0;padding:32px 24px 40px}
+}
+@media(max-width:480px){
+  .auth-pane{padding:26px 16px 32px}
+  .art{height:110px}
+  .art-mark{left:16px;font-size:20px}
+  h1{margin:18px 0 8px}
+  form{margin-top:24px}
+  .rules{padding:12px}
+  .rules ul{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main id="main-content" class="auth-layout">
+<div class="art" aria-hidden="true"><span class="art-mark"><%= brand %></span></div>
+<div class="auth-pane"><article>
+<header>
+<a href="/" aria-label="<%= brand %> home">
+<% if(logo){ %><img class="brand-logo" src="<%= logo.startsWith('photos/') ? '/uploads/'+logo : logo %>" alt="<%= brand %>" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden><%= brand %></span><% }else{ %><span><%= brand %></span><% } %>
+</a>
+<h1><%= signup?'Create your account':'Welcome back' %></h1>
+<p><%= signup?'Enter your details to get started.':'Sign in to access your trading dashboard.' %></p>
+</header>
+<% if(flash?.message || flash?.error || flash?.success){ %>
+<p role="alert" class="<%= flash.success?'':'notice' %>"><%= flash.error || flash.message || flash.success %></p>
+<% } %>
+<form id="account" method="post" action="<%= signup?'/register':'/login' %>">
+<% if(signup){ %>
+<nav aria-label="Registration steps" hidden><span>1. Personal</span><span>2. Location</span><span>3. Security</span></nav>
+<section>
+<label>Username<input name="username" required autocomplete="username" autocapitalize="none" maxlength="100"></label>
+<label>Full name<input name="name" required autocomplete="name" maxlength="150"></label>
+<label>Email address<input type="email" name="email" autocomplete="email" required maxlength="191"></label>
+<label>Phone number<input type="tel" name="phone" autocomplete="tel" required maxlength="30"></label>
+</section>
+<section>
+<label>Country<select name="country" required autocomplete="country-name"><option value="">Select country</option>
+<% for(const c of countries){ %><option><%= c.name %></option><% } %></select></label>
+<label>Preferred currency<select name="currency" required><option value="">Select currency</option>
+<% for(const [code,symbol] of Object.entries(currencies)){ %><option value="<%= symbol %>"><%= code %> (<%= symbol %>)</option><% } %></select></label>
+</section>
+<% } %>
+<section>
+<% if(!signup){ %>
+<label class="wide">Email address or username<input name="email" required autocomplete="username" autocapitalize="none"></label>
+<% } %>
+<% for(const field of signup?['password','password_confirmation']:['password']){ %>
+<div class="<%= signup?'':'wide' %>"><label for="<%= field %>"><%= field==='password'?'Password':'Confirm password' %></label>
+<div class="pass"><input id="<%= field %>" name="<%= field %>" type="password" required autocomplete="<%= signup?'new':'current' %>-password" <% if(signup){ %>minlength="12" aria-describedby="requirements"<% } %>>
+<button type="button" aria-label="Show <%= field==='password'?'password':'confirmation' %>" aria-controls="<%= field %>" aria-pressed="false">Show</button></div></div>
+<% } %>
+<% if(signup){ %>
+<div id="requirements" class="wide rules">
+  <div class="row"><strong>Password requirements</strong><span id="progress" role="status"></span></div>
+  <ul>
+    <li data-check="length">At least 12 characters</li>
+    <li data-check="uppercase">Uppercase letter (A–Z)</li>
+    <li data-check="lowercase">Lowercase letter (a–z)</li>
+    <li data-check="digit">Number (0–9)</li>
+    <li data-check="special">Special character (! @ #)</li>
+    <li id="match">Passwords match</li>
+  </ul>
+  <p id="limit" role="alert" hidden>Shorten your password to 72 bytes or fewer.</p>
+</div>
+<label class="wide check"><input type="checkbox" name="agree" required><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+<% }else{ %>
+<div class="wide row"><label class="check"><input type="checkbox" name="remember">Remember me</label><a href="/forgot-password">Forgot password?</a></div>
+<% } %>
+<% if(captchaRequired){ %>
+<div class="wide captcha">
+<% if(captchaSiteKey){ %><div id="challenge" data-key="<%= captchaSiteKey %>"></div>
+<p id="status" role="status">Loading Google reCAPTCHA…</p>
+<% }else{ %><p role="alert">Verification is unavailable. Please contact support.</p><% } %>
+</div>
+<% } %>
+</section>
+<div class="actions"><button type="button" hidden id="back">Back</button>
+<button type="submit" class="primary" <%= signup || captchaRequired ? "disabled" : "" %>><%= signup?'Create account':'Sign in' %></button></div>
+</form>
+<footer><%= signup?'Already registered?':'New here?' %> <a href="<%= signup?'/login':'/register' %>"><%= signup?'Sign in':'Create an account' %></a></footer>
+</article></div></main>
+<script type="module">
+<% if(signup){ %>import { passwordChecks } from "/js/registrationPolicy.js";<% } %>
+const form=document.querySelector('#account'), pages=[...form.querySelectorAll('section')];
+const back=document.querySelector('#back'), submit=form.querySelector('.primary'), finish=submit.textContent;
+const challenge=document.querySelector('#challenge'), statusText=document.querySelector('#status');
+let step=0, widget;
+const captchaRequired=<%= Boolean(captchaRequired) %>;
+let verified=!captchaRequired;
+function update(){
+  const confirmation=form.elements.password_confirmation;
+  if(!confirmation){submit.disabled=!verified;return;}
+  if(step!==pages.length-1){submit.disabled=false;return;}
+  const password=form.elements.password;
+  const checks=passwordChecks(password.value);
+  const rules=form.querySelectorAll('[data-check]');
+  let count=0;
+  for(const item of rules){
+    const met=checks[item.dataset.check];
+    item.classList.toggle('met',met);
+    if(met)count++;
+  }
+  const matches=!!password.value && password.value===confirmation.value;
+  const valid=count===rules.length && checks.withinLimit;
+  const match=document.getElementById('match');
+  const mismatch=!!confirmation.value && !matches;
+  match.classList.toggle('met',matches);
+  match.classList.toggle('mismatch',mismatch);
+  match.textContent=mismatch?'Passwords do not match':'Passwords match';
+  document.getElementById('limit').hidden=checks.withinLimit;
+  const progress=count+' of '+rules.length+(matches?' · Matched':mismatch?' · Mismatch':'');
+  const counter=document.getElementById('progress');
+  if(counter.textContent!==progress)counter.textContent=progress;
+  password.classList.toggle('valid',valid);
+  confirmation.classList.toggle('valid',matches && valid);
+  confirmation.setAttribute('aria-invalid',String(mismatch));
+  password.setCustomValidity(valid?'':'Meet all password requirements.');
+  confirmation.setCustomValidity(matches?'':'Passwords must match.');
+  submit.disabled=!(valid && matches && form.elements.agree.checked && verified);
+}
+form.addEventListener('input',update);
+form.addEventListener('change',update);
+window.addEventListener('pageshow',update);
+function verification(passed,message){
+  verified=passed;
+  statusText.textContent=message;
+  update();
+}
+function renderChallenge(){
+  if(!challenge || challenge.closest('section').hidden || widget!==undefined || !window.grecaptcha?.render) return;
+  widget=window.grecaptcha.render(challenge,{
+    sitekey:challenge.dataset.key,theme:'dark',size:challenge.clientWidth<304?'compact':'normal',
+    callback:()=>verification(true,''),
+    'expired-callback':()=>verification(false,'Verification expired. Please try again.'),
+    'error-callback':()=>verification(false,'Verification failed. Refresh to retry.')
+  });
+  statusText.textContent='';
+}
+function show(i){
+  step=i;
+  pages.forEach((page,index)=>page.hidden=index!==i);
+  form.querySelectorAll('nav span').forEach((label,index)=>{
+    if(index===i) label.setAttribute('aria-current','step');
+    else label.removeAttribute('aria-current');
+  });
+  back.hidden=!i;
+  submit.textContent=i===pages.length-1?finish:'Continue';
+  update();
+  renderChallenge();
+}
+if(form.querySelector('nav')) form.querySelector('nav').hidden=false;
+show(0);
+form.noValidate=true;
+back.onclick=()=>show(step-1);
+for(const btn of form.querySelectorAll('.pass button')){
+  btn.onclick=()=>{
+    const field=btn.previousElementSibling, reveal=field.type==='password';
+    field.type=reveal?'text':'password';
+    btn.textContent=reveal?'Hide':'Show';
+    btn.setAttribute('aria-pressed',String(reveal));
+  };
+}
+form.onsubmit=event=>{
+  update();
+  if(submit.disabled){event.preventDefault();return;}
+  for(let i=0;i<=step;i++){
+    for(const field of pages[i].querySelectorAll('input,select')){
+      if(field.type==='text' && !field.closest('.pass'))field.value=field.value.trim();
+      if(!field.checkValidity()){event.preventDefault();show(i);field.reportValidity();return;}
+    }
+  }
+  if(step<pages.length-1){event.preventDefault();show(step+1);pages[step].querySelector('select,input').focus();return;}
+  if(captchaRequired && (widget===undefined || !window.grecaptcha.getResponse(widget))){
+    event.preventDefault();
+    if(statusText)verification(false,'Complete Google reCAPTCHA to continue.');
+  }
+};
+if(challenge){
+  window.renderChallenge=renderChallenge;
+  const api=document.createElement('script');
+  api.src='https://www.google.com/recaptcha/api.js?onload=renderChallenge&render=explicit';
+  api.onerror=()=>verification(false,'Google reCAPTCHA could not load. Refresh to retry.');
+  document.head.append(api);
+}
+</script>
+</body></html>

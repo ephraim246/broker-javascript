@@ -1,2 +1,42 @@
 <% layout("layouts/app") -%>
-<main class="container py-4"><a href="/admin/properties" class="btn btn-link px-0">← Properties</a><div class="card card-body"><h1 class="h3 mb-4">Edit property</h1><% if(property.image){ %><img src="/uploads/photos/<%= encodeURIComponent(property.image) %>" class="img-fluid rounded mb-4" style="max-height:240px;object-fit:cover" alt=""><% } %><form action="/admin/edit-property/<%= property.id %>" method="POST" enctype="multipart/form-data"><input type="hidden" name="_method" value="PUT"><div class="mb-3"><label class="form-label">Property name</label><input name="name" class="form-control" maxlength="255" value="<%= property.name %>" required></div><div class="mb-3"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="5" required><%= property.description %></textarea></div><div class="mb-3"><label class="form-label">Price</label><input name="price" type="number" min="0" step="0.01" class="form-control" value="<%= property.price %>" required></div><div class="mb-4"><label class="form-label">Replace image (optional)</label><input name="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp" class="form-control"></div><button class="btn btn-primary">Save changes</button></form></div></main>
+<%- include("../topmenu") %>
+<%- include("../sidebar") %>
+<div class="main-panel">
+<div class="content">
+<main class="container py-4">
+<a href="/admin/properties" class="btn btn-link px-0">← Marketplace</a>
+<div class="card card-body">
+<h1 class="h3 mb-4">Edit listing</h1>
+<% if(property.image){ %>
+<img src="/uploads/photos/<%= encodeURIComponent(property.image) %>" class="img-fluid rounded mb-4" style="max-height:240px;object-fit:cover" alt="">
+<% } %>
+<form action="/admin/edit-property/<%= property.id %>" method="POST" enctype="multipart/form-data">
+<input type="hidden" name="_method" value="PUT">
+<div class="mb-3">
+<label class="form-label" for="category">Category</label>
+<select class="form-control mb-3" required id="category" name="category">
+<option value="property">Property</option>
+<option value="car" <%= typeof property !== "undefined" && property.category==="car"?"selected":"" %>>Car</option>
+</select>
+<label class="form-label">Listing title</label>
+<input name="name" class="form-control" maxlength="255" value="<%= property.name %>" required>
+</div>
+<div class="mb-3">
+<label class="form-label">Description</label>
+<textarea name="description" class="form-control" rows="5" required><%= property.description %></textarea>
+</div>
+<div class="mb-3">
+<label class="form-label">Price (USD)</label>
+<input name="price" type="number" min="0.01" max="9999999999.99" step="0.01" class="form-control" value="<%= property.price %>" required>
+</div>
+<div class="mb-4">
+<label class="form-label">Replace image (optional)</label>
+<input name="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp" class="form-control">
+</div>
+<button class="btn btn-primary">Save changes</button>
+</form>
+</div>
+</main>
+</div>
+</div>
+

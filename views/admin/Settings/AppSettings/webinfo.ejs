@@ -1,86 +1,79 @@
 <div class="row">
     <div class="col-12">
-        <form method="post" action="/admin/dashboard/updatewebinfo" id="appinfoform" enctype="multipart/form-data">
-            <input type="hidden" name="_method" value="PUT">
+        <form method="post" action="/admin/settings/app" id="appinfoform" enctype="multipart/form-data">
             
             <div class=" form-row">
                 <div class="form-group col-md-6">
-                    <h5 class="text-<%= text %>">Website Name</h5>
-                    <input type="text" name="site_name" class="form-control " value="<%= settings.site_name %>"
+                    <label class="settings-label" for="site-site_name">Website Name</label>
+                    <input id="site-site_name" type="text" name="site_name" class="form-control " value="<%= settings.site_name %>"
                         required>
                 </div>
                 <div class="form-group col-md-6">
-                    <h5 class="text-<%= text %>">Website Title</h5>
-                    <input type="text" name="site_title" class="form-control " value="<%= settings.site_title %>"
+                    <label class="settings-label" for="site-site_title">Website Title</label>
+                    <input id="site-site_title" type="text" name="site_title" class="form-control " value="<%= settings.site_title %>"
                         required>
                 </div>
                 <div class="form-group col-md-6">
-                    <h5 class="text-<%= text %>">Website Keywords</h5>
-                    <input type="text" name="keywords" class="form-control " value="<%= settings.keywords %>"
-                        required>
+                    <label class="settings-label" for="site-keywords">Website Keywords</label>
+                    <input id="site-keywords" type="text" name="keywords" class="form-control " value="<%= settings.keywords %>" maxlength="191">
                 </div>
                 <div class="form-group col-md-6">
-                    <h5 class="text-<%= text %>">Website Url (https://yoursite.com)</h5>
-                    <input type="text" placeholder="https://yoursite.com" name="site_address" class="form-control "
+                    <label class="settings-label" for="site-site_address">Website URL (https://yoursite.com)</label>
+                    <input id="site-site_address" type="url" placeholder="https://yoursite.com" name="site_address" class="form-control "
                         value="<%= settings.site_address %>" required>
                 </div>
                 <div class="form-group col-md-12">
-                    <h5 class="text-<%= text %>">Website Description</h5>
-                    <textarea name="description" class="form-control " rows="4"><%= settings.description %></textarea>
+                    <label class="settings-label" for="site-description">Website Description</label>
+                    <textarea id="site-description" name="description" class="form-control " rows="4"><%= settings.description %></textarea>
                 </div>
             </div>
 
             <div class=" form-row">
                 <div class="form-group col-md-12">
-                    <h5 class="text-<%= text %>">Announcement</h5>
-                    <textarea name="newupdate" class="form-control " rows="2"><%= settings.newupdate %></textarea>
+                    <label class="settings-label" for="site-newupdate">Announcement</label>
+                    <textarea id="site-newupdate" name="newupdate" class="form-control " rows="2"><%= settings.newupdate %></textarea>
                 </div>
                 <div class="form-group col-md-6">
-                    <h5 class="text-<%= text %>">Welcome messages for new registered users</h5>
-                    <textarea name="welcome_message" class="form-control " rows="2"><%= settings.welcome_message %></textarea>
+                    <label class="settings-label" for="site-welcome_message">Welcome messages for new registered users</label>
+                    <textarea id="site-welcome_message" name="welcome_message" class="form-control " rows="2"><%= settings.welcome_message %></textarea>
                     <small class="text-<%= text %>">This message will be displayed to users whose registration
                         date is less than or equal to 3 days</small>
                 </div>
                 <div class="form-group col-md-6">
-                    <h5 class="text-<%= text %>">whatsapp number</h5>
-                    <input name="whatsapp" class="form-control " type="text"
+                    <label class="settings-label" for="site-whatsapp">WhatsApp number</label>
+                    <input id="site-whatsapp" name="whatsapp" class="form-control " type="text"
                         value="<%= settings.whatsapp %>">
                 </div>
-                 <div class="form-group col-md-6">
-                    <h5 class="text-<%= text %>">Tido  livechat id</h5>
-                    <input name="tido" class="form-control " type="text"
-                        value="<%= settings.tido %>">
+                <div class="form-group col-md-6">
+                    <label class="settings-label" for="site-smartsupp_key">Smartsupp key</label>
+                    <input id="site-smartsupp_key" name="smartsupp_key" type="text" class="form-control" maxlength="128"
+                        pattern="[A-Za-z0-9_\-]+" value="<%= settings.smartsupp_key || '' %>" placeholder="Smartsupp chat key" autocomplete="off" spellcheck="false">
+                    <small>Enter the public chat key from Smartsupp. Leave blank to disable live chat.</small>
                 </div>
                 <div class="form-group col-md-6">
-                    <h5 class="text-<%= text %>">Year strated</h5>
-                    <input name="twak" class="form-control " type="text"
+                    <label class="settings-label" for="site-twak">Year started</label>
+                    <input id="site-twak" name="twak" class="form-control " type="text"
                         value="<%= settings.twak %>" placeholder='Year site started'>
                 </div>
-
-                <!--<div class="form-group col-md-6">-->
-                <!--    <h5 class="text-<%= text %>">Personal Access Token</h5>-->
-                <!--    <input name="merchant_key" class="form-control " type="text"-->
-                <!--        value="<%= settings.merchant_key %>">-->
-                <!--</div>-->
                  <div class="form-group col-md-6">
-                   <h5 class="">Trading Win Rate %</h5>
-                    <input type="number" class="form-control " name="trading_winrate"
+                   <label class="settings-label" for="site-trading_winrate">Trading Win Rate %</label>
+                    <input id="site-trading_winrate" type="number" class="form-control " name="trading_winrate"
                         placeholder="eg 75%" value="<%= settings.trading_winrate %>">
                     <small>If you want to set a default trading winrate for users, please enter the percentage here.(Trading win rate determines the
                         win rate of your client when the trade. The higher the winrate, the more profitable the trade will be for your client and lower winrate gives more loss.)It ranges between 1-100</small>
 
                 </div>
                 <div class="form-group col-md-6">
-                    <h5 class="text-<%= text %>">Timezone</h5>
-                    <select name="timezone" class="form-control  select2">
+                    <label class="settings-label" for="site-timezone">Timezone</label>
+                    <select id="site-timezone" name="timezone" class="form-control  select2">
                         <option><%= settings.timezone %></option>
                         <% for (const list of (timezones || [])) { %>
                             <option value="<%= list %>"><%= list %></option>
                         <% } %>
                     </select>
                     <div class="mt-4">
-                        <h5 class="text-<%= text %>">Installation Type</h5>
-                        <select name="install_type" class="form-control ">
+                        <label class="settings-label" for="site-install_type">Installation Type</label>
+                        <select id="site-install_type" name="install_type" class="form-control ">
                             <option><%= settings.install_type %></option>
                             <option>Main-Domain</option>
                             <option>Sub-Domain</option>
@@ -93,22 +86,24 @@
 
             <div class="form-row">
                 <div class="form-group col-md-6">
-                    <h5 class="text-<%= text %>">Logo (Recommended size; max width, 200px and max height
-                        100px.)</h5>
-                    <input name="logo" class="form-control " type="file">
-                    <div class="text-center border p-2 mt-2 rounded-none">
-                        <img src="<%= asset('uploads/' + settings.logo) %>" alt=""
-                            class="w-25 img-fluid">
-                    </div>
+                    <label class="settings-label" for="site-logo">Logo (Recommended size; max width, 200px and max height
+                        100px.)</label>
+                    <input id="site-logo" name="logo" class="form-control " type="file" accept="image/png,image/jpeg,image/webp">
+                    <small>PNG, JPEG or WebP, up to 500 KB. Leave empty to keep your existing image.</small>
+                    <% if (settings.logo) { %><div class="text-center border p-2 mt-2 rounded-none">
+                        <img src="<%= settings.logo.startsWith('photos/') ? '/uploads/' + settings.logo : settings.logo %>" alt="Current logo"
+                            class="w-25 img-fluid" onerror="this.hidden=true">
+                    </div><% } %>
                 </div>
                 <div class="form-group col-md-6">
-                    <h5 class="text-<%= text %>">Favicon (Recommended size: max width, 32px and max
-                        height 32px.)</h5>
-                    <input name="favicon" class="form-control " type="file">
-                    <div class="text-center border p-2 mt-2 rounded-none">
-                        <img src="<%= asset('uploads/' + settings.favicon) %>" alt=""
-                            class="w-25 img-fluid">
-                    </div>
+                    <label class="settings-label" for="site-favicon">Favicon (Recommended size: max width, 32px and max
+                        height 32px.)</label>
+                    <input id="site-favicon" name="favicon" class="form-control " type="file" accept="image/png,image/jpeg,image/webp">
+                    <small>PNG, JPEG or WebP, up to 500 KB. Leave empty to keep your existing image.</small>
+                    <% if (settings.favicon) { %><div class="text-center border p-2 mt-2 rounded-none">
+                        <img src="<%= settings.favicon.startsWith('photos/') ? '/uploads/' + settings.favicon : settings.favicon %>" alt="Current favicon"
+                            class="w-25 img-fluid" onerror="this.hidden=true">
+                    </div><% } %>
                 </div>
             </div>
 

@@ -1,8 +1,7 @@
 <div class="row">
     <div class="col-12">
-        <form method="post" action="javascript:void(0)" id="updatepreference">
+        <form method="post" action="/admin/settings/preferences" id="updatepreference">
             
-            <input type="hidden" name="_method" value="PUT">
             <div class="form-row">
                 <div class="form-group col-md-6">
                     <h5 class="">Contact Email</h5>
@@ -27,6 +26,21 @@
             </div>
 
             <div class="mt-3 row">
+                <div class="mt-4 col-md-6">
+                    <h5>Outgoing email</h5>
+                    <div class="selectgroup" role="group" aria-label="Outgoing email">
+                        <label class="selectgroup-item">
+                            <input type="radio" name="email_enabled" value="true" class="selectgroup-input" <%= emailEnabled ? 'checked' : '' %>>
+                            <span class="selectgroup-button">On</span>
+                        </label>
+                        <label class="selectgroup-item">
+                            <input type="radio" name="email_enabled" value="false" class="selectgroup-input" <%= !emailEnabled ? 'checked' : '' %>>
+                            <span class="selectgroup-button">Off</span>
+                        </label>
+                    </div>
+                    <small>Controls outgoing application emails, including notifications, verification and password resets. SMTP credentials are configured separately.</small>
+                </div>
+
                 <div class="mt-4 col-md-6">
                     <h5 class="">Annoucment:</h5>
                     <div class="selectgroup">
@@ -98,11 +112,7 @@
                         </label>
                     </div>
                     <div>
-                        <small class="">if turned on, Users will need to pass the google recaptcha challenge upon
-                            registration, also please see how to set up google recpatcha on your website before you can
-                            use it. <a
-                                href="https://doc.onlinetrade.brynamics.xyz/details/how-to-add-google-recaptcha-"
-                                target="_blank">See how</a></small>
+                        <small>Save Google reCAPTCHA v2 checkbox keys under Email/Google Login-Captcha before enabling verification for login and registration.</small>
                     </div>
 
                 </div>

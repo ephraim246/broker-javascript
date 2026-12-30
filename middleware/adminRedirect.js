@@ -7,6 +7,10 @@ export function preserveAdminReturnPath(req, res, next) {
     const destination = hasStatus ? maybeUrl : statusOrUrl;
 
     if (destination === "back") {
+      const target = String(req.body?.return_user_id || "");
+      if (req.method === "POST" && /^[1-9]\d{0,14}$/.test(target)) {
+        return originalRedirect(303, "/admin/dashboard/viewuser/" + target);
+      }
       let safeDestination = "";
       const referer = req.get("referer");
 
@@ -14,7 +18,7 @@ export function preserveAdminReturnPath(req, res, next) {
         try {
           const parsed = new URL(referer);
           if (parsed.host.toLowerCase() === String(req.get("host") || "").toLowerCase() &&
-              parsed.pathname.startsWith("/admin")) {
+              parsed.pathname.startsWith("/admin/")) {
             safeDestination = parsed.pathname + parsed.search + parsed.hash;
           }
         } catch {}

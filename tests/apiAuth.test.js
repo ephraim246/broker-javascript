@@ -40,11 +40,12 @@ test("API authentication rejects malformed Sanctum bearer tokens", async functio
 });
 
 
-test("API registration enforces Laravel password complexity and confirmation", function () {
-  assert.equal(hasValidApiRegistrationPassword("StrongPass123", "StrongPass123"), true);
-  assert.equal(hasValidApiRegistrationPassword("weakpass123", "weakpass123"), false);
-  assert.equal(hasValidApiRegistrationPassword("WEAKPASS123", "WEAKPASS123"), false);
-  assert.equal(hasValidApiRegistrationPassword("StrongPassword", "StrongPassword"), false);
-  assert.equal(hasValidApiRegistrationPassword("StrongPass123", "DifferentPass123"), false);
-  assert.equal(hasValidApiRegistrationPassword("StrongPass123", ""), false);
+test("API registration checks all five password rules and exact confirmation", () => {
+  const valid = "StrongPass1!";
+  assert.equal(hasValidApiRegistrationPassword(valid, valid), true);
+  assert.equal(hasValidApiRegistrationPassword(valid, valid + "!"), false);
+  for (const value of ["StrongPas1!", "StrongPass12", "StrongPass1 ", "STRONGPASS1!",
+                       "strongpass1!", "StrongPassA!", "A1!" + "é".repeat(35), null, {}]) {
+    assert.equal(hasValidApiRegistrationPassword(value, value), false);
+  }
 });

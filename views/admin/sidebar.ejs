@@ -1,54 +1,188 @@
-<div class="sidebar sidebar-style-2" data-background-color="<%= admin?.dashboard_style || 'light' %>">
-  <div class="sidebar-wrapper scrollbar scrollbar-inner">
-    <div class="sidebar-content">
-      <div class="user">
-        <div class="info">
-          <span>
-            <strong><%= admin ? [admin.firstName, admin.lastName].filter(Boolean).join(" ") : "Administrator" %></strong>
-            <span class="user-level"><%= admin?.type || "Admin" %></span>
-          </span>
-        </div>
-      </div>
-      <ul class="nav nav-primary">
-        <li class="nav-item"><a href="/admin/dashboard"><i class="fas fa-home"></i><p>Dashboard</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/manageusers"><i class="fas fa-users"></i><p>Manage Users</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/adduser"><i class="fas fa-user-plus"></i><p>Add User</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/leads"><i class="fas fa-user-tag"></i><p>Leads</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/leadsassign"><i class="fas fa-user-check"></i><p>My Assigned Leads</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/customer"><i class="fas fa-users"></i><p>Customers</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/agents"><i class="fas fa-users-cog"></i><p>Agents</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/mdeposits"><i class="fas fa-wallet"></i><p>Manage Deposits</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/mwithdrawals"><i class="fas fa-exchange-alt"></i><p>Manage Withdrawals</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/plans"><i class="fas fa-layer-group"></i><p>Legacy Plans</p></a></li>
-        <li class="nav-item"><a href="/admin/plans"><i class="fas fa-tasks"></i><p>Investment Plan Management</p></a></li>
-        <li class="nav-item"><a href="/admin/user-plans"><i class="fas fa-chart-pie"></i><p>User Investments</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/activesignals"><i class="fas fa-signal"></i><p>Active Signals</p></a></li>
-        <li class="nav-item"><a href="/admin/trading-signals"><i class="fas fa-chart-area"></i><p>Trading Signals</p></a></li>
-        <li class="nav-item"><a href="/admin/trading-accounts"><i class="fas fa-server"></i><p>Trading Accounts</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/kyc-applications"><i class="fas fa-id-card"></i><p>KYC Applications</p></a></li>
-        <li class="nav-item"><a href="/admin/nfts"><i class="fas fa-gem"></i><p>NFT Management</p></a></li>
-        <li class="nav-item"><a href="/admin/properties"><i class="fas fa-building"></i><p>Property Management</p></a></li>
-        <li class="nav-item"><a href="/admin/courses"><i class="fas fa-graduation-cap"></i><p>Courses</p></a></li>
-        <li class="nav-item"><a href="/admin/ip-addresses"><i class="fas fa-shield-alt"></i><p>IP Access Control</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/active-investments"><i class="fas fa-chart-line"></i><p>Active Investments</p></a></li>
-        <li class="nav-item"><a href="/admin/bots"><i class="fas fa-robot"></i><p>Trading Bots</p></a></li>
-        <li class="nav-item"><a href="/admin/copy"><i class="fas fa-copy"></i><p>Copy Trading Experts</p></a></li>
-        <li class="nav-item"><a href="/admin/copy/active-trades"><i class="fas fa-chart-area"></i><p>Active Copy Trades</p></a></li>
-        <li class="nav-item"><a href="/admin/bids"><i class="fas fa-gem"></i><p>NFT Bids</p></a></li>
-        <li class="nav-item"><a href="/admin/notifications"><i class="fas fa-bell"></i><p>Notifications</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/frontpage"><i class="fas fa-edit"></i><p>Front Page Editor</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/settings/app-settings"><i class="fas fa-cog"></i><p>Website Settings</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/settings/referral-settings"><i class="fas fa-share-alt"></i><p>Referral Settings</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/settings/subscription-settings"><i class="fas fa-calendar-check"></i><p>Subscription Settings</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/membership-settings"><i class="fas fa-id-card"></i><p>Membership Settings</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/madmin"><i class="fas fa-users-cog"></i><p>Manage Managers</p></a></li>
-        <li class="nav-item"><a href="/admin/managers/create"><i class="fas fa-user-shield"></i><p>Add Manager</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/email-services"><i class="fas fa-envelope"></i><p>Email Services</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/manage-crypto-assets"><i class="fas fa-coins"></i><p>Crypto Settings</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/settings/payment-settings"><i class="fas fa-credit-card"></i><p>Payment Settings</p></a></li>
-        <li class="nav-item"><a href="/admin/dashboard/adminprofile"><i class="fas fa-user-cog"></i><p>Admin Profile</p></a></li>
-        <li class="nav-item"><form method="post" action="/adminlogin/logout"><button type="submit" class="btn btn-link text-left"><i class="fas fa-sign-out-alt"></i><p>Logout</p></button></form></li>
-      </ul>
+<%
+const appSettings = '/admin/settings/app';
+const payments = '/admin/dashboard/settings/payment-settings';
+const menuGroups = [
+  ['Users & leads','users',[
+    ['Manage users','/admin/dashboard/manageusers'],['Add user','/admin/dashboard/adduser'],
+    ['KYC applications','/admin/dashboard/kyc-applications'],['Customers','/admin/dashboard/customer'],
+    ['Leads','/admin/dashboard/leads'],['My assigned leads','/admin/dashboard/leadsassign'],['Agents','/admin/dashboard/agents']
+  ]],
+  ['Funds & loans','wallet',[
+    ['Manage deposits','/admin/dashboard/mdeposits'],['Manage withdrawals','/admin/dashboard/mwithdrawals'],
+    ['Loan applications','/admin/dashboard/active-loans']
+  ]],
+  ['Investments','chart-pie',[
+    ['Investment plans','/admin/plans'],['Create plan','/admin/plans/create'],['Plan categories','/admin/plans/categories'],
+    ['User investments','/admin/user-plans'],['Active investments','/admin/dashboard/active-investments'],
+    ['Legacy plans','/admin/dashboard/plans'],['New legacy plan','/admin/dashboard/new-plan'],['Legacy investments','/admin/dashboard/investments']
+  ]],
+  ['Trading & signals','chart-line',[
+    ['Trading accounts','/admin/trading-accounts'],['MT4 submissions','/admin/dashboard/msubtrade'],
+    ['Trading bots','/admin/bots'],['Add bot','/admin/bots/create'],
+    ['Copy trading experts','/admin/copy'],['Add expert','/admin/copy/create'],
+    ['Active copy trades','/admin/copy/active-trades'],['Copy trading statistics','/admin/copy/statistics'],
+    ['Trading signals','/admin/trading-signals'],['Signal subscribers','/admin/signal-subscribers'],
+    ['Legacy signals','/admin/dashboard/signals'],['New legacy signal','/admin/dashboard/new-signal'],['Active signals','/admin/dashboard/activesignals']
+  ]],
+  ['Marketplace & NFTs','store',[
+    ['Tesla Marketplace','/admin/properties'],['List car or property','/admin/add-property'],
+    ['Manage NFTs','/admin/nfts'],['Create NFT','/admin/nfts/create'],['Sold NFTs','/admin/nfts/sold'],['NFT bids','/admin/bids']
+  ]],
+  ['Membership & courses','graduation-cap',[
+    ['Membership plans','/admin/memberships'],['Create membership','/admin/memberships/create'],
+    ['Courses','/admin/courses'],['Course categories','/admin/categories'],['Unassigned lessons','/admin/lessons-without-course']
+  ]],
+  ['Website & messages','envelope',[
+    ['Front page editor','/admin/dashboard/frontpage'],['Email services','/admin/dashboard/email-services'],
+    ['Notifications','/admin/notifications'],['Send notification','/admin/notifications/send']
+  ]],
+  ['Team & tasks','users-cog',[
+    ['Manage managers','/admin/dashboard/madmin'],['Add manager','/admin/managers/create'],
+    ['Create task','/admin/dashboard/task'],['Manage tasks','/admin/dashboard/mtask'],['My tasks','/admin/dashboard/viewtask']
+  ]],
+  ['Admin Profiles','user-circle',[
+    ['Admin profile','/admin/dashboard/adminprofile'],['Change password','/admin/dashboard/adminchangepassword']
+  ]],
+  ['Settings','cog',[
+    ['App Settings', [
+      ['Site details & logo', appSettings+'?tab=info'],
+      ['Preferences & verification', appSettings+'?tab=pref'],
+      ['SMTP, Google & reCAPTCHA', appSettings+'?tab=email'],
+      ['Theme & display', appSettings+'?tab=display']
+    ]],
+    ['Referral & bonus settings','/admin/dashboard/settings/referral-settings'],
+    ['Payment Settings', [
+      ['Payment methods',payments+'?tab=dep'],
+      ['Payment preferences',payments+'?tab=with'],
+      ['CoinPayments',payments+'?tab=coin'],
+      ['Payment gateways',payments+'?tab=gate'],
+      ['Transfers',payments+'?tab=trans']
+    ]],
+    ['Swap & crypto assets','/admin/dashboard/manage-crypto-assets'],
+    ['Terms & privacy','/admin/dashboard/privacy-policy'],
+    ['IP address control','/admin/ip-addresses'],
+    ['Membership settings','/admin/dashboard/membership-settings'],
+    ['MT4 subscriptions','/admin/dashboard/settings/subscription-settings'],
+    ['Trading fees','/admin/trading-settings'],
+    ['Signal settings','/admin/signal-settings']
+  ]]
+];
+%>
+<style>
+#adminNav{background:#152033!important;color:#d9e3f1;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#435574 transparent}
+#adminNav nav{padding:14px 12px 32px;display:block}
+#adminNav .identity{display:block;padding:0 9px 12px;font-size:14px;overflow-wrap:anywhere}
+#adminNav small{display:block;color:#9cadc4;font-size:12px}
+#adminNav input{width:100%;padding:10px 12px;background:#0f1929;border:1px solid #35445c;border-radius:9px;color:white;font:inherit;margin-bottom:10px}
+#adminNav input::placeholder{color:#a7b7cd}
+#adminNav :is(a,summary,button){display:flex;align-items:center;gap:10px;min-height:43px;cursor:pointer;width:100%;font-family:inherit;font-size:14px;font-weight:600;line-height:1.35;color:#dae4f3!important;padding:9px 10px;text-align:left;text-decoration:none;background:none;border:none;border-radius:8px;list-style:none}
+#adminNav summary::-webkit-details-marker{display:none}
+#adminNav summary::after{content:"";width:7px;height:7px;flex:none;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin-left:auto;margin-right:4px}
+#adminNav details[open]>summary::after{transform:rotate(225deg)}
+#adminNav i{width:18px;text-align:center;color:#a6bad4}
+#adminNav details>div{border-left:1px solid #354760;margin:2px 0 5px 18px;padding-left:6px}
+#adminNav details details>div{margin-left:8px}
+#adminNav details div :is(a,summary){font-size:13px;min-height:38px;font-weight:500}
+#adminNav :is(a,summary,button):hover{background:#24364e}
+#adminNav :focus-visible{outline:2px solid #75e7d4;outline-offset:-2px}
+#adminNav details[open]>summary,#adminNav a[aria-current]{color:#85ecdb!important;background:#193d46}
+#adminNav [hidden]{display:none!important}
+#adminNav form{border-top:1px solid #33435b;margin-top:10px;padding-top:6px}
+@media(max-width:991px){#adminNav{margin-top:0!important;height:100dvh!important;padding-top:0!important}#adminNav details div :is(a,summary){min-height:44px}#adminNav input{font-size:16px}}
+</style>
+<aside class="sidebar sidebar-style-2" id="adminNav">
+<nav aria-label="Admin navigation">
+  <strong class="identity"><%= admin ? [admin.firstName,admin.lastName].filter(Boolean).join(' ') : 'Administrator' %><small><%= admin?.type || 'Admin' %></small></strong>
+  <input type="search" aria-label="Search admin menu" placeholder="Search menu or SMTP" autocomplete="off">
+  <a href="/admin/dashboard"><i class="fas fa-home" aria-hidden="true"></i>Dashboard</a>
+  <% for (const [group,icon,entries] of menuGroups) { %>
+  <details name="admin-section">
+    <summary><i class="fas fa-<%= icon %>" aria-hidden="true"></i><%= group %></summary>
+    <div>
+    <% for (const [label,target] of entries) { if(Array.isArray(target)){ %>
+      <details name="admin-settings"><summary><%= label %></summary><div>
+      <% for(const [text,url] of target){ %><a href="<%= url %>"><%= text %></a><% } %>
+      </div></details>
+    <% }else{ %><a href="<%= target %>"><%= label %></a><% }} %>
     </div>
-  </div>
-</div>
+  </details>
+  <% } %>
+  <small role="status" hidden>No matching controls</small>
+  <form method="post" action="/adminlogin/logout"><button type="submit"><i class="fas fa-sign-out-alt" aria-hidden="true"></i>Sign out</button></form>
+</nav>
+</aside>
+<script>
+(()=>{
+  const root=document.getElementById('adminNav');
+  const search=root.querySelector('input');
+  const links=[...root.querySelectorAll('a')];
+  const groups=[...root.querySelectorAll('details')];
+  const aliases={
+    '/admin/dashboard/settings/app-settings':'/admin/settings/app',
+    '/admin/settings/referrals':'/admin/dashboard/settings/referral-settings',
+    '/admin/settings/subscription':'/admin/dashboard/settings/subscription-settings',
+    '/admin/dashboard/memberships':'/admin/memberships',
+    '/admin/profile':'/admin/dashboard/adminprofile',
+    '/admin/managers':'/admin/dashboard/madmin',
+    '/admin/frontend':'/admin/dashboard/frontpage'
+  };
+  function select(tab){
+    const path=aliases[location.pathname]||location.pathname;
+    const candidates=links.filter(a=>a.pathname===path);
+    const active=candidates.find(a=>new URL(a.href).searchParams.get('tab')===tab)||candidates[0];
+    links.forEach(a=>a.removeAttribute('aria-current'));
+    if(!active)return;
+    active.setAttribute('aria-current','page');
+    for(const group of groups) if(group.contains(active))group.open=true;
+    requestAnimationFrame(()=>{
+      const box=active.getBoundingClientRect();
+      if(box.bottom>innerHeight || box.top<root.getBoundingClientRect().top) root.scrollTop+=box.top-innerHeight/2;
+    });
+  }
+  const selected=()=>new URLSearchParams(location.search).get('tab');
+  select(selected());
+  search.addEventListener('input',()=>{
+    const query=search.value.trim().toLowerCase();
+    for(const group of groups){
+      if(query)group.removeAttribute('name');
+      else group.name=group.parentElement.closest('details')?'admin-settings':'admin-section';
+    }
+    for(const link of links){
+      const labels=groups.filter(group=>group.contains(link)).map(group=>group.firstElementChild.textContent);
+      link.hidden=!!query && ![link.textContent,...labels].join(' ').toLowerCase().includes(query);
+    }
+    for(const group of groups){
+      group.hidden=!group.querySelector('a:not([hidden])');
+      group.open=!!query && !group.hidden;
+    }
+    root.querySelector('[role=status]').hidden=links.some(a=>!a.hidden);
+    if(!query)select(selected());
+  });
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(!['/admin/settings/app','/admin/dashboard/settings/app-settings','/admin/dashboard/settings/payment-settings'].includes(location.pathname))return;
+    const tabs=[...document.querySelectorAll('.main-panel a[data-toggle="tab"]')];
+    if(!tabs.length)return;
+    function activate(id){
+      const target=tabs.find(a=>a.hash.slice(1)===id);
+      if(!target)return;
+      for(const tab of tabs){
+        const panel=document.getElementById(tab.hash.slice(1));
+        tab.classList.toggle('active',tab===target);
+        tab.setAttribute('aria-selected',String(tab===target));
+        panel?.classList.toggle('active',tab===target);
+        panel?.classList.toggle('show',tab===target);
+      }
+      select(id);
+    }
+    for(const tab of tabs)tab.addEventListener('click',event=>{
+      event.preventDefault();
+      event.stopPropagation();
+      const url=new URL(location.href);
+      url.searchParams.set('tab',tab.hash.slice(1));
+      history.replaceState(null,'',url);
+      activate(tab.hash.slice(1));
+    });
+    activate(selected());
+  });
+})();
+</script>

@@ -1,12 +1,11 @@
+import { passesCaptcha } from "../services/recaptcha.js";
 import bcrypt from "bcryptjs";
 import { getPool } from "../database/pool.js";
 import { sendWelcomeEmail, sendVerificationEmail } from "../services/mailer.js";
 import { createEmailVerificationUrl, emailVerificationEnabled } from "../services/emailVerification.js";
-import { isValidFortifyPassword } from "./profileController.js";
+import { validRegistrationPassword } from "../public/js/registrationPolicy.js";
 
-export function hasValidApiRegistrationPassword(password, confirmation) {
-  return isValidFortifyPassword(password) && password === confirmation;
-}
+export const hasValidApiRegistrationPassword = validRegistrationPassword;
 
 export async function apiRegister(req, res, next) {
   let connection;
@@ -29,16 +28,18 @@ export async function apiRegister(req, res, next) {
       !hasValidApiRegistrationPassword(password, password_confirmation)
     ) {
       return res.status(422).json({
-        message: "Valid name, email, username, phone and country are required. Password must be at least 8 characters, include uppercase, lowercase and a number, and match password_confirmation.",
+        message: "Valid name, email, username, phone and country are required. Password must be at least 12 characters (max 72 bytes), include uppercase, lowercase, a number and a special character, and match password_confirmation.",
         status_code: 422
       });
     }
 
+    const [[settings]] = await getPool().query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
+    if (!settings || !await passesCaptcha(settings, req)) {
+      return res.status(422).json({ message: "Complete Google reCAPTCHA.", status_code: 422 });
+    }
     connection = await getPool().getConnection();
     await connection.beginTransaction();
     transactionStarted = true;
-
-    const [[settings]] = await connection.query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
     const [existing] = await connection.query(
       "SELECT id FROM users WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?) LIMIT 1",
       [normalizedEmail, normalizedUsername]

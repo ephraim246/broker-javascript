@@ -1,0 +1,2 @@
+ALTER TABLE properties ADD COLUMN category VARCHAR(16) NOT NULL DEFAULT 'property',
+  ADD COLUMN sold_at DATETIME NULL;

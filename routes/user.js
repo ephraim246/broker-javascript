@@ -1,3 +1,4 @@
+import { dashboardQuotes } from "../services/dashboardQuotes.js";
 import { Router } from "express";
 import { requireUser } from "../middleware/auth.js";
 import { requireKycComplete } from "../middleware/requireKycComplete.js";
@@ -35,6 +36,7 @@ import { listBots, showBot, investInBot, cancelBotInvestment, botTradingDashboar
 
 const router = Router();
 router.use("/dashboard", requireUser);
+router.get("/dashboard/market-quotes", dashboardQuotes);
 router.get("/dashboard", dashboard);
 router.get("/dashboard/account-settings", profilePage);
 router.get("/dashboard/api-tokens", apiTokensPage);
