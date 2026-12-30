@@ -82,7 +82,7 @@ export async function verifyWithdrawalOtp(req, res, next) {
     const valid = user && isWithdrawalOtpValid({ expected: user.emailcode, supplied: req.body.otpcode, expiresAt: req.session.withdrawalOtpExpiresAt });
     if (!valid) return res.status(400).json({ success: false, message: "The email OTP is incorrect or has expired. Please try again." });
     req.session.withdrawalOtpVerified = true;
-    req.session.withdrawalTaskCodeAvailableAt = Date.now() + 5 * 60 * 1000;
+    req.session.withdrawalTaskCodeAvailableAt = Date.now() + 60 * 1000;
     return req.session.save((error) => {
       if (error) return next(error);
       return res.json({ success: true, message: "Email code verified. Please wait five minutes while the security check completes." });
@@ -149,7 +149,7 @@ export async function completeWithdrawal(req, res, next) {
 
     if (!req.session.withdrawalTaskCodeAvailableAt || Date.now() < req.session.withdrawalTaskCodeAvailableAt) {
       await connection.rollback();
-      message(req, "message", "Please wait for the five-minute security check to finish before entering your Task Code.");
+      message(req, "message", "Please wait for the one-minute security check to finish before entering your Task Code.");
       return res.redirect("/dashboard/withdraw-funds");
     }
 
