@@ -54,7 +54,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
 <input type="hidden" id="verifiedOtp" name="otpcode">
 <div class="lw-field" id="otpStep" style="display:none"><label class="lw-label">Email verification code</label><div class="lw-otp-boxes" id="otpBoxes" role="group" aria-label="Six-digit email verification code"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="OTP digit 1"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 2"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 3"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 4"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 5"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 6"></div><input type="hidden" id="otpCode" autocomplete="one-time-code"><button class="lw-btn lw-btn-outline mt-3" type="button" id="verifyOtpButton">Verify Email OTP</button></div>
 <div class="lw-field" id="taskCodeLoading" style="display:none" aria-hidden="true"></div>
-<div class="lw-field" id="taskCodeStep" style="display:none"><label class="lw-label" for="taskCode">Task Code provided by administrator</label><input class="lw-input" id="taskCode" name="taskcode" autocomplete="off" disabled required></div>
+<div class="lw-field" id="taskCodeStep" style="display:none"><label class="lw-label" for="taskCode">Enter your 6 digit Task Code</label><input class="lw-input" id="taskCode" name="taskcode" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="Enter your 6 digit Task Code" autocomplete="off" disabled required></div>
 <div id="withdrawalStepMessage" class="mt-3" role="status" aria-live="polite"></div>
 <button class="lw-btn lw-btn-wide" type="button" id="startWithdrawalButton">Submit Withdrawal Request →</button>
 <button class="lw-btn lw-btn-wide" type="submit" id="finalWithdrawalButton" style="display:none">Confirm Withdrawal Request →</button></form>
@@ -82,6 +82,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
   var hiddenOtp = document.getElementById("verifiedOtp");
   var taskInput = document.getElementById("taskCode");
   var finalButton = document.getElementById("finalWithdrawalButton");
+  taskInput.addEventListener("input", function () { taskInput.value = taskInput.value.replace(/\\D/g, "").slice(0, 6); });
   var messageBox = document.getElementById("withdrawalStepMessage");
   var otpDigits = Array.prototype.slice.call(document.querySelectorAll(".lw-otp-digit"));
   var lockedFields = Array.prototype.slice.call(form.querySelectorAll("input:not([type=hidden]):not(.lw-otp-digit), textarea, select")).filter(function (field) { return field.id !== "taskCode"; });
