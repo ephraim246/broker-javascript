@@ -25,7 +25,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
 .lw-note{margin-top:18px;color:#64748b;font-size:13px}body[data-theme="dark"] .lw-note{color:#9ca3af}
 @media(max-width:640px){.lw-page{padding:22px 12px 36px}.lw-head{align-items:stretch;flex-direction:column}.lw-back{align-self:flex-start}.lw-panel-head{padding:19px;align-items:flex-start}.lw-panel-head h2{font-size:19px}.lw-panel-body{padding:20px}.lw-icon{width:50px;height:50px}.lw-btn{width:100%}}
 
-.lw-security-spinner{width:54px;height:54px;margin:0 auto 18px;border:5px solid rgba(59,130,246,.18);border-top-color:#2563eb;border-radius:50%;animation:lw-security-spin .85s linear infinite}@keyframes lw-security-spin{to{transform:rotate(360deg)}}
+.lw-security-spinner{width:18px;height:18px;display:inline-block;vertical-align:middle;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:lw-security-spin .75s linear infinite}.lw-otp-boxes{display:flex;gap:9px;justify-content:flex-start}.lw-otp-digit{width:48px;height:54px;text-align:center;font-size:23px;font-weight:750;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#111827}.lw-otp-digit:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(59,130,246,.18)}body[data-theme="dark"] .lw-otp-digit{background:#1f2937;border-color:#4b5563;color:#fff}@media(max-width:420px){.lw-otp-boxes{gap:6px}.lw-otp-digit{width:calc((100% - 30px)/6);height:49px}}@keyframes lw-security-spin{to{transform:rotate(360deg)}}
 .lw-info-panel{margin-top:30px;padding:28px 32px;border:1px solid #374151;border-radius:17px;background:#080808;color:#f9fafb}
 .lw-info-title{display:flex;align-items:center;gap:15px;margin:0 0 24px;font-size:20px;font-weight:750;color:#fff}
 .lw-info-icon{color:#60a5fa;font-size:21px}
@@ -52,8 +52,8 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
 <div class="lw-field"><label class="lw-label" for="swiftCode">SWIFT code (if required)</label><input class="lw-input" id="swiftCode" name="swiftcode"></div>
 <% } else { %><div class="lw-field"><label class="lw-label" for="paymentDetails">Payment details</label><textarea class="lw-textarea" id="paymentDetails" name="details" rows="3" required></textarea></div><% } %>
 <input type="hidden" id="verifiedOtp" name="otpcode">
-<div class="lw-field" id="otpStep" style="display:none"><label class="lw-label" for="otpCode">Email OTP</label><input class="lw-input" id="otpCode" autocomplete="one-time-code" inputmode="text"><button class="lw-btn lw-btn-outline mt-3" type="button" id="verifyOtpButton">Verify Email OTP</button></div>
-<div class="lw-field" id="taskCodeLoading" style="display:none;text-align:center;padding:24px 12px" role="status" aria-live="polite"><div class="lw-security-spinner" aria-hidden="true"></div><strong>Completing security verification...</strong><p id="taskCodeCountdown" class="lw-note">Please wait 05:00 before entering your Task Code.</p></div>
+<div class="lw-field" id="otpStep" style="display:none"><label class="lw-label">Email verification code</label><div class="lw-otp-boxes" id="otpBoxes" role="group" aria-label="Six-digit email verification code"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="OTP digit 1"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 2"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 3"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 4"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 5"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 6"></div><input type="hidden" id="otpCode" autocomplete="one-time-code"><button class="lw-btn lw-btn-outline mt-3" type="button" id="verifyOtpButton">Verify Email OTP</button></div>
+<div class="lw-field" id="taskCodeLoading" style="display:none" aria-hidden="true"></div>
 <div class="lw-field" id="taskCodeStep" style="display:none"><label class="lw-label" for="taskCode">Task Code provided by administrator</label><input class="lw-input" id="taskCode" name="taskcode" autocomplete="off" disabled required></div>
 <div id="withdrawalStepMessage" class="mt-3" role="status" aria-live="polite"></div>
 <button class="lw-btn lw-btn-wide" type="button" id="startWithdrawalButton">Submit Withdrawal Request →</button>
@@ -83,6 +83,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
   var taskInput = document.getElementById("taskCode");
   var finalButton = document.getElementById("finalWithdrawalButton");
   var messageBox = document.getElementById("withdrawalStepMessage");
+  var otpDigits = Array.prototype.slice.call(document.querySelectorAll(".lw-otp-digit"));
 
   function showMessage(message, isError) {
     messageBox.className = isError ? "alert alert-danger mt-3" : "alert alert-info mt-3";
@@ -111,7 +112,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
       startButton.style.display = "none";
       otpInput.required = true;
       showMessage("Check your email for the verification code. Enter it below. The code expires in 5 minutes.", false);
-      otpInput.focus();
+      otpDigits[0].focus();
     } catch (error) {
       showMessage(error.message, true);
       startButton.disabled = false;
@@ -165,14 +166,33 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
     }
   });
 
+  otpDigits.forEach(function (digit, index) {
+    digit.addEventListener("input", function () {
+      digit.value = digit.value.replace(/\\D/g, "").slice(-1);
+      otpInput.value = otpDigits.map(function (box) { return box.value; }).join("");
+      if (digit.value && index < otpDigits.length - 1) otpDigits[index + 1].focus();
+    });
+    digit.addEventListener("keydown", function (event) {
+      if (event.key === "Backspace" && !digit.value && index > 0) otpDigits[index - 1].focus();
+    });
+    digit.addEventListener("paste", function (event) {
+      event.preventDefault();
+      var pasted = (event.clipboardData || window.clipboardData).getData("text").replace(/\\D/g, "").slice(0, 6);
+      pasted.split("").forEach(function (value, pastedIndex) { if (otpDigits[pastedIndex]) otpDigits[pastedIndex].value = value; });
+      otpInput.value = otpDigits.map(function (box) { return box.value; }).join("");
+      otpDigits[Math.min(pasted.length, 5)].focus();
+    });
+  });
+
   verifyButton.addEventListener("click", async function () {
-    if (!otpInput.value.trim()) {
-      otpInput.focus();
-      showMessage("Enter the OTP sent to your email.", true);
+    otpInput.value = otpDigits.map(function (box) { return box.value; }).join("");
+    if (!/^\\d{6}$/.test(otpInput.value)) {
+      otpDigits[0].focus();
+      showMessage("Enter all six digits of the email code.", true);
       return;
     }
     verifyButton.disabled = true;
-    verifyButton.textContent = "Verifying...";
+    verifyButton.innerHTML = '<span class="lw-security-spinner" aria-hidden="true"></span> Verifying...';
     try {
       var response = await fetch("/dashboard/verify-withdrawal-otp", {
         method: "POST",
@@ -186,26 +206,16 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
       var result = await readJsonResponse(response);
       if (!response.ok || !result.success) throw new Error(result.message || "OTP verification failed.");
       hiddenOtp.value = otpInput.value.trim();
-      otpStep.style.display = "none";
-      verifyButton.style.display = "none";
-      taskLoading.style.display = "block";
-      showMessage("Email code verified. Please wait while the five-minute security check completes.", false);
-      var secondsRemaining = 5 * 60;
-      taskCountdown.textContent = "Please wait 05:00 before entering your Task Code.";
-      var countdownTimer = window.setInterval(function () {
-        secondsRemaining -= 1;
-        var minutes = String(Math.floor(secondsRemaining / 60)).padStart(2, "0");
-        var seconds = String(secondsRemaining % 60).padStart(2, "0");
-        taskCountdown.textContent = secondsRemaining > 0 ? "Please wait " + minutes + ":" + seconds + " before entering your Task Code." : "Security check complete. You can now enter your Task Code.";
-        if (secondsRemaining <= 0) {
-          window.clearInterval(countdownTimer);
-          taskLoading.style.display = "none";
-          taskStep.style.display = "block";
-          taskInput.disabled = false;
-          taskInput.focus();
-          finalButton.style.display = "inline-flex";
-        }
-      }, 1000);
+      otpDigits.forEach(function (digit) { digit.disabled = true; });
+      verifyButton.innerHTML = '<span class="lw-security-spinner" aria-hidden="true"></span> Security check in progress';
+      messageBox.style.display = "none";
+      window.setTimeout(function () {
+        otpStep.style.display = "none";
+        taskStep.style.display = "block";
+        taskInput.disabled = false;
+        taskInput.focus();
+        finalButton.style.display = "inline-flex";
+      }, 5 * 60 * 1000);
     } catch (error) {
       showMessage(error.message, true);
       verifyButton.disabled = false;
