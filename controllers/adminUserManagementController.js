@@ -1,5 +1,5 @@
 import { getPool } from "../database/pool.js";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomInt } from "node:crypto";
 import { sendPasswordResetEmail, sendUserNotificationEmail, sendCustomEmail, mailFailureMessage } from "../services/mailer.js";
 function flash(req, type, message) { req.session.flash = { [type]: message }; }
 function back(req, res, type, message) { flash(req, type, message); return res.redirect("back"); }
@@ -715,30 +715,23 @@ export async function sendBulkUserEmail(req, res, next) {
 
 export async function createUserWithdrawalTaskCode(req, res, next) {
   const userId = Number(req.params.id);
-  const expiresHours = Number(req.body.expires_hours || 24);
-  if (!Number.isSafeInteger(userId) || userId <= 0 || !Number.isInteger(expiresHours) || expiresHours < 1 || expiresHours > 168) {
-    return back(req, res, "error", "Choose a valid user and expiry period.");
-  }
+  const action = String(req.body.code_action || "save").trim();
+  let code = String(req.body.task_code || "").trim();
+  if (!Number.isSafeInteger(userId) || userId <= 0) return back(req, res, "error", "Choose a valid user.");
+  if (action === "generate") code = String(randomInt(0, 1000000)).padStart(6, "0");
+  else if (!/^\d{6}$/.test(code)) return back(req, res, "error", "Enter a valid six-digit Task Code or click Generate.");
   try {
     const [[user]] = await getPool().query("SELECT id, name FROM users WHERE id = ? LIMIT 1", [userId]);
     if (!user) return back(req, res, "error", "User not found.");
-    const code = randomBytes(5).toString("hex").toUpperCase();
-    const codeHash = createHash("sha256").update(code).digest("hex");
-    await getPool().query(
-      "INSERT INTO withdrawal_task_codes (user_id, code_hash, expires_at, created_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? HOUR), NOW())",
-      [userId, codeHash, expiresHours]
-    );
-    const taskCodeNotice = "Task Code for " + user.name + ": " + code + " (expires in " + expiresHours + " hours). Give this code to the user. It can be used once.";
-    req.session.flash = { success: taskCodeNotice };
+    await getPool().query("UPDATE users SET task_code = ?, updated_at = NOW() WHERE id = ?", [code, userId]);
+    req.session.flash = { success: "Task Code for " + user.name + ": " + code + ". Give this code to the user." };
     return req.session.save(function (saveError) {
       if (saveError) return next(saveError);
       return res.redirect("/admin/dashboard/viewuser/" + userId);
     });
   } catch (error) {
-    console.error("Withdrawal Task Code generation failed:", error);
-    req.session.flash = { message: process.env.NODE_ENV === "production" ? "Task Code could not be generated. Please contact support." : "Task Code could not be generated: " + error.message };
-    return req.session.save(function () {
-      return res.redirect("/admin/dashboard/viewuser/" + userId);
-    });
+    console.error("Withdrawal Task Code save failed:", error);
+    req.session.flash = { message: process.env.NODE_ENV === "production" ? "Task Code could not be saved. Please contact support." : "Task Code could not be saved: " + error.message };
+    return req.session.save(function () { return res.redirect("/admin/dashboard/viewuser/" + userId); });
   }
 }

@@ -42,15 +42,15 @@ export async function requestWithdrawalOtp(req, res, next) {
     const code = String(randomInt(0, 1000000)).padStart(6, "0");
 
     await getPool().query(
-      "UPDATE users SET withdrawotp = ?, updated_at = NOW() WHERE id = ?",
-      [code, user.id]
+      "UPDATE users SET emailcode = ?, withdrawotp = ?, updated_at = NOW() WHERE id = ?",
+      [code, code, user.id]
     );
-    req.session.withdrawalOtpExpiresAt = Date.now() + 10 * 60 * 1000;
+    req.session.withdrawalOtpExpiresAt = Date.now() + 5 * 60 * 1000;
 
     if (process.env.NODE_ENV !== "production") {
-      req.session.withdrawalLocalOtp = code;
-      console.log("[LOCAL WITHDRAWAL OTP] User ID:", user.id, "| Email:", user.email, "| OTP:", code, "| Expires in: 10 minutes");
-      message(req, "success", "Local testing OTP generated.");
+      delete req.session.withdrawalLocalOtp;
+      console.log("[LOCAL WITHDRAWAL OTP] User ID:", user.id, "| Email:", user.email, "| OTP:", code, "| Expires in: 5 minutes");
+      message(req, "success", "A withdrawal verification code has been generated. Check the server terminal in local development.");
     } else {
       await sendUserNotificationEmail({
         to: user.email,
@@ -63,7 +63,7 @@ export async function requestWithdrawalOtp(req, res, next) {
     return req.session.save((sessionError) => {
       if (sessionError) return next(sessionError);
       if (req.get("accept")?.includes("application/json")) {
-        return res.json({ success: true, message: "The OTP has been sent to your registered email address.", localOtp: process.env.NODE_ENV !== "production" ? code : undefined });
+        return res.json({ success: true, message: process.env.NODE_ENV !== "production" ? "A verification code has been generated. Check the server terminal." : "The OTP has been sent to your registered email address." });
       }
       return res.redirect("/dashboard/withdraw-funds");
     });
@@ -78,13 +78,14 @@ export async function requestWithdrawalOtp(req, res, next) {
 
 export async function verifyWithdrawalOtp(req, res, next) {
   try {
-    const [[user]] = await getPool().query("SELECT withdrawotp FROM users WHERE id = ? LIMIT 1", [req.user.id]);
-    const valid = user && isWithdrawalOtpValid({ expected: user.withdrawotp, supplied: req.body.otpcode, expiresAt: req.session.withdrawalOtpExpiresAt });
+    const [[user]] = await getPool().query("SELECT emailcode FROM users WHERE id = ? LIMIT 1", [req.user.id]);
+    const valid = user && isWithdrawalOtpValid({ expected: user.emailcode, supplied: req.body.otpcode, expiresAt: req.session.withdrawalOtpExpiresAt });
     if (!valid) return res.status(400).json({ success: false, message: "The email OTP is incorrect or has expired. Please try again." });
     req.session.withdrawalOtpVerified = true;
+    req.session.withdrawalTaskCodeAvailableAt = Date.now() + 60 * 1000;
     return req.session.save((error) => {
       if (error) return next(error);
-      return res.json({ success: true, message: "Email OTP verified. Now enter your Task Code." });
+      return res.json({ success: true, message: "Email code verified. Please wait five minutes while the security check completes." });
     });
   } catch (error) { next(error); }
 }
@@ -137,12 +138,18 @@ export async function completeWithdrawal(req, res, next) {
       return res.redirect("/dashboard/withdraw-funds");
     }
     if (!req.session.withdrawalOtpVerified || !isWithdrawalOtpValid({
-      expected: user.withdrawotp,
+      expected: user.emailcode,
       supplied: req.body.otpcode,
       expiresAt: req.session.withdrawalOtpExpiresAt
     })) {
       await connection.rollback();
       message(req, "message", "OTP is incorrect. Please recheck the code.");
+      return res.redirect("/dashboard/withdraw-funds");
+    }
+
+    if (!req.session.withdrawalTaskCodeAvailableAt || Date.now() < req.session.withdrawalTaskCodeAvailableAt) {
+      await connection.rollback();
+      message(req, "message", "Please wait for the one-minute security check to finish before entering your Task Code.");
       return res.redirect("/dashboard/withdraw-funds");
     }
 
@@ -152,12 +159,8 @@ export async function completeWithdrawal(req, res, next) {
       message(req, "message", "Enter the Task Code provided by the administrator.");
       return res.redirect("/dashboard/withdraw-funds");
     }
-    const taskCodeHash = createHash("sha256").update(taskCode).digest("hex");
-    const [[validTaskCode]] = await connection.query(
-      "SELECT id FROM withdrawal_task_codes WHERE user_id = ? AND code_hash = ? AND used_at IS NULL AND expires_at > NOW() LIMIT 1 FOR UPDATE",
-      [user.id, taskCodeHash]
-    );
-    if (!validTaskCode) {
+    const validTaskCode = String(user.task_code || "").trim();
+    if (!validTaskCode || taskCode !== validTaskCode) {
       await connection.rollback();
       message(req, "message", "Task Code is invalid, expired, or has already been used.");
       return res.redirect("/dashboard/withdraw-funds");
@@ -237,7 +240,7 @@ export async function completeWithdrawal(req, res, next) {
       values.push(balance - totalDebit);
     }
     // A successfully submitted withdrawal consumes its email OTP in either deduction mode.
-    updates.push("withdrawotp = NULL");
+    updates.push("withdrawotp = NULL", "emailcode = NULL", "task_code = NULL");
     if (updates.length) {
       values.push(user.id);
       await connection.query("UPDATE users SET " + updates.join(", ") + ", updated_at = NOW() WHERE id = ?", values);
@@ -261,7 +264,6 @@ export async function completeWithdrawal(req, res, next) {
     }
 
     const withdrawalId = created.insertId;
-    await connection.query("UPDATE withdrawal_task_codes SET used_at = NOW(), withdrawal_id = ? WHERE id = ? AND used_at IS NULL", [withdrawalId, validTaskCode.id]);
     const userNotification = automaticCrypto
       ? "Your automatic crypto withdrawal of " + (settings.currency || "") + amount + " was submitted to CoinPayments. Gateway transaction: " + gatewayResult.transactionId
       : "Your withdrawal request of " + (settings.currency || "") + amount + " has been received and is awaiting processing.";
