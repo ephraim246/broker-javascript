@@ -1,3 +1,4 @@
+import { verifyUserProfile } from "../controllers/adminProfileVerificationController.js";
 import { Router } from "express";
 import { importUsers, downloadUsersImportTemplate, uploadUsersImport } from "../controllers/adminImportController.js";
 import { getPool } from "../database/pool.js";
@@ -131,6 +132,7 @@ router.post("/admin/dashboard/add-referral", addReferral);
 router.get("/admin/dashboard/add-referral/:id", showReferralPage);
 router.post("/admin/dashboard/updateuser", updateUser);
 router.post("/admin/dashboard/email-verify/:id", verifyUserEmail);
+router.post("/admin/dashboard/profile-verify/:id", verifyUserProfile);
 router.post("/admin/dashboard/clearacct/:id", clearUserAccount);
 router.post("/admin/dashboard/uublock/:id", (req, res, next) => { req.params.field = "status"; req.params.value = "blocked"; return setUserFlag(req, res, next); });
 router.post("/admin/dashboard/uunblock/:id", (req, res, next) => { req.params.field = "status"; req.params.value = "active"; return setUserFlag(req, res, next); });

@@ -116,6 +116,7 @@
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#editUserModal">Edit user details</a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#accountStatusModal"><%= (user.status == null || user.status === "blocked") ? "Unblock user" : "Block user" %></a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#verifyEmailModal">Verify email</a>
+        <a class="dropdown-item" href="#" data-toggle="modal" data-target="#verifyProfileModal">Verify profile</a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#resetPasswordModal">Reset password</a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#switchUserModal">Login as <%= user.name %></a>
         <a class="dropdown-item" href="#" data-toggle="modal" data-target="#clearAccountModal">Clear account</a>
@@ -163,6 +164,7 @@
         <dt>Phone</dt><dd><%= user.phone || "—" %></dd>
         <dt>Country</dt><dd><%= user.country || "—" %></dd>
         <dt>Status</dt><dd><%= user.status || "unknown" %></dd>
+        <dt>Profile verification</dt><dd><%= user.account_verify === "Verified" ? "Verified" : user.account_verify === "Rejected" ? "Rejected" : "Unverified" %></dd>
         <dt>Registered</dt><dd><%= user.created_at ? new Date(user.created_at).toLocaleString() : "—" %></dd>
       </dl>
     </div></div>
@@ -218,6 +220,29 @@
 <div class="modal fade" id="verifyEmailModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Verify user email</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
   <div class="modal-body"><p>Mark <strong><%= user.email %></strong> as verified?</p><form method="post" action="/admin/dashboard/email-verify/<%= user.id %>"><input type="hidden" name="return_user_id" value="<%= user.id %>"><button class="btn btn-success" type="submit">Verify email</button></form></div>
+</div></div></div>
+
+<!-- Profile verification -->
+<% const verification = typeof profileVerification !== "undefined" ? profileVerification : null; %>
+<div class="modal fade" id="verifyProfileModal" tabindex="-1" role="dialog" aria-labelledby="verifyProfileTitle"><div class="modal-dialog" role="document"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title" id="verifyProfileTitle">Verify user profile</h5><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span>&times;</span></button></div>
+  <div class="modal-body">
+    <% if (user.account_verify === "Verified") { %>
+      <p><strong><%= user.name %></strong> currently has a verified profile.</p>
+      <% if (verification) { %><a class="btn btn-outline-primary" href="/admin/dashboard/kyc-application/<%= verification.id %>">View verification record</a><% } %>
+    <% } else if (verification?.status === "Verified") { %>
+      <p>Confirm the approved identity verification for <strong><%= user.name %></strong>.</p>
+      <form method="post" action="/admin/dashboard/profile-verify/<%= user.id %>">
+        <button class="btn btn-success" type="submit">Verify profile</button>
+      </form>
+    <% } else if (verification) { %>
+      <p>Review the submitted identity documents and approve the application to verify this profile.</p>
+      <a class="btn btn-primary" href="/admin/dashboard/kyc-application/<%= verification.id %>">Review verification application</a>
+    <% } else { %>
+      <p>No identity verification application is available for this user. Verification requires a reviewed application.</p>
+      <a class="btn btn-outline-primary" href="/admin/dashboard/kyc-applications">KYC applications</a>
+    <% } %>
+  </div>
 </div></div></div>
 
 <!-- Reset password -->
