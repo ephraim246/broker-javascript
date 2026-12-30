@@ -84,6 +84,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
   var finalButton = document.getElementById("finalWithdrawalButton");
   var messageBox = document.getElementById("withdrawalStepMessage");
   var otpDigits = Array.prototype.slice.call(document.querySelectorAll(".lw-otp-digit"));
+  var lockedFields = Array.prototype.slice.call(form.querySelectorAll("input:not([type=hidden]):not(.lw-otp-digit), textarea, select")).filter(function (field) { return field.id !== "taskCode"; });
 
   function showMessage(message, isError) {
     messageBox.className = isError ? "alert alert-danger mt-3" : "alert alert-info mt-3";
@@ -108,10 +109,11 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
       });
       var result = await readJsonResponse(response);
       if (!response.ok || !result.success) throw new Error(result.message || "Could not send OTP.");
+      lockedFields.forEach(function (field) { field.readOnly = true; field.setAttribute("aria-readonly", "true"); });
       otpStep.style.display = "block";
       startButton.style.display = "none";
       otpInput.required = true;
-      showMessage("Check your email for the verification code. Enter it below. The code expires in 5 minutes.", false);
+      showMessage("Check your email for the verification code. Enter it below. The code expires in 5 minutes. Your withdrawal details are now locked.", false);
       otpDigits[0].focus();
     } catch (error) {
       showMessage(error.message, true);
@@ -215,7 +217,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
         taskInput.disabled = false;
         taskInput.focus();
         finalButton.style.display = "inline-flex";
-      }, 5 * 60 * 1000);
+      }, 60 * 1000);
     } catch (error) {
       showMessage(error.message, true);
       verifyButton.disabled = false;
