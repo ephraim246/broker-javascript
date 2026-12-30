@@ -168,7 +168,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
 
   otpDigits.forEach(function (digit, index) {
     digit.addEventListener("input", function () {
-      digit.value = digit.value.replace(/\\D/g, "").slice(-1);
+      digit.value = digit.value.replace(/\D/g, "").slice(-1);
       otpInput.value = otpDigits.map(function (box) { return box.value; }).join("");
       if (digit.value && index < otpDigits.length - 1) otpDigits[index + 1].focus();
     });
@@ -177,7 +177,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
     });
     digit.addEventListener("paste", function (event) {
       event.preventDefault();
-      var pasted = (event.clipboardData || window.clipboardData).getData("text").replace(/\\D/g, "").slice(0, 6);
+      var pasted = (event.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, 6);
       pasted.split("").forEach(function (value, pastedIndex) { if (otpDigits[pastedIndex]) otpDigits[pastedIndex].value = value; });
       otpInput.value = otpDigits.map(function (box) { return box.value; }).join("");
       otpDigits[Math.min(pasted.length, 5)].focus();
@@ -186,7 +186,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
 
   verifyButton.addEventListener("click", async function () {
     otpInput.value = otpDigits.map(function (box) { return box.value; }).join("");
-    if (!/^\\d{6}$/.test(otpInput.value)) {
+    if (!/^\d{6}$/.test(otpInput.value)) {
       otpDigits[0].focus();
       showMessage("Enter all six digits of the email code.", true);
       return;
