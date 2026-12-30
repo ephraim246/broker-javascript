@@ -1,3 +1,4 @@
+import { testEmailSettings } from "../controllers/adminMailTestController.js";
 import { verifyUserProfile } from "../controllers/adminProfileVerificationController.js";
 import { Router } from "express";
 import { importUsers, downloadUsersImportTemplate, uploadUsersImport } from "../controllers/adminImportController.js";
@@ -281,6 +282,7 @@ router.get("/admin/settings/app", showAppSettings);
 router.post("/admin/settings/app", uploadAppAssets, updateWebInfo);
 router.post("/admin/settings/preferences", updatePreferences);
 router.post("/admin/settings/email", updateEmailSettings);
+router.post("/admin/settings/email/test", testEmailSettings);
 router.get("/admin/settings/referrals", showReferralSettings);
 router.post("/admin/settings/referrals", updateReferralSettings);
 router.post("/admin/settings/bonuses", updateOtherBonus);

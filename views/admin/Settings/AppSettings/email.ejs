@@ -42,17 +42,17 @@
                         value="<%= settings.smtp_host %>">
                 </div>
                 <div class="form-group col-md-6 smtp d-none">
-                    <h5 class="">SMPT Port</h5>
+                    <h5 class="">SMTP Port</h5>
                     <input type="text" name="smtp_port" class="form-control   smtpinput"
                         value="<%= settings.smtp_port %>">
                 </div>
                 <div class="form-group col-md-6 smtp d-none">
-                    <h5 class="">SMPT Encryption</h5>
+                    <h5 class="">SMTP Encryption</h5>
                     <input type="text" name="smtp_encrypt" class="form-control   smtpinput"
                         value="<%= settings.smtp_encrypt %>">
                 </div>
                 <div class="form-group col-md-6 smtp d-none">
-                    <h5 class="">SMPT Username</h5>
+                    <h5 class="">SMTP Username</h5>
                     <input type="text" name="smtp_user" class="form-control   smtpinput"
                         value="<%= settings.smtp_user %>">
                 </div>
@@ -111,6 +111,21 @@
                 <div class="form-group col-md-12">
                     <input type="submit" class="px-5 btn btn-primary btn-lg" value="Save">
                 </div>
+            </div>
+        </form>
+    </div>
+    <div class="col-md-12 mt-4">
+        <hr>
+        <h4>Test email delivery</h4>
+        <p class="text-muted">Save the settings above first. Verify checks the saved SMTP connection and credentials. Send test email checks whether the mail server accepts a message.</p>
+        <form action="/admin/settings/email/test" method="post">
+            <div class="form-group px-0">
+                <label for="smtp-test-recipient">Your test email address</label>
+                <input type="email" name="recipient" id="smtp-test-recipient" class="form-control" maxlength="254" placeholder="you@example.com">
+            </div>
+            <div class="d-flex flex-wrap" style="gap:8px">
+                <button type="submit" name="mode" value="verify" formnovalidate class="btn btn-outline-primary">Verify connection</button>
+                <button type="submit" name="mode" value="send" class="btn btn-primary">Send test email</button>
             </div>
         </form>
     </div>

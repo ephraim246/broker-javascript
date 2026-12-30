@@ -1,6 +1,26 @@
 import nodemailer from "nodemailer";
 import { getPool } from "../database/pool.js";
 
+const smtpTimeouts = { connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000 };
+function requireEmailEnabled() {
+  if (String(process.env.EMAIL_ENABLED || "true").trim().toLowerCase() === "false") {
+    throw Object.assign(new Error("Outgoing email is disabled on the server."), { code: "EMAIL_DISABLED" });
+  }
+}
+
+export function mailFailureMessage(error) {
+  switch (error?.code) {
+    case "EMAIL_DISABLED": return "Outgoing email is disabled on the server (EMAIL_ENABLED=false).";
+    case "EMAIL_CONFIG": return "Email is not configured. Check the host, port, encryption, sender and credentials.";
+    case "EAUTH": return "SMTP authentication failed. Check your mailbox username and password.";
+    case "EDNS": case "ENOTFOUND": return "The SMTP hostname could not be resolved.";
+    case "ETIMEDOUT": case "ECONNECTION": case "ESOCKET": case "ECONNREFUSED": return "Could not connect to SMTP. Check the host, port, TLS and VPS outbound mail access.";
+    case "ETLS": return "SMTP TLS negotiation failed. Check the encryption and port.";
+    case "EENVELOPE": case "EMESSAGE": case "EMAIL_REJECTED": return "The mail server rejected the sender, recipient or message.";
+    default: return "Email delivery failed. Check the SMTP settings and server logs.";
+  }
+}
+
 async function createTransporter() {
   let settings = null;
 
@@ -33,10 +53,11 @@ async function createTransporter() {
     const encryption = String(settings.smtp_encrypt || "tls").toLowerCase();
     return {
       transporter: nodemailer.createTransport({
+        ...smtpTimeouts,
         host: settings.smtp_host,
         port,
         secure: encryption === "ssl" || port === 465,
-        requireTLS: encryption === "tls",
+        requireTLS: !(encryption === "ssl" || port === 465),
         auth: {
           user: settings.smtp_user,
           pass: settings.smtp_password
@@ -50,9 +71,11 @@ async function createTransporter() {
     const port = Number(process.env.SMTP_PORT || 587);
     return {
       transporter: nodemailer.createTransport({
+        ...smtpTimeouts,
         host: process.env.SMTP_HOST,
         port,
         secure: String(process.env.SMTP_SECURE || "false") === "true" || port === 465,
+        requireTLS: !(String(process.env.SMTP_SECURE || "false") === "true" || port === 465),
         auth: {
           user: process.env.SMTP_USER,
           pass: process.env.SMTP_PASS
@@ -64,15 +87,36 @@ async function createTransporter() {
     };
   }
 
-  throw new Error("Email delivery is not configured. Configure SMTP in Admin > Email Settings or set SMTP environment variables.");
+  throw Object.assign(new Error("Email delivery is not configured."), { code: "EMAIL_CONFIG" });
 }
 
 async function deliver(message) {
-  if (String(process.env.EMAIL_ENABLED || "true").toLowerCase() === "false") {
-    return { accepted: [], rejected: [], skipped: true };
-  }
+  requireEmailEnabled();
   const config = await createTransporter();
-  return config.transporter.sendMail({ from: config.from, ...message });
+  try {
+    if (!config.from) throw Object.assign(new Error("Sender not configured."), { code: "EMAIL_CONFIG" });
+    const info = await config.transporter.sendMail({ from: config.from, ...message });
+    if ((Array.isArray(info.accepted) && info.accepted.length === 0) || info.rejected?.length) {
+      throw Object.assign(new Error("The mail server did not accept the recipient."), { code: "EMAIL_REJECTED" });
+    }
+    return info;
+  } finally {
+    config.transporter.close?.();
+  }
+}
+
+export async function verifyEmailTransport() {
+  requireEmailEnabled();
+  const config = await createTransporter();
+  try {
+    if (!config.from || typeof config.transporter.verify !== "function") {
+      throw Object.assign(new Error("SMTP verification requires a configured SMTP transport."), { code: "EMAIL_CONFIG" });
+    }
+    await config.transporter.verify();
+    return true;
+  } finally {
+    config.transporter.close?.();
+  }
 }
 
 function escapeHtml(value) {

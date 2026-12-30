@@ -1,6 +1,6 @@
 import { getPool } from "../database/pool.js";
 import { createHash, randomBytes } from "node:crypto";
-import { sendPasswordResetEmail, sendUserNotificationEmail, sendCustomEmail } from "../services/mailer.js";
+import { sendPasswordResetEmail, sendUserNotificationEmail, sendCustomEmail, mailFailureMessage } from "../services/mailer.js";
 function flash(req, type, message) { req.session.flash = { [type]: message }; }
 function back(req, res, type, message) { flash(req, type, message); return res.redirect("back"); }
 
@@ -204,7 +204,13 @@ export async function sendManagedUserEmail(req, res, next) {
     const [[user]] = await getPool().query("SELECT id, name, email FROM users WHERE id = ? LIMIT 1", [userId]);
     if (!user) return res.status(404).send("User not found.");
     if (!user.email) return back(req, res, "error", "This user does not have an email address.");
-    await sendUserNotificationEmail({ to: user.email, name: user.name || "User", subject, message });
+    try {
+      const result = await sendUserNotificationEmail({ to: user.email, name: user.name || "User", subject, message });
+      if (!result.sent) return back(req, res, "error", "Email was not sent.");
+    } catch (mailError) {
+      console.error("Managed user email failed:", mailError.code || "UNKNOWN");
+      return back(req, res, "error", mailFailureMessage(mailError));
+    }
     const connection = await getPool().getConnection();
     try {
       await connection.beginTransaction();
@@ -224,7 +230,7 @@ export async function sendManagedUserEmail(req, res, next) {
     } finally {
       connection.release();
     }
-    return back(req, res, "success", "Your message was sent successfully!");
+    return back(req, res, "success", "Your email was accepted by the mail server.");
   } catch (error) { return next(error); }
 }
 
