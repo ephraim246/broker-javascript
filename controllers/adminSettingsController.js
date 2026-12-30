@@ -1,18 +1,83 @@
 import { captchaView } from "../services/recaptcha.js";
 import multer from "multer";
-import path from "node:path";
-import fs from "node:fs";
-import { randomBytes } from "node:crypto";
-const settingsUploadDir=path.resolve("public/uploads/photos");
-fs.mkdirSync(settingsUploadDir,{recursive:true});
-const settingsStorage=multer.diskStorage({destination:(_req,_file,cb)=>cb(null,settingsUploadDir),filename:(_req,file,cb)=>cb(null,randomBytes(16).toString("hex")+path.extname(file.originalname).toLowerCase())});
-export const uploadAppAssets=multer({storage:settingsStorage,limits:{fileSize:500*1024},fileFilter:(_req,file,cb)=>{const ok=["image/jpeg","image/png","image/x-icon","image/vnd.microsoft.icon"].includes(file.mimetype);cb(ok?null:new Error("Unsupported image file."),ok)}}).fields([{name:"logo",maxCount:1},{name:"favicon",maxCount:1}]);
+import fs from "node:fs/promises";
+import { sanitizeSiteImage, storeSiteImage } from "../services/siteAssets.js";
 import { getPool } from "../database/pool.js";
+
+const parseAppAssets = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 500 * 1024, files: 2, fields: 24, fieldSize: 65535, parts: 26 }
+}).fields([{name:"logo",maxCount:1},{name:"favicon",maxCount:1}]);
+
+export function uploadAppAssets(req, res, next) {
+  return parseAppAssets(req, res, error => {
+    if (!error) return next();
+    req.session.flash = {error: error.code === "LIMIT_FILE_SIZE" ? "Each image must be 500 KB or smaller." : "The settings upload was invalid. Select one image per field."};
+    return res.redirect(303, "/admin/settings/app?tab=info");
+  });
+}
 
 const bool=(v)=>["1","true","yes","on"].includes(String(v).toLowerCase())?1:0;
 function flash(req,type,message){req.session.flash={[type]:message}}
 export async function showAppSettings(req,res,next){try{const [[settings]]=await getPool().query("SELECT * FROM settings WHERE id=1");if(settings)settings.s_currency=settings.s_currency||settings.scurrency||settings.currency;const [[admin]]=await getPool().query("SELECT dashboard_style FROM admins WHERE id=? LIMIT 1",[req.session.adminId]);const dark=admin?.dashboard_style!=="light";res.render("admin/Settings/AppSettings/show",{title:"Website information settings",emailEnabled:String(process.env.EMAIL_ENABLED||"true").toLowerCase()!=="false",settings:settings||{},timezones:Intl.supportedValuesOf("timeZone"),text:dark?"light":"dark",bg:dark?"dark":"light",errors:[]})}catch(e){next(e)}}
-export async function updateWebInfo(req,res,next){try{const [[current]]=await getPool().query("SELECT * FROM settings WHERE id=1");if(!current)return res.status(404).send("Settings not found");const logo=req.files?.logo?.[0]?.filename? "photos/"+req.files.logo[0].filename:current.logo;const favicon=req.files?.favicon?.[0]?.filename?"photos/"+req.files.favicon[0].filename:current.favicon;const fields=["newupdate","site_name","description","keywords","timezone","site_title","install_type","merchant_key","tawk_to","site_address","welcome_message","whatsapp","twak","tido","trading_winrate","usertheme"];const values=fields.map(k=>k==="tawk_to"?String(req.body[k]||"").replace(/<[^>]*>/g,""):req.body[k]??null);await getPool().query("UPDATE settings SET "+fields.map(k=>k+"=?").join(",")+",logo=?,favicon=?,updated_at=NOW() WHERE id=1",[...values,logo,favicon]);if(req.body.purchase_code!==undefined)await getPool().query("UPDATE settings_conts SET purchase_code=? WHERE id=1",[req.body.purchase_code]);flash(req,"success","Website settings saved.");res.redirect("back")}catch(e){next(e)}}
+export async function updateWebInfo(req, res, next) {
+  const finish = (type, message) => {
+    flash(req, type, message);
+    return res.redirect(303, "/admin/settings/app?tab=info");
+  };
+  const created = [];
+  let committed = false;
+  try {
+    const [[current]] = await getPool().query("SELECT * FROM settings WHERE id=1");
+    if (!current) return res.status(404).send("Settings not found");
+    // Only fields actually present on this form may be changed. Missing fields
+    // (including credentials and settings managed by other tabs) are preserved.
+    const lengths = {newupdate:191,site_name:191,description:65535,keywords:191,timezone:191,site_title:191,install_type:20,site_address:191,welcome_message:65535,whatsapp:255,twak:24,tido:255};
+    const fields = [], values = [];
+    for (const [name, max] of Object.entries(lengths)) {
+      if (!Object.hasOwn(req.body, name)) continue;
+      if (typeof req.body[name] !== "string" || Buffer.byteLength(req.body[name], "utf8") > max) {
+        return finish("error", "Invalid or too long value for " + name.replaceAll("_", " ") + ".");
+      }
+      const value = req.body[name].trim();
+      if (["site_name", "site_title", "site_address"].includes(name) && !value) return finish("error", "Website name, title and URL are required.");
+      if (name === "site_address") {
+        try {
+          const url = new URL(value);
+          if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) throw new Error();
+        } catch { return finish("error", "Enter a valid website URL beginning with https:// or http://."); }
+      }
+      fields.push(name); values.push(value);
+    }
+    // Preserve the existing value when the optional numeric field is empty.
+    if (req.body.trading_winrate !== undefined && req.body.trading_winrate !== "") {
+      if (typeof req.body.trading_winrate !== "string" || !/^\d{1,3}$/.test(req.body.trading_winrate) || Number(req.body.trading_winrate) < 1 || Number(req.body.trading_winrate) > 100) {
+        return finish("error", "Trading win rate must be a whole percentage between 1 and 100.");
+      }
+      fields.push("trading_winrate"); values.push(Number(req.body.trading_winrate));
+    }
+    // Validate both images in memory before writing either one to public disk.
+    const sanitized = [];
+    for (const kind of ["logo", "favicon"]) {
+      const uploaded = req.files?.[kind]?.[0];
+      if (!uploaded) continue;
+      try { sanitized.push([kind, await sanitizeSiteImage(uploaded.buffer, kind)]); }
+      catch (error) { return finish("error", (kind === "logo" ? "Logo: " : "Favicon: ") + error.message); }
+    }
+    for (const [kind, image] of sanitized) {
+      const stored = await storeSiteImage(image, kind);
+      created.push(stored.fullPath);
+      fields.push(kind); values.push(stored.stored);
+    }
+    if (fields.length) await getPool().query("UPDATE settings SET " + fields.map(k=>k+"=?").join(",") + ",updated_at=NOW() WHERE id=1", values);
+    committed = true;
+    return finish("success", "Website settings saved.");
+  } catch (error) {
+    if (!committed) await Promise.allSettled(created.map(file=>fs.unlink(file)));
+    console.error("Website settings update failed:", error.code || "UNKNOWN");
+    return finish("error", "Website settings could not be saved. Check file permissions and server logs.");
+  }
+}
 export async function updatePreferences(req,res,next){try{
   if(req.body.captcha==="true"){
     const [[config]]=await getPool().query("SELECT capt_sitekey,capt_secret FROM settings WHERE id=1");

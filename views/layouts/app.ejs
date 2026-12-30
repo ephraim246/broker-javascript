@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title || "Admin" %> | <%= settings?.site_name || "Broker" %></title>
-  <link rel="icon" href="<%= settings?.favicon || "" %>">
+  <link rel="icon" href="<%= settings?.favicon?.startsWith("photos/") ? "/uploads/" + settings.favicon : (settings?.favicon || "") %>">
   <link rel="stylesheet" href="/dash/css/bootstrap.min.css">
   <link rel="stylesheet" href="/dash/css/atlantis.min.css">
   <link rel="stylesheet" href="/dash/css/fonts.min.css">
@@ -318,9 +318,3 @@
 </script>
 </body>
 </html>
-
-
-
-
-
-
