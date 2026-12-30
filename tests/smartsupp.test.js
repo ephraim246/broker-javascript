@@ -44,7 +44,8 @@ test("shared widget uses the official Smartsupp loader once and only with a conf
   const rendered=await ejs.renderFile(path,{smartsuppKey:"abc-123",chatMode:"widget"});
   assert.ok(rendered.includes("_smartsupp.key = 'abc-123'"));
   assert.ok(rendered.includes("window.smartsupp||(function(d)"));
-  assert.ok(rendered.includes("smartsuppchat.com/loader.js?"));
+  assert.ok(rendered.includes("https://www.smartsuppchat.com/loader.js?"));
+  assert.equal(rendered.trim(), "<!-- Smartsupp Live Chat script -->\n<script type=\"text/javascript\">\nvar _smartsupp = _smartsupp || {};\n_smartsupp.key = 'abc-123';\nwindow.smartsupp||(function(d) {\n  var s,c,o=smartsupp=function(){ o._.push(arguments)};o._=[];\n  s=d.getElementsByTagName('script')[0];c=d.createElement('script');\n  c.type='text/javascript';c.charset='utf-8';c.async=true;\n  c.src='https://www.smartsuppchat.com/loader.js?';s.parentNode.insertBefore(c,s);\n})(document);\n</script>\n<noscript>Powered by <a href=\"https://www.smartsupp.com\" target=\"_blank\">Smartsupp</a></noscript>");
   assert.equal(rendered.split("loader.js").length-1,1);
   assert.ok(!rendered.includes("chat:position"));
 });
@@ -53,6 +54,8 @@ test("all customer layouts and standalone account and error pages share one load
   for (const path of ["views/layouts/base.ejs","views/layouts/dasht.ejs","views/auth/account.ejs","views/errors/404.ejs","views/errors/500.ejs","views/errors/status.ejs"]) {
     const view=readFileSync(path,"utf8");
     assert.equal(view.split('include("../partials/smartsupp")').length-1,1,path);
+    assert.ok(view.indexOf('include("../partials/smartsupp")') > view.indexOf("</head>"), path);
+    assert.ok(view.indexOf('include("../partials/smartsupp")') < view.lastIndexOf("</body>"), path);
   }
 });
 
