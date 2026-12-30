@@ -267,7 +267,7 @@ body[data-theme="light"] .panel,body[data-theme="light"] .stat-card{background:#
 #marketQuotes:not([data-state=fresh]) .live-dot{background:var(--muted);box-shadow:none}
 .dash-content>#marketQuotes{display:flex;flex-wrap:wrap;gap:6px 10px;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;font-size:clamp(10px,2.9vw,12px)}
 </style>
-<%- include("../partials/smartsupp", { dashboardChat: true }) %>
+<%- include("../partials/smartsupp") %>
 </head>
 <body data-theme="dark">
 <header class="dash-top">
@@ -464,6 +464,6 @@ body[data-theme="light"] .panel,body[data-theme="light"] .stat-card{background:#
  refresh();setInterval(refresh,60000);document.addEventListener('visibilitychange',refresh);
 })();
 </script>
-<%- include("../partials/smartsupp-support-link") %>
+
 </body>
 </html>
