@@ -85,7 +85,7 @@ export async function verifyWithdrawalOtp(req, res, next) {
     req.session.withdrawalTaskCodeAvailableAt = Date.now() + 60 * 1000;
     return req.session.save((error) => {
       if (error) return next(error);
-      return res.json({ success: true, message: "Email code verified. Please wait five minutes while the security check completes." });
+      return res.json({ success: true, message: "Email code verified. Please wait one minute while the security check completes." });
     });
   } catch (error) { next(error); }
 }

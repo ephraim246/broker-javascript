@@ -82,7 +82,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
   var hiddenOtp = document.getElementById("verifiedOtp");
   var taskInput = document.getElementById("taskCode");
   var finalButton = document.getElementById("finalWithdrawalButton");
-  taskInput.addEventListener("input", function () { taskInput.value = taskInput.value.replace(/\\D/g, "").slice(0, 6); });
+  taskInput.addEventListener("input", function () { taskInput.value = taskInput.value.replace(/\D/g, "").slice(0, 6); });
   var messageBox = document.getElementById("withdrawalStepMessage");
   var otpDigits = Array.prototype.slice.call(document.querySelectorAll(".lw-otp-digit"));
   var lockedFields = Array.prototype.slice.call(form.querySelectorAll("input:not([type=hidden]):not(.lw-otp-digit), textarea, select")).filter(function (field) { return field.id !== "taskCode"; });
