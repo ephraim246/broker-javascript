@@ -55,11 +55,12 @@ test("multipart settings POST persists sanitized logo, keeps unrelated settings,
   await new Promise(resolve=>server.once("listening",resolve));
   t.after(()=>new Promise(resolve=>server.close(resolve)));
   const endpoint="http://127.0.0.1:"+server.address().port+"/admin/settings/app";
-  const post=async (image, filename, mime, name="New name")=>{
+  const post=async (image, filename, mime, name="New name",key)=>{
     session={};
     const form=new FormData();
     form.set("site_name",name);
-    form.set("logo",new Blob([image],{type:mime}),filename);
+    if (image !== undefined) form.set("logo",new Blob([image],{type:mime}),filename);
+    if (key !== undefined) form.set("smartsupp_key",key);
     const response=await fetch(endpoint,{method:"POST",body:form,redirect:"manual"});
     assert.equal(response.status,303);
     assert.equal(response.headers.get("location"),"/admin/settings/app?tab=info");
@@ -81,5 +82,19 @@ test("multipart settings POST persists sanitized logo, keeps unrelated settings,
   assert.equal(updates.length,1);
   fail=true;
   assert.match((await post(valid,"another.png","image/png")).error,/could not be saved/);
+  assert.deepEqual(await fs.readdir("public/uploads/photos"),files);
+  fail=false;
+  assert.match((await post(undefined,undefined,undefined,"New name","chat-key_123")).success,/saved/);
+  assert.match(updates.at(-1)[0],/smartsupp_key=\?/);
+  assert.deepEqual(updates.at(-1)[1],["chat-key_123","New name"]);
+  assert.match((await post(undefined,undefined,undefined,"New name","")).success,/saved/);
+  assert.equal(updates.at(-1)[1][0],null);
+  const count=updates.length;
+  assert.match((await post(undefined,undefined,undefined,"New name","<script>")).error,/Smartsupp chat key/);
+  assert.equal(updates.length,count);
+  const write=t.mock.method(fs,"writeFile",async()=>{throw Object.assign(new Error("Permission denied"),{code:"EACCES"});});
+  assert.match((await post(valid,"permission-test.png","image/png")).error,/logo upload directory is not writable.*EACCES/);
+  write.mock.restore();
+  assert.equal(updates.length,count);
   assert.deepEqual(await fs.readdir("public/uploads/photos"),files);
 });

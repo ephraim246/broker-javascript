@@ -51,7 +51,10 @@ test("admin save route is protected and site fields have associated labels", () 
   const routes = readFileSync("routes/admin.js","utf8");
   assert.ok(routes.indexOf('router.post("/admin/settings/smartsupp", updateSmartsupp)') > routes.indexOf('router.use("/admin", requireAdmin)'));
   const view = readFileSync("views/admin/Settings/AppSettings/webinfo.ejs","utf8");
-  for (const name of ["site_name","site_title","keywords","site_address","description","whatsapp","timezone","logo","favicon"]) {
+  assert.equal((view.match(/<form\b/g)||[]).length,1);
+  assert.doesNotMatch(view,/name="tido"|id="smartsupp-form"/);
+  assert.match(view,/name="smartsupp_key"/);
+  for (const name of ["site_name","site_title","keywords","site_address","description","whatsapp","smartsupp_key","timezone","logo","favicon"]) {
     assert.match(view,new RegExp('for="site-'+name+'"'));
     assert.match(view,new RegExp('id="site-'+name+'"'));
   }

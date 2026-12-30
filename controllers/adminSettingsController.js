@@ -1,3 +1,4 @@
+import { normalizeSmartsuppKey } from "../services/smartsupp.js";
 import { captchaView } from "../services/recaptcha.js";
 import multer from "multer";
 import fs from "node:fs/promises";
@@ -27,6 +28,7 @@ export async function updateWebInfo(req, res, next) {
   };
   const created = [];
   let committed = false;
+  let stage = "read settings";
   try {
     const [[current]] = await getPool().query("SELECT * FROM settings WHERE id=1");
     if (!current) return res.status(404).send("Settings not found");
@@ -34,6 +36,12 @@ export async function updateWebInfo(req, res, next) {
     // (including credentials and settings managed by other tabs) are preserved.
     const lengths = {newupdate:191,site_name:191,description:65535,keywords:191,timezone:191,site_title:191,install_type:20,site_address:191,welcome_message:65535,whatsapp:255,twak:24,tido:255};
     const fields = [], values = [];
+    if (Object.hasOwn(req.body, "smartsupp_key")) {
+      const raw = req.body.smartsupp_key;
+      const key = normalizeSmartsuppKey(raw);
+      if (typeof raw !== "string" || (raw.trim() && !key)) return finish("error", "Enter only your Smartsupp chat key (letters, numbers, underscores or hyphens).");
+      fields.push("smartsupp_key"); values.push(key || null);
+    }
     for (const [name, max] of Object.entries(lengths)) {
       if (!Object.hasOwn(req.body, name)) continue;
       if (typeof req.body[name] !== "string" || Buffer.byteLength(req.body[name], "utf8") > max) {
@@ -65,17 +73,23 @@ export async function updateWebInfo(req, res, next) {
       catch (error) { return finish("error", (kind === "logo" ? "Logo: " : "Favicon: ") + error.message); }
     }
     for (const [kind, image] of sanitized) {
+      stage = "write " + kind;
       const stored = await storeSiteImage(image, kind);
       created.push(stored.fullPath);
       fields.push(kind); values.push(stored.stored);
     }
+    stage = "save settings";
     if (fields.length) await getPool().query("UPDATE settings SET " + fields.map(k=>k+"=?").join(",") + ",updated_at=NOW() WHERE id=1", values);
     committed = true;
     return finish("success", "Website settings saved.");
   } catch (error) {
     if (!committed) await Promise.allSettled(created.map(file=>fs.unlink(file)));
-    console.error("Website settings update failed:", error.code || "UNKNOWN");
-    return finish("error", "Website settings could not be saved. Check file permissions and server logs.");
+    const code = String(error?.code || "UNKNOWN").replace(/[^A-Z0-9_]/g, "").slice(0, 64) || "UNKNOWN";
+    console.error("Website settings update failed:", stage, code);
+    const image = stage.startsWith("write ") ? stage.slice(6) : "";
+    if (image && ["EACCES", "EPERM", "EROFS"].includes(code)) return finish("error", "The " + image + " upload directory is not writable by the application. Check service permissions (" + code + ").");
+    if (image && ["ENOSPC", "EDQUOT"].includes(code)) return finish("error", "The server has insufficient disk space to store the " + image + ".");
+    return finish("error", "Website settings could not be saved (" + stage + ", " + code + "). Check server logs.");
   }
 }
 export async function updatePreferences(req,res,next){try{

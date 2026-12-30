@@ -1,15 +1,5 @@
 <div class="row">
     <div class="col-12">
-        <form method="post" action="/admin/settings/smartsupp" class="border rounded p-3 mb-4" id="smartsupp-form">
-            <h4>Smartsupp live chat</h4>
-            <div class="form-group px-0">
-                <label class="settings-label" for="smartsupp-key">Smartsupp key</label>
-                <input id="smartsupp-key" name="smartsupp_key" type="text" class="form-control" maxlength="128"
-                    pattern="[A-Za-z0-9_\-]+" value="<%= settings.smartsupp_key || '' %>" placeholder="Paste your Smartsupp chat key" autocomplete="off" spellcheck="false">
-                <small>Use the public chat key from your Smartsupp installation code (not an API token). Leave blank and save to disable chat.</small>
-            </div>
-            <button type="submit" class="btn btn-primary">Save live chat</button>
-        </form>
         <form method="post" action="/admin/settings/app" id="appinfoform" enctype="multipart/form-data">
             
             <div class=" form-row">
@@ -54,10 +44,11 @@
                     <input id="site-whatsapp" name="whatsapp" class="form-control " type="text"
                         value="<%= settings.whatsapp %>">
                 </div>
-                 <div class="form-group col-md-6">
-                    <label class="settings-label" for="site-tido">Tidio live chat ID</label>
-                    <input id="site-tido" name="tido" class="form-control " type="text"
-                        value="<%= settings.tido %>">
+                <div class="form-group col-md-6">
+                    <label class="settings-label" for="site-smartsupp_key">Smartsupp key</label>
+                    <input id="site-smartsupp_key" name="smartsupp_key" type="text" class="form-control" maxlength="128"
+                        pattern="[A-Za-z0-9_\-]+" value="<%= settings.smartsupp_key || '' %>" placeholder="Smartsupp chat key" autocomplete="off" spellcheck="false">
+                    <small>Enter the public chat key from Smartsupp. Leave blank to disable live chat.</small>
                 </div>
                 <div class="form-group col-md-6">
                     <label class="settings-label" for="site-twak">Year started</label>
@@ -98,7 +89,7 @@
                     <label class="settings-label" for="site-logo">Logo (Recommended size; max width, 200px and max height
                         100px.)</label>
                     <input id="site-logo" name="logo" class="form-control " type="file" accept="image/png,image/jpeg,image/webp">
-                    <small>PNG, JPEG or WebP, up to 500 KB. The image is safely converted to PNG.</small>
+                    <small>PNG, JPEG or WebP, up to 500 KB. Leave empty to keep your existing image.</small>
                     <% if (settings.logo) { %><div class="text-center border p-2 mt-2 rounded-none">
                         <img src="<%= settings.logo.startsWith('photos/') ? '/uploads/' + settings.logo : settings.logo %>" alt="Current logo"
                             class="w-25 img-fluid" onerror="this.hidden=true">
@@ -108,7 +99,7 @@
                     <label class="settings-label" for="site-favicon">Favicon (Recommended size: max width, 32px and max
                         height 32px.)</label>
                     <input id="site-favicon" name="favicon" class="form-control " type="file" accept="image/png,image/jpeg,image/webp">
-                    <small>PNG, JPEG or WebP, up to 500 KB. The image is safely converted to PNG.</small>
+                    <small>PNG, JPEG or WebP, up to 500 KB. Leave empty to keep your existing image.</small>
                     <% if (settings.favicon) { %><div class="text-center border p-2 mt-2 rounded-none">
                         <img src="<%= settings.favicon.startsWith('photos/') ? '/uploads/' + settings.favicon : settings.favicon %>" alt="Current favicon"
                             class="w-25 img-fluid" onerror="this.hidden=true">
