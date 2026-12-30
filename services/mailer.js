@@ -1,16 +1,12 @@
 import nodemailer from "nodemailer";
 import { getPool } from "../database/pool.js";
+import { isEmailEnabled } from "./emailPreference.js";
 
 const smtpTimeouts = { connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000 };
-function requireEmailEnabled() {
-  if (String(process.env.EMAIL_ENABLED || "true").trim().toLowerCase() === "false") {
-    throw Object.assign(new Error("Outgoing email is disabled on the server."), { code: "EMAIL_DISABLED" });
-  }
-}
-
 export function mailFailureMessage(error) {
   switch (error?.code) {
-    case "EMAIL_DISABLED": return "Outgoing email is disabled on the server (EMAIL_ENABLED=false).";
+    case "EMAIL_DISABLED": return "Outgoing email is disabled. Enable Outgoing email in Settings > Preferences & verification.";
+    case "EMAIL_SETTINGS_UNAVAILABLE": return "Email settings could not be loaded. Check the database connection.";
     case "EMAIL_CONFIG": return "Email is not configured. Check the host, port, encryption, sender and credentials.";
     case "EAUTH": return "SMTP authentication failed. Check your mailbox username and password.";
     case "EDNS": case "ENOTFOUND": return "The SMTP hostname could not be resolved.";
@@ -26,11 +22,15 @@ async function createTransporter() {
 
   try {
     const [[row]] = await getPool().query(
-      "SELECT mail_server, emailfrom, emailfromname, smtp_host, smtp_port, smtp_encrypt, smtp_user, smtp_password FROM settings WHERE id = 1 LIMIT 1"
+      "SELECT email_enabled, mail_server, emailfrom, emailfromname, smtp_host, smtp_port, smtp_encrypt, smtp_user, smtp_password FROM settings WHERE id = 1 LIMIT 1"
     );
     settings = row || null;
   } catch (error) {
-    if (!process.env.SMTP_HOST) throw error;
+    // Never bypass a saved mail-disable preference if the database is unavailable.
+    throw Object.assign(new Error("Email settings unavailable."), { code: "EMAIL_SETTINGS_UNAVAILABLE" });
+  }
+  if (!isEmailEnabled(settings)) {
+    throw Object.assign(new Error("Outgoing email is disabled."), { code: "EMAIL_DISABLED" });
   }
 
   const fromAddress = settings?.emailfrom || process.env.SMTP_FROM || process.env.SMTP_USER;
@@ -91,7 +91,6 @@ async function createTransporter() {
 }
 
 async function deliver(message) {
-  requireEmailEnabled();
   const config = await createTransporter();
   try {
     if (!config.from) throw Object.assign(new Error("Sender not configured."), { code: "EMAIL_CONFIG" });
@@ -106,7 +105,6 @@ async function deliver(message) {
 }
 
 export async function verifyEmailTransport() {
-  requireEmailEnabled();
   const config = await createTransporter();
   try {
     if (!config.from || typeof config.transporter.verify !== "function") {

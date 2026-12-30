@@ -1,0 +1,1 @@
+ALTER TABLE settings ADD COLUMN email_enabled TINYINT(1) DEFAULT NULL;

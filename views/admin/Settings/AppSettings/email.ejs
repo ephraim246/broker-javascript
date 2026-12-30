@@ -2,7 +2,7 @@
     <div class="col-md-12">
         <h4>Configuration</h4>
         <hr>
-        <p role="status"><%= emailEnabled ? "Email sending is enabled. Delivery depends on your provider settings." : "Outgoing email is disabled on the server. You can still save settings." %></p>
+        <p role="status" id="email-delivery-status"><%= emailEnabled ? "Email sending is enabled. Delivery depends on your provider settings." : "Outgoing email is disabled. Turn it on under Preferences & verification." %></p>
     </div>
     <div class="col-md-12">
         <form action="/admin/dashboard/updateemail" method="POST" id="emailform">

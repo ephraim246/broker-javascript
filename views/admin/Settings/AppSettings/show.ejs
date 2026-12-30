@@ -113,6 +113,10 @@
           field.value='';
         }
         status.textContent=result.success;
+        if (typeof result.emailEnabled === 'boolean') {
+          const emailStatus=document.getElementById('email-delivery-status');
+          if(emailStatus) emailStatus.textContent=result.emailEnabled ? 'Email sending is enabled. Delivery depends on your provider settings.' : 'Outgoing email is disabled. Turn it on under Preferences & verification.';
+        }
       }catch{
         status.textContent='Could not confirm the save. Refresh and check your settings.';
       }finally{

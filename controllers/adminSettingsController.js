@@ -1,3 +1,4 @@
+import { isEmailEnabled } from "../services/emailPreference.js";
 import { normalizeSmartsuppKey } from "../services/smartsupp.js";
 import { captchaView } from "../services/recaptcha.js";
 import multer from "multer";
@@ -20,7 +21,7 @@ export function uploadAppAssets(req, res, next) {
 
 const bool=(v)=>["1","true","yes","on"].includes(String(v).toLowerCase())?1:0;
 function flash(req,type,message){req.session.flash={[type]:message}}
-export async function showAppSettings(req,res,next){try{const [[settings]]=await getPool().query("SELECT * FROM settings WHERE id=1");if(settings)settings.s_currency=settings.s_currency||settings.scurrency||settings.currency;const [[admin]]=await getPool().query("SELECT dashboard_style FROM admins WHERE id=? LIMIT 1",[req.session.adminId]);const dark=admin?.dashboard_style!=="light";res.render("admin/Settings/AppSettings/show",{title:"Website information settings",emailEnabled:String(process.env.EMAIL_ENABLED||"true").toLowerCase()!=="false",settings:settings||{},timezones:Intl.supportedValuesOf("timeZone"),text:dark?"light":"dark",bg:dark?"dark":"light",errors:[]})}catch(e){next(e)}}
+export async function showAppSettings(req,res,next){try{const [[settings]]=await getPool().query("SELECT * FROM settings WHERE id=1");if(settings)settings.s_currency=settings.s_currency||settings.scurrency||settings.currency;const [[admin]]=await getPool().query("SELECT dashboard_style FROM admins WHERE id=? LIMIT 1",[req.session.adminId]);const dark=admin?.dashboard_style!=="light";res.render("admin/Settings/AppSettings/show",{title:"Website information settings",emailEnabled:isEmailEnabled(settings),settings:settings||{},timezones:Intl.supportedValuesOf("timeZone"),text:dark?"light":"dark",bg:dark?"dark":"light",errors:[]})}catch(e){next(e)}}
 export async function updateWebInfo(req, res, next) {
   const finish = (type, message) => {
     flash(req, type, message);
@@ -92,12 +93,32 @@ export async function updateWebInfo(req, res, next) {
     return finish("error", "Website settings could not be saved (" + stage + ", " + code + "). Check server logs.");
   }
 }
-export async function updatePreferences(req,res,next){try{
-  if(req.body.captcha==="true"){
-    const [[config]]=await getPool().query("SELECT capt_sitekey,capt_secret FROM settings WHERE id=1");
-    if(!captchaView(config).captchaSiteKey) return res.status(422).json({message:"Save both Google reCAPTCHA keys before enabling verification."});
-  }
-const fields={contact_email:"contact_email",currency:"currency",s_currency:"s_currency",weekend_trade:"weekend_trade",location:"location",trade_mode:"trade_mode",enable_verification:"enail_verify",google_translate:"googlet",enable_kyc:"enable_kyc",enable_kyc_registration:"enable_kyc_registration",captcha:"captcha",enable_with:"withdraw",enable_social_login:"social",enable_annoc:"annouc",redirect_url:"redirect_url",should_cancel_plan:"should_cancel_plan"};const sets=[],values=[];for(const [column,key] of Object.entries(fields)){sets.push(column+"=?");values.push(req.body[key]??null)}sets.push("return_capital=?");values.push(bool(req.body.return_capital));await getPool().query("UPDATE settings SET "+sets.join(",")+",updated_at=NOW() WHERE id=1",values);res.json({status:200,success:"Settings saved successfully."})}catch(e){next(e)}}
+export async function updatePreferences(req,res,next) {
+  try {
+    if (req.body.captcha === "true") {
+      const [[config]]=await getPool().query("SELECT capt_sitekey,capt_secret FROM settings WHERE id=1");
+      if(!captchaView(config).captchaSiteKey) return res.status(422).json({message:"Save both Google reCAPTCHA keys before enabling verification."});
+    }
+    const fields={contact_email:"contact_email",currency:"currency",s_currency:"s_currency",weekend_trade:"weekend_trade",location:"location",trade_mode:"trade_mode",enable_verification:"enail_verify",google_translate:"googlet",enable_kyc:"enable_kyc",enable_kyc_registration:"enable_kyc_registration",captcha:"captcha",enable_with:"withdraw",enable_social_login:"social",enable_annoc:"annouc",redirect_url:"redirect_url",should_cancel_plan:"should_cancel_plan"};
+    const sets=[],values=[];
+    for(const [column,key] of Object.entries(fields)){
+      if (!Object.hasOwn(req.body,key)) continue;
+      if(typeof req.body[key] !== "string") return res.status(422).json({message:"Invalid preference value."});
+      sets.push(column+"=?"); values.push(req.body[key]);
+    }
+    if (Object.hasOwn(req.body,"return_capital")) {
+      sets.push("return_capital=?"); values.push(bool(req.body.return_capital));
+    }
+    let emailEnabled;
+    if (Object.hasOwn(req.body,"email_enabled")) {
+      if (!["true","false"].includes(req.body.email_enabled)) return res.status(422).json({message:"Select On or Off for outgoing email."});
+      emailEnabled=req.body.email_enabled==="true";
+      sets.push("email_enabled=?"); values.push(emailEnabled?1:0);
+    }
+    if(sets.length) await getPool().query("UPDATE settings SET "+sets.join(",")+",updated_at=NOW() WHERE id=1",values);
+    return res.json({status:200,success:"Settings saved successfully.",emailEnabled});
+  } catch(e){next(e)}
+}
 export async function updateEmailSettings(req,res,next){try{const fields={mail_server:"server",emailfrom:"emailfrom",emailfromname:"emailfromname",smtp_host:"smtp_host",smtp_port:"smtp_port",smtp_encrypt:"smtp_encrypt",smtp_user:"smtp_user",smtp_password:"smtp_password",google_id:"google_id",google_secret:"google_secret",google_redirect:"google_redirect",capt_secret:"capt_secret",capt_sitekey:"capt_sitekey"};
   const values=Object.values(fields).map(key=>req.body[key]??null);
   const assignments=Object.keys(fields).map(key=>{
