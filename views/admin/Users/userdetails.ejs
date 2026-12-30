@@ -385,11 +385,36 @@
 <div class="modal-body"><p>Set a six-digit Task Code for <strong><%= user.name %></strong>. Enter your own code or generate one randomly.</p>
 <form method="post" action="/admin/dashboard/users/<%= user.id %>/withdrawal-task-code"><input type="hidden" name="return_user_id" value="<%= user.id %>">
 <div class="form-group"><label for="adminTaskCode">Six-digit Task Code</label><input class="form-control" id="adminTaskCode" name="task_code" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="Enter six digits"></div>
-<button class="btn btn-outline-primary" type="submit" name="code_action" value="generate">Generate random 6-digit code</button>
-<button class="btn btn-primary" type="submit" name="code_action" value="save">Save Task Code</button></form></div></div></div></div>
+<button class="btn btn-outline-primary" id="generateAdminTaskCode" type="button">Generate random 6-digit code</button>
+<button class="btn btn-primary" type="submit" name="code_action" value="save">Save Task Code</button>
+<p class="small text-muted mt-2 mb-0" id="adminTaskCodeStatus" aria-live="polite">Generate fills the input only. Click Save Task Code to store it.</p>
+</form></div></div></div></div>
 
 <!-- User settings -->
 <div class="modal fade" id="userSettingsModal" tabindex="-1" role="dialog"><div class="modal-dialog" role="document"><div class="modal-content">
   <div class="modal-header"><h5 class="modal-title">Tax and withdrawal code settings</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
   <div class="modal-body"><form method="post" action="/admin/dashboard/update-user-fields"><input type="hidden" name="return_user_id" value="<%= user.id %>"><input type="hidden" name="user_id" value="<%= user.id %>"><input type="hidden" name="numberoftrades" value="<%= user.numberoftrades ?? 0 %>"><div class="form-group"><label>Tax type</label><input class="form-control" name="taxtype" value="<%= user.taxtype || '' %>"></div><div class="form-group"><label>Tax amount</label><input class="form-control" type="number" min="0" step="0.01" name="taxamount" value="<%= user.taxamount ?? 0 %>"></div><div class="form-group"><label>Withdrawal code</label><input class="form-control" name="withdrawal_code" value="<%= user.withdrawal_code || '' %>"></div><div class="form-group"><label>User withdrawal code</label><input class="form-control" name="user_withdrawalcode" value="<%= user.user_withdrawalcode || '' %>"></div><button class="btn btn-primary" type="submit">Save settings</button></form></div>
 </div></div></div>
+
+<script>
+(function () {
+  var generateButton = document.getElementById("generateAdminTaskCode");
+  var taskCodeInput = document.getElementById("adminTaskCode");
+  var status = document.getElementById("adminTaskCodeStatus");
+
+  if (!generateButton || !taskCodeInput) return;
+
+  generateButton.addEventListener("click", function () {
+    var values = new Uint32Array(1);
+    window.crypto.getRandomValues(values);
+    var code = String(values[0] % 1000000).padStart(6, "0");
+
+    taskCodeInput.value = code;
+    taskCodeInput.dispatchEvent(new Event("input", { bubbles: true }));
+    taskCodeInput.dispatchEvent(new Event("change", { bubbles: true }));
+
+    if (status) status.textContent = "Code generated. Click Save Task Code to save it for this user.";
+    taskCodeInput.focus();
+  });
+})();
+</script>
