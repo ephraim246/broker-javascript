@@ -1,0 +1,7 @@
+<% if (typeof smartsuppKey !== "undefined" && smartsuppKey && typeof chatMode !== "undefined" && chatMode === "link") { %>
+<style>
+.smartsupp-support-link{position:fixed;bottom:20px;right:16px;z-index:780;color:white!important;background:#167c70;border-radius:24px;padding:12px 16px;font:600 13px/1.4 Arial,sans-serif;text-decoration:none!important;box-shadow:0 3px 12px #0003}
+@media(max-width:900px){.smartsupp-support-link{bottom:calc(85px + env(safe-area-inset-bottom))}}
+</style>
+<a class="smartsupp-support-link" href="/contact" target="_blank" rel="noopener noreferrer">Live chat support ↗</a>
+<% } %>

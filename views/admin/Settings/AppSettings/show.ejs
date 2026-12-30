@@ -1,11 +1,23 @@
 <% layout("layouts/app") -%>
 <%- include("../../topmenu") %>
     <%- include("../../sidebar") %>
-    <div class="main-panel ">
+    <style>
+  .app-settings-card { background: #fff; color: #344054; }
+  .app-settings-card h4, .app-settings-card h5,
+  .app-settings-card label, .app-settings-card small,
+  .app-settings-card .text-light, .app-settings-card .text-dark {
+    color: #344054 !important;
+  }
+  .app-settings-card label.settings-label {
+    display:block; margin-bottom: 6px; font-size: 14px; font-weight: 600;
+  }
+  .app-settings-card small { display:block; margin-top:5px; line-height:1.5; }
+</style>
+<div class="main-panel ">
         <div class="content ">
             <div class="page-inner">
                 <div class="mt-2 mb-3 d-inline">
-                    <h1 class="title1 text-<%= text %> d-inline mr-4">App Settings</h1>
+                    <h1 class="title1 text-dark d-inline mr-4">App Settings</h1>
                 </div>
 
                 <% if (flash?.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
@@ -30,7 +42,7 @@
                             
                             <!--</a>-->
                         </di>
-                        <div class="card p-md-5 p-2 shadow-lg ">
+                        <div class="card p-md-5 p-2 shadow-lg app-settings-card">
                             <ul class="nav nav-pills">
                                 <li class="nav-item">
                                     <a href="#module" class="nav-link " data-toggle="tab">Module</a>

@@ -1,3 +1,4 @@
+import { updateSmartsupp } from "../controllers/adminSmartsuppController.js";
 import { testEmailSettings } from "../controllers/adminMailTestController.js";
 import { verifyUserProfile } from "../controllers/adminProfileVerificationController.js";
 import { Router } from "express";
@@ -280,6 +281,7 @@ router.post("/admin/delete-property/:id", propertyDelete);
 router.post("/admin/dashboard/clearcache", clearApplicationCache);
 router.get("/admin/settings/app", showAppSettings);
 router.post("/admin/settings/app", uploadAppAssets, updateWebInfo);
+router.post("/admin/settings/smartsupp", updateSmartsupp);
 router.post("/admin/settings/preferences", updatePreferences);
 router.post("/admin/settings/email", updateEmailSettings);
 router.post("/admin/settings/email/test", testEmailSettings);
