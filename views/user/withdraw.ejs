@@ -106,11 +106,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
       otpStep.style.display = "block";
       startButton.style.display = "none";
       otpInput.required = true;
-      if (result.localOtp) {
-        showMessage("Local development OTP: " + result.localOtp + " (expires in 10 minutes).", false);
-      } else {
-        showMessage("An OTP has been sent to your registered email. Enter it below.", false);
-      }
+      showMessage(result.message || "A verification code has been sent. Enter it below. The code expires in 5 minutes.", false);
       otpInput.focus();
     } catch (error) {
       showMessage(error.message, true);
