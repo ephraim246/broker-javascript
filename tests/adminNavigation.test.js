@@ -20,3 +20,11 @@ test('admin navigation uses registered pages, existing settings tabs and POST lo
   for(const href of ['/admin/settings/app?tab=email','/admin/settings/app?tab=info','/admin/dashboard/active-loans','/admin/signal-subscribers','/admin/dashboard/mtask','/admin/properties'])assert.ok(links.includes(href));
   assert.match(html,/<form method="post" action="\/adminlogin\/logout"/);
 });
+
+
+test('login as user keeps authenticated POST and opens a new tab',()=>{
+  const view=readFileSync('views/admin/Users/userdetails.ejs','utf8');
+  assert.ok(view.includes('<form method="post" action="/admin/dashboard/switchuser/<%= user.id %>" target="_blank" rel="noopener">'));
+  const routes=readFileSync('routes/admin.js','utf8');
+  assert.ok(routes.indexOf('router.post("/admin/dashboard/switchuser/:id", switchManagedUser)') > routes.indexOf('router.use("/admin", requireAdmin)'));
+});
