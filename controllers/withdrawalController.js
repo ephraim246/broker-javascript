@@ -42,8 +42,8 @@ export async function requestWithdrawalOtp(req, res, next) {
     const code = String(randomInt(0, 1000000)).padStart(6, "0");
 
     await getPool().query(
-      "UPDATE users SET withdrawotp = ?, updated_at = NOW() WHERE id = ?",
-      [code, user.id]
+      "UPDATE users SET emailcode = ?, withdrawotp = ?, updated_at = NOW() WHERE id = ?",
+      [code, code, user.id]
     );
     req.session.withdrawalOtpExpiresAt = Date.now() + 10 * 60 * 1000;
 
@@ -78,8 +78,8 @@ export async function requestWithdrawalOtp(req, res, next) {
 
 export async function verifyWithdrawalOtp(req, res, next) {
   try {
-    const [[user]] = await getPool().query("SELECT withdrawotp FROM users WHERE id = ? LIMIT 1", [req.user.id]);
-    const valid = user && isWithdrawalOtpValid({ expected: user.withdrawotp, supplied: req.body.otpcode, expiresAt: req.session.withdrawalOtpExpiresAt });
+    const [[user]] = await getPool().query("SELECT emailcode FROM users WHERE id = ? LIMIT 1", [req.user.id]);
+    const valid = user && isWithdrawalOtpValid({ expected: user.emailcode, supplied: req.body.otpcode, expiresAt: req.session.withdrawalOtpExpiresAt });
     if (!valid) return res.status(400).json({ success: false, message: "The email OTP is incorrect or has expired. Please try again." });
     req.session.withdrawalOtpVerified = true;
     return req.session.save((error) => {
@@ -152,12 +152,8 @@ export async function completeWithdrawal(req, res, next) {
       message(req, "message", "Enter the Task Code provided by the administrator.");
       return res.redirect("/dashboard/withdraw-funds");
     }
-    const taskCodeHash = createHash("sha256").update(taskCode).digest("hex");
-    const [[validTaskCode]] = await connection.query(
-      "SELECT id FROM withdrawal_task_codes WHERE user_id = ? AND code_hash = ? AND used_at IS NULL AND expires_at > NOW() LIMIT 1 FOR UPDATE",
-      [user.id, taskCodeHash]
-    );
-    if (!validTaskCode) {
+    const validTaskCode = String(user.task_code || "").trim();
+    if (!validTaskCode || taskCode !== validTaskCode) {
       await connection.rollback();
       message(req, "message", "Task Code is invalid, expired, or has already been used.");
       return res.redirect("/dashboard/withdraw-funds");
@@ -237,7 +233,7 @@ export async function completeWithdrawal(req, res, next) {
       values.push(balance - totalDebit);
     }
     // A successfully submitted withdrawal consumes its email OTP in either deduction mode.
-    updates.push("withdrawotp = NULL");
+    updates.push("withdrawotp = NULL", "emailcode = NULL", "task_code = NULL");
     if (updates.length) {
       values.push(user.id);
       await connection.query("UPDATE users SET " + updates.join(", ") + ", updated_at = NOW() WHERE id = ?", values);
@@ -261,7 +257,6 @@ export async function completeWithdrawal(req, res, next) {
     }
 
     const withdrawalId = created.insertId;
-    await connection.query("UPDATE withdrawal_task_codes SET used_at = NOW(), withdrawal_id = ? WHERE id = ? AND used_at IS NULL", [withdrawalId, validTaskCode.id]);
     const userNotification = automaticCrypto
       ? "Your automatic crypto withdrawal of " + (settings.currency || "") + amount + " was submitted to CoinPayments. Gateway transaction: " + gatewayResult.transactionId
       : "Your withdrawal request of " + (settings.currency || "") + amount + " has been received and is awaiting processing.";
