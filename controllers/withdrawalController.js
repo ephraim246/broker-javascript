@@ -45,12 +45,12 @@ export async function requestWithdrawalOtp(req, res, next) {
       "UPDATE users SET emailcode = ?, withdrawotp = ?, updated_at = NOW() WHERE id = ?",
       [code, code, user.id]
     );
-    req.session.withdrawalOtpExpiresAt = Date.now() + 10 * 60 * 1000;
+    req.session.withdrawalOtpExpiresAt = Date.now() + 5 * 60 * 1000;
 
     if (process.env.NODE_ENV !== "production") {
-      req.session.withdrawalLocalOtp = code;
-      console.log("[LOCAL WITHDRAWAL OTP] User ID:", user.id, "| Email:", user.email, "| OTP:", code, "| Expires in: 10 minutes");
-      message(req, "success", "Local testing OTP generated.");
+      delete req.session.withdrawalLocalOtp;
+      console.log("[LOCAL WITHDRAWAL OTP] User ID:", user.id, "| Email:", user.email, "| OTP:", code, "| Expires in: 5 minutes");
+      message(req, "success", "A withdrawal verification code has been generated. Check the server terminal in local development.");
     } else {
       await sendUserNotificationEmail({
         to: user.email,
@@ -63,7 +63,7 @@ export async function requestWithdrawalOtp(req, res, next) {
     return req.session.save((sessionError) => {
       if (sessionError) return next(sessionError);
       if (req.get("accept")?.includes("application/json")) {
-        return res.json({ success: true, message: "The OTP has been sent to your registered email address.", localOtp: process.env.NODE_ENV !== "production" ? code : undefined });
+        return res.json({ success: true, message: process.env.NODE_ENV !== "production" ? "A verification code has been generated. Check the server terminal." : "The OTP has been sent to your registered email address." });
       }
       return res.redirect("/dashboard/withdraw-funds");
     });
@@ -137,7 +137,7 @@ export async function completeWithdrawal(req, res, next) {
       return res.redirect("/dashboard/withdraw-funds");
     }
     if (!req.session.withdrawalOtpVerified || !isWithdrawalOtpValid({
-      expected: user.withdrawotp,
+      expected: user.emailcode,
       supplied: req.body.otpcode,
       expiresAt: req.session.withdrawalOtpExpiresAt
     })) {
