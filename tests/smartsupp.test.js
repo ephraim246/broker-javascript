@@ -13,11 +13,11 @@ test("only public installation key characters are accepted", () => {
   }
 });
 
-test("widget loads on public and ordinary customer pages but never on admin or sensitive forms", () => {
-  for (const path of ["/", "/faq", "/contact", "/dashboard", "/dashboard/trade"]) assert.equal(smartsuppMode(path), "widget");
-  for (const path of ["/login", "/register", "/dashboard/deposits", "/dashboard/kyc-form", "/dashboard/manage-account-security", "/plans/payment/1"]) assert.equal(smartsuppMode(path), "link");
+test("widget loads throughout the customer site including impersonation, but not admin console", () => {
+  for (const path of ["/", "/faq", "/contact", "/dashboard", "/dashboard/trade", "/login", "/register", "/dashboard/deposits", "/dashboard/kyc-form", "/dashboard/manage-account-security", "/plans/payment/1", "/new-page"]) assert.equal(smartsuppMode(path), "widget");
   assert.equal(smartsuppMode("/admin/settings/app"), "");
-  assert.equal(smartsuppMode("/dashboard", {adminId: 1}), "");
+  assert.equal(smartsuppMode("/adminlogin/remedy"), "");
+  assert.equal(smartsuppMode("/dashboard", {adminId: 1}), "widget");
 });
 
 test("admin saves and clears the key without changing other settings", async t => {
@@ -36,15 +36,24 @@ test("admin saves and clears the key without changing other settings", async t =
   assert.equal(queries.length,2);
 });
 
-test("shared widget renders only for a configured key and allowed route", async () => {
+test("shared widget uses the official Smartsupp loader once and only with a configured key", async () => {
   const path="views/partials/smartsupp.ejs";
-  for (const locals of [{},{smartsuppKey:"",chatMode:"widget"},{smartsuppKey:"abc-123",chatMode:"link"}]) {
-    assert.doesNotMatch(await ejs.renderFile(path,locals), /loader\.js/);
+  for (const locals of [{},{smartsuppKey:"",chatMode:"widget"},{smartsuppKey:"abc-123",chatMode:""}]) {
+    assert.ok(!(await ejs.renderFile(path,locals)).includes("loader.js"));
   }
-  const rendered=await ejs.renderFile(path,{smartsuppKey:"abc-123",chatMode:"widget",dashboardChat:true});
-  assert.match(rendered,/window\._smartsupp\.key = "abc-123"/);
-  assert.match(rendered,/smartsuppchat\.com\/loader\.js/);
-  assert.match(rendered,/chat:position/);
+  const rendered=await ejs.renderFile(path,{smartsuppKey:"abc-123",chatMode:"widget"});
+  assert.ok(rendered.includes("_smartsupp.key = 'abc-123'"));
+  assert.ok(rendered.includes("window.smartsupp||(function(d)"));
+  assert.ok(rendered.includes("smartsuppchat.com/loader.js?"));
+  assert.equal(rendered.split("loader.js").length-1,1);
+  assert.ok(!rendered.includes("chat:position"));
+});
+
+test("all customer layouts and standalone account and error pages share one loader partial", () => {
+  for (const path of ["views/layouts/base.ejs","views/layouts/dasht.ejs","views/auth/account.ejs","views/errors/404.ejs","views/errors/500.ejs","views/errors/status.ejs"]) {
+    const view=readFileSync(path,"utf8");
+    assert.equal(view.split('include("../partials/smartsupp")').length-1,1,path);
+  }
 });
 
 test("admin save route is protected and site fields have associated labels", () => {
