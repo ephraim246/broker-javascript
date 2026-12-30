@@ -1,5 +1,6 @@
 import { updateSmartsupp } from "../controllers/adminSmartsuppController.js";
 import { testEmailSettings } from "../controllers/adminMailTestController.js";
+import { updateOwnAdminEmail } from "../controllers/adminEmailController.js";
 import { verifyUserProfile } from "../controllers/adminProfileVerificationController.js";
 import { Router } from "express";
 import { importUsers, downloadUsersImportTemplate, uploadUsersImport } from "../controllers/adminImportController.js";
@@ -198,6 +199,7 @@ router.post("/admin/dashboard/saveadmin", saveAdmin);
 router.post("/admin/managers", saveAdmin);
 router.post("/admin/dashboard/adminupdatepass", updateAdminPassword);
 router.post("/admin/profile/password", updateAdminPassword);
+router.post("/admin/profile/email", updateOwnAdminEmail);
 router.post("/admin/dashboard/update-profile", updateAdminProfile);
 router.post("/admin/profile", updateAdminProfile);
 router.post("/admin/profile/style", changeAdminStyle);
