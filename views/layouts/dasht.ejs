@@ -424,6 +424,24 @@ body[data-theme="dark"] .mobile-bottom a[aria-current="page"]{background:#252038
  body.sidebar-is-collapsed .side-link{min-height:44px}
 }
 </style>
+
+<style>
+/* Advanced TradingView embeds only: prevent the default iframe dimensions from shrinking the chart on phones. */
+@media(max-width:900px){
+ .dash-content .tradingview-widget-container:not(.od-market-frame):has(script[src*="embed-widget-advanced-chart"]),
+ .dash-content .tradingview-widget-container:not(.od-market-frame):has(iframe[src*="advanced-chart"]){
+  display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:320px!important;min-height:320px!important;max-height:none!important;overflow:hidden;margin-inline:0!important;
+ }
+ .dash-content .tradingview-widget-container:not(.od-market-frame):has(script[src*="embed-widget-advanced-chart"]) .tradingview-widget-container__widget,
+ .dash-content .tradingview-widget-container:not(.od-market-frame):has(iframe[src*="advanced-chart"]) .tradingview-widget-container__widget,
+ .dash-content .tradingview-widget-container iframe[src*="advanced-chart"]{
+  display:block!important;box-sizing:border-box!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  min-width:0!important;margin:0!important;transform:none!important;zoom:1!important;border:0;
+ }
+ .dash-content .tradingview-widget-container:not(.od-market-frame):has(iframe[src*="advanced-chart"]) iframe{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;transform:none!important;zoom:1!important}
+}
+</style>
 </head>
 <body data-theme="dark">
 <header class="dash-top">
