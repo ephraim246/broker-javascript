@@ -338,6 +338,34 @@ body[data-theme="dark"] .dash-content .ct-stat:hover{transform:none;box-shadow:n
 @media(prefers-reduced-motion:reduce){.sidebar,.ct-btn,.ct-stat{transition:none!important}}
 
 </style>
+<style>
+
+/* Desktop navigation can collapse into an icon rail; the mobile drawer is unchanged. */
+.desktop-sidebar-toggle{display:none}
+@media(min-width:901px){
+ .sidebar{display:flex;flex-direction:column}
+ .sidebar-scroll{flex:1;min-height:0;height:auto}
+ .desktop-sidebar-toggle{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:38px;flex:0 0 auto;width:100%;padding:7px 10px;margin:0 0 4px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:11px;font-weight:650;text-align:right;cursor:pointer}
+ .desktop-sidebar-toggle:hover{background:var(--soft);color:var(--ink)}
+ .desktop-sidebar-toggle:focus-visible{outline:2px solid #92a6ff;outline-offset:-2px}
+ .desktop-sidebar-toggle i{font-size:13px}
+ body.sidebar-is-collapsed .sidebar{width:76px;padding:14px 8px}
+ body.sidebar-is-collapsed .dash-content{margin-left:76px;max-width:calc(100% - 76px)}
+ body.sidebar-is-collapsed .dash-footer{margin-left:76px}
+ body.sidebar-is-collapsed .desktop-sidebar-toggle{justify-content:center;padding:7px 0}
+ body.sidebar-is-collapsed .desktop-sidebar-toggle span{display:none}
+ body.sidebar-is-collapsed .sidebar-scroll{padding-right:0;scrollbar-width:thin}
+ body.sidebar-is-collapsed .sidebar .nav-label{font-size:0;line-height:0;letter-spacing:0;padding:0;margin:10px 8px;border-top:1px solid var(--line)}
+ body.sidebar-is-collapsed .sidebar .nav-label:first-child{margin-top:4px;border-top:0}
+ body.sidebar-is-collapsed .side-link{min-height:42px;padding:8px 0;justify-content:center;gap:0}
+ body.sidebar-is-collapsed .side-link i{flex:0 0 18px;font-size:16px}
+ body.sidebar-is-collapsed .side-link span{display:none}
+ body.sidebar-is-collapsed .sidebar-logout{padding:8px 0 0;margin-top:10px}
+ body.sidebar-is-collapsed .sidebar-logout button{font-size:0;justify-content:center;padding:12px 0;gap:0}
+ body.sidebar-is-collapsed .sidebar-logout button i{font-size:16px}
+}
+
+</style>
 </head>
 <body data-theme="dark">
 <header class="dash-top">
@@ -385,6 +413,7 @@ body[data-theme="dark"] .dash-content .ct-stat:hover{transform:none;box-shadow:n
  </div>
 </header>
 <aside class="sidebar" id="dashboardSidebar" aria-label="Account navigation">
+ <button class="desktop-sidebar-toggle" type="button" id="desktopSidebarToggle" aria-controls="dashboardSidebar" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar"><span>Collapse</span><i class="fas fa-angle-double-left" aria-hidden="true"></i></button>
  <div class="sidebar-scroll">
   <div class="nav-label">OVERVIEW</div>
   <a class="side-link <%= currentPath === '/dashboard' ? 'active' : '' %>" href="/dashboard"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
@@ -495,6 +524,33 @@ body[data-theme="dark"] .dash-content .ct-stat:hover{transform:none;box-shadow:n
  applyTheme(theme);
  if(button){button.addEventListener("click",function(){theme=theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-theme",theme);}catch(e){}applyTheme(theme);});}
  var sidebar=document.getElementById("dashboardSidebar"),backdrop=document.getElementById("sidebarBackdrop"),toggle=document.getElementById("mobileMenuToggle");
+ var desktopToggle=document.getElementById("desktopSidebarToggle");
+ if(sidebar && desktopToggle){
+  var collapsed=false;
+  try{collapsed=localStorage.getItem("dashboard-sidebar-collapsed")==="true";}catch(e){}
+  function applyDesktopSidebar(){
+   document.body.classList.toggle("sidebar-is-collapsed",collapsed);
+   var label=collapsed?"Expand sidebar":"Collapse sidebar";
+   desktopToggle.setAttribute("aria-expanded",String(!collapsed));
+   desktopToggle.setAttribute("aria-label",label);
+   desktopToggle.title=label;
+   desktopToggle.querySelector("span").textContent=collapsed?"Expand":"Collapse";
+   desktopToggle.querySelector("i").className=collapsed?"fas fa-angle-double-right":"fas fa-angle-double-left";
+  }
+  sidebar.querySelectorAll(".side-link").forEach(function(link){
+   var label=link.querySelector("span:not(.side-badge)");
+   if(label){var name=label.textContent.trim();link.setAttribute("aria-label",name);link.title=name;}
+  });
+  var logout=sidebar.querySelector(".sidebar-logout button");
+  if(logout){logout.setAttribute("aria-label","Sign out");logout.title="Sign out";}
+  desktopToggle.addEventListener("click",function(){
+   collapsed=!collapsed;
+   applyDesktopSidebar();
+   try{localStorage.setItem("dashboard-sidebar-collapsed",String(collapsed));}catch(e){}
+  });
+  applyDesktopSidebar();
+ }
+
  function closeSidebar(){if(sidebar){sidebar.classList.remove("open");}document.body.classList.remove("mobile-sidebar-open");if(toggle){toggle.setAttribute("aria-expanded","false");}}
  if(toggle && sidebar){toggle.addEventListener("click",function(){var open=sidebar.classList.toggle("open");document.body.classList.toggle("mobile-sidebar-open",open);toggle.setAttribute("aria-expanded",String(open));});}
  var quickToggle=document.getElementById("quickTradeToggle"),quickMenu=document.getElementById("quickTradeMenu");
