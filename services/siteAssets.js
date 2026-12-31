@@ -1,4 +1,3 @@
-import sharp from "sharp";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
@@ -20,6 +19,12 @@ export async function sanitizeSiteImage(buffer, kind) {
   }
   const format = imageFormat(buffer);
   if (!format) throw new Error("Upload a valid PNG, JPEG or WebP image. SVG and ICO files are not accepted.");
+  let sharp;
+  try {
+    ({ default: sharp } = await import("sharp"));
+  } catch {
+    throw new Error("Image processing is temporarily unavailable on this server.");
+  }
   try {
     const image = sharp(buffer, { limitInputPixels: MAX_PIXELS, failOn: "warning", sequentialRead: true });
     const metadata = await image.metadata();
