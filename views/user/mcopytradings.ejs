@@ -1,24 +1,31 @@
 <% layout("layouts/dasht") -%>
-<div class="mx-auto max-w-6xl px-4 py-8">
-  <header class="mb-8"><p class="text-sm font-semibold uppercase tracking-wider text-blue-500">Copy trading</p><h1 class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">Available expert traders</h1><p class="mt-2 text-gray-600 dark:text-gray-300">Review each trader's published profile and minimum amount before choosing whether to copy.</p></header>
-  <% if (flash?.error) { %><p class="mb-5 rounded-lg bg-red-100 p-4 text-red-800"><%= flash.error %></p><% } %>
-  <% if (flash?.success) { %><p class="mb-5 rounded-lg bg-emerald-100 p-4 text-emerald-800"><%= flash.success %></p><% } %>
-  <div class="mb-6"><a href="/dashboard/copy-trading-dashboard" class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold dark:border-gray-600 dark:text-white">My copy trading</a></div>
-  <% if (!copytradings || !copytradings.length) { %><p class="rounded-xl border border-dashed border-gray-300 p-10 text-center text-gray-500">No active expert traders are available.</p><% } else { %>
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+<div class="copy-trading-explore">
+  <header class="dash-page-heading">
+    <div><h1>Available expert traders</h1><p>Review each published profile and minimum amount before choosing whether to copy.</p></div>
+    <nav class="dash-pills" aria-label="Copy trading navigation"><a href="/dashboard/buy-copytrading" aria-current="page">Explore Traders</a><a href="/dashboard/copy-trading-dashboard">My Copy Trading</a></nav>
+  </header>
+  <% if (!copytradings || !copytradings.length) { %><p class="panel p-4 text-center muted">No active expert traders are available.</p><% } else { %>
+    <div class="dash-expert-grid">
       <% for (const expert of copytradings) { %>
-        <article class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-          <% if (expert.photo) { %><img src="<%= expert.photo %>" alt="" class="mb-4 h-40 w-full rounded-lg object-cover"><% } %>
-          <h2 class="text-xl font-bold text-gray-900 dark:text-white"><%= expert.name %></h2>
-          <p class="mt-2 text-sm text-gray-600 dark:text-gray-300"><%= expert.description||"Expert trader profile" %></p>
-          <dl class="mt-4 grid grid-cols-2 gap-3 text-sm"><div><dt class="text-gray-500">Rating</dt><dd class="font-semibold text-gray-900 dark:text-white"><%= expert.rating??"—" %> / 5</dd></div><div><dt class="text-gray-500">Win rate</dt><dd class="font-semibold text-gray-900 dark:text-white"><%= expert.win_rate??"—" %>%</dd></div><div><dt class="text-gray-500">Followers</dt><dd class="font-semibold text-gray-900 dark:text-white"><%= expert.followers??0 %></dd></div><div><dt class="text-gray-500">Minimum</dt><dd class="font-semibold text-gray-900 dark:text-white">$<%= Number(expert.price||0).toFixed(2) %></dd></div></dl>
+        <article class="dash-expert">
+          <div class="dash-expert-head">
+            <% if (expert.photo) { %><img src="<%= expert.photo %>" alt="" class="dash-expert-avatar"><% } else { %><span class="dash-expert-avatar" aria-hidden="true"><%= String(expert.name || "?").slice(0,1).toUpperCase() %></span><% } %>
+            <div><h2><%= expert.name %></h2><p><%= expert.description || "Expert trader profile" %></p></div>
+          </div>
+          <dl class="dash-inset">
+            <div><dt>Published rating</dt><dd><%= expert.rating ?? "—" %><% if (expert.rating != null) { %> / 5<% } %></dd></div>
+            <div><dt>Published win rate</dt><dd><%= expert.win_rate ?? "—" %><% if (expert.win_rate != null) { %>%<% } %></dd></div>
+            <div><dt>Followers</dt><dd><%= expert.followers ?? 0 %></dd></div>
+            <div><dt>Minimum</dt><dd>$<%= Number(expert.price || 0).toFixed(2) %></dd></div>
+          </dl>
+          <div class="dash-accent-rule" aria-hidden="true"></div>
           <% if (userCopyTrades.includes(Number(expert.id))) { %><p class="mt-5 rounded-lg bg-emerald-100 p-3 text-center text-sm font-semibold text-emerald-800">Already copying this trader</p><% } else { %>
-            <form action="/dashboard/joincopytrade" method="POST" class="mt-5 space-y-3">
+            <form action="/dashboard/joincopytrade" method="POST" class="dash-expert-form">
               <input type="hidden" name="_csrf" value="<%= csrfToken||'' %>">
               <input type="hidden" name="expert_id" value="<%= expert.id %>">
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">Investment amount</label>
-              <input name="amount" type="number" min="<%= Number(expert.price||1) %>" step="0.01" required placeholder="Minimum $<%= Number(expert.price||0).toFixed(2) %>" class="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-600 dark:text-white">
-              <button class="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700" type="submit">Start copying</button>
+              <label class="form-label mb-0" for="expert-amount-<%= expert.id %>">Investment amount</label>
+              <input id="expert-amount-<%= expert.id %>" name="amount" type="number" min="<%= Number(expert.price||1) %>" step="0.01" required placeholder="Minimum $<%= Number(expert.price||0).toFixed(2) %>" class="form-control">
+              <button class="btn btn-primary w-100" type="submit">Start copying</button>
             </form>
           <% } %>
         </article>

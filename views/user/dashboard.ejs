@@ -83,12 +83,14 @@ body[data-theme="dark"] .od-pill.neutral{background:#26364b;color:#c4d4e8}
 </style>
 <div class="orion-dashboard">
  <section class="od-head">
-  <div><div class="od-eyebrow">Client workspace</div><h1>Account overview</h1><p class="od-sub">Welcome back, <%= displayName %>. Here’s your account at a glance.</p></div>
-  <div class="od-actions d-flex gap-2"><a class="od-btn od-btn-outline" href="/dashboard/buy-plan"><i class="fas fa-award"></i> Explore plans</a><a class="od-btn od-btn-primary" href="/dashboard/deposits"><i class="fas fa-plus"></i> Deposit</a></div>
+  <div><h1>Account overview</h1><p class="od-sub">Welcome back, <%= displayName %>. Here’s your account at a glance.</p></div>
+  <div class="od-actions d-flex flex-wrap gap-2"><nav class="dash-pills" aria-label="Account navigation"><a href="/dashboard" aria-current="page">Overview</a><a href="/dashboard/accounthistory">Activity</a></nav><a class="od-btn od-btn-outline" href="/dashboard/buy-plan"><i class="fas fa-award"></i> Explore plans</a><a class="od-btn od-btn-primary" href="/dashboard/deposits"><i class="fas fa-plus"></i> Deposit</a></div>
  </section>
  <section class="od-summary">
   <div class="od-balance">
-   <div><div class="od-balance-label"><i class="fas fa-wallet me-1"></i> Account balance · <%= currency %></div><div class="od-balance-amount"><%= currency %><%= money((Number(user?.account_bal || 0) + Number(user?.roi || 0) + Number(user?.bonus || 0) + Number(user?.ref_bonus || 0))) %></div><div class="od-balance-note">Your available account balance</div></div>
+   <div><div class="od-balance-label"><i class="fas fa-wallet me-1"></i> Account balance · <%= currency %></div><div class="od-balance-amount"><%= currency %><%= money((Number(user?.account_bal || 0) + Number(user?.roi || 0) + Number(user?.bonus || 0) + Number(user?.ref_bonus || 0))) %></div><div class="od-balance-note">Recorded account total</div></div>
+   <dl class="dash-inset"><div><dt>Main balance</dt><dd><%= currency %><%= money(user?.account_bal) %></dd></div><div><dt>Recorded ROI</dt><dd><%= currency %><%= money(user?.roi) %></dd></div><div><dt>Bonuses</dt><dd><%= currency %><%= money(Number(user?.bonus || 0) + Number(user?.ref_bonus || 0)) %></dd></div></dl>
+   <div class="dash-accent-rule" aria-hidden="true"></div>
    <div class="od-balance-actions"><a class="od-btn od-btn-light" href="/dashboard/deposits"><i class="fas fa-arrow-down"></i> Deposit</a><a class="od-btn od-btn-ghost" href="/dashboard/withdrawals"><i class="fas fa-arrow-up"></i> Withdraw</a></div>
   </div>
   <div class="od-metrics">
@@ -102,8 +104,8 @@ body[data-theme="dark"] .od-pill.neutral{background:#26364b;color:#c4d4e8}
  <section class="od-grid">
   <div class="od-panel od-chart-panel">
    <div class="od-panel-head">
-    <div><h2>Live Trading Chart</h2><p class="od-panel-sub">Interactive real-time market price chart</p>
-    </div><span class="od-preview"><span></span> Live market</span>
+    <div><h2>Live Trading Chart</h2><p class="od-panel-sub">Market prices provided by TradingView</p>
+    </div><span class="od-preview">Market chart</span>
     </div>
     <div class="od-market-scroll">
       <div class="od-market-frame tradingview-widget-container">

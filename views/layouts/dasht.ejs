@@ -267,6 +267,77 @@ body[data-theme="light"] .panel,body[data-theme="light"] .stat-card{background:#
 #marketQuotes:not([data-state=fresh]) .live-dot{background:var(--muted);box-shadow:none}
 .dash-content>#marketQuotes{display:flex;flex-wrap:wrap;gap:6px 10px;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;font-size:clamp(10px,2.9vw,12px)}
 </style>
+<style>
+
+/* Shared customer-dashboard design. Scoped to the authenticated layout. */
+body[data-theme="dark"]{
+ --bg:#0a0d14;--paper:#141923;--ink:#f5f7fb;--muted:#a4adbf;--line:#303849;
+ --soft:#1b2330;--mint:#17332f;--teal:#4adead;--teal-dark:#36c394;
+ --dash-nav:#101520;--dash-primary:#465be7;--dash-accent:linear-gradient(100deg,#9b64ed,#4868f2 56%,#27c7df);
+ --shadow:none
+}
+body[data-theme="dark"] .dash-top,body[data-theme="dark"] .sidebar,body[data-theme="dark"] .dash-footer,body[data-theme="dark"] .mobile-bottom{background:var(--dash-nav);border-color:var(--line)}
+body[data-theme="dark"] .dash-content{background:var(--bg);color:var(--ink)}
+body[data-theme="dark"] .brand-mark{background:#1c2638;border-radius:13px}
+body[data-theme="dark"] .side-link{border-radius:11px;color:#c9d0dd}
+body[data-theme="dark"] .side-link.active{background:#233775;color:#fff;box-shadow:inset 0 0 0 1px #4058a1}
+body[data-theme="dark"] .side-link:hover{background:#1b263b;color:#fff}
+body[data-theme="dark"] .balance-top{background:#151d2a;border-color:#38476c;border-radius:13px}
+body[data-theme="dark"] .notification-dropdown,body[data-theme="dark"] .quick-trade-menu{background:var(--paper);border-color:var(--line);border-radius:16px}
+body[data-theme="dark"] .dash-content :is(.panel,.stat-card,.card,.od-panel,.od-metric,.ct-stat,.ct-panel,.ct-position){background:var(--paper);border-color:var(--line);border-radius:19px;box-shadow:none}
+body[data-theme="dark"] .dash-content .card{--bs-card-bg:var(--paper);--bs-card-border-color:var(--line);--bs-card-border-radius:19px}
+body[data-theme="dark"] .dash-content :is(.card-header,.card-footer){background:var(--paper)!important;border-color:var(--line)!important}
+body[data-theme="dark"] .dash-content :is(.form-control,.form-select){background:var(--soft);color:var(--ink);border-color:var(--line);border-radius:11px;min-height:42px}
+body[data-theme="dark"] .dash-content :is(.form-control,.form-select):focus{border-color:#818cf8;box-shadow:0 0 0 .2rem #6366f12b}
+body[data-theme="dark"] .dash-content :is(.btn-primary,.btn-accent,.od-btn-primary,.od-btn-light){background:linear-gradient(100deg,#6651df,#347ff1);border:1px solid #5366eb;color:#fff;border-radius:11px}
+body[data-theme="dark"] .dash-content :is(.btn-primary,.btn-accent,.od-btn-primary,.od-btn-light):hover{filter:brightness(1.12)}
+body[data-theme="dark"] .dash-content :is(.od-btn-outline,.btn-outline-light,.od-btn-ghost){background:transparent;border-color:#46536c;color:var(--ink);border-radius:11px}
+body[data-theme="dark"] .dash-content .stat-icon,body[data-theme="dark"] .dash-content .od-metric-icon{background:#28354a;color:#bfcaff;border-radius:12px}
+body[data-theme="dark"] .dash-content .od-balance{background:var(--paper);border:1px solid var(--line);border-radius:19px;min-height:0}
+body[data-theme="dark"] .dash-content .od-balance::after{display:none}
+body[data-theme="dark"] .dash-content .od-balance .od-balance-label{color:var(--muted)}
+body[data-theme="dark"] .dash-content .od-balance-amount{font-variant-numeric:tabular-nums}
+.dash-content .dash-inset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:13px 15px;border:1px solid var(--line);background:var(--soft);border-radius:15px;margin:15px 0 12px}
+.dash-inset>div{min-width:0;padding:0 10px;overflow-wrap:anywhere}
+.dash-inset>div:first-child{padding-left:0}
+.dash-inset>div+div{border-left:1px solid var(--line)}
+.dash-inset dt{font-size:10px;letter-spacing:.35px;text-transform:uppercase;color:var(--muted);font-weight:650;margin-bottom:5px}
+.dash-inset dd{color:var(--ink);font-weight:750;font-size:clamp(14px,1.4vw,19px);margin:0;font-variant-numeric:tabular-nums}
+.dash-accent-rule{height:5px;border-radius:99px;background:linear-gradient(100deg,#a76beb,#5269f4 54%,#24c5db);margin:13px 0;flex:none}
+.dash-pills{display:inline-flex;align-items:center;padding:4px;gap:3px;border:1px solid var(--line);border-radius:999px;background:var(--soft);max-width:100%;width:max-content}
+.dash-pills a{padding:9px 16px;font-weight:680;font-size:13px;border-radius:999px;color:var(--muted);white-space:nowrap;text-decoration:none;text-align:center}
+.dash-pills a:hover{color:var(--ink)}
+.dash-pills a[aria-current="page"]{background:#f7f8fc;color:#10141c;box-shadow:0 1px 4px #0002}
+body[data-theme="light"] .dash-pills a[aria-current="page"]{background:#26375c;color:#fff}
+.dash-content .dash-page-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin:0 0 22px}
+.dash-content .dash-page-heading h1{font-size:clamp(24px,3vw,34px);font-weight:800;letter-spacing:-.7px;color:var(--ink);margin:0 0 6px}
+.dash-content .dash-page-heading p{color:var(--muted);margin:0}
+.dash-expert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px;align-items:start}
+.dash-expert{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:19px;min-width:0}
+.dash-expert-head{display:flex;align-items:center;gap:12px;min-width:0}
+.dash-expert-avatar{width:50px;height:50px;object-fit:cover;border-radius:13px;background:var(--soft);flex:none;display:grid;place-items:center;font-weight:750}
+.dash-expert h2{font-size:18px;font-weight:800;margin:0;overflow-wrap:anywhere}
+.dash-expert-head p{color:var(--muted);font-size:13px;margin:3px 0 0;overflow-wrap:anywhere}
+.dash-expert .dash-inset{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:9px}
+.dash-expert .dash-inset>div{border:0;padding:0}
+.dash-expert form{display:grid;gap:8px;margin-top:15px}
+.dash-expert form label{font-size:13px;font-weight:650}
+.dash-expert form button{min-height:44px}
+.dash-content .dash-pills a:focus-visible,.dash-content button:focus-visible,.mobile-bottom a:focus-visible,.side-link:focus-visible{outline:2px solid #92a6ff;outline-offset:2px}
+body[data-theme="dark"] .dash-content .ct-page{background:transparent;color:var(--ink);min-height:0;padding:0}
+body[data-theme="dark"] .dash-content .ct-panel-head{background:var(--soft);border-color:var(--line)}
+body[data-theme="dark"] .dash-content .ct-position{background:var(--paper);border-color:var(--line)}
+body[data-theme="dark"] .dash-content .ct-metric{background:var(--soft);border-color:var(--line);border-radius:11px}
+body[data-theme="dark"] .dash-content .ct-progress{background:var(--soft)}
+body[data-theme="dark"] .dash-content .ct-progress-fill{background:var(--dash-accent)}
+body[data-theme="dark"] .dash-content .ct-stat:hover{transform:none;box-shadow:none}
+@media(max-width:1370px){.dash-top .market-ticker{display:none}}
+@media(min-width:901px){.dash-top{height:70px;padding:0 20px;gap:12px}.sidebar{top:70px;width:245px;padding:14px 12px}.dash-content{margin-left:245px;max-width:calc(100% - 245px);padding:90px 22px 30px}.dash-footer{margin-left:245px;padding:14px 22px}.nav-label{padding-top:16px}.side-link{min-height:36px;padding:8px 10px}.top-right{gap:9px}.brand-copy strong{max-width:180px;overflow:hidden;text-overflow:ellipsis}.balance-top{min-width:130px}}
+@media(max-width:900px){.dash-content{padding-bottom:85px}.dash-footer{padding-bottom:85px}.mobile-bottom{padding-bottom:calc(8px + env(safe-area-inset-bottom))}.mobile-bottom a{min-height:43px;min-width:52px;padding:5px 8px;border-radius:12px}.mobile-bottom a[aria-current="page"]{background:#233775;color:#fff}.brand-copy strong{max-width:140px;overflow:hidden;text-overflow:ellipsis}.dash-content .ct-wrap{padding:0}.dash-content .ct-page{min-height:0}}
+@media(max-width:480px){.dash-inset{padding:11px 9px}.dash-inset>div{padding:0 6px}.dash-inset dt{font-size:9px}.dash-inset dd{font-size:13px}.dash-pills{width:100%}.dash-pills a{flex:1;padding:10px 7px;font-size:12px}.dash-expert{padding:15px}.dash-content .dash-page-heading{align-items:stretch}.dash-content .od-balance-actions .od-btn{flex:1}}
+@media(prefers-reduced-motion:reduce){.sidebar,.ct-btn,.ct-stat{transition:none!important}}
+
+</style>
 </head>
 <body data-theme="dark">
 <header class="dash-top">
@@ -280,7 +351,7 @@ body[data-theme="light"] .panel,body[data-theme="light"] .stat-card{background:#
   </a>
   <span class="top-divider"></span>
   <div class="market-ticker" id="marketQuotes" data-state="waiting">
-  <span class="live-dot"></span><strong>USD</strong>
+  <span class="live-dot"></span><strong>CONNECTING</strong>
   <span>BTC <b>—</b></span><span>ETH <b>—</b></span>
 </div>
 
@@ -325,8 +396,8 @@ body[data-theme="light"] .panel,body[data-theme="light"] .stat-card{background:#
   <a class="side-link" href="/dashboard/accounthistory"><i class="fas fa-chart-area"></i><span>Performance History</span></a>
   <a class="side-link" href="/dashboard/nfts"><i class="far fa-image"></i><span>NFTs</span></a>
   <div class="nav-label">TRADING &amp; MARKETS</div>
-  <a class="side-link" href="/dashboard/trade"><i class="fas fa-chart-line"></i><span>Live Markets</span><span class="side-badge live">Live</span></a>
-  <a class="side-link" href="/dashboard/copy-trading-dashboard"><i class="fas fa-users"></i><span>Copy Trading</span><span class="side-badge pro">Pro</span></a>
+  <a class="side-link" href="/dashboard/trade"><i class="fas fa-chart-line"></i><span>Live Markets</span><span class="side-badge live" id="navQuoteStatus" hidden>Live</span></a>
+  <a class="side-link <%= ['/dashboard/copy-trading-dashboard','/dashboard/buy-copytrading','/dashboard/mcopytradings','/dashboard/copy/experts'].includes(currentPath) ? 'active' : '' %>" href="/dashboard/copy-trading-dashboard"><i class="fas fa-users"></i><span>Copy Trading</span><span class="side-badge pro">Pro</span></a>
   <a class="side-link" href="/dashboard/bot-trading"><i class="fas fa-robot"></i><span>AI Trading Bots</span><span class="side-badge ai">AI</span></a>
   <a class="side-link" href="/dashboard/properties"><i class="fas fa-store"></i><span>Tesla Marketplace</span><span class="side-badge new">New</span></a>
   <a class="side-link" href="/dashboard/signal"><i class="fas fa-bolt"></i><span>Premium Signals</span><span class="side-badge premium">Premium</span></a>
@@ -360,7 +431,7 @@ body[data-theme="light"] .panel,body[data-theme="light"] .stat-card{background:#
 </main>
 <footer class="dash-footer d-flex flex-wrap justify-content-between gap-2"><span>&copy; <%= new Date().getFullYear() %> <%= settings?.site_name || "Broker" %></span><span>Trading involves risk. Only trade with funds you can afford to lose.</span></footer>
 <nav class="mobile-bottom" aria-label="Dashboard navigation">
- <a href="/dashboard"><i class="fas fa-home"></i>Home</a><a href="/dashboard/trade"><i class="fas fa-chart-line"></i>Trade</a><a href="/dashboard/deposits"><i class="fas fa-plus-circle"></i>Deposit</a><a href="/dashboard/accounthistory"><i class="fas fa-list"></i>Activity</a><a href="/dashboard/support"><i class="far fa-life-ring"></i>Support</a>
+ <a href="/dashboard" aria-current="<%= currentPath === '/dashboard' ? 'page' : 'false' %>"><i class="fas fa-home"></i>Home</a><a href="/dashboard/trade" aria-current="<%= currentPath === '/dashboard/trade' ? 'page' : 'false' %>"><i class="fas fa-chart-line"></i>Trade</a><a href="/dashboard/deposits"><i class="fas fa-plus-circle"></i>Deposit</a><a href="/dashboard/accounthistory"><i class="fas fa-list"></i>Activity</a><a href="/dashboard/support"><i class="far fa-life-ring"></i>Support</a>
 </nav>
 <script>
 (function(){
@@ -436,7 +507,7 @@ body[data-theme="light"] .panel,body[data-theme="light"] .stat-card{background:#
 <script>
 (()=>{
  const el=document.getElementById('marketQuotes'), anchor=el.parentNode;
- const small=matchMedia('(max-width:1200px)');
+ const small=matchMedia('(max-width:1370px)');
  function position(){
    if(small.matches)document.querySelector('.dash-content').prepend(el);
    else anchor.append(el);
@@ -444,6 +515,7 @@ body[data-theme="light"] .panel,body[data-theme="light"] .stat-card{background:#
  position();small.addEventListener('change',position);
  const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
  const [btc,eth]=el.querySelectorAll('b');
+ const navQuoteStatus=document.getElementById('navQuoteStatus');
  async function refresh(){
    if(document.hidden)return;
    try{
@@ -452,11 +524,13 @@ body[data-theme="light"] .panel,body[data-theme="light"] .stat-card{background:#
      const data=await r.json();
      if(!(data.btc>0 && data.eth>0))throw new Error();
      el.dataset.state=data.stale?'stale':'fresh';
+     if(navQuoteStatus)navQuoteStatus.hidden=Boolean(data.stale);
      btc.textContent=usd.format(data.btc);eth.textContent=usd.format(data.eth);
      el.querySelector('strong').textContent=data.stale?'DELAYED':'LIVE';
      el.title='Coinbase spot · '+new Date(data.at).toLocaleTimeString();
    }catch{
      btc.textContent=eth.textContent='—';el.dataset.state='offline';
+     if(navQuoteStatus)navQuoteStatus.hidden=true;
      el.querySelector('strong').textContent='OFFLINE';el.title='Prices unavailable';
    }
  }
