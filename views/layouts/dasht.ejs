@@ -366,6 +366,28 @@ body[data-theme="dark"] .dash-content .ct-stat:hover{transform:none;box-shadow:n
 }
 
 </style>
+<style>
+
+/* Market strip: real quote status and change since previous fresh snapshot. */
+#marketQuotes .quote-item{display:inline-flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
+#marketQuotes .quote-symbol{font-size:10px;letter-spacing:.3px;color:var(--muted)}
+#marketQuotes .quote-direction{font-size:10px;font-weight:700}
+#marketQuotes .quote-direction[data-move="up"]{color:#43d9a1}
+#marketQuotes .quote-direction[data-move="down"]{color:#ff8791}
+body[data-theme="light"] #marketQuotes .quote-direction[data-move="up"]{color:#08784e}
+body[data-theme="light"] #marketQuotes .quote-direction[data-move="down"]{color:#b42843}
+#marketQuotes .quote-time{font-size:10px;color:var(--muted)}
+#marketQuotes[data-state="fresh"] .live-dot{box-shadow:0 0 0 3px #20cf8a20}
+@keyframes quote-change{0%{opacity:.45}100%{opacity:1}}
+#marketQuotes .quote-item[data-changed="true"] b{animation:quote-change .65s ease-out}
+.dash-content>#marketQuotes{gap:9px 14px;border-radius:14px;padding:12px 14px;align-items:center}
+.dash-content>#marketQuotes .quote-item{padding:4px 8px;background:var(--soft);border-radius:7px}
+@media(min-width:1501px){.dash-top #marketQuotes .quote-time{display:none}.dash-top #marketQuotes{gap:7px}}
+@media(max-width:1500px){.dash-top .market-ticker{display:none}}
+@media(max-width:480px){.dash-content>#marketQuotes{gap:6px 8px;padding:9px}.dash-content>#marketQuotes .quote-item{padding:3px 6px}.dash-content>#marketQuotes .quote-time{flex-basis:100%;margin-left:14px}}
+@media(prefers-reduced-motion:reduce){#marketQuotes .quote-item[data-changed="true"] b{animation:none}}
+
+</style>
 </head>
 <body data-theme="dark">
 <header class="dash-top">
@@ -380,7 +402,7 @@ body[data-theme="dark"] .dash-content .ct-stat:hover{transform:none;box-shadow:n
   <span class="top-divider"></span>
   <div class="market-ticker" id="marketQuotes" data-state="waiting">
   <span class="live-dot"></span><strong>CONNECTING</strong>
-  <span>BTC <b>—</b></span><span>ETH <b>—</b></span>
+  <span class="quote-item" data-symbol="BTC"><span class="quote-symbol">BTC</span> <b>—</b> <span class="quote-direction" hidden></span></span><span class="quote-item" data-symbol="ETH"><span class="quote-symbol">ETH</span> <b>—</b> <span class="quote-direction" hidden></span></span><span class="quote-time" id="marketQuoteTime"></span>
 </div>
 
  </div>
@@ -563,7 +585,7 @@ body[data-theme="dark"] .dash-content .ct-stat:hover{transform:none;box-shadow:n
 <script>
 (()=>{
  const el=document.getElementById('marketQuotes'), anchor=el.parentNode;
- const small=matchMedia('(max-width:1370px)');
+ const small=matchMedia('(max-width:1500px)');
  function position(){
    if(small.matches)document.querySelector('.dash-content').prepend(el);
    else anchor.append(el);
@@ -571,6 +593,21 @@ body[data-theme="dark"] .dash-content .ct-stat:hover{transform:none;box-shadow:n
  position();small.addEventListener('change',position);
  const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
  const [btc,eth]=el.querySelectorAll('b');
+ const time=document.getElementById('marketQuoteTime');
+ const items=Array.from(el.querySelectorAll('.quote-item'));
+ let lastFresh=null;
+ const showMovement=(item,current,previous)=>{
+   const direction=item.querySelector('.quote-direction');
+   item.dataset.changed='false';
+   direction.hidden=true;direction.textContent='';delete direction.dataset.move;direction.removeAttribute('aria-label');
+   if(!Number.isFinite(previous)||previous===current)return;
+   const up=current>previous;
+   direction.textContent=up?'▲':'▼';direction.dataset.move=up?'up':'down';
+   const label=up?'Price rose since previous fresh quote':'Price fell since previous fresh quote';
+   direction.setAttribute('aria-label',label);direction.title=label;direction.hidden=false;
+   item.dataset.changed='true';
+ };
+ const resetMovement=()=>{items.forEach(item=>showMovement(item,NaN,NaN));lastFresh=null;};
  const navQuoteStatus=document.getElementById('navQuoteStatus');
  async function refresh(){
    if(document.hidden)return;
@@ -578,14 +615,20 @@ body[data-theme="dark"] .dash-content .ct-stat:hover{transform:none;box-shadow:n
      const r=await fetch('/dashboard/market-quotes',{signal:AbortSignal.timeout(8000)});
      if(!r.ok)throw new Error();
      const data=await r.json();
-     if(!(data.btc>0 && data.eth>0))throw new Error();
+     if(!(Number.isFinite(data.btc)&&data.btc>0&&Number.isFinite(data.eth)&&data.eth>0&&Number.isFinite(data.at)&&data.at>0))throw new Error();
      el.dataset.state=data.stale?'stale':'fresh';
      if(navQuoteStatus)navQuoteStatus.hidden=Boolean(data.stale);
      btc.textContent=usd.format(data.btc);eth.textContent=usd.format(data.eth);
+     if(data.stale){resetMovement();}
+     else if(!lastFresh || data.at>lastFresh.at){
+       showMovement(items[0],data.btc,lastFresh?.btc);showMovement(items[1],data.eth,lastFresh?.eth);
+       lastFresh={btc:data.btc,eth:data.eth,at:data.at};
+     }
+     if(time)time.textContent='Updated '+new Date(data.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
      el.querySelector('strong').textContent=data.stale?'DELAYED':'LIVE';
      el.title='Coinbase spot · '+new Date(data.at).toLocaleTimeString();
    }catch{
-     btc.textContent=eth.textContent='—';el.dataset.state='offline';
+     btc.textContent=eth.textContent='—';el.dataset.state='offline';resetMovement();if(time)time.textContent='Quotes unavailable';
      if(navQuoteStatus)navQuoteStatus.hidden=true;
      el.querySelector('strong').textContent='OFFLINE';el.title='Prices unavailable';
    }
