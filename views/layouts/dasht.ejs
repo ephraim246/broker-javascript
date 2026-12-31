@@ -388,6 +388,42 @@ body[data-theme="light"] #marketQuotes .quote-direction[data-move="down"]{color:
 @media(prefers-reduced-motion:reduce){#marketQuotes .quote-item[data-changed="true"] b{animation:none}}
 
 </style>
+
+<style>
+/* Nexus kit: shared surface colors and icon-rail treatment. All existing navigation and controls retained. */
+body[data-theme="dark"]{
+ --bg:#0B0D13;--paper:#131620;--soft:#191D2A;--ink:#F8FAFC;--muted:#94A3B8;
+ --line:#272B38;--dash-nav:#131620;--mint:#183733;--teal:#2DD4BF;--teal-dark:#2DD4BF;
+ --dash-primary:#3B82F6;--dash-accent:linear-gradient(100deg,#A855F7,#3B82F6 56%,#2DD4BF);
+}
+body[data-theme="dark"] :is(.dash-top,.sidebar,.dash-footer,.mobile-bottom){background:var(--dash-nav);border-color:rgba(255,255,255,.07)}
+body[data-theme="dark"] .dash-content :is(.panel,.stat-card,.card,.od-panel,.od-metric,.ct-stat,.ct-panel,.ct-position){
+ background:linear-gradient(145deg,rgba(23,27,38,.92),rgba(16,19,28,.96));border-color:rgba(255,255,255,.07);border-radius:16px;
+ box-shadow:0 10px 30px -10px rgba(0,0,0,.6)
+}
+body[data-theme="dark"] .dash-content .card{--bs-card-border-radius:16px}
+body[data-theme="dark"] .brand-mark{background:#191D2A;border:1px solid #363047;border-radius:12px}
+body[data-theme="dark"] .balance-top{background:#191D2A;border-color:#303446;border-radius:12px}
+body[data-theme="dark"] .profile-avatar{background:#23433e;color:#9cecdc;border:1px solid #2dd4bf40}
+body[data-theme="dark"] .side-link{position:relative;border-radius:9px;color:#b9c4d3}
+body[data-theme="dark"] .side-link i{color:#94A3B8}
+body[data-theme="dark"] .side-link:hover{background:#191D2A;color:#F8FAFC}
+body[data-theme="dark"] .side-link.active{background:#252038;color:#F8FAFC;box-shadow:inset 3px 0 0 #A855F7}
+body[data-theme="dark"] .side-link.active i{color:#2DD4BF}
+body[data-theme="dark"] .desktop-sidebar-toggle:hover{background:#191D2A;color:#2DD4BF}
+body[data-theme="dark"] .nav-label{color:#94A3B8}
+body[data-theme="dark"] .dash-pills{background:#191D2A;border-color:rgba(255,255,255,.07);padding:4px}
+body[data-theme="dark"] .dash-pills a[aria-current="page"]{background:#F8FAFC;color:#131620}
+body[data-theme="dark"] .dash-content :is(.form-control,.form-select){background:#191D2A;border-color:#303446}
+body[data-theme="dark"] .dash-content :is(.form-control,.form-select):focus{border-color:#A855F7;box-shadow:0 0 0 .2rem #a855f724}
+body[data-theme="dark"] .mobile-bottom a[aria-current="page"]{background:#252038;color:#2DD4BF}
+@media(min-width:901px){
+ body.sidebar-is-collapsed .sidebar{width:68px;padding:14px 7px}
+ body.sidebar-is-collapsed .dash-content{margin-left:68px;max-width:calc(100% - 68px)}
+ body.sidebar-is-collapsed .dash-footer{margin-left:68px}
+ body.sidebar-is-collapsed .side-link{min-height:44px}
+}
+</style>
 </head>
 <body data-theme="dark">
 <header class="dash-top">
@@ -407,7 +443,7 @@ body[data-theme="light"] #marketQuotes .quote-direction[data-move="down"]{color:
 
  </div>
  <div class="top-right">
-  <div class="balance-top"><span class="top-muted">ACCOUNT BALANCE</span><strong><%= user?.currency || settings?.currency || "$" %><%= (Number(user?.account_bal || 0) + Number(user?.roi || 0) + Number(user?.bonus || 0) + Number(user?.ref_bonus || 0)).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) %></strong></div>
+  <div class="balance-top"><span class="top-muted" title="Recorded main balance, ROI and bonuses; not necessarily withdrawable">RECORDED TOTAL</span><strong><%= user?.currency || settings?.currency || "$" %><%= (Number(user?.account_bal || 0) + Number(user?.roi || 0) + Number(user?.bonus || 0) + Number(user?.ref_bonus || 0)).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) %></strong></div>
   <div class="quick-trade-wrap">
    <button type="button" class="quick-trade-toggle" id="quickTradeToggle" aria-expanded="false"><i class="fas fa-bolt"></i><span>Quick Trade</span><i class="fas fa-chevron-down"></i></button>
    <div class="quick-trade-menu" id="quickTradeMenu">
@@ -559,7 +595,10 @@ body[data-theme="light"] #marketQuotes .quote-direction[data-move="down"]{color:
    desktopToggle.querySelector("span").textContent=collapsed?"Expand":"Collapse";
    desktopToggle.querySelector("i").className=collapsed?"fas fa-angle-double-right":"fas fa-angle-double-left";
   }
+  var activeLink=sidebar.querySelector(".side-link.active");
   sidebar.querySelectorAll(".side-link").forEach(function(link){
+   if(!activeLink && link.getAttribute("href")===window.location.pathname){link.classList.add("active");activeLink=link;}
+   if(link.classList.contains("active")) link.setAttribute("aria-current","page");
    var label=link.querySelector("span:not(.side-badge)");
    if(label){var name=label.textContent.trim();link.setAttribute("aria-label",name);link.title=name;}
   });

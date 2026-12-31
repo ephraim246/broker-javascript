@@ -5,6 +5,33 @@ const currency = user?.currency || settings?.currency || "$";
 const history = Array.isArray(t_history) ? t_history : [];
 const displayName = user?.name || user?.username || "User";
 const referralLink = user?.ref_link || "";
+
+const finiteRecord = value => { const n = Number(value ?? 0); return Number.isFinite(n) ? n : 0; };
+const recordedTotal = finiteRecord(user?.account_bal) + finiteRecord(user?.roi) + finiteRecord(user?.bonus) + finiteRecord(user?.ref_bonus);
+const recordedBonuses = finiteRecord(user?.bonus) + finiteRecord(user?.ref_bonus);
+const nowUTC = new Date();
+const dayStart = Date.UTC(nowUTC.getUTCFullYear(), nowUTC.getUTCMonth(), nowUTC.getUTCDate());
+const dayMs = 86400000;
+const firstDay = dayStart - 6 * dayMs;
+const dateKeys = Array.from({length:7}, (_,i) => firstDay + i*dayMs);
+const dayLabels = dateKeys.map(t => new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"UTC"}).format(t));
+const recordCounts = Array(7).fill(0);
+let earlierRecords = 0, undatedRecords = 0, otherDatedRecords = 0;
+for (const record of history) {
+ const at = record?.created_at ? new Date(record.created_at).getTime() : NaN;
+ if (!Number.isFinite(at)) { undatedRecords++; continue; }
+ if (at < firstDay) { earlierRecords++; continue; }
+ const idx = Math.floor((at - firstDay) / dayMs);
+ if (idx >= 0 && idx < 7) recordCounts[idx]++;
+ else otherDatedRecords++;
+}
+const recentRecords = recordCounts.reduce((a,b)=>a+b,0);
+const remainingRecords = earlierRecords + otherDatedRecords;
+const recordTotal = history.length;
+const recentEnd = recordTotal ? recentRecords / recordTotal * 100 : 0;
+const datedEnd = recordTotal ? (recentRecords+remainingRecords)/recordTotal*100 : 0;
+const maxRecordCount = Math.max(1,...recordCounts);
+const ring = recordTotal ? "conic-gradient(#2DD4BF 0% "+recentEnd+"%, #A855F7 "+recentEnd+"% "+datedEnd+"%, #64748B "+datedEnd+"% 100%)" : "var(--bg-surface-hover)";
 %>
 <style>
 .orion-dashboard{--od-line:var(--line);--od-muted:var(--muted);color:var(--ink)}
@@ -131,25 +158,427 @@ body[data-theme="light"] .orion-dashboard .od-balance .od-btn-light{color:#fff;b
 @container(max-width:820px){.orion-dashboard .od-summary,.orion-dashboard .od-summary+.od-grid{grid-template-columns:1fr}.orion-dashboard .od-summary .od-market-scroll{height:340px;height:clamp(290px,48svh,390px)}}
 @container(max-width:600px){.orion-dashboard .od-summary .od-chart-panel{padding:13px}.orion-dashboard .od-balance .dash-inset{margin-top:12px}.orion-dashboard .od-balance-actions{margin-top:10px}}
 
+/* Nexus component kit, scoped to this dashboard to avoid global CSS collisions. */
+.nexus-dashboard {
+  --bg-obsidian: #0B0D13;
+  --bg-surface: #131620;
+  --bg-surface-hover: #191D2A;
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --neon-cyan: #2DD4BF;
+  --neon-purple: #A855F7;
+  --neon-pink: #EC4899;
+  --neon-yellow: #FACC15;
+  --neon-emerald: #34D399;
+  --neon-blue: #3B82F6;
+
+ display:flex;flex-direction:column;gap:16px;container-type:inline-size;color:var(--ink);min-width:0}
+.nexus-dashboard .bento-card {
+  background: linear-gradient(145deg, rgba(23, 27, 38, 0.92) 0%, rgba(16, 19, 28, 0.96) 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+}
+.nexus-dashboard .top-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.nexus-dashboard .greeting-title {
+  font-size: 18px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nexus-dashboard .dot-accent {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--neon-yellow);
+}
+.nexus-dashboard .greeting-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+.nexus-dashboard .pill-tabs {
+  display: flex;
+  align-items: center;
+  background-color: var(--bg-surface);
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  gap: 2px;
+}
+.nexus-dashboard .pill-tab {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.nexus-dashboard .pill-tab:hover {
+  color: var(--text-primary);
+}
+.nexus-dashboard .pill-tab.active {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.nexus-dashboard .header-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nexus-dashboard .kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.nexus-dashboard .kpi-card {
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.nexus-dashboard .kpi-glow {
+  position: absolute;
+  right: -24px;
+  top: -24px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  filter: blur(28px);
+  opacity: 0.22;
+  pointer-events: none;
+}
+.nexus-dashboard .kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.nexus-dashboard .kpi-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nexus-dashboard .kpi-icon-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+}
+.nexus-dashboard .delta-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.nexus-dashboard .kpi-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.nexus-dashboard .kpi-value {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.nexus-dashboard .bento-mid-grid {
+  display: grid;
+  grid-template-columns: 6fr 3fr 3fr;
+  gap: 16px;
+}
+.nexus-dashboard .widget-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.nexus-dashboard .widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.nexus-dashboard .widget-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.nexus-dashboard .legend-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.nexus-dashboard .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nexus-dashboard .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.nexus-dashboard .wave-wrap {
+  position: relative;
+  height: 185px;
+  width: 100%;
+}
+.nexus-dashboard .chart-tooltip {
+  position: absolute;
+  left: 58%;
+  top: 10px;
+  transform: translateX(-50%);
+  background-color: rgba(30, 41, 59, 0.92);
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+.nexus-dashboard .x-axis-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-muted);
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+.nexus-dashboard .bars-wrap {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+  height: 170px;
+  align-items: end;
+  padding-top: 12px;
+}
+.nexus-dashboard .bar-track {
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.04);
+  border-radius: 999px;
+  display: flex;
+  align-items: flex-end;
+  padding: 2px;
+}
+.nexus-dashboard .bar-fill {
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--neon-cyan), var(--neon-purple));
+}
+.nexus-dashboard .bar-fill.peak {
+  box-shadow: 0 0 14px rgba(45, 212, 191, 0.45);
+}
+.nexus-dashboard .bars-labels {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+  text-align: center;
+  font-size: 10px;
+  color: var(--text-muted);
+  padding-top: 8px;
+}
+.nexus-dashboard .gauge-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 0;
+}
+.nexus-dashboard .gauge-center {
+  position: absolute;
+  bottom: 8px;
+  text-align: center;
+}
+.nexus-dashboard .gauge-percent {
+  font-size: 24px;
+  font-weight: 700;
+}
+.nexus-dashboard .gauge-status {
+  font-size: 11px;
+  color: var(--neon-cyan);
+  font-weight: 500;
+}
+.nexus-dashboard .gauge-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+.nexus-dashboard .gauge-meta-label {
+  display: block;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.nexus-dashboard .gauge-meta-val {
+  font-weight: 600;
+}
+.nexus-dashboard .bento-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.nexus-dashboard .donut-card {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.nexus-dashboard .donut-box {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nexus-dashboard .donut-center-text {
+  position: absolute;
+  text-align: center;
+}
+.nexus-dashboard .donut-legend {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12px;
+}
+.nexus-dashboard .donut-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #CBD5E1;
+}
+.nexus-dashboard .ring-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.nexus-dashboard .bento-card{min-width:0}
+.nexus-dashboard .greeting-title{font-size:clamp(20px,2.4vw,28px);letter-spacing:-.6px;margin:0;flex-wrap:wrap;color:var(--text-primary)}
+.nexus-dashboard .greeting-sub{margin:4px 0 0}
+.nexus-dashboard .pill-tabs{width:max-content;max-width:100%;flex-wrap:wrap}
+.nexus-dashboard .pill-tab{display:block;text-decoration:none;white-space:nowrap}
+.nexus-dashboard .pill-tab.active{background:#f8fafc;color:#131620}
+.nexus-dashboard .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.nexus-dashboard .kpi-card{padding:17px;min-height:112px}
+.nexus-dashboard .kpi-label{color:var(--text-secondary);font-weight:600}
+.nexus-dashboard .kpi-top{margin-bottom:13px}
+.nexus-dashboard .kpi-icon-circle{flex:none}
+.nexus-dashboard .kpi-value{font-size:clamp(17px,2.1cqi,24px);overflow-wrap:anywhere;color:var(--text-primary)}
+.nexus-dashboard .kpi-bottom{display:block}
+.nexus-dashboard .kpi-note{font-size:11px;color:var(--text-secondary);margin:5px 0 0}
+.nexus-dashboard .bento-mid-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:13px;align-items:stretch}
+.nexus-dashboard .bento-bottom-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px}
+.nexus-dashboard .widget-card{padding:17px;justify-content:flex-start}
+.nexus-dashboard .widget-header{gap:12px;margin-bottom:13px;flex-wrap:wrap}
+.nexus-dashboard .widget-title{font-size:15px;color:var(--text-primary);margin:0;font-weight:650}
+.nexus-dashboard .widget-sub{font-size:11px;margin:4px 0 0;color:var(--text-secondary)}
+.nexus-dashboard .market-widget{min-height:0}
+.nexus-dashboard .od-market-scroll{height:clamp(280px,43svh,450px);min-height:280px;flex:none;border-radius:12px;overflow:hidden}
+.nexus-dashboard .bars-wrap{height:145px;gap:8px}
+.nexus-dashboard .bar-track{position:relative;overflow:hidden}
+.nexus-dashboard .bar-fill{min-height:0}
+.nexus-dashboard .bars-labels{gap:8px;color:var(--text-secondary)}
+.nexus-dashboard .bar-number{font-size:10px;color:var(--text-secondary);display:block}
+.nexus-dashboard .donut-card{padding:17px;gap:18px;align-items:center}
+.nexus-dashboard .donut-box{border-radius:50%;position:relative;width:112px;height:112px;isolation:isolate}
+.nexus-dashboard .donut-box::after{content:"";position:absolute;inset:14px;background:var(--bg-surface);border-radius:50%;z-index:0}
+.nexus-dashboard .donut-center-text{z-index:1;line-height:1.3;font-size:12px;color:var(--text-secondary)}
+.nexus-dashboard .donut-center-text strong{display:block;font-size:22px;color:var(--text-primary)}
+.nexus-dashboard .donut-legend{min-width:0}
+.nexus-dashboard .donut-row{gap:10px}
+.nexus-dashboard .donut-row strong{font-variant-numeric:tabular-nums}
+.nexus-dashboard .empty-records{font-size:12px;color:var(--text-secondary);margin:8px 0}
+.nexus-dashboard .account-amount{font-size:clamp(24px,3.1cqi,34px);font-weight:750;line-height:1.2;overflow-wrap:anywhere}
+.nexus-dashboard .account-note{font-size:11px;color:var(--text-secondary);margin:5px 0 8px}
+.nexus-dashboard .summary-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nexus-dashboard .summary-values>div{padding:10px;border-radius:10px;background:var(--bg-surface);min-width:0}
+.nexus-dashboard .summary-values dt{font-size:10px;color:var(--text-secondary);margin-bottom:4px}
+.nexus-dashboard .summary-values dd{font-size:13px;font-weight:650;overflow-wrap:anywhere;margin:0}
+.nexus-dashboard .summary-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px}
+.nexus-dashboard .summary-actions a{min-height:40px;text-decoration:none}
+.nexus-dashboard .od-grid{margin:0;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:13px}
+.nexus-dashboard .od-panel.bento-card{padding:17px}
+.nexus-dashboard .od-panel h2{font-size:15px}
+.nexus-dashboard .od-panel .od-panel-head{margin-bottom:12px}
+body[data-theme="light"] .nexus-dashboard{--bg-obsidian:#eef2f7;--bg-surface:#f1f4f8;--bg-surface-hover:#e7edf5;--border-subtle:#dce3ec;--text-primary:#14253a;--text-secondary:#52647a;--text-muted:#64748b}
+body[data-theme="light"] .nexus-dashboard .bento-card{background:#fff;box-shadow:none}
+body[data-theme="light"] .nexus-dashboard .kpi-glow{opacity:.12}
+body[data-theme="light"] .nexus-dashboard .bar-track{background:#e7edf5}
+body[data-theme="light"] .nexus-dashboard .donut-row{color:var(--text-primary)}
+body[data-theme="light"] .nexus-dashboard .pill-tab.active{background:#283650;color:#fff}
+@container(max-width:950px){.nexus-dashboard .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:820px){.nexus-dashboard .bento-mid-grid,.nexus-dashboard .bento-bottom-grid,.nexus-dashboard .od-grid{grid-template-columns:1fr}.nexus-dashboard .kpi-card{min-height:100px}}
+@container(max-width:420px){.nexus-dashboard .kpi-card{padding:13px}.nexus-dashboard .kpi-label{font-size:11px;gap:5px}.nexus-dashboard .kpi-value{font-size:16px}.nexus-dashboard .kpi-icon-circle{width:20px;height:20px;font-size:10px}.nexus-dashboard .donut-card{gap:12px;padding:14px}.nexus-dashboard .donut-box{width:90px;height:90px}.nexus-dashboard .donut-box::after{inset:11px}.nexus-dashboard .widget-card{padding:14px}.nexus-dashboard .summary-values{grid-template-columns:1fr}.nexus-dashboard .summary-values>div{display:flex;justify-content:space-between;gap:8px}.nexus-dashboard .summary-values dt{margin:0}}
+@media(prefers-reduced-motion:reduce){.nexus-dashboard *, .nexus-dashboard *::before,.nexus-dashboard *::after{animation:none!important;transition:none!important}}
+
+
+/* Nexus surface overrides retain actual records and existing dashboard routes. */
+body[data-theme="dark"] .dash-content .nexus-dashboard .bento-card{
+ background:linear-gradient(145deg,rgba(23,27,38,.92),rgba(16,19,28,.96));
+ border:1px solid rgba(255,255,255,.07);border-radius:16px;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)
+}
+.nexus-dashboard .gauge-footer>div{min-width:0;overflow-wrap:anywhere}
+.nexus-dashboard .legend-item{min-width:0}
+.nexus-dashboard .donut-row{color:var(--text-primary)}
+.nexus-dashboard .dot{flex-shrink:0}
+.nexus-dashboard .pill-tab:focus-visible{outline:2px solid var(--neon-cyan);outline-offset:2px}
+body[data-theme="light"] .nexus-dashboard .kpi-icon-circle{color:#415c80!important}
 </style>
-<div class="orion-dashboard">
- <section class="od-head">
-  <div><h1>Welcome back, <%= displayName %></h1><p class="od-sub">Account overview</p></div>
-  <div class="od-actions d-flex flex-wrap gap-2"><nav class="dash-pills" aria-label="Account navigation"><a href="/dashboard" aria-current="page">Overview</a><a href="/dashboard/accounthistory">Activity</a></nav><a class="od-btn od-btn-outline" href="/dashboard/buy-plan"><i class="fas fa-award"></i> Explore plans</a> </div>
+<div class="orion-dashboard nexus-dashboard">
+ <header class="top-header">
+  <div><h1 class="greeting-title">Welcome back, <%= displayName %> <span class="dot-accent" aria-hidden="true"></span></h1><p class="greeting-sub">Account overview</p></div>
+  <nav class="pill-tabs" aria-label="Account navigation"><a class="pill-tab active" href="/dashboard" aria-current="page">Overview</a><a class="pill-tab" href="/dashboard/accounthistory">Activity</a><a class="pill-tab" href="/dashboard/myplans/All">Portfolio</a></nav>
+ </header>
+ <section class="kpi-grid" aria-label="Recorded account metrics">
+  <article class="bento-card kpi-card">
+   <div class="kpi-glow" style="background:#2DD4BF" aria-hidden="true"></div>
+   <div class="kpi-top"><span class="kpi-label"><span class="kpi-icon-circle" style="background:rgba(45,212,191,.15);color:#2DD4BF"><i class="fas fa-wallet"></i></span> Main balance</span></div>
+   <div class="kpi-bottom"><div class="kpi-value"><%= currency %><%= money(user?.account_bal) %></div><p class="kpi-note">Recorded main account balance</p></div>
+  </article>
+  <article class="bento-card kpi-card">
+   <div class="kpi-glow" style="background:#A855F7" aria-hidden="true"></div>
+   <div class="kpi-top"><span class="kpi-label"><span class="kpi-icon-circle" style="background:rgba(168,85,247,.2);color:#C084FC"><i class="fas fa-list-alt"></i></span> Recorded ROI</span></div>
+   <div class="kpi-bottom"><div class="kpi-value"><%= currency %><%= money(user?.roi) %></div><p class="kpi-note">Recorded account credit</p></div>
+  </article>
+  <article class="bento-card kpi-card">
+   <div class="kpi-glow" style="background:#3B82F6" aria-hidden="true"></div>
+   <div class="kpi-top"><span class="kpi-label"><span class="kpi-icon-circle" style="background:rgba(59,130,246,.15);color:#93C5FD"><i class="fas fa-arrow-down"></i></span> Total deposits</span></div>
+   <div class="kpi-bottom"><div class="kpi-value"><%= currency %><%= money(deposited) %></div><p class="kpi-note">Deposit records</p></div>
+  </article>
+  <article class="bento-card kpi-card">
+   <div class="kpi-glow" style="background:#FACC15" aria-hidden="true"></div>
+   <div class="kpi-top"><span class="kpi-label"><span class="kpi-icon-circle" style="background:rgba(250,204,21,.15);color:#FACC15"><i class="fas fa-arrow-up"></i></span> Total withdrawals</span></div>
+   <div class="kpi-bottom"><div class="kpi-value"><%= currency %><%= money(total_withdrawal) %></div><p class="kpi-note">Withdrawal records</p></div>
+  </article>
  </section>
- <section class="od-summary">
-  <div class="od-balance">
-   <div><div class="od-balance-label"><i class="fas fa-wallet me-1"></i> Recorded account total · <%= currency %></div><div class="od-balance-amount"><%= currency %><%= money((Number(user?.account_bal || 0) + Number(user?.roi || 0) + Number(user?.bonus || 0) + Number(user?.ref_bonus || 0))) %></div><div class="od-balance-note">Includes recorded ROI and bonuses; not a confirmation of withdrawable funds.</div></div>
-   <dl class="dash-inset"><div><dt>Main balance</dt><dd><%= currency %><%= money(user?.account_bal) %></dd></div><div><dt>Recorded ROI</dt><dd><%= currency %><%= money(user?.roi) %></dd></div><div><dt>Bonuses</dt><dd><%= currency %><%= money(Number(user?.bonus || 0) + Number(user?.ref_bonus || 0)) %></dd></div></dl>
-   <div class="dash-accent-rule" aria-hidden="true"></div>
-   <div class="od-balance-actions"><a class="od-btn od-btn-light" href="/dashboard/deposits"><i class="fas fa-arrow-down"></i> Deposit</a><a class="od-btn od-btn-ghost" href="/dashboard/withdrawals"><i class="fas fa-arrow-up"></i> Withdraw</a><a class="od-btn od-btn-ghost" href="/dashboard/trade"><i class="fas fa-chart-line"></i> Markets</a><a class="od-btn od-btn-ghost" href="/dashboard/copy-trading-dashboard"><i class="fas fa-users"></i> Copy trading</a></div>
-  </div>
-  <div class="od-panel od-chart-panel">
-   <div class="od-panel-head">
-    <div><h2>Market chart</h2><p class="od-panel-sub">External market prices · TradingView</p>
-    </div> 
-    </div>
-    <div class="od-market-scroll">
+ <section class="bento-mid-grid">
+  <article class="bento-card widget-card market-widget">
+   <div class="widget-header"><div><h2 class="widget-title">Market chart</h2><p class="widget-sub">Market prices · TradingView</p></div><a class="od-btn od-btn-outline" href="/dashboard/trade">Markets</a></div>
+   <div class="od-market-scroll">
       <div class="od-market-frame tradingview-widget-container">
   <div class="tradingview-widget-container__widget"></div>
   <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
@@ -168,29 +597,58 @@ body[data-theme="light"] .orion-dashboard .od-balance .od-btn-light{color:#fff;b
   </script>
 </div>
     </div>
-  </div>
+  </article>
+  <article class="bento-card widget-card">
+   <div class="widget-header"><div><h2 class="widget-title">Recorded account summary</h2></div><i class="fas fa-wallet" aria-hidden="true" style="color:var(--neon-cyan)"></i></div>
+   <div class="account-amount"><%= currency %><%= money(recordedTotal) %></div>
+   <p class="account-note">Sum of recorded components; not a confirmation of withdrawable funds.</p>
+   <dl class="summary-values">
+    <div><dt>Main</dt><dd><%= currency %><%= money(user?.account_bal) %></dd></div>
+    <div><dt>ROI credit</dt><dd><%= currency %><%= money(user?.roi) %></dd></div>
+    <div><dt>Bonuses</dt><dd><%= currency %><%= money(recordedBonuses) %></dd></div>
+   </dl>
+   <div class="summary-actions"><a class="od-btn od-btn-outline" href="/dashboard/deposits">Deposits</a><a class="od-btn od-btn-outline" href="/dashboard/withdrawals">Withdrawals</a><a class="od-btn od-btn-outline" href="/dashboard/copy-trading-dashboard">Copy trading</a><a class="od-btn od-btn-outline" href="/dashboard/asset-balance">Wallet</a></div>
+   <div class="gauge-footer" style="margin-top:16px"><div><span class="gauge-meta-label">Trading accounts</span><span class="gauge-meta-val"><%= Number(trading_accounts || 0) %></span></div><div><span class="gauge-meta-label">Membership</span><span class="gauge-meta-val"><%= mem_plan?.name || mem_plan?.title || "None" %></span></div></div>
+  </article>
  </section>
- <section class="od-grid">
-  <div class="od-metrics">
-   <div class="od-metric"><div><div class="od-metric-label">Recorded profit / ROI</div><div class="od-metric-value"><%= currency %><%= money(user?.roi) %></div><div class="od-metric-help">Recorded account credit</div></div><span class="od-metric-icon blue"><i class="fas fa-coins"></i></span></div>
-   <div class="od-metric"><div><div class="od-metric-label">Total deposits</div><div class="od-metric-value"><%= currency %><%= money(deposited) %></div><div class="od-metric-help">Account deposit records</div></div><span class="od-metric-icon blue"><i class="fas fa-arrow-down"></i></span></div>
-   <div class="od-metric"><div><div class="od-metric-label">Total withdrawals</div><div class="od-metric-value"><%= currency %><%= money(total_withdrawal) %></div><div class="od-metric-help">Account withdrawal records</div></div><span class="od-metric-icon gray"><i class="fas fa-arrow-up"></i></span></div>
-   <div class="od-metric"><div><div class="od-metric-label">Trading accounts</div><div class="od-metric-value"><%= Number(trading_accounts || 0) %></div></div><span class="od-metric-icon amber"><i class="fas fa-chart-line"></i></span></div>
-   <div class="od-metric"><div><div class="od-metric-label">Membership plan</div><div class="od-metric-value" style="font-size:16px"><%= mem_plan?.name || mem_plan?.title || "No active plan" %></div></div><span class="od-metric-icon"><i class="fas fa-award"></i></span></div>
-  </div>
-  <div class="od-panel">
-   <div class="od-panel-head"><div><h2>Trade ticket</h2><p class="od-panel-sub">Set up a new order</p></div><i class="fas fa-exchange-alt" style="color:var(--muted)"></i></div>
-   <div class="od-trade-action"><strong>Ready to trade?</strong><p>Open your trading workspace to select an asset, configure your trade and review available options.</p><a class="od-btn od-btn-primary w-100" href="/dashboard/trade"><i class="fas fa-chart-line"></i> Open trade ticket</a></div>
-   <div class="od-link-list">
+ <section class="bento-bottom-grid">
+  <article class="bento-card widget-card">
+   <div class="widget-header"><div><h2 class="widget-title">Recent record activity</h2><p class="widget-sub">Last seven UTC days · records loaded on this page</p></div><span class="delta-badge" style="background:rgba(45,212,191,.14);color:var(--neon-cyan)"><%= recentRecords %> records</span></div>
+   <div class="bars-wrap" aria-label="Daily record counts">
+    <% for (let i=0; i<7; i++) { %>
+    <div class="bar-track" title="<%= dayLabels[i] %>: <%= recordCounts[i] %> records"><div class="bar-fill <%= recordCounts[i] && recordCounts[i]===maxRecordCount ? 'peak' : '' %>" style="height:<%= recordCounts[i]/maxRecordCount*100 %>%"></div></div>
+    <% } %>
+   </div>
+   <div class="bars-labels"><% for(let i=0;i<7;i++){ %><span><span class="bar-number"><%= recordCounts[i] %></span><%= dayLabels[i] %></span><% } %></div>
+   <% if(!recentRecords){ %><p class="empty-records">No dated records in this period.</p><% } %>
+  </article>
+  <article class="bento-card donut-card">
+   <div class="donut-box" style="background:<%= ring %>" aria-hidden="true"><div class="donut-center-text"><strong><%= recordTotal %></strong>Records</div></div>
+   <div class="donut-legend">
+    <h2 class="widget-title">Records by date</h2>
+    <div class="donut-row"><span class="legend-item"><span class="dot" style="background:#2DD4BF"></span>Last 7 days</span><strong><%= recentRecords %></strong></div>
+    <div class="donut-row"><span class="legend-item"><span class="dot" style="background:#A855F7"></span>Other dates</span><strong><%= remainingRecords %></strong></div>
+    <div class="donut-row"><span class="legend-item"><span class="dot" style="background:#64748B"></span>Undated</span><strong><%= undatedRecords %></strong></div>
+    <a class="od-btn od-btn-outline" href="/dashboard/accounthistory">View history</a>
+   </div>
+  </article>
+ </section>
+ <section class="bento-bottom-grid">
+  <article class="bento-card widget-card"><div class="widget-header"><h2 class="widget-title">Trading workspace</h2></div><div class="od-link-list">
+    <a href="/dashboard/trade"><i class="fas fa-chart-line"></i> Markets</a>
     <a href="/dashboard/myplans/All"><i class="fas fa-layer-group"></i> My investments</a>
     <a href="/dashboard/copy-trading-dashboard"><i class="fas fa-users"></i> Copy trading</a>
-    <a href="/dashboard/mysignals/All"><i class="fas fa-signal"></i> Trading signals</a>
+    <a href="/dashboard/signal"><i class="fas fa-signal"></i> Trading signals</a>
     <a href="/dashboard/asset-balance"><i class="fab fa-bitcoin"></i> Crypto wallet</a>
-   </div>
-  </div>
+  </div></article>
+  <article class="bento-card widget-card"><div class="widget-header"><h2 class="widget-title">Account and membership</h2></div><div class="od-link-list">
+   <a href="/dashboard/buy-plan"><i class="fas fa-award"></i> Investment plans</a>
+   <a href="/dashboard/account-settings"><i class="fas fa-cog"></i> Account settings</a>
+   <a href="/dashboard/support"><i class="far fa-life-ring"></i> Support</a>
+  </div></article>
  </section>
  <section class="od-grid">
-  <div class="od-panel">
+  <div class="od-panel bento-card">
    <div class="od-panel-head"><div><h2>Recent trades</h2><p class="od-panel-sub">Your latest trade records</p></div><a class="od-btn od-btn-outline" href="/dashboard/accounthistory">View account history</a></div>
    <div class="od-table-wrap"><table class="od-table"><thead><tr><th>Trade / date</th><th>Amount</th><th>Result</th></tr></thead><tbody>
    <% if (history.length) { %>
@@ -200,7 +658,7 @@ body[data-theme="light"] .orion-dashboard .od-balance .od-btn-light{color:#fff;b
    <% } else { %><tr><td colspan="3" class="od-empty">No recent trades found.</td></tr><% } %>
    </tbody></table></div>
   </div>
-  <div class="od-panel">
+  <div class="od-panel bento-card">
    <div class="od-panel-head"><div><h2>Account status</h2><p class="od-panel-sub">Account and membership overview</p></div></div>
    <div class="od-status"><span class="od-status-icon"><i class="fas fa-user-check"></i></span><div class="od-status-text"><strong>Account</strong><span>Account access</span></div><span class="od-pill">Active</span></div>
    <div class="od-status"><span class="od-status-icon"><i class="fas fa-award"></i></span><div class="od-status-text"><strong>Membership</strong><span>Current plan</span></div><span class="od-pill neutral"><%= mem_plan?.name || mem_plan?.title || "None" %></span></div>
@@ -209,12 +667,12 @@ body[data-theme="light"] .orion-dashboard .od-balance .od-btn-light{color:#fff;b
   </div>
  </section>
  <section class="od-grid">
-  <div class="od-panel">
+  <div class="od-panel bento-card">
    <div class="od-panel-head"><div><h2>Referrals</h2><p class="od-panel-sub">Share your personal referral link.</p></div><i class="fas fa-users" style="color:var(--teal-dark)"></i></div>
    <div class="od-referral"><input id="odReferralLink" value="<%= referralLink %>" readonly aria-label="Your referral link"><button class="od-btn od-btn-outline" type="button" id="odCopyReferral"><i class="far fa-copy"></i> Copy</button></div>
    <a class="od-btn od-btn-primary mt-3" href="/dashboard/referuser">Referral information</a>
   </div>
-  <div class="od-panel">
+  <div class="od-panel bento-card">
    <div class="od-panel-head"><div><h2>Market news</h2><p class="od-panel-sub">Market news feed</p></div></div>
    <div class="od-market-news"><i class="far fa-newspaper fa-lg"></i><span>Latest market headlines and financial updates.</span></div>
    <a class="od-btn od-btn-outline mt-2" href="/dashboard/trade">Visit trading workspace</a>
