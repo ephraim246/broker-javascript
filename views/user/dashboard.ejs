@@ -80,23 +80,58 @@ body[data-theme="dark"] .od-metric-icon.amber{background:#3c3020;color:#f0c879}
 body[data-theme="dark"] .od-metric-icon.gray{background:#273448;color:#c4d0df}
 body[data-theme="dark"] .od-pill.loss{background:#42252c;color:#ffb7bf}
 body[data-theme="dark"] .od-pill.neutral{background:#26364b;color:#c4d4e8}
+
+/* Combined dashboard presentation: compact header, nested balance summary and accessible actions. */
+.orion-dashboard{container-type:inline-size}
+.orion-dashboard .od-head{align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.orion-dashboard .od-head h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.8px;overflow-wrap:anywhere}
+.orion-dashboard .od-head .od-sub{margin-bottom:0}
+.orion-dashboard .od-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.orion-dashboard .od-summary{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:16px}
+.orion-dashboard .od-balance{min-width:0;min-height:0;justify-content:flex-start;padding:21px;border-radius:22px;gap:0}
+body[data-theme="dark"] .dash-content .orion-dashboard .od-balance{background:linear-gradient(130deg,#171b2a 0%,#1c2440 100%);border-color:#3b4766}
+.orion-dashboard .od-balance-label{font-size:11px;letter-spacing:.65px;text-transform:uppercase;font-weight:750}
+.orion-dashboard .od-balance-amount{font-size:clamp(25px,3.7vw,43px);letter-spacing:-1.3px;margin:8px 0;font-variant-numeric:tabular-nums}
+.orion-dashboard .od-balance-note{font-size:12px;line-height:1.5;max-width:65ch;color:#c3ccdd}
+.orion-dashboard .od-balance .dash-inset{margin-top:17px;margin-bottom:4px}
+body[data-theme="dark"] .orion-dashboard .od-balance .dash-inset{background:#141b2b;border-color:#3b4766}
+.orion-dashboard .od-balance .dash-inset dd{font-size:clamp(13px,1.5vw,18px)}
+.orion-dashboard .od-balance .dash-accent-rule{height:5px;margin:14px 0 4px}
+.orion-dashboard .od-balance-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}
+.orion-dashboard .od-balance-actions .od-btn{min-height:43px;font-size:13px;padding:0 10px}
+body[data-theme="dark"] .dash-content .orion-dashboard .od-balance-actions .od-btn-ghost{background:#253049;border-color:#465473}
+.orion-dashboard .od-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:stretch}
+.orion-dashboard .od-metric{min-height:100px;padding:15px;align-items:flex-start}
+.orion-dashboard .od-metric-label{font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.3px}
+.orion-dashboard .od-metric-value{font-weight:750;font-size:clamp(17px,2.1vw,23px);font-variant-numeric:tabular-nums}
+.orion-dashboard .od-metric:last-child{grid-column:1/-1}
+.orion-dashboard .od-metric-icon{align-self:center;flex:none}
+.orion-dashboard .od-metric-help{font-size:11px;line-height:1.4;color:var(--muted);margin-top:4px}
+body[data-theme="light"] .orion-dashboard .od-balance{background:#f5f7fb;color:var(--ink);border:1px solid var(--line)}
+body[data-theme="light"] .orion-dashboard .od-balance-label,body[data-theme="light"] .orion-dashboard .od-balance-note{color:var(--muted)}
+body[data-theme="light"] .orion-dashboard .od-balance .od-btn-ghost{color:var(--ink);border-color:var(--line)}
+body[data-theme="light"] .orion-dashboard .od-balance .od-btn-light{color:#fff;background:#4055c7}
+@container(max-width:820px){.orion-dashboard .od-summary,.orion-dashboard .od-grid{grid-template-columns:1fr}.orion-dashboard .od-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.orion-dashboard .od-balance-amount{font-size:clamp(25px,5.5cqi,40px)}}
+@container(max-width:600px){.orion-dashboard .od-head{align-items:flex-start}.orion-dashboard .od-actions{width:100%}.orion-dashboard .od-actions .dash-pills{width:100%}.orion-dashboard .od-actions .dash-pills a{flex:1}.orion-dashboard .od-balance{padding:17px}.orion-dashboard .od-metric{min-height:104px;padding:12px;gap:6px}.orion-dashboard .od-metric-icon{width:29px;height:29px;font-size:12px}.orion-dashboard .od-metric-value{font-size:17px}}
+@container(max-width:350px){.orion-dashboard .od-metric-icon{display:none}.orion-dashboard .od-balance .dash-inset{grid-template-columns:1fr;gap:8px}.orion-dashboard .od-balance .dash-inset>div{border-left:0;padding:4px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}.orion-dashboard .od-balance .dash-inset dt{margin:0}}
+
 </style>
 <div class="orion-dashboard">
  <section class="od-head">
-  <div><h1>Account overview</h1><p class="od-sub">Welcome back, <%= displayName %>. Here’s your account at a glance.</p></div>
-  <div class="od-actions d-flex flex-wrap gap-2"><nav class="dash-pills" aria-label="Account navigation"><a href="/dashboard" aria-current="page">Overview</a><a href="/dashboard/accounthistory">Activity</a></nav><a class="od-btn od-btn-outline" href="/dashboard/buy-plan"><i class="fas fa-award"></i> Explore plans</a><a class="od-btn od-btn-primary" href="/dashboard/deposits"><i class="fas fa-plus"></i> Deposit</a></div>
+  <div><h1>Welcome back, <%= displayName %></h1><p class="od-sub">Account overview</p></div>
+  <div class="od-actions d-flex flex-wrap gap-2"><nav class="dash-pills" aria-label="Account navigation"><a href="/dashboard" aria-current="page">Overview</a><a href="/dashboard/accounthistory">Activity</a></nav><a class="od-btn od-btn-outline" href="/dashboard/buy-plan"><i class="fas fa-award"></i> Explore plans</a> </div>
  </section>
  <section class="od-summary">
   <div class="od-balance">
-   <div><div class="od-balance-label"><i class="fas fa-wallet me-1"></i> Account balance · <%= currency %></div><div class="od-balance-amount"><%= currency %><%= money((Number(user?.account_bal || 0) + Number(user?.roi || 0) + Number(user?.bonus || 0) + Number(user?.ref_bonus || 0))) %></div><div class="od-balance-note">Recorded account total</div></div>
+   <div><div class="od-balance-label"><i class="fas fa-wallet me-1"></i> Recorded account total · <%= currency %></div><div class="od-balance-amount"><%= currency %><%= money((Number(user?.account_bal || 0) + Number(user?.roi || 0) + Number(user?.bonus || 0) + Number(user?.ref_bonus || 0))) %></div><div class="od-balance-note">Includes recorded ROI and bonuses; not a confirmation of withdrawable funds.</div></div>
    <dl class="dash-inset"><div><dt>Main balance</dt><dd><%= currency %><%= money(user?.account_bal) %></dd></div><div><dt>Recorded ROI</dt><dd><%= currency %><%= money(user?.roi) %></dd></div><div><dt>Bonuses</dt><dd><%= currency %><%= money(Number(user?.bonus || 0) + Number(user?.ref_bonus || 0)) %></dd></div></dl>
    <div class="dash-accent-rule" aria-hidden="true"></div>
-   <div class="od-balance-actions"><a class="od-btn od-btn-light" href="/dashboard/deposits"><i class="fas fa-arrow-down"></i> Deposit</a><a class="od-btn od-btn-ghost" href="/dashboard/withdrawals"><i class="fas fa-arrow-up"></i> Withdraw</a></div>
+   <div class="od-balance-actions"><a class="od-btn od-btn-light" href="/dashboard/deposits"><i class="fas fa-arrow-down"></i> Deposit</a><a class="od-btn od-btn-ghost" href="/dashboard/withdrawals"><i class="fas fa-arrow-up"></i> Withdraw</a><a class="od-btn od-btn-ghost" href="/dashboard/trade"><i class="fas fa-chart-line"></i> Markets</a><a class="od-btn od-btn-ghost" href="/dashboard/copy-trading-dashboard"><i class="fas fa-users"></i> Copy trading</a></div>
   </div>
   <div class="od-metrics">
-   <div class="od-metric"><div><div class="od-metric-label">Total profit</div><div class="od-metric-value"><%= currency %><%= money(user?.roi) %></div></div><span class="od-metric-icon blue"><i class="fas fa-coins"></i></span></div>
-   <div class="od-metric"><div><div class="od-metric-label">Total deposits</div><div class="od-metric-value"><%= currency %><%= money(deposited) %></div></div><span class="od-metric-icon blue"><i class="fas fa-arrow-down"></i></span></div>
-   <div class="od-metric"><div><div class="od-metric-label">Total withdrawals</div><div class="od-metric-value"><%= currency %><%= money(total_withdrawal) %></div></div><span class="od-metric-icon gray"><i class="fas fa-arrow-up"></i></span></div>
+   <div class="od-metric"><div><div class="od-metric-label">Recorded profit / ROI</div><div class="od-metric-value"><%= currency %><%= money(user?.roi) %></div><div class="od-metric-help">Recorded account credit</div></div><span class="od-metric-icon blue"><i class="fas fa-coins"></i></span></div>
+   <div class="od-metric"><div><div class="od-metric-label">Total deposits</div><div class="od-metric-value"><%= currency %><%= money(deposited) %></div><div class="od-metric-help">Account deposit records</div></div><span class="od-metric-icon blue"><i class="fas fa-arrow-down"></i></span></div>
+   <div class="od-metric"><div><div class="od-metric-label">Total withdrawals</div><div class="od-metric-value"><%= currency %><%= money(total_withdrawal) %></div><div class="od-metric-help">Account withdrawal records</div></div><span class="od-metric-icon gray"><i class="fas fa-arrow-up"></i></span></div>
    <div class="od-metric"><div><div class="od-metric-label">Trading accounts</div><div class="od-metric-value"><%= Number(trading_accounts || 0) %></div></div><span class="od-metric-icon amber"><i class="fas fa-chart-line"></i></span></div>
    <div class="od-metric"><div><div class="od-metric-label">Membership plan</div><div class="od-metric-value" style="font-size:16px"><%= mem_plan?.name || mem_plan?.title || "No active plan" %></div></div><span class="od-metric-icon"><i class="fas fa-award"></i></span></div>
   </div>
@@ -153,7 +188,7 @@ body[data-theme="dark"] .od-pill.neutral{background:#26364b;color:#c4d4e8}
    <div class="od-panel-head"><div><h2>Account status</h2><p class="od-panel-sub">Account and membership overview</p></div></div>
    <div class="od-status"><span class="od-status-icon"><i class="fas fa-user-check"></i></span><div class="od-status-text"><strong>Account</strong><span>Account access</span></div><span class="od-pill">Active</span></div>
    <div class="od-status"><span class="od-status-icon"><i class="fas fa-award"></i></span><div class="od-status-text"><strong>Membership</strong><span>Current plan</span></div><span class="od-pill neutral"><%= mem_plan?.name || mem_plan?.title || "None" %></span></div>
-   <div class="od-status"><span class="od-status-icon"><i class="fas fa-wallet"></i></span><div class="od-status-text"><strong>Wallet balance</strong><span>Account funds</span></div><span class="od-pill">Available</span></div>
+   <div class="od-status"><span class="od-status-icon"><i class="fas fa-wallet"></i></span><div class="od-status-text"><strong>Wallet balance</strong><span>Account funds</span></div><span class="od-pill neutral">Recorded</span></div>
    <div class="od-link-list mt-3"><a href="/dashboard/account-settings"><i class="fas fa-cog"></i> Account settings</a><a href="/dashboard/support"><i class="far fa-life-ring"></i> Contact support</a></div>
   </div>
  </section>
