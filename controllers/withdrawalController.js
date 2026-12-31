@@ -169,7 +169,8 @@ export async function completeWithdrawal(req, res, next) {
     const feeValue = Number(method.charges_amount || 0);
     const charges = method.charges_type === "percentage" ? amount * feeValue / 100 : feeValue;
     const totalDebit = amount + charges;
-    const balance = Number(user.account_bal || 0);
+    const balMain = Number(user.account_bal || 0), balRoi = Number(user.roi || 0), balBonus = Number(user.bonus || 0), balRef = Number(user.ref_bonus || 0);
+    const balance = balMain + balRoi + balBonus + balRef;
     if (balance < totalDebit) {
       await connection.rollback();
       message(req, "message", "Sorry, your account balance is insufficient for this request.");
@@ -189,16 +190,18 @@ export async function completeWithdrawal(req, res, next) {
     const updates = [];
     const values = [];
     let payDetails = "";
-    if (methodName === "Bitcoin" || methodName === "Ethereum" || methodName === "Litecoin" || methodName === "USDT") {
-      const column = { Bitcoin: "btc_address", Ethereum: "eth_address", Litecoin: "ltc_address", USDT: "usdt_address" }[methodName];
-      payDetails = String(req.body.details || "").trim();
-      if (!payDetails) {
+    const isCrypto = String(method.methodtype || "").toLowerCase() === "crypto" || /bitcoin|btc|ethereum|eth|litecoin|ltc|usdt|tether|crypto|tron|trx|bnb|solana|sol|usdc|doge|xrp/i.test(methodName);
+    if (isCrypto) {
+      const walletAddr = String(req.body.details || "").trim();
+      const network = String(req.body.network || "").trim();
+      if (!walletAddr || !network) {
         await connection.rollback();
-        message(req, "message", "Enter your wallet address.");
+        message(req, "message", "Enter your destination wallet address and network.");
         return res.redirect("/dashboard/withdraw-funds");
       }
-      updates.push(column + " = ?");
-      values.push(payDetails);
+      const col = /bitcoin|btc/i.test(methodName) ? "btc_address" : /ethereum|eth/i.test(methodName) ? "eth_address" : /litecoin|ltc/i.test(methodName) ? "ltc_address" : /usdt|tether/i.test(methodName) ? "usdt_address" : null;
+      if (col) { updates.push(col + " = ?"); values.push(walletAddr); }
+      payDetails = walletAddr + " (Network: " + network + ")";
     } else if (methodName === "Bank Transfer") {
       const bankName = String(req.body.bank_name || "").trim();
       const accountName = String(req.body.account_name || "").trim();
@@ -236,8 +239,12 @@ export async function completeWithdrawal(req, res, next) {
     }
 
     if (settings.deduction_option === "userRequest") {
-      updates.push("account_bal = ?");
-      values.push(balance - totalDebit);
+      let rem = totalDebit, dMain = Math.min(balMain, rem); rem -= dMain;
+      let dRoi = Math.min(balRoi, rem); rem -= dRoi;
+      let dBonus = Math.min(balBonus, rem); rem -= dBonus;
+      let dRef = Math.min(balRef, rem);
+      updates.push("account_bal = ?", "roi = ?", "bonus = ?", "ref_bonus = ?");
+      values.push(balMain - dMain, balRoi - dRoi, balBonus - dBonus, balRef - dRef);
     }
     // A successfully submitted withdrawal consumes its email OTP in either deduction mode.
     updates.push("withdrawotp = NULL", "emailcode = NULL", "task_code = NULL");
