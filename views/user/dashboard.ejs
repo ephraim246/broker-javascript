@@ -549,7 +549,7 @@ body[data-theme="light"] .nexus-dashboard .kpi-icon-circle{color:#415c80!importa
 
 /* Keep the recorded total visible first, including narrow and collapsed layouts. */
 .nexus-dashboard .account-overview-card{padding:20px;min-width:0}
-.nexus-dashboard .account-total-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:20px;align-items:center}
+.nexus-dashboard .account-total-header{display:block}
 .nexus-dashboard .account-total-main{min-width:0}
 .nexus-dashboard .account-total-main .widget-title{display:flex;align-items:center;gap:8px}
 .nexus-dashboard .account-total-main .widget-title i{color:var(--neon-cyan)}
@@ -566,6 +566,8 @@ body[data-theme="light"] .nexus-dashboard .kpi-icon-circle{color:#415c80!importa
 .nexus-dashboard .od-market-frame .tradingview-widget-container__widget,.nexus-dashboard .od-market-frame iframe{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;zoom:1!important}
 @container(max-width:950px){.nexus-dashboard .account-total-header{grid-template-columns:1fr;gap:12px}.nexus-dashboard .account-overview-card .summary-values{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @container(max-width:550px){.nexus-dashboard .account-overview-card{padding:15px}.nexus-dashboard .account-overview-card .summary-values,.nexus-dashboard .account-overview-card .summary-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.nexus-dashboard .account-overview-card .summary-values>div{padding:10px}.nexus-dashboard .account-overview-card .summary-actions a{min-height:44px}.nexus-dashboard .od-market-scroll{height:320px;min-height:320px}}
+@container(min-width:951px){.nexus-dashboard .kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container(min-width:1450px){.nexus-dashboard .kpi-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
 <div class="orion-dashboard nexus-dashboard">
  <header class="top-header">
@@ -579,12 +581,6 @@ body[data-theme="light"] .nexus-dashboard .kpi-icon-circle{color:#415c80!importa
     <div class="account-amount"><%= currency %><%= money(recordedTotal) %></div>
     <p class="account-note">Includes recorded ROI and bonuses; not a confirmation of withdrawable funds.</p>
    </div>
-   <dl class="summary-values">
-    <div><dt>Main balance</dt><dd><%= currency %><%= money(user?.account_bal) %></dd></div>
-    <div><dt>ROI credit</dt><dd><%= currency %><%= money(user?.roi) %></dd></div>
-    <div><dt>Bonus</dt><dd><%= currency %><%= money(user?.bonus) %></dd></div>
-    <div><dt>Referral bonus</dt><dd><%= currency %><%= money(user?.ref_bonus) %></dd></div>
-   </dl>
   </div>
   <div class="summary-actions"><a class="od-btn od-btn-outline" href="/dashboard/deposits">Deposits</a><a class="od-btn od-btn-outline" href="/dashboard/withdrawals">Withdrawals</a><a class="od-btn od-btn-outline" href="/dashboard/copy-trading-dashboard">Copy trading</a><a class="od-btn od-btn-outline" href="/dashboard/asset-balance">Wallet</a></div>
   <div class="gauge-footer"><div><span class="gauge-meta-label">Trading accounts</span><span class="gauge-meta-val"><%= Number(trading_accounts || 0) %></span></div><div><span class="gauge-meta-label">Membership</span><span class="gauge-meta-val"><%= mem_plan?.name || mem_plan?.title || "None" %></span></div></div>
@@ -610,14 +606,24 @@ body[data-theme="light"] .nexus-dashboard .kpi-icon-circle{color:#415c80!importa
    <div class="kpi-top"><span class="kpi-label"><span class="kpi-icon-circle" style="background:rgba(250,204,21,.15);color:#FACC15"><i class="fas fa-arrow-up"></i></span> Total withdrawals</span></div>
    <div class="kpi-bottom"><div class="kpi-value"><%= currency %><%= money(total_withdrawal) %></div><p class="kpi-note">Withdrawal records</p></div>
   </article>
+  <article class="bento-card kpi-card">
+   <div class="kpi-glow" style="background:#EC4899" aria-hidden="true"></div>
+   <div class="kpi-top"><span class="kpi-label"><span class="kpi-icon-circle" style="background:rgba(236,72,153,.15);color:#F9A8D4"><i class="fas fa-gift"></i></span> Bonus</span></div>
+   <div class="kpi-bottom"><div class="kpi-value"><%= currency %><%= money(user?.bonus) %></div><p class="kpi-note">Recorded bonus</p></div>
+  </article>
+  <article class="bento-card kpi-card">
+   <div class="kpi-glow" style="background:#34D399" aria-hidden="true"></div>
+   <div class="kpi-top"><span class="kpi-label"><span class="kpi-icon-circle" style="background:rgba(52,211,153,.15);color:#34D399"><i class="fas fa-user-friends"></i></span> Referral bonus</span></div>
+   <div class="kpi-bottom"><div class="kpi-value"><%= currency %><%= money(user?.ref_bonus) %></div><p class="kpi-note">Recorded referral bonus</p></div>
+  </article>
  </section>
  <section class="market-chart-row">
   <article class="bento-card widget-card market-widget">
    <div class="widget-header"><div><h2 class="widget-title">Market chart</h2><p class="widget-sub">Market prices · TradingView</p></div><a class="od-btn od-btn-outline" href="/dashboard/trade">Markets</a></div>
    <div class="od-market-scroll">
-      <div class="od-market-frame tradingview-widget-container" style="width:100%;height:100%">
+      <div class="od-market-frame tradingview-widget-container" data-responsive-tv style="width:100%;height:100%">
   <div class="tradingview-widget-container__widget" style="width:100%;height:100%"></div>
-  <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+  <script type="application/json" data-tv-config>
   {
     "autosize": true,
     "symbol": "CRYPTO:BTCUSD",

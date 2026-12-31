@@ -49,9 +49,9 @@ const wallets=['usd',...coins];
 <% }else{ %><div class="panel empty">No cryptocurrency wallets are enabled.</div><% } %>
 <div class="panel stack">
 <h2>Market chart</h2>
-<div class="plot"><div class="chart tradingview-widget-container">
+<div class="plot"><div class="chart tradingview-widget-container" data-responsive-tv>
 <div class="tradingview-widget-container__widget"></div>
-<script async src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js">
+<script type="application/json" data-tv-config>
 {"autosize":true,"symbol":"CRYPTO:BTCUSD","interval":"60","theme":"dark","allow_symbol_change":true,"locale":"en"}
 </script>
 </div></div>
