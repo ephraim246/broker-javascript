@@ -12,56 +12,15 @@
   .user-details-page dl dt, .user-details-page dl dd { float: none; width: auto; max-width: none; margin: 0; min-width: 0; overflow-wrap: anywhere; line-height: 1.5; }
   .user-details-page dl dt { color: #596579; font-weight: 700; }
   .user-details-page dl dd { color: #172033; }
-  /* Compact only the Actions menu. Leave dialog forms and other controls untouched. */
-  .user-details-page .user-actions-menu {
-    width: min(290px, calc(100vw - 24px));
-    min-width: 0;
-    max-height: 70vh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  .user-details-page .user-actions-menu :is(.dropdown-item, .dropdown-header, .dropdown-divider, form, button) {
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  .user-details-page .user-actions-menu :is(.dropdown-item, .dropdown-header) {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    line-height: 22px;
-    min-height: 22px;
-  }
-  .user-details-page .user-actions-menu :is(.dropdown-item, .dropdown-header) {
-    border-inline: 8px solid transparent;
-  }
-  .user-details-page .user-actions-menu .dropdown-header {
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .user-details-page .user-actions-menu .dropdown-divider { border-top-width: 1px; }
-  .user-details-page .user-actions-menu form button.btn {
-    min-height: 22px;
-    line-height: 22px;
-    font-size: 13px;
-    border: 0;
-    border-radius: 0;
-  }
-  .user-details-page .user-actions-menu :is(a, button):focus-visible {
-    outline: 2px solid #176bd0;
-    outline-offset: -2px;
-  }
-  @media (max-width: 767.98px), (pointer: coarse) {
-    .user-details-page .user-actions-menu .dropdown-item,
-    .user-details-page .user-details-actions .user-actions-menu form button.btn {
-      display: flex;
-      align-items: center;
-      min-height: 40px;
-      line-height: 1.35;
-    }
-    .user-details-page .user-actions-menu form button.btn { justify-content: center; }
-  }
-  .user-details-page .modal-dialog { max-width: 620px; }
+  .user-details-page .user-actions-menu{width:min(540px,calc(100vw - 24px));max-height:78vh;overflow-y:auto;padding:12px!important;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 20px 45px rgba(15,23,42,.18);background:#fff;z-index:1200}
+@media(min-width:768px){.user-details-page .user-actions-menu.show{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 12px}.user-details-page .user-actions-menu .dropdown-divider{grid-column:1/-1;margin:6px 0!important}}
+@media(max-width:767.98px){.user-details-page .user-actions-menu.show{position:fixed!important;left:10px!important;right:10px!important;bottom:10px!important;top:auto!important;transform:none!important;width:auto!important;max-height:76vh;border-radius:18px;padding:14px!important;box-shadow:0 -10px 40px rgba(15,23,42,.28);z-index:1300}}
+.user-details-page .user-actions-menu .dropdown-header{grid-column:1/-1;padding:10px 10px 4px!important;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#64748b}
+.user-details-page .user-actions-menu .dropdown-item,.user-details-page .user-actions-menu form button.btn{display:flex;align-items:center;padding:9px 12px!important;min-height:38px;border-radius:8px;font-size:13.5px;font-weight:500;text-align:left;width:100%;white-space:normal;line-height:1.35;background:transparent;border:0;color:#1e293b}
+.user-details-page .user-actions-menu .dropdown-item:hover{background:#f1f5f9;color:#1d4ed8}
+.user-details-page .user-actions-menu form button.btn-danger{color:#dc2626!important;font-weight:600}.user-details-page .user-actions-menu form button.btn-danger:hover{background:#fef2f2}
+.user-details-page .user-actions-menu form button.btn-success{color:#16a34a!important;font-weight:600}.user-details-page .user-actions-menu form button.btn-success:hover{background:#f0fdf4}
+.user-details-page .modal-dialog { max-width: 620px; }
   .user-details-page .modal-content { border: 0; border-radius: 12px; }
   .user-details-page .modal-header { align-items: flex-start; gap: 12px; }
   .user-details-page .modal-title { overflow-wrap: anywhere; }
@@ -106,7 +65,7 @@
   <% if (flash?.success) { %><div class="alert alert-success"><%= flash.success %></div><% } %>
   <% if (flash?.message) { %><div class="alert alert-info"><%= flash.message %></div><% } %>
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 user-details-heading">
-    <div><h1 class="title1"><%= user.name %></h1><p class="text-muted mb-0">User account details and administration.</p></div>
+    <div><div class="d-flex align-items-center flex-wrap" style="gap:8px"><h1 class="title1 mb-0"><%= user.name %></h1><span class="badge badge-light border text-muted">ID #<%= user.id %></span></div><p class="text-muted mb-0 mt-1">Manage balances, profile verification, security codes, and payout methods.</p></div>
     <div class="btn-group user-details-actions">
       <a class="btn btn-outline-secondary btn-sm" href="/admin/dashboard/manageusers">Back to users</a>
       <button type="button" class="btn btn-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Actions</button>
@@ -155,41 +114,34 @@
     </div>
   </div>
 
-  <div class="row">
-    <div class="col-lg-6 mb-3"><div class="card shadow p-4 h-100">
-      <h5>Profile</h5>
-      <dl class="mb-0">
-        <dt>Username</dt><dd><%= user.username || "—" %></dd>
-        <dt>Email</dt><dd><%= user.email || "—" %></dd>
-        <dt>Phone</dt><dd><%= user.phone || "—" %></dd>
-        <dt>Country</dt><dd><%= user.country || "—" %></dd>
-        <dt>Status</dt><dd><%= user.status || "unknown" %></dd>
-        <dt>Profile verification</dt><dd><%= user.account_verify === "Verified" ? "Verified" : user.account_verify === "Rejected" ? "Rejected" : "Unverified" %></dd>
-        <dt>Registered</dt><dd><%= user.created_at ? new Date(user.created_at).toLocaleString() : "—" %></dd>
-      </dl>
-    </div></div>
-    <div class="col-lg-6 mb-3"><div class="card shadow p-4 h-100">
-      <h5>Balances</h5>
-      <dl class="mb-0">
-        <dt>Account balance</dt><dd><%= user.currency || "" %><%= Number(user.account_bal || 0).toFixed(2) %></dd>
-        <dt>Profit / ROI</dt><dd><%= user.currency || "" %><%= Number(user.roi || 0).toFixed(2) %></dd>
-        <dt>Bonus</dt><dd><%= user.currency || "" %><%= Number(user.bonus || 0).toFixed(2) %></dd>
-        <dt>Referral bonus</dt><dd><%= user.currency || "" %><%= Number(user.ref_bonus || 0).toFixed(2) %></dd>
-        <dt>Current signal</dt><dd><%= user.signals || "No signal assigned" %></dd>
-        <dt>Trade mode</dt><dd><%= user.tradetype || user.trade_mode || "—" %></dd>
-      </dl>
-    </div></div>
-  </div>
-  <div class="card shadow p-4 mb-3">
-    <h5>Account settings</h5>
-    <div class="row">
-      <div class="col-md-6 mb-2"><strong>Tax type:</strong> <%= user.taxtype || "Not set" %></div>
-      <div class="col-md-6 mb-2"><strong>Tax amount:</strong> <%= user.taxamount ?? "Not set" %></div>
-      <div class="col-md-6 mb-2"><strong>Trades required before withdrawal:</strong> <%= user.numberoftrades ?? "Not set" %></div>
-      <div class="col-md-6 mb-2"><strong>Withdrawal code:</strong> <%= user.withdrawal_code ? "Configured" : "Not configured" %></div>
-    </div>
-  </div>
-</div></div></div>
+  <% const cur=user.currency||"$",bM=+user.account_bal||0,bR=+user.roi||0,bB=+user.bonus||0,bF=+user.ref_bonus||0,bT=bM+bR+bB+bF,fmt=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); %>
+<div class="row mb-3">
+  <div class="col-sm-6 col-xl-3 mb-3"><div class="card shadow-sm p-3 h-100" style="border-left:4px solid #2563eb"><div class="text-muted small font-weight-bold text-uppercase">Total Combined Balance</div><div class="h3 font-weight-bold mb-1 mt-1 text-primary"><%=cur%><%=fmt(bT)%></div><div class="small text-muted">All balances combined</div></div></div>
+  <div class="col-sm-6 col-xl-3 mb-3"><div class="card shadow-sm p-3 h-100"><div class="text-muted small font-weight-bold text-uppercase">Main Account Balance</div><div class="h4 font-weight-bold mb-1 mt-1"><%=cur%><%=fmt(bM)%></div><div class="small text-muted">Base deposit wallet</div></div></div>
+  <div class="col-sm-6 col-xl-3 mb-3"><div class="card shadow-sm p-3 h-100"><div class="text-muted small font-weight-bold text-uppercase">Profit / ROI</div><div class="h4 font-weight-bold mb-1 mt-1 text-success"><%=cur%><%=fmt(bR)%></div><div class="small text-muted">Credited &amp; earned profit</div></div></div>
+  <div class="col-sm-6 col-xl-3 mb-3"><div class="card shadow-sm p-3 h-100"><div class="text-muted small font-weight-bold text-uppercase">Bonuses</div><div class="h4 font-weight-bold mb-1 mt-1"><%=cur%><%=fmt(bB+bF)%></div><div class="small text-muted">Bonus: <%=cur%><%=fmt(bB)%> · Ref: <%=cur%><%=fmt(bF)%></div></div></div>
+</div>
+<div class="row">
+<div class="col-lg-6 mb-3"><div class="card shadow-sm p-4 h-100"><div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">Profile &amp; Identity</h5><span class="badge <%=user.status==="blocked"?"badge-danger":"badge-success"%>"><%=String(user.status||"active").toUpperCase()%></span></div><dl>
+<dt>Username</dt><dd><%=user.username||"—"%></dd><dt>Email</dt><dd><%=user.email||"—"%> <span class="badge <%=user.email_verified_at?"badge-success":"badge-warning"%> ml-1"><%=user.email_verified_at?"Verified":"Unverified"%></span></dd>
+<dt>Phone</dt><dd><%=user.phone||"—"%></dd><dt>Address</dt><dd><%=[user.address,user.city,user.state,user.country].filter(Boolean).join(", ")||"—"%></dd>
+<dt>DOB</dt><dd><%=user.dob||"—"%></dd><dt>Status / KYC</dt><dd><%=user.status||"active"%> · <%=user.account_verify||"Unverified"%></dd>
+<dt>Referral Link</dt><dd><%=user.ref_link||"—"%></dd><dt>Registered</dt><dd><%=user.created_at?new Date(user.created_at).toLocaleString():"—"%></dd>
+</dl></div></div>
+<div class="col-lg-6 mb-3"><div class="card shadow-sm p-4 h-100"><div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">Trading, Security &amp; Codes</h5><span class="badge <%=Number(user.withdrawal_enabled)===0?"badge-danger":"badge-success"%>"><%=Number(user.withdrawal_enabled)===0?"Withdrawals Off":"Withdrawals On"%></span></div><dl>
+<dt>Trade Mode</dt><dd><%=user.tradetype||user.trade_mode||"—"%></dd><dt>Signal / Progress</dt><dd><%=user.signals||"None"%> (<%=user.progress??0%>%)</dd>
+<dt>Trades Required</dt><dd><%=user.numberoftrades??0%></dd><dt>Tax</dt><dd><%=user.taxtype||"Off"%> (<%=user.taxamount??0%>)</dd>
+<dt>Withdrawals</dt><dd><%=Number(user.withdrawal_enabled)===0?"Disabled":"Enabled"%></dd><dt>Task Code</dt><dd><code><%=user.task_code||"Not set"%></code></dd>
+<dt>Withdrawal Code</dt><dd><%=user.withdrawal_code==="on"?(user.user_withdrawalcode||"Enabled"):"Off"%></dd>
+<dt>Last Email OTP</dt><dd><code><%=user.emailcode||"—"%></code></dd>
+<dt>2FA</dt><dd><%=user.two_factor_secret?"Enabled":"Disabled"%></dd>
+</dl></div></div></div><div class="card shadow-sm p-4 mb-3"><h5>Saved Payout Wallets &amp; Bank Details</h5><div class="row"><div class="col-md-6"><dl>
+<dt>BTC</dt><dd><%=user.btc_address||"—"%></dd><dt>ETH</dt><dd><%=user.eth_address||"—"%></dd>
+<dt>LTC</dt><dd><%=user.ltc_address||"—"%></dd><dt>USDT</dt><dd><%=user.usdt_address||"—"%></dd>
+</dl></div><div class="col-md-6"><dl>
+<dt>Bank</dt><dd><%=user.bank_name||"—"%></dd><dt>Account Name</dt><dd><%=user.account_name||"—"%></dd>
+<dt>Account No</dt><dd><%=user.account_number||"—"%></dd><dt>SWIFT</dt><dd><%=user.swift_code||"—"%></dd>
+</dl></div></div></div></div></div></div>
 
 <!-- Edit user -->
 <div class="modal fade" id="editUserModal" tabindex="-1" role="dialog" aria-labelledby="editUserTitle" aria-hidden="true"><div class="modal-dialog modal-lg" role="document"><div class="modal-content">

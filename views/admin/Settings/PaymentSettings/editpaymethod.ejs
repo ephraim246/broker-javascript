@@ -14,7 +14,7 @@
       <form method="POST" action="/admin/dashboard/update-method" enctype="multipart/form-data">
         <div class="form-row">
           <div class="form-group col-md-12"><h6>Name</h6>
-            <% if (method.defaultpay === 'yes') { %><input type="text" class="form-control" name="name" placeholder="Payment method name" value="<%= method.name %>" readonly><% } else { %><input type="text" class="form-control" name="name" placeholder="Payment method name" value="<%= method.name %>" required><% } %>
+            <% if (method.defaultpay === 'yes') { %><input type="text" class="form-control" name="name" placeholder="Payment method name" value="<%= method.name %>" required><% } else { %><input type="text" class="form-control" name="name" placeholder="Payment method name" value="<%= method.name %>" required><% } %>
             <% if (method.name === 'Credit Card') { %><small>Please ensure you have selected a credit card provider from the payment preference tab. Please delete Paystack and Stripe payment options as this method already makes use of them.</small><% } %>
           </div>
           <div class="form-group col-md-6"><h6>Minimum Amount</h6><input type="number" value="<%= method.minimum %>" class="form-control" name="minimum" id="minamount" required><small>Required but only applies to withdrawal</small></div>
@@ -55,7 +55,7 @@
     currtype.forEach(function (el) { el.classList.toggle('d-none', !currency); });
     cryptotype.forEach(function (el) { el.classList.toggle('d-none', currency); });
     currinput.forEach(function (el) { if (currency) el.setAttribute('required', ''); else el.removeAttribute('required'); });
-    cryptoinput.forEach(function (el) { if (!currency && (el.name === 'walletaddress' || el.name === 'wallettype')) el.setAttribute('required', ''); else el.removeAttribute('required'); });
+    cryptoinput.forEach(function (el) { el.removeAttribute('required'); });
   }
   methodtype.addEventListener('change', sortfields);
   sortfields();

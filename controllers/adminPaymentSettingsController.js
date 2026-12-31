@@ -35,15 +35,7 @@ function methodValues(body, barcode) {
 }
 function validMethod(body) {
   const name = String(body.name || "").trim();
-  const minimum = Number(body.minimum), maximum = Number(body.maximum), charges = Number(body.charges);
-  return name.length > 0 && name.length <= 191 &&
-    Number.isFinite(minimum) && minimum >= 0 &&
-    Number.isFinite(maximum) && maximum >= minimum &&
-    Number.isFinite(charges) && charges >= 0 &&
-    ["fixed", "percentage"].includes(body.chargetype || "fixed") &&
-    ["currency", "crypto"].includes(body.methodtype || "currency") &&
-    ["deposit", "withdrawal", "both"].includes(body.typefor || "deposit") &&
-    ["enabled", "disabled"].includes(body.status || "enabled");
+  return name.length > 0 && name.length <= 191;
 }
 
 export async function showPaymentSettings(req, res, next) {

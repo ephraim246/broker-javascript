@@ -41,7 +41,14 @@ const referralLink = user?.ref_link || "";
 .od-panel-sub{font-size:11px;color:var(--muted);margin-top:3px}
 .od-preview{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:20px;background:var(--mint);color:var(--teal-dark);font-size:10px;font-weight:800}
 .od-preview span{width:6px;height:6px;border-radius:50%;background:var(--teal)}
-.od-market-scroll{display:block;width:100%;max-width:100%;min-width:0;overflow:hidden}.od-market-frame{display:block;width:100%;height:440px;min-height:360px;min-width:0;overflow:hidden}.od-market-desktop{display:block;width:100%;height:100%;min-width:0;max-width:100%}.od-market-desktop .tradingview-widget-container__widget{width:100%;min-width:0}.od-market-desktop iframe{width:100%!important;max-width:100%!important}.od-market-desktop tv-advanced-chart{display:block;width:100%!important;height:100%!important;min-height:360px}
+.od-chart-panel{display:flex;flex-direction:column}
+.od-chart-panel .od-panel-head{flex:none;flex-wrap:wrap}
+.od-chart-panel .od-panel-sub{margin-bottom:0}
+.od-market-scroll{position:relative;flex:1 0 auto;width:100%;min-width:0;height:440px;height:clamp(360px,48svh,600px);overflow:hidden}
+.od-market-frame{position:absolute;inset:0;min-width:0}
+.od-market-frame,.od-market-frame .tradingview-widget-container__widget,.od-market-frame iframe{
+  display:block;width:100%!important;height:100%!important;max-width:100%;border:0
+}
 .od-trade-action{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--soft);margin-bottom:12px}
 .od-trade-action p{font-size:12px;color:var(--muted);margin:6px 0 12px}
 .od-link-list{display:grid;gap:7px}
@@ -67,7 +74,7 @@ const referralLink = user?.ref_link || "";
 .od-market-news{min-height:90px;display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px}
 .od-empty{padding:24px 8px;text-align:center;color:var(--muted);font-size:12px}
 @media(max-width:1050px){.od-summary{grid-template-columns:1fr}.od-grid{grid-template-columns:1fr}}
-@media(max-width:600px){.od-market-scroll{width:100%;max-width:100%;overflow:hidden}.od-market-frame{height:360px;min-height:320px}.od-market-desktop{width:100%!important;min-width:0!important;max-width:100%!important}.od-market-desktop tv-advanced-chart{width:100%!important;height:100%!important;min-height:320px}.od-head{align-items:flex-start;flex-direction:column}.od-head .od-actions{width:100%;display:flex}.od-head .od-btn{flex:1}.od-metrics{gap:8px}.od-metric{padding:12px}.od-panel{padding:14px}.od-balance{min-height:185px}.od-market-frame{min-height:260px}}
+@media(max-width:600px){.od-market-scroll{height:360px;height:clamp(320px,52svh,460px)}.od-head{align-items:flex-start;flex-direction:column}.od-head .od-actions{width:100%;display:flex}.od-head .od-btn{flex:1}.od-metrics{gap:8px}.od-metric{padding:12px}.od-panel{padding:14px}.od-balance{min-height:185px}}
 body[data-theme="dark"] .od-metric-icon.blue{background:#1b3150;color:#b8ccff}
 body[data-theme="dark"] .od-metric-icon.amber{background:#3c3020;color:#f0c879}
 body[data-theme="dark"] .od-metric-icon.gray{background:#273448;color:#c4d0df}
@@ -81,10 +88,11 @@ body[data-theme="dark"] .od-pill.neutral{background:#26364b;color:#c4d4e8}
  </section>
  <section class="od-summary">
   <div class="od-balance">
-   <div><div class="od-balance-label"><i class="fas fa-wallet me-1"></i> Account balance · <%= currency %></div><div class="od-balance-amount"><%= currency %><%= money(user?.account_bal) %></div><div class="od-balance-note">Your available account balance</div></div>
+   <div><div class="od-balance-label"><i class="fas fa-wallet me-1"></i> Account balance · <%= currency %></div><div class="od-balance-amount"><%= currency %><%= money((Number(user?.account_bal || 0) + Number(user?.roi || 0) + Number(user?.bonus || 0) + Number(user?.ref_bonus || 0))) %></div><div class="od-balance-note">Your available account balance</div></div>
    <div class="od-balance-actions"><a class="od-btn od-btn-light" href="/dashboard/deposits"><i class="fas fa-arrow-down"></i> Deposit</a><a class="od-btn od-btn-ghost" href="/dashboard/withdrawals"><i class="fas fa-arrow-up"></i> Withdraw</a></div>
   </div>
   <div class="od-metrics">
+   <div class="od-metric"><div><div class="od-metric-label">Total profit</div><div class="od-metric-value"><%= currency %><%= money(user?.roi) %></div></div><span class="od-metric-icon blue"><i class="fas fa-coins"></i></span></div>
    <div class="od-metric"><div><div class="od-metric-label">Total deposits</div><div class="od-metric-value"><%= currency %><%= money(deposited) %></div></div><span class="od-metric-icon blue"><i class="fas fa-arrow-down"></i></span></div>
    <div class="od-metric"><div><div class="od-metric-label">Total withdrawals</div><div class="od-metric-value"><%= currency %><%= money(total_withdrawal) %></div></div><span class="od-metric-icon gray"><i class="fas fa-arrow-up"></i></span></div>
    <div class="od-metric"><div><div class="od-metric-label">Trading accounts</div><div class="od-metric-value"><%= Number(trading_accounts || 0) %></div></div><span class="od-metric-icon amber"><i class="fas fa-chart-line"></i></span></div>
@@ -92,14 +100,14 @@ body[data-theme="dark"] .od-pill.neutral{background:#26364b;color:#c4d4e8}
   </div>
  </section>
  <section class="od-grid">
-  <div class="od-panel">
+  <div class="od-panel od-chart-panel">
    <div class="od-panel-head">
     <div><h2>Live Trading Chart</h2><p class="od-panel-sub">Interactive real-time market price chart</p>
     </div><span class="od-preview"><span></span> Live market</span>
     </div>
     <div class="od-market-scroll">
-      <div class="od-market-desktop od-market-frame tradingview-widget-container" style="width:100%;height:100%;">
-  <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%;"></div>
+      <div class="od-market-frame tradingview-widget-container">
+  <div class="tradingview-widget-container__widget"></div>
   <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
   {
     "autosize": true,
