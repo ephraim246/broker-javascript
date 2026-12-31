@@ -434,6 +434,63 @@ body[data-theme="dark"] .mobile-bottom a[aria-current="page"]{background:#252038
  .dash-content .tv-sized-host:not([data-responsive-tv]){height:320px!important;min-height:320px!important;max-height:none!important}
 }
 </style>
+
+<style>
+/* Single source of record data: full tables on desktop, individual records on small screens. */
+.dash-content .mobile-record-label{display:none!important}
+@media screen and (min-width:901px){
+ .dash-content .ct-history-mobile:has(+ .ct-table-wrap){display:none!important}
+}
+@media screen and (max-width:900px){
+ .dash-content .ct-history-mobile + .ct-table-wrap{display:none!important}
+ .dash-content .mobile-record-wrapper{overflow:visible!important;width:100%;max-width:100%;min-width:0}
+ .dash-content table.mobile-record-table{
+  display:block;width:100%!important;min-width:0!important;max-width:100%;border:0!important;margin:0;
+  border-collapse:separate;border-spacing:0;white-space:normal!important;overflow:visible;background:transparent!important
+ }
+ .dash-content table.mobile-record-table>caption{display:block;white-space:normal}
+ /* Keep the real column headers accessible, but draw the labels inside each record. */
+ .dash-content table.mobile-record-table>thead{
+  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+  overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%);white-space:nowrap;border:0!important
+ }
+ .dash-content table.mobile-record-table>tbody{display:grid;gap:12px;min-width:0;width:100%;padding:0}
+ .dash-content table.mobile-record-table>tbody+tbody{margin-top:12px}
+ .dash-content table.mobile-record-table>tbody>tr{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:start;
+  margin:0;padding:15px;min-width:0;width:100%;box-sizing:border-box;
+  border:1px solid var(--line,#dce3ec)!important;border-radius:14px;background:var(--paper,#fff)!important;box-shadow:none!important
+ }
+ body[data-theme="dark"] .dash-content table.mobile-record-table>tbody>tr{
+  background:#171B26!important;border-color:#303747!important
+ }
+ .dash-content table.mobile-record-table>tbody>tr>:is(td,th){
+  display:block;min-width:0;width:auto!important;max-width:100%;padding:0!important;margin:0;
+  border:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important;
+  vertical-align:top;white-space:normal!important;overflow-wrap:anywhere;word-break:normal;
+  font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums
+ }
+ .dash-content table.mobile-record-table>tbody>tr[hidden],
+ .dash-content table.mobile-record-table>tbody>tr>:is(td,th)[hidden]{display:none!important}
+ .dash-content table.mobile-record-table>tbody>tr>:is(td,th)[data-record-wide],
+ .dash-content table.mobile-record-table>tbody>tr>:is(td,th)[colspan]{grid-column:1/-1}
+ .dash-content table.mobile-record-table .mobile-record-label{
+  display:block!important;font-size:11px;line-height:1.35;font-weight:600;color:var(--muted,#64748b)!important;
+  letter-spacing:0;text-transform:none;margin:0 0 5px;white-space:normal;overflow-wrap:anywhere
+ }
+ .dash-content table.mobile-record-table>tbody>tr>:is(td,th)[data-record-amount]{font-size:16px;font-weight:700}
+ .dash-content table.mobile-record-table>tbody>tr>:is(td,th)[data-record-empty]{text-align:center!important;font-size:13px;font-weight:400;padding:4px!important}
+ .dash-content table.mobile-record-table>tbody>tr>:is(td,th) :is(a,button,.badge,.btn){max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .dash-content table.mobile-record-table>tbody>tr>:is(td,th) :is(.btn,button,a.btn){min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+ .dash-content table.mobile-record-table>tbody>tr>:is(td,th) img{max-width:100%;height:auto}
+ .dash-content table.mobile-record-table>tbody>tr>:is(td,th) :is(input,select,textarea){max-width:100%;min-width:0}
+ .dash-content table.mobile-record-table>tbody>tr>:is(td,th) [class*="whitespace-nowrap"]{white-space:normal!important}
+}
+@media screen and (max-width:360px){
+ .dash-content table.mobile-record-table>tbody>tr{padding:12px;gap:10px}
+ .dash-content table.mobile-record-table>tbody>tr>:is(td,th)[data-record-amount]{font-size:14px}
+}
+</style>
 </head>
 <body data-theme="dark">
 <header class="dash-top">
@@ -757,6 +814,71 @@ body[data-theme="dark"] .mobile-bottom a[aria-current="page"]{background:#252038
  function schedule(){if(!pending){pending=true;requestAnimationFrame(scan);}}
  new MutationObserver(schedule).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});
  window.addEventListener("resize",schedule,{passive:true});schedule();
+})();
+</script>
+
+
+<script>
+(function(){
+ "use strict";
+ const root=document.querySelector(".dash-content");
+ if(!root)return;
+ const media=window.matchMedia("(max-width:900px)");
+ let pending=false;
+ const tableSelector="table:not([data-no-mobile-cards])";
+ function markRole(element,role){if(!element.hasAttribute("role"))element.setAttribute("role",role);}
+ function simpleHeaders(table){
+  if(table.closest(".contract-sheet")||table.tFoot||!table.tHead||table.tHead.rows.length!==1)return null;
+  const copyWrap=table.closest(".ct-table-wrap");
+  if(copyWrap&&copyWrap.previousElementSibling?.classList.contains("ct-history-mobile"))return null;
+  const cells=Array.from(table.tHead.rows[0].cells);
+  if(!cells.length||cells.some(c=>c.tagName!=="TH"||c.colSpan!==1||c.rowSpan!==1))return null;
+  return cells;
+ }
+ function prepare(table){
+  const headers=simpleHeaders(table);
+  if(!headers||!table.tBodies.length)return;
+  const names=headers.map(h=>(h.getAttribute("aria-label")||h.textContent||"").trim().replace(/\s+/g," "));
+  const rows=Array.from(table.tBodies).flatMap(body=>Array.from(body.rows));
+  // A spanning empty state is supported; genuinely complex data grids are left intact.
+  if(rows.some(r=>!(r.cells.length===1&&r.cells[0].colSpan===headers.length)&&
+      (r.cells.length!==headers.length||Array.from(r.cells).some(c=>c.colSpan!==1||c.rowSpan!==1))))return;
+  table.classList.add("mobile-record-table");
+  const wrap=table.parentElement;
+  if(wrap?.matches(".table-responsive,.overflow-x-auto,.od-table-wrap,.history-table-wrap,.deposit-history-wrap"))wrap.classList.add("mobile-record-wrapper");
+  markRole(table,"table");
+  markRole(table.tHead,"rowgroup");markRole(table.tHead.rows[0],"row");
+  headers.forEach(h=>{markRole(h,"columnheader");if(!h.hasAttribute("scope"))h.setAttribute("scope","col");});
+  for(const body of table.tBodies){
+   markRole(body,"rowgroup");
+   for(const row of body.rows){
+    markRole(row,"row");
+    const empty=row.cells.length===1&&row.cells[0].colSpan===headers.length&&headers.length>1;
+    Array.from(row.cells).forEach((cell,index)=>{
+     markRole(cell,cell.tagName==="TH"?"rowheader":"cell");
+     cell.toggleAttribute("data-record-empty",empty);
+     const name=names[index]||"";
+     const wide=empty||/^(actions?|details?|description|trade details|remarks|reference|transaction id|txid)$/i.test(name)||(index===0&&headers.length%2===1);
+     cell.toggleAttribute("data-record-wide",wide);
+     cell.toggleAttribute("data-record-amount",!empty&&/^(amount(?: sent| received)?|investment|invested|balance|final value|profit|p&l|payout)$/i.test(name));
+     const label=cell.querySelector(":scope > .mobile-record-label");
+     if(empty||!name){if(label)label.remove();return;}
+     if(label){if(label.textContent!==name)label.textContent=name;return;}
+     const span=document.createElement("span");
+     span.className="mobile-record-label";span.setAttribute("aria-hidden","true");span.textContent=name;
+     cell.prepend(span);
+    });
+   }
+  }
+ }
+ function scan(){pending=false;if(media.matches)root.querySelectorAll(tableSelector).forEach(prepare);}
+ function schedule(){if(media.matches&&!pending){pending=true;requestAnimationFrame(scan);}}
+ // Keep labels current when history is populated, filtered or replaced without reloading.
+ new MutationObserver(records=>{
+  if(records.some(r=>r.target.closest?.("table")||Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.("table")||n.querySelector?.("table")))))schedule();
+ }).observe(root,{childList:true,subtree:true});
+ if(media.addEventListener)media.addEventListener("change",schedule);else media.addListener(schedule);
+ schedule();
 })();
 </script>
 
