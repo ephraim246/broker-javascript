@@ -491,6 +491,51 @@ body[data-theme="dark"] .mobile-bottom a[aria-current="page"]{background:#252038
  .dash-content table.mobile-record-table>tbody>tr>:is(td,th)[data-record-amount]{font-size:14px}
 }
 </style>
+
+<style>
+/* Compact transaction hierarchy. Labels and original table values remain available. */
+.dash-content .record-date-short{display:none}
+@media screen and (max-width:900px){
+ .dash-content .record-date-full{display:none}
+ .dash-content .record-date-short{display:inline}
+ .dash-content table.mobile-record-table>tbody{gap:8px}
+ .dash-content table.mobile-record-table>tbody>tr{padding:12px;gap:8px 12px;border-radius:12px}
+ .dash-content table.mobile-record-table .mobile-record-label{font-size:10px;margin-bottom:3px}
+ .dash-content table.mobile-record-table>tbody>tr>:is(td,th)[data-record-date]{font-size:11px;line-height:1.35;color:var(--muted)!important}
+ .dash-content table.mobile-record-table>tbody>tr>:is(td,th)[data-record-amount]{font-size:17px;font-weight:750;text-align:right!important}
+ .dash-content .account-history-page{padding-left:0!important;padding-right:0!important}
+ .dash-content .account-history-page>.card>.card-body{padding:9px!important}
+ .dash-content table.mobile-record-table>tbody>tr[data-record-compact]{
+  grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);
+  grid-template-areas:"title amount" "detail date";
+  align-items:center;gap:5px 12px;padding:12px 13px
+ }
+ .dash-content table.mobile-record-table>tbody>tr[data-record-compact="payment"]{grid-template-areas:"title amount" "status date"}
+ .dash-content table.mobile-record-table>tbody>tr[data-record-compact]>[data-record-field="title"]{grid-area:title;font-size:14px;font-weight:650}
+ .dash-content table.mobile-record-table>tbody>tr[data-record-compact]>[data-record-field="amount"]{grid-area:amount;font-size:18px;font-weight:750;line-height:1.2;text-align:right!important;letter-spacing:-.25px}
+ .dash-content table.mobile-record-table>tbody>tr[data-record-compact]>[data-record-field="date"]{grid-area:date;text-align:right!important;font-size:10.5px;line-height:1.4}
+ .dash-content table.mobile-record-table>tbody>tr[data-record-compact]>[data-record-field="detail"]{grid-area:detail;font-size:11px;color:var(--muted)!important}
+ .dash-content table.mobile-record-table>tbody>tr[data-record-compact]>[data-record-field="status"]{grid-area:status;font-size:11px;justify-self:start}
+ .dash-content table.mobile-record-table>tbody>tr[data-record-compact]>[data-record-field="reference"]{grid-column:1/-1;grid-row:3;font-size:11px;color:var(--muted)!important;padding-top:5px!important;border-top:1px solid var(--line)!important}
+ .dash-content table.mobile-record-table>tbody>tr[data-record-compact]>:is(td,th):not([data-record-field="reference"])>.mobile-record-label{display:none!important}
+ .dash-content table.mobile-record-table>tbody>tr[data-record-compact]>[data-record-field="reference"]>.mobile-record-label{display:inline!important;margin-right:6px}
+ body[data-theme="dark"] .dash-content table.mobile-record-table>tbody>tr{--record-positive:#34D399;--record-negative:#FB7185;--record-pending:#FACC15}
+ body[data-theme="light"] .dash-content table.mobile-record-table>tbody>tr{--record-positive:#047857;--record-negative:#BE123C;--record-pending:#946200}
+ body[data-theme] .dash-content table.mobile-record-table>tbody>tr[data-record-tone="credit"]>[data-record-field="amount"],
+ body[data-theme] .dash-content table.mobile-record-table>tbody>tr[data-record-tone="credit"]>[data-record-field="detail"]{color:var(--record-positive)!important}
+ body[data-theme] .dash-content table.mobile-record-table>tbody>tr[data-record-tone="debit"]>[data-record-field="amount"],
+ body[data-theme] .dash-content table.mobile-record-table>tbody>tr[data-record-tone="debit"]>[data-record-field="detail"]{color:var(--record-negative)!important}
+ body[data-theme] .dash-content table.mobile-record-table>tbody>tr>[data-record-date],
+ body[data-theme] .dash-content table.mobile-record-table>tbody>tr>[data-record-field="date"],
+ body[data-theme] .dash-content table.mobile-record-table>tbody>tr>[data-record-field="reference"]{color:var(--muted)!important}
+ body[data-theme] .dash-content table.mobile-record-table>tbody>tr>[data-record-status-tone="positive"]{color:var(--record-positive)!important}
+ body[data-theme] .dash-content table.mobile-record-table>tbody>tr>[data-record-status-tone="negative"]{color:var(--record-negative)!important}
+ body[data-theme] .dash-content table.mobile-record-table>tbody>tr>[data-record-status-tone="pending"]{color:var(--record-pending)!important}
+ .dash-content table.mobile-record-table>tbody>tr[data-record-compact]>[data-record-field="status"][data-record-status-tone],
+ .dash-content table.mobile-record-table>tbody>tr[data-record-compact][data-record-tone]>[data-record-field="detail"]{width:max-content!important;max-width:100%;justify-self:start;font-weight:600}
+}
+@media screen and (max-width:360px){.dash-content table.mobile-record-table>tbody>tr[data-record-compact]>[data-record-field="amount"]{font-size:16px}}
+</style>
 </head>
 <body data-theme="dark">
 <header class="dash-top">
@@ -835,6 +880,42 @@ body[data-theme="dark"] .mobile-bottom a[aria-current="page"]{background:#252038
   if(!cells.length||cells.some(c=>c.tagName!=="TH"||c.colSpan!==1||c.rowSpan!==1))return null;
   return cells;
  }
+
+ function cellValue(cell){
+  if(!cell)return "";
+  const ownLabel=cell.querySelector(":scope > .mobile-record-label");
+  const content=cell.textContent||"";
+  return (ownLabel&&content.startsWith(ownLabel.textContent)?content.slice(ownLabel.textContent.length):content).trim().toLowerCase();
+ }
+ function statusTone(value){
+  if(/^(completed|processed|successful|success|paid|confirmed|approved)$/.test(value))return "positive";
+  if(/^(pending|processing|awaiting|in progress|requested|review|under review)$/.test(value))return "pending";
+  if(/^(failed|rejected|declined|cancelled|canceled|expired|denied)$/.test(value))return "negative";
+  return "";
+ }
+ function compactRecord(table,row,names,empty){
+  const lower=names.map(n=>n.toLowerCase()),kind=table.dataset.recordKind||"";
+  const activity=lower.join("|")==="date|type|description|amount";
+  const payment=lower.join("|")==="date|method|amount|status"||lower.join("|")==="date|reference|method|amount|status";
+  if(empty||(!activity&&!payment)){
+   row.removeAttribute("data-record-compact");row.removeAttribute("data-record-tone");
+   for(const cell of row.cells)cell.removeAttribute("data-record-field");
+   return;
+  }
+  row.setAttribute("data-record-compact",activity?"activity":"payment");
+  const fields={date:"date",type:"title",method:"title",description:"detail",amount:"amount",status:"status",reference:"reference"};
+  lower.forEach((name,index)=>{const cell=row.cells[index];cell.setAttribute("data-record-field",fields[name]);cell.removeAttribute("data-record-wide");});
+  const detail=cellValue(row.cells[lower.indexOf("description")]);
+  const status=cellValue(row.cells[lower.indexOf("status")]);
+  let tone="";
+  if(activity&&/^(credit|debit)$/.test(detail))tone=detail;
+  // Deposit/withdrawal request amounts are not settled funds until the recorded status confirms it.
+  if(payment&&/^(completed|processed|successful|success|paid|confirmed)$/.test(status)){
+   if(kind==="deposit")tone="credit";
+   else if(kind==="withdrawal")tone="debit";
+  }
+  if(tone)row.setAttribute("data-record-tone",tone);else row.removeAttribute("data-record-tone");
+ }
  function prepare(table){
   const headers=simpleHeaders(table);
   if(!headers||!table.tBodies.length)return;
@@ -858,7 +939,10 @@ body[data-theme="dark"] .mobile-bottom a[aria-current="page"]{background:#252038
      markRole(cell,cell.tagName==="TH"?"rowheader":"cell");
      cell.toggleAttribute("data-record-empty",empty);
      const name=names[index]||"";
-     const wide=empty||/^(actions?|details?|description|trade details|remarks|reference|transaction id|txid)$/i.test(name)||(index===0&&headers.length%2===1);
+     const wide=empty||/^(actions?|details?|trade details|remarks|reference|transaction id|txid)$/i.test(name)||(index===0&&headers.length%2===1&&!/^date$/i.test(name));
+     cell.toggleAttribute("data-record-date",!empty&&/^(date|time|created|started|joined|processed)$/i.test(name));
+     const tone=!empty&&/^status$/i.test(name)?statusTone(cellValue(cell)):"";
+     if(tone)cell.setAttribute("data-record-status-tone",tone);else cell.removeAttribute("data-record-status-tone");
      cell.toggleAttribute("data-record-wide",wide);
      cell.toggleAttribute("data-record-amount",!empty&&/^(amount(?: sent| received)?|investment|invested|balance|final value|profit|p&l|payout)$/i.test(name));
      const label=cell.querySelector(":scope > .mobile-record-label");
@@ -868,6 +952,7 @@ body[data-theme="dark"] .mobile-bottom a[aria-current="page"]{background:#252038
      span.className="mobile-record-label";span.setAttribute("aria-hidden","true");span.textContent=name;
      cell.prepend(span);
     });
+    compactRecord(table,row,names,empty);
    }
   }
  }

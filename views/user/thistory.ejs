@@ -1,4 +1,11 @@
 <% layout("layouts/dasht") -%>
+<%
+const formatRecordAmount=value=>Number.isFinite(Number(value??0))?Number(value??0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—";
+const recordDate=value=>{
+ const date=value?new Date(value):null;
+ return date&&Number.isFinite(date.getTime())?{full:date.toLocaleString(),short:date.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+" · "+date.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),iso:date.toISOString()}:{full:"—",short:"—",iso:""};
+};
+%>
 <div class="container-fluid py-4">
   <div class="mb-4"><h1 class="h3">Trading history</h1><p class="text-muted">Your recent trading transactions.</p></div>
   <div class="row g-3 mb-4">
@@ -9,13 +16,13 @@
   </div>
   <div class="card"><div class="card-header"><strong>Recent trades</strong></div><div class="card-body">
     <% if (t_history && t_history.length) { %>
-      <div class="table-responsive"><table class="table table-striped">
+      <div class="table-responsive"><table class="table table-striped" data-record-kind="trade">
         <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th></tr></thead>
         <tbody><% for (const transaction of t_history) { %><tr>
-          <td><%= transaction.created_at ? new Date(transaction.created_at).toLocaleString() : "—" %></td>
+          <td><% const when=recordDate(transaction.created_at); %><time datetime="<%= when.iso %>" title="<%= when.full %>"><span class="record-date-full"><%= when.full %></span><span class="record-date-short"><%= when.short %></span></time></td>
           <td><%= transaction.type || "—" %></td>
           <td><%= transaction.plan || "—" %></td>
-          <td><%= Number(transaction.amount || 0).toFixed(2) %></td>
+          <td><%= formatRecordAmount(transaction.amount) %></td>
         </tr><% } %></tbody>
       </table></div>
     <% } else { %><p class="text-muted mb-0">No trading history is available.</p><% } %>

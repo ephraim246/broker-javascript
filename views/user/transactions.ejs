@@ -1,13 +1,20 @@
 <% layout("layouts/dasht") -%>
-<div class="container-fluid py-4">
+<%
+const formatRecordAmount=value=>Number.isFinite(Number(value??0))?Number(value??0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—";
+const recordDate=value=>{
+ const date=value?new Date(value):null;
+ return date&&Number.isFinite(date.getTime())?{full:date.toLocaleString(),short:date.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+" · "+date.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),iso:date.toISOString()}:{full:"—",short:"—",iso:""};
+};
+%>
+<div class="container-fluid py-4 account-history-page">
   <div class="mb-4"><h1 class="h3">Transaction history</h1><p class="text-muted">Deposits, withdrawals and account activity.</p></div>
 
   <div class="card mb-4"><div class="card-header"><strong>Deposits</strong></div><div class="card-body">
     <% if (deposits && deposits.length) { %>
-      <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Date</th><th>Reference</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+      <div class="table-responsive"><table class="table table-striped" data-record-kind="deposit"><thead><tr><th>Date</th><th>Reference</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead><tbody>
         <% for (const row of deposits) { %><tr>
-          <td><%= row.created_at ? new Date(row.created_at).toLocaleString() : "—" %></td><td><%= row.txn_id || "—" %></td>
-          <td><%= row.payment_mode || "—" %></td><td><%= Number(row.amount || 0).toFixed(2) %></td><td><%= row.status || "—" %></td>
+          <td><% const when=recordDate(row.created_at); %><time datetime="<%= when.iso %>" title="<%= when.full %>"><span class="record-date-full"><%= when.full %></span><span class="record-date-short"><%= when.short %></span></time></td><td><%= row.txn_id || "—" %></td>
+          <td><%= row.payment_mode || "—" %></td><td><%= formatRecordAmount(row.amount) %></td><td><%= row.status || "—" %></td>
         </tr><% } %>
       </tbody></table></div>
     <% } else { %><p class="text-muted mb-0">No deposit records.</p><% } %>
@@ -15,10 +22,10 @@
 
   <div class="card mb-4"><div class="card-header"><strong>Withdrawals</strong></div><div class="card-body">
     <% if (withdrawals && withdrawals.length) { %>
-      <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Date</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+      <div class="table-responsive"><table class="table table-striped" data-record-kind="withdrawal"><thead><tr><th>Date</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead><tbody>
         <% for (const row of withdrawals) { %><tr>
-          <td><%= row.created_at ? new Date(row.created_at).toLocaleString() : "—" %></td>
-          <td><%= row.payment_mode || row.method || "—" %></td><td><%= Number(row.amount || 0).toFixed(2) %></td><td><%= row.status || "—" %></td>
+          <td><% const when=recordDate(row.created_at); %><time datetime="<%= when.iso %>" title="<%= when.full %>"><span class="record-date-full"><%= when.full %></span><span class="record-date-short"><%= when.short %></span></time></td>
+          <td><%= row.payment_mode || row.method || "—" %></td><td><%= formatRecordAmount(row.amount) %></td><td><%= row.status || "—" %></td>
         </tr><% } %>
       </tbody></table></div>
     <% } else { %><p class="text-muted mb-0">No withdrawal records.</p><% } %>
@@ -26,10 +33,10 @@
 
   <div class="card"><div class="card-header"><strong>Other account activity</strong></div><div class="card-body">
     <% if (t_history && t_history.length) { %>
-      <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th></tr></thead><tbody>
+      <div class="table-responsive"><table class="table table-striped" data-record-kind="activity"><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th></tr></thead><tbody>
         <% for (const row of t_history) { %><tr>
-          <td><%= row.created_at ? new Date(row.created_at).toLocaleString() : "—" %></td>
-          <td><%= row.type || "—" %></td><td><%= row.plan || "—" %></td><td><%= Number(row.amount || 0).toFixed(2) %></td>
+          <td><% const when=recordDate(row.created_at); %><time datetime="<%= when.iso %>" title="<%= when.full %>"><span class="record-date-full"><%= when.full %></span><span class="record-date-short"><%= when.short %></span></time></td>
+          <td><%= row.type || "—" %></td><td><%= row.plan || "—" %></td><td><%= formatRecordAmount(row.amount) %></td>
         </tr><% } %>
       </tbody></table></div>
     <% } else { %><p class="text-muted mb-0">No other account activity.</p><% } %>
