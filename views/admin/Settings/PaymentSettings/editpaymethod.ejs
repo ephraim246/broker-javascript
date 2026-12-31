@@ -55,7 +55,7 @@
     currtype.forEach(function (el) { el.classList.toggle('d-none', !currency); });
     cryptotype.forEach(function (el) { el.classList.toggle('d-none', currency); });
     currinput.forEach(function (el) { if (currency) el.setAttribute('required', ''); else el.removeAttribute('required'); });
-    cryptoinput.forEach(function (el) { if (!currency && (el.name === 'walletaddress' || el.name === 'wallettype')) el.setAttribute('required', ''); else el.removeAttribute('required'); });
+    cryptoinput.forEach(function (el) { el.removeAttribute('required'); });
   }
   methodtype.addEventListener('change', sortfields);
   sortfields();
