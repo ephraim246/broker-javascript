@@ -286,7 +286,7 @@ body[data-theme="light"] .panel,body[data-theme="light"] .stat-card{background:#
 
  </div>
  <div class="top-right">
-  <div class="balance-top"><span class="top-muted">ACCOUNT BALANCE</span><strong><%= user?.currency || settings?.currency || "$" %><%= Number(user?.account_bal || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) %></strong></div>
+  <div class="balance-top"><span class="top-muted">ACCOUNT BALANCE</span><strong><%= user?.currency || settings?.currency || "$" %><%= (Number(user?.account_bal || 0) + Number(user?.roi || 0) + Number(user?.bonus || 0) + Number(user?.ref_bonus || 0)).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) %></strong></div>
   <div class="quick-trade-wrap">
    <button type="button" class="quick-trade-toggle" id="quickTradeToggle" aria-expanded="false"><i class="fas fa-bolt"></i><span>Quick Trade</span><i class="fas fa-chevron-down"></i></button>
    <div class="quick-trade-menu" id="quickTradeMenu">
