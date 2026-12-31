@@ -85,6 +85,7 @@ body[data-theme="dark"] .od-pill.neutral{background:#26364b;color:#c4d4e8}
    <div class="od-balance-actions"><a class="od-btn od-btn-light" href="/dashboard/deposits"><i class="fas fa-arrow-down"></i> Deposit</a><a class="od-btn od-btn-ghost" href="/dashboard/withdrawals"><i class="fas fa-arrow-up"></i> Withdraw</a></div>
   </div>
   <div class="od-metrics">
+   <div class="od-metric"><div><div class="od-metric-label">Total profit</div><div class="od-metric-value"><%= currency %><%= money(user?.roi) %></div></div><span class="od-metric-icon blue"><i class="fas fa-coins"></i></span></div>
    <div class="od-metric"><div><div class="od-metric-label">Total deposits</div><div class="od-metric-value"><%= currency %><%= money(deposited) %></div></div><span class="od-metric-icon blue"><i class="fas fa-arrow-down"></i></span></div>
    <div class="od-metric"><div><div class="od-metric-label">Total withdrawals</div><div class="od-metric-value"><%= currency %><%= money(total_withdrawal) %></div></div><span class="od-metric-icon gray"><i class="fas fa-arrow-up"></i></span></div>
    <div class="od-metric"><div><div class="od-metric-label">Trading accounts</div><div class="od-metric-value"><%= Number(trading_accounts || 0) %></div></div><span class="od-metric-icon amber"><i class="fas fa-chart-line"></i></span></div>
