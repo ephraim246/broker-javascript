@@ -43,8 +43,10 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
 <section class="lw-panel"><div class="lw-panel-head"><div class="lw-icon">▣</div><div><h2>Withdrawal Details</h2><p>Enter the amount and receiving details for your withdrawal</p></div></div><div class="lw-panel-body">
 <form method="post" action="/dashboard/completewithdrawal" id="withdrawalForm"><input type="hidden" name="method" value="<%= payment_mode %>">
 <div class="lw-field"><label class="lw-label" for="withdrawAmount">Amount</label><input class="lw-input" id="withdrawAmount" type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" required></div>
-<% if (payment_mode === "Bitcoin" || payment_mode === "Ethereum" || payment_mode === "Litecoin" || payment_mode === "USDT") { %>
-<div class="lw-field"><label class="lw-label" for="walletAddress">Destination wallet address</label><input class="lw-input" id="walletAddress" name="details" required></div>
+<% const isCryptoMethod = (typeof method !== "undefined" && method && String(method.methodtype || "").toLowerCase() === "crypto") || /bitcoin|btc|ethereum|eth|litecoin|ltc|usdt|tether|crypto|tron|trx|bnb|solana|sol|usdc|doge|xrp/i.test(String(payment_mode || "")); %>
+<% if (isCryptoMethod) { %>
+<div class="lw-field"><label class="lw-label" for="walletAddress">Destination wallet address</label><input class="lw-input" id="walletAddress" name="details" placeholder="Enter your wallet address" required></div>
+<div class="lw-field"><label class="lw-label" for="walletNetwork">Network</label><input class="lw-input" id="walletNetwork" name="network" placeholder="e.g. BTC, ERC20, TRC20, BEP20" value="<%= (typeof method !== "undefined" && method && method.network) ? method.network : "" %>" required></div>
 <% } else if (payment_mode === "Bank Transfer") { %>
 <div class="lw-field"><label class="lw-label" for="bankName">Bank name</label><input class="lw-input" id="bankName" name="bank_name" required></div>
 <div class="lw-field"><label class="lw-label" for="accountName">Account name</label><input class="lw-input" id="accountName" name="account_name" required></div>
@@ -52,7 +54,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
 <div class="lw-field"><label class="lw-label" for="swiftCode">SWIFT code (if required)</label><input class="lw-input" id="swiftCode" name="swiftcode"></div>
 <% } else { %><div class="lw-field"><label class="lw-label" for="paymentDetails">Payment details</label><textarea class="lw-textarea" id="paymentDetails" name="details" rows="3" required></textarea></div><% } %>
 <input type="hidden" id="verifiedOtp" name="otpcode">
-<div class="lw-field" id="otpStep" style="display:none"><label class="lw-label">Email verification code</label><div class="lw-otp-boxes" id="otpBoxes" role="group" aria-label="Six-digit email verification code"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="OTP digit 1"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 2"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 3"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 4"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 5"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 6"></div><input type="hidden" id="otpCode" autocomplete="one-time-code"><button class="lw-btn lw-btn-outline mt-3" type="button" id="verifyOtpButton">Verify Email OTP</button></div>
+<div class="lw-field" id="otpStep" style="display:none"><label class="lw-label">Email verification code</label><div class="lw-otp-boxes" id="otpBoxes" role="group" aria-label="Six-digit email verification code"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="OTP digit 1"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 2"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 3"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 4"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 5"><input class="lw-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 6"></div><input type="hidden" id="otpCode" autocomplete="one-time-code"><button class="lw-btn lw-btn-outline mt-3" type="button" id="verifyOtpButton">Verify Email OTP</button><button class="lw-btn lw-btn-outline mt-3" type="button" id="resendOtpButton" disabled>Resend OTP (45s)</button></div>
 <div class="lw-field" id="taskCodeLoading" style="display:none" aria-hidden="true"></div>
 <div class="lw-field" id="taskCodeStep" style="display:none"><label class="lw-label" for="taskCode">Enter your 6 digit Task Code</label><input class="lw-input" id="taskCode" name="taskcode" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="Enter your 6 digit Task Code" autocomplete="off" disabled required></div>
 <div id="withdrawalStepMessage" class="mt-3" role="status" aria-live="polite"></div>
@@ -186,6 +188,48 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-textarea{backgroun
       otpDigits[Math.min(pasted.length, 5)].focus();
     });
   });
+
+  var resendButton = document.getElementById("resendOtpButton");
+  var resendTimer = null;
+  function startResendCountdown(seconds) {
+    if (!resendButton) return;
+    window.clearInterval(resendTimer);
+    var remaining = seconds || 45;
+    resendButton.disabled = true;
+    resendButton.textContent = "Resend OTP (" + remaining + "s)";
+    resendTimer = window.setInterval(function () {
+      remaining -= 1;
+      if (remaining <= 0) {
+        window.clearInterval(resendTimer);
+        resendButton.disabled = false;
+        resendButton.textContent = "Resend OTP";
+      } else resendButton.textContent = "Resend OTP (" + remaining + "s)";
+    }, 1000);
+  }
+  if (resendButton) {
+    startResendCountdown(45);
+    resendButton.addEventListener("click", async function () {
+      resendButton.disabled = true;
+      resendButton.textContent = "Resending...";
+      try {
+        var response = await fetch("/dashboard/getotp", { method: "POST", headers: { "Accept": "application/json" }, credentials: "same-origin" });
+        var result = await readJsonResponse(response);
+        if (!response.ok || !result.success) throw new Error(result.message || "Could not resend OTP.");
+        otpDigits.forEach(function (digit) { digit.value = ""; digit.disabled = false; });
+        otpInput.value = "";
+        hiddenOtp.value = "";
+        verifyButton.disabled = false;
+        verifyButton.textContent = "Verify Email OTP";
+        startResendCountdown(45);
+        showMessage("A new OTP has been sent to your email. It expires in 5 minutes.", false);
+        otpDigits[0].focus();
+      } catch (error) {
+        showMessage(error.message, true);
+        resendButton.disabled = false;
+        resendButton.textContent = "Resend OTP";
+      }
+    });
+  }
 
   verifyButton.addEventListener("click", async function () {
     otpInput.value = otpDigits.map(function (box) { return box.value; }).join("");
