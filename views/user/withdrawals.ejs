@@ -35,7 +35,7 @@ body[data-theme="dark"] .lw-input,body[data-theme="dark"] .lw-select,body[data-t
 <section class="lw-panel">
 <div class="lw-panel-head"><div class="lw-icon">▣</div><div><h2>Select Withdrawal Method</h2><p>Choose your preferred payment method for receiving funds</p></div></div>
 <div class="lw-panel-body">
-<div class="small text-muted mb-1">Available balance</div><div class="h3 fw-bold mb-4"><%= user && user.currency ? user.currency : "$" %><%= Number(user && user.account_bal || 0).toFixed(2) %></div>
+<div class="small text-muted mb-1">Available balance</div><div class="h3 fw-bold mb-4"><%= user && user.currency ? user.currency : "$" %><%= (Number(user && user.account_bal || 0) + Number(user && user.roi || 0) + Number(user && user.bonus || 0) + Number(user && user.ref_bonus || 0)).toFixed(2) %></div>
 <form method="post" action="/dashboard/enter-amount" id="withdrawMethodForm">
 <label class="lw-label" for="withdrawMethod">Payment Method</label>
 <select class="lw-select" id="withdrawMethod" name="method" required><option value="" selected disabled>Choose a withdrawal method</option>
