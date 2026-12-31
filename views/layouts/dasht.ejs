@@ -535,6 +535,314 @@ body[data-theme="dark"] .mobile-bottom a[aria-current="page"]{background:#252038
  .dash-content table.mobile-record-table>tbody>tr[data-record-compact][data-record-tone]>[data-record-field="detail"]{width:max-content!important;max-width:100%;justify-self:start;font-weight:600}
 }
 @media screen and (max-width:360px){.dash-content table.mobile-record-table>tbody>tr[data-record-compact]>[data-record-field="amount"]{font-size:16px}}
+ 
+/* Nexus mobile dock — supplied component, scoped to the dashboard. */
+.nexus-mobile-nav,.nexus-nav-backdrop{display:none}
+@media screen and (max-width:900px){
+.nexus-mobile-nav,.nexus-nav-backdrop {
+  --bg-obsidian: #0B0D13;
+  --dock-bg: rgba(19, 22, 32, 0.86);
+  --pill-bg: rgba(25, 29, 42, 0.94);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --neon-cyan: #2DD4BF;
+  --neon-purple: #A855F7;
+  --neon-pink: #EC4899;
+  --neon-yellow: #FACC15;
+  --text-primary: #F8FAFC;
+  --text-muted: #A5B1C2;
+}
+/* Dimmed Glass Backdrop when Radial Menu is Open */
+.nexus-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 13, 19, 0.74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  z-index: 40;
+}
+
+.nexus-nav-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Floating Mobile Dock Wrapper */
+.nexus-mobile-nav {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 410px;
+  z-index: 50;
+}
+
+/* Radial Quick-Action Orbit Container */
+.nexus-radial-actions {
+  position: absolute;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 300px;
+  height: 120px;
+  pointer-events: none;
+}
+
+/* Radial Burst Pills */
+.nexus-radial-item {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--pill-bg);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-primary);
+  padding: 10px 15px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transform: translate(-50%, 36px) scale(0.45);
+  transition:
+    transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.25s ease,
+    border-color 0.2s ease;
+}
+
+.nexus-radial-item .orb-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.nexus-radial-actions.open .nexus-radial-item {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Staggered Fan Positions matching mockup */
+.nexus-radial-actions.open .nexus-radial-item:nth-child(1) {
+  transform: translate(-152px, -16px) scale(1);
+  transition-delay: 0.04s;
+  box-shadow: 0 10px 26px rgba(45, 212, 191, 0.22);
+}
+
+.nexus-radial-actions.open .nexus-radial-item:nth-child(2) {
+  transform: translate(-50%, -62px) scale(1);
+  transition-delay: 0.09s;
+  box-shadow: 0 10px 26px rgba(168, 85, 247, 0.25);
+}
+
+.nexus-radial-actions.open .nexus-radial-item:nth-child(3) {
+  transform: translate(34px, -16px) scale(1);
+  transition-delay: 0.14s;
+  box-shadow: 0 10px 26px rgba(250, 204, 21, 0.22);
+}
+
+.nexus-radial-item:hover {
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+/* Main Glassmorphic Floating Dock */
+.nexus-mobile-dock {
+  position: relative;
+  height: 68px;
+  background: var(--dock-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 24px;
+  box-shadow:
+    0 20px 40px -10px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  padding: 0 8px;
+}
+
+/* Spring-Physics Sliding Neon Pill Indicator */
+.nexus-active-pill {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: calc((100% - 16px) / 5);
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(45, 212, 191, 0.22));
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  box-shadow: 0 0 22px rgba(45, 212, 191, 0.22);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+/* Dock Navigation Buttons */
+.nexus-dock-btn {
+  position: relative;
+  z-index: 2;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 100%;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.nexus-dock-btn svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+}
+
+.nexus-dock-label {
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.75;
+  transition: opacity 0.25s ease, color 0.25s ease;
+}
+
+.nexus-dock-btn.active {
+  color: var(--neon-cyan);
+}
+
+.nexus-dock-btn.active svg {
+  transform: translateY(-2px) scale(1.12);
+  filter: drop-shadow(0 0 8px rgba(45, 212, 191, 0.6));
+}
+
+.nexus-dock-btn.active .nexus-dock-label {
+  opacity: 1;
+  color: var(--text-primary);
+}
+
+/* Elevated Center Action Orb */
+.nexus-center-orb-wrap {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.nexus-center-orb {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform: translateY(-14px);
+  box-shadow:
+    0 10px 26px rgba(168, 85, 247, 0.48),
+    0 0 0 4px var(--bg-obsidian);
+  transition:
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.nexus-center-orb svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.5;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nexus-center-orb.open {
+  transform: translateY(-16px) scale(1.06);
+  background: linear-gradient(135deg, var(--neon-pink), #F43F5E);
+  box-shadow:
+    0 14px 30px rgba(236, 72, 153, 0.55),
+    0 0 0 4px var(--bg-obsidian);
+}
+
+.nexus-center-orb.open svg {
+  transform: rotate(135deg);
+}
+
+.nexus-mobile-nav,.nexus-nav-backdrop{display:block}
+.nexus-nav-backdrop{z-index:1005}
+.nexus-mobile-nav{z-index:1010;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px)}
+.nexus-mobile-nav *{box-sizing:border-box}
+.nexus-mobile-nav a{text-decoration:none}
+.nexus-dock-btn{min-width:0;color:var(--text-muted);border-radius:16px}
+.nexus-dock-btn:hover,.nexus-dock-btn:focus-visible{color:var(--text-primary)}
+.nexus-dock-btn i{font-size:19px;transition:transform .35s cubic-bezier(.34,1.56,.64,1),filter .25s ease}
+.nexus-dock-btn.active i{transform:translateY(-2px) scale(1.12);filter:drop-shadow(0 0 8px rgba(45,212,191,.6))}
+.nexus-dock-label{opacity:1}
+.nexus-center-orb{min-width:44px;width:min(54px,100%);height:54px;padding:0}
+.nexus-center-orb i{font-size:22px;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.nexus-center-orb.open i{transform:rotate(135deg)}
+.nexus-center-orb-wrap{height:100%;min-width:0}
+.nexus-funds-label{position:absolute;bottom:5px;font-size:10px;color:var(--text-muted);pointer-events:none}
+.nexus-radial-actions{width:100%;height:120px;visibility:hidden}
+.nexus-radial-actions.open{visibility:visible}
+.nexus-radial-item{min-height:44px;font-size:12px;padding:9px 12px;text-decoration:none!important}
+.nexus-radial-item:hover{color:var(--text-primary)}
+.nexus-radial-actions.open .nexus-radial-item:nth-child(1){left:0;transform:translate(0,-16px) scale(1)}
+.nexus-radial-actions.open .nexus-radial-item:nth-child(3){left:100%;transform:translate(-100%,-16px) scale(1)}
+.nexus-mobile-nav :is(a,button):focus-visible{outline:2px solid var(--neon-cyan);outline-offset:3px}
+body.mobile-sidebar-open .nexus-mobile-nav{visibility:hidden}
+body.mobile-sidebar-open .nexus-nav-backdrop{opacity:0;pointer-events:none}
+.dash-content,.dash-footer{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+body[data-theme="light"] .nexus-mobile-nav{
+ --bg-obsidian:#f2f5f8;--dock-bg:rgba(255,255,255,.94);--pill-bg:#fff;
+ --border-subtle:rgba(20,37,58,.14);--text-primary:#14253a;--text-muted:#526379;--neon-cyan:#087f74
+}
+body[data-theme="light"] .nexus-mobile-dock{box-shadow:0 12px 32px rgba(20,37,58,.20)}
+body[data-theme="light"] .nexus-radial-item{border-color:#dbe2e9}
+@media(max-width:350px){.nexus-radial-item{padding:9px 8px;gap:5px}.nexus-dock-label,.nexus-funds-label{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.nexus-mobile-nav *, .nexus-nav-backdrop{transition:none!important;animation:none!important}}
+}
+/* Desktop records share the mobile hierarchy while remaining real tables. */
+@media screen and (min-width:901px){
+ body[data-theme="dark"] .dash-content{--record-positive:#34D399;--record-negative:#FB7185;--record-pending:#FACC15;--record-row:#151a24;--record-hover:#1c2533;--record-header:#191e29}
+ body[data-theme="light"] .dash-content{--record-positive:#047857;--record-negative:#BE123C;--record-pending:#946200;--record-row:#fff;--record-hover:#f0f5fa;--record-header:#edf2f7}
+ body[data-theme] .dash-content table:has(>thead):not(.contract-sheet table){
+  border-collapse:separate!important;border-spacing:0 7px!important;width:100%;font-size:13px;
+  --bs-table-bg:transparent;--bs-table-striped-bg:transparent;--bs-table-hover-bg:transparent
+ }
+ body[data-theme] .dash-content table:has(>thead):not(.contract-sheet table)>thead>tr>th{
+  background:var(--record-header)!important;color:var(--muted)!important;font-size:11px;font-weight:650;
+  padding:10px 14px;border:0!important;text-transform:none;vertical-align:middle
+ }
+ body[data-theme] .dash-content table:has(>thead):not(.contract-sheet table)>tbody>tr>:is(td,th){
+  background:var(--record-row)!important;color:var(--ink);padding:13px 14px;vertical-align:middle;
+  border:0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;
+ }
+ body[data-theme] .dash-content table:has(>thead):not(.contract-sheet table)>tbody>tr:hover>:is(td,th){background:var(--record-hover)!important}
+ body[data-theme] .dash-content table:has(>thead):not(.contract-sheet table) :is(thead,tbody)>tr>:first-child{border-radius:10px 0 0 10px}
+ body[data-theme] .dash-content table:has(>thead):not(.contract-sheet table) :is(thead,tbody)>tr>:last-child{border-radius:0 10px 10px 0}
+ body[data-theme] .dash-content table:has(>thead):not(.contract-sheet table)>tbody>tr>:first-child{border-left:1px solid var(--line)!important}
+ body[data-theme] .dash-content table:has(>thead):not(.contract-sheet table)>tbody>tr>:last-child{border-right:1px solid var(--line)!important}
+ body[data-theme] .dash-content table:has(>thead):not(.contract-sheet table)>tbody>tr>:only-child{border-radius:10px}
+ body[data-theme] .dash-content table.desktop-record-table>tbody>tr>[data-record-amount]{font-size:16px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+ body[data-theme] .dash-content table.desktop-record-table>tbody>tr>[data-record-date],body[data-theme] .dash-content table.desktop-record-table>tbody>tr>[data-record-field="reference"]{font-size:11px;color:var(--muted)!important}
+ body[data-theme] .dash-content table.desktop-record-table>tbody>tr>[data-record-field="title"]{font-weight:650}
+ body[data-theme] .dash-content table.desktop-record-table>tbody>tr[data-record-tone="credit"]>:is([data-record-field="amount"],[data-record-field="detail"]){color:var(--record-positive)!important}
+ body[data-theme] .dash-content table.desktop-record-table>tbody>tr[data-record-tone="debit"]>:is([data-record-field="amount"],[data-record-field="detail"]){color:var(--record-negative)!important}
+ body[data-theme] .dash-content table.desktop-record-table>tbody>tr>[data-record-status-tone="positive"]{color:var(--record-positive)!important;font-weight:650}
+ body[data-theme] .dash-content table.desktop-record-table>tbody>tr>[data-record-status-tone="negative"]{color:var(--record-negative)!important;font-weight:650}
+ body[data-theme] .dash-content table.desktop-record-table>tbody>tr>[data-record-status-tone="pending"]{color:var(--record-pending)!important;font-weight:650}
+}
 </style>
 </head>
 <body data-theme="dark">
@@ -629,9 +937,49 @@ body[data-theme="dark"] .mobile-bottom a[aria-current="page"]{background:#252038
  <%- body %>
 </main>
 <footer class="dash-footer d-flex flex-wrap justify-content-between gap-2"><span>&copy; <%= new Date().getFullYear() %> <%= settings?.site_name || "Broker" %></span><span>Trading involves risk. Only trade with funds you can afford to lose.</span></footer>
-<nav class="mobile-bottom" aria-label="Dashboard navigation">
- <a href="/dashboard" aria-current="<%= currentPath === '/dashboard' ? 'page' : 'false' %>"><i class="fas fa-home"></i>Home</a><a href="/dashboard/trade" aria-current="<%= currentPath === '/dashboard/trade' ? 'page' : 'false' %>"><i class="fas fa-chart-line"></i>Trade</a><a href="/dashboard/deposits"><i class="fas fa-plus-circle"></i>Deposit</a><a href="/dashboard/accounthistory"><i class="fas fa-list"></i>Activity</a><a href="/dashboard/support"><i class="far fa-life-ring"></i>Support</a>
+<%
+ const nexusRoutes=[["/dashboard"],["/dashboard/trade"],["/dashboard/deposits","/dashboard/withdrawals","/dashboard/withdraw","/dashboard/transfer-funds"],["/dashboard/accounthistory"],["/dashboard/support"]];
+ const nexusIndex=nexusRoutes.findIndex(paths=>paths.some(path=>currentPath===path||(path!=="/dashboard"&&currentPath.startsWith(path+"/"))));
+%>
+<div class="nexus-nav-backdrop" id="nexusNavBackdrop" aria-hidden="true"></div>
+<nav class="nexus-mobile-nav" id="nexusMobileNav" aria-label="Dashboard navigation">
+ <div class="nexus-radial-actions" id="nexusQuickActions" inert aria-hidden="true">
+  <a href="/dashboard/deposits" class="nexus-radial-item"><span class="orb-dot" style="background:#2DD4BF"></span>Deposit</a>
+  <a href="/dashboard/withdrawals" class="nexus-radial-item"><span class="orb-dot" style="background:#A855F7"></span>Withdraw</a>
+  <a href="/dashboard/transfer-funds" class="nexus-radial-item"><span class="orb-dot" style="background:#FACC15"></span>Transfer</a>
+ </div>
+ <div class="nexus-mobile-dock">
+  <span class="nexus-active-pill" aria-hidden="true" <%= nexusIndex<0?'hidden':'' %> style="transform:translateX(<%= Math.max(0,nexusIndex)*100 %>%)"></span>
+  <a href="/dashboard" data-nexus-index="0" class="nexus-dock-btn <%= nexusIndex===0?'active':'' %>" aria-current="<%= nexusIndex===0?'page':'false' %>"><i class="fas fa-home" aria-hidden="true"></i><span class="nexus-dock-label">Home</span></a>
+  <a href="/dashboard/trade" data-nexus-index="1" class="nexus-dock-btn <%= nexusIndex===1?'active':'' %>" aria-current="<%= nexusIndex===1?'page':'false' %>"><i class="fas fa-chart-line" aria-hidden="true"></i><span class="nexus-dock-label">Trade</span></a>
+  <div class="nexus-center-orb-wrap"><button type="button" class="nexus-center-orb" id="nexusQuickToggle" aria-label="Funds navigation" aria-expanded="false" aria-controls="nexusQuickActions"><i class="fas fa-plus" aria-hidden="true"></i></button><span class="nexus-funds-label">Funds</span></div>
+  <a href="/dashboard/accounthistory" data-nexus-index="3" class="nexus-dock-btn <%= nexusIndex===3?'active':'' %>" aria-current="<%= nexusIndex===3?'page':'false' %>"><i class="fas fa-list" aria-hidden="true"></i><span class="nexus-dock-label">Activity</span></a>
+  <a href="/dashboard/support" data-nexus-index="4" class="nexus-dock-btn <%= nexusIndex===4?'active':'' %>" aria-current="<%= nexusIndex===4?'page':'false' %>"><i class="far fa-life-ring" aria-hidden="true"></i><span class="nexus-dock-label">Support</span></a>
+ </div>
 </nav>
+<script>
+(function(){
+ const nav=document.getElementById("nexusMobileNav"),toggle=document.getElementById("nexusQuickToggle"),actions=document.getElementById("nexusQuickActions"),backdrop=document.getElementById("nexusNavBackdrop");
+ if(!nav||!toggle||!actions||!backdrop)return;
+ const media=window.matchMedia("(max-width:900px)");
+ function setOpen(open,restore){
+  toggle.classList.toggle("open",open);actions.classList.toggle("open",open);backdrop.classList.toggle("open",open);
+  toggle.setAttribute("aria-expanded",String(open));actions.setAttribute("aria-hidden",String(!open));actions.toggleAttribute("inert",!open);
+  if(restore)toggle.focus();
+ }
+ toggle.addEventListener("click",event=>{const open=toggle.getAttribute("aria-expanded")!=="true";setOpen(open,false);if(open&&event.detail===0)actions.querySelector("a")?.focus();});
+ backdrop.addEventListener("click",()=>setOpen(false,true));
+ actions.addEventListener("click",event=>{if(event.target.closest("a"))setOpen(false,false);});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&toggle.getAttribute("aria-expanded")==="true")setOpen(false,true);});
+ new MutationObserver(()=>{if(document.body.classList.contains("mobile-sidebar-open"))setOpen(false,false);}).observe(document.body,{attributes:true,attributeFilter:["class"]});
+ if(media.addEventListener)media.addEventListener("change",()=>setOpen(false,false));else media.addListener(()=>setOpen(false,false));
+ const pill=nav.querySelector(".nexus-active-pill");
+ nav.querySelectorAll("[data-nexus-index]").forEach(link=>link.addEventListener("click",event=>{
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  pill.hidden=false;pill.style.transform="translateX("+(Number(link.dataset.nexusIndex)*100)+"%)";
+ }));
+})();
+</script>
 <script>
 (function(){
  /* Notification dropdown and live unread badge */
@@ -870,12 +1218,10 @@ body[data-theme="dark"] .mobile-bottom a[aria-current="page"]{background:#252038
  if(!root)return;
  const media=window.matchMedia("(max-width:900px)");
  let pending=false;
- const tableSelector="table:not([data-no-mobile-cards])";
+ const tableSelector="table";
  function markRole(element,role){if(!element.hasAttribute("role"))element.setAttribute("role",role);}
  function simpleHeaders(table){
   if(table.closest(".contract-sheet")||table.tFoot||!table.tHead||table.tHead.rows.length!==1)return null;
-  const copyWrap=table.closest(".ct-table-wrap");
-  if(copyWrap&&copyWrap.previousElementSibling?.classList.contains("ct-history-mobile"))return null;
   const cells=Array.from(table.tHead.rows[0].cells);
   if(!cells.length||cells.some(c=>c.tagName!=="TH"||c.colSpan!==1||c.rowSpan!==1))return null;
   return cells;
@@ -924,9 +1270,12 @@ body[data-theme="dark"] .mobile-bottom a[aria-current="page"]{background:#252038
   // A spanning empty state is supported; genuinely complex data grids are left intact.
   if(rows.some(r=>!(r.cells.length===1&&r.cells[0].colSpan===headers.length)&&
       (r.cells.length!==headers.length||Array.from(r.cells).some(c=>c.colSpan!==1||c.rowSpan!==1))))return;
-  table.classList.add("mobile-record-table");
+  table.classList.add("desktop-record-table");
+  const copyWrap=table.closest(".ct-table-wrap");
+  const cardsAllowed=!table.hasAttribute("data-no-mobile-cards")&&!(copyWrap&&copyWrap.previousElementSibling?.classList.contains("ct-history-mobile"));
+  if(cardsAllowed)table.classList.add("mobile-record-table");
   const wrap=table.parentElement;
-  if(wrap?.matches(".table-responsive,.overflow-x-auto,.od-table-wrap,.history-table-wrap,.deposit-history-wrap"))wrap.classList.add("mobile-record-wrapper");
+  if(cardsAllowed&&wrap?.matches(".table-responsive,.overflow-x-auto,.od-table-wrap,.history-table-wrap,.deposit-history-wrap"))wrap.classList.add("mobile-record-wrapper");
   markRole(table,"table");
   markRole(table.tHead,"rowgroup");markRole(table.tHead.rows[0],"row");
   headers.forEach(h=>{markRole(h,"columnheader");if(!h.hasAttribute("scope"))h.setAttribute("scope","col");});
@@ -946,7 +1295,7 @@ body[data-theme="dark"] .mobile-bottom a[aria-current="page"]{background:#252038
      cell.toggleAttribute("data-record-wide",wide);
      cell.toggleAttribute("data-record-amount",!empty&&/^(amount(?: sent| received)?|investment|invested|balance|final value|profit|p&l|payout)$/i.test(name));
      const label=cell.querySelector(":scope > .mobile-record-label");
-     if(empty||!name){if(label)label.remove();return;}
+     if(!cardsAllowed||empty||!name){if(label)label.remove();return;}
      if(label){if(label.textContent!==name)label.textContent=name;return;}
      const span=document.createElement("span");
      span.className="mobile-record-label";span.setAttribute("aria-hidden","true");span.textContent=name;
@@ -956,17 +1305,26 @@ body[data-theme="dark"] .mobile-bottom a[aria-current="page"]{background:#252038
    }
   }
  }
- function scan(){pending=false;if(media.matches)root.querySelectorAll(tableSelector).forEach(prepare);}
- function schedule(){if(media.matches&&!pending){pending=true;requestAnimationFrame(scan);}}
+ function scan(){pending=false;root.querySelectorAll(tableSelector).forEach(prepare);}
+ function schedule(){if(!pending){pending=true;requestAnimationFrame(scan);}}
  // Keep labels current when history is populated, filtered or replaced without reloading.
  new MutationObserver(records=>{
-  if(records.some(r=>r.target.closest?.("table")||Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.("table")||n.querySelector?.("table")))))schedule();
- }).observe(root,{childList:true,subtree:true});
+  if(records.some(r=>(r.target.nodeType===3?r.target.parentElement:r.target)?.closest?.("table")||Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.("table")||n.querySelector?.("table")))))schedule();
+ }).observe(root,{childList:true,subtree:true,characterData:true});
  if(media.addEventListener)media.addEventListener("change",schedule);else media.addListener(schedule);
  schedule();
 })();
 </script>
 
+<% if (typeof smartsuppKey !== "undefined" && smartsuppKey && typeof chatMode !== "undefined" && chatMode === "widget") { %>
+<script>
+/* Keep the original chat embed intact; reserve the mobile dock space before loading it. */
+if(window.matchMedia("(max-width:900px)").matches){
+ window._smartsupp=window._smartsupp||{};
+ window._smartsupp.offsetY=Math.max(Number(window._smartsupp.offsetY)||0,132);
+}
+</script>
+<% } %>
 <%- include("../partials/smartsupp") %>
 </body>
 </html>
